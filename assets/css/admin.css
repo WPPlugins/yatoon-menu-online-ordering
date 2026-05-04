@@ -1,0 +1,184 @@
+.yatoon-wrap { max-width: 900px; }
+.yatoon-wrap h1 { margin-bottom: 20px; }
+.yatoon-card {
+  background: #fff;
+  border: 1px solid #e0ddd8;
+  border-radius: 10px;
+  padding: 22px 26px;
+  margin-bottom: 20px;
+}
+.yatoon-card h2 { font-size: 16px; font-weight: 700; margin: 0 0 16px; color: #1d1d1d; }
+.yatoon-code {
+  display: inline-block;
+  background: #f0ede6;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 8px 18px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #7a5500;
+  letter-spacing: .5px;
+}
+
+/* Toggle switch */
+.yatoon-toggle { position: relative; display: inline-block; width: 48px; height: 26px; cursor: pointer; }
+.yatoon-toggle input { opacity: 0; width: 0; height: 0; }
+.yatoon-toggle span {
+  position: absolute; inset: 0;
+  background: #ccc;
+  border-radius: 26px;
+  transition: .3s;
+}
+.yatoon-toggle span::before {
+  content: '';
+  position: absolute;
+  width: 20px; height: 20px;
+  left: 3px; top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: .3s;
+}
+.yatoon-toggle input:checked + span { background: #27ae60; }
+.yatoon-toggle input:checked + span::before { transform: translateX(22px); }
+
+/* Items table */
+.yatoon-items-table .yatoon-badge-on  { display:inline-block; padding:2px 10px; border-radius:12px; font-size:11px; font-weight:700; background:#d4edda; color:#155724; }
+.yatoon-items-table .yatoon-badge-off { display:inline-block; padding:2px 10px; border-radius:12px; font-size:11px; font-weight:700; background:#f8d7da; color:#721c24; }
+.yatoon-items-table .yatoon-no-img { font-size:11px; color:#aaa; }
+.yatoon-del-btn { color: #a00 !important; }
+
+/* Orders */
+.yatoon-order-count { background: #f0ede6; border-radius: 12px; padding: 2px 12px; font-size: 14px; color: #888; margin-left: 10px; vertical-align: middle; }
+.yatoon-order-card { background: #fff; border: 1px solid #e0ddd8; border-radius: 10px; padding: 18px 22px; margin-bottom: 14px; }
+.yatoon-order-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
+.yatoon-order-number { font-size: 16px; font-weight: 700; color: #000; margin-right: 10px; }
+.yatoon-order-meta { color: #888; font-size: 13px; }
+.yatoon-order-body { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+.yatoon-order-items { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.yatoon-order-item-pill { background: #f0ede6; border-radius: 12px; padding: 3px 12px; font-size: 12px; font-weight: 700; color: #7a5500; }
+.yatoon-order-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+.yatoon-status-new   { display:inline-block; padding:3px 12px; border-radius:12px; font-size:12px; font-weight:700; background:#fff3cd; color:#856404; }
+.yatoon-status-prep  { display:inline-block; padding:3px 12px; border-radius:12px; font-size:12px; font-weight:700; background:#cfe2ff; color:#084298; }
+.yatoon-status-ready { display:inline-block; padding:3px 12px; border-radius:12px; font-size:12px; font-weight:700; background:#d4edda; color:#155724; }
+.yatoon-status-done  { display:inline-block; padding:3px 12px; border-radius:12px; font-size:12px; font-weight:700; background:#e2e3e5; color:#383d41; }
+.yatoon-ready-btn { background: #27ae60 !important; color: #fff !important; border-color: #27ae60 !important; font-weight: 700 !important; }
+
+/* ---- Columns Picker ---- */
+.yatoon-columns-picker { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
+.yatoon-col-option { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+.yatoon-col-option input[type=radio] { display: none; }
+.yatoon-col-preview {
+  display: grid;
+  gap: 3px;
+  width: 90px;
+  height: 60px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  padding: 6px;
+  background: #f9f9f9;
+  transition: border-color .2s, background .2s;
+  box-sizing: border-box;
+}
+.yatoon-col-preview span { background: #ccc; border-radius: 3px; }
+.yatoon-col-1 { grid-template-columns: 1fr; }
+.yatoon-col-2 { grid-template-columns: 1fr 1fr; }
+.yatoon-col-3 { grid-template-columns: 1fr 1fr 1fr; }
+.yatoon-col-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.yatoon-col-option.selected .yatoon-col-preview { border-color: #c9a84c; background: #fffbf0; }
+.yatoon-col-option.selected .yatoon-col-preview span { background: #c9a84c; }
+.yatoon-col-label { font-size: 13px; font-weight: 700; color: #555; }
+.yatoon-col-option.selected .yatoon-col-label { color: #9a7a2a; }
+
+/* ---- Color picker label ---- */
+.yatoon-color-label { font-size:12px; color:#999; vertical-align:middle; margin-left:6px; font-family:monospace; }
+input[type=color] { width:44px; height:30px; border:1px solid #ddd; border-radius:4px; cursor:pointer; vertical-align:middle; padding:2px; }
+
+/* ---- Radius picker ---- */
+.yatoon-radius-picker { display:flex; gap:10px; flex-wrap:wrap; }
+.yatoon-radius-option { cursor:pointer; }
+.yatoon-radius-option input[type=radio] { display:none; }
+.yatoon-radius-preview {
+  display:inline-block;
+  padding:7px 18px;
+  border:2px solid #ddd;
+  background:#f5f5f5;
+  font-size:13px;
+  font-weight:700;
+  color:#555;
+  cursor:pointer;
+  transition: all .2s;
+}
+.yatoon-radius-option input:checked + .yatoon-radius-preview { border-color:#c9a84c; background:#fffbf0; color:#7a5500; }
+
+/* ---- Section h3 headings inside card ---- */
+.yatoon-wrap .yatoon-card h3 { border-top:1px solid #eee; padding-top:16px; margin-top:8px; }
+
+.yatoon-upgrade-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(135deg, #111 0%, #3a3020 100%);
+  border-radius: 14px;
+  color: #fff;
+  padding: 22px 26px;
+  margin: 0 0 20px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.12);
+}
+.yatoon-upgrade-banner h2 {
+  color: #fff;
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+.yatoon-upgrade-banner p {
+  color: rgba(255,255,255,.82);
+  margin: 0;
+  max-width: 620px;
+}
+.yatoon-pro-lock {
+  background: #fbfaf7;
+  border: 1px solid #e6dfd1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  max-width: 640px;
+}
+.yatoon-pro-lock p {
+  margin: 6px 0;
+  color: #666;
+}
+.yatoon-pro-badge {
+  display: inline-block;
+  background: #111;
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 8px;
+  text-transform: uppercase;
+}
+.yatoon-pro-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px 18px;
+  margin: 18px 0;
+}
+.yatoon-pro-list li {
+  margin: 0;
+  padding-left: 22px;
+  position: relative;
+}
+.yatoon-pro-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #0a7d33;
+  font-weight: 700;
+}
+@media (max-width: 720px) {
+  .yatoon-upgrade-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

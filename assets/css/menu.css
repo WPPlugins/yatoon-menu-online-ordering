@@ -1,0 +1,961 @@
+/* ===== RESET ===== */
+#yatoon-wrap, #yatoon-wrap * { box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+#yatoon-wrap img { width: auto !important; max-width: 100% !important; height: auto !important; display: block !important; }
+
+/* ===== WRAPPER ===== */
+#yatoon-wrap { max-width: 960px !important; margin: 0 auto !important; color: #1a1a1a !important; background: #fff !important; }
+
+/* ===== MENU HEADER: hours + banner ===== */
+#yatoon-wrap .yatoon-menu-header {
+  padding: 8px 0 12px !important;
+  margin-bottom: 4px !important;
+}
+#yatoon-wrap .yatoon-biz-hours {
+  font-size: 13px !important; color: #888 !important;
+  margin-bottom: 6px !important; font-weight: 400 !important;
+}
+/* Fix WordPress converting emoji to huge SVG images */
+#yatoon-wrap .yatoon-biz-hours img.emoji,
+#yatoon-wrap .yatoon-pickup-banner img.emoji,
+#yatoon-wrap img.emoji {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 0 !important;
+  max-width: 16px !important;
+  display: inline !important;
+  vertical-align: middle !important;
+  margin: 0 2px 0 0 !important;
+}
+#yatoon-wrap .yatoon-pickup-banner {
+  display: flex !important; align-items: center !important;
+  gap: 8px !important; padding: 0 !important; margin: 0 !important;
+  font-size: 16px !important; font-weight: 700 !important; color: #111 !important;
+  border: none !important; background: none !important;
+}
+
+/* ===== SEARCH ===== */
+#yatoon-wrap .yatoon-search-wrap { padding: 0 0 10px !important; margin: 0 !important; }
+#yatoon-wrap .yatoon-search-box {
+  display: flex !important; align-items: center !important; gap: 10px !important;
+  background: #f5f5f5 !important; border-radius: 10px !important;
+  padding: 8px 14px !important; border: 1.5px solid #f5f5f5 !important;
+}
+#yatoon-wrap .yatoon-search-box:focus-within { background: #fff !important; border-color: #ddd !important; }
+#yatoon-wrap .yatoon-search-icon { font-size: 15px !important; flex-shrink: 0 !important; line-height: 1 !important; }
+#yatoon-wrap .yatoon-search-input {
+  flex: 1 !important; border: none !important; background: transparent !important;
+  font-size: 14px !important; outline: none !important; color: #111 !important;
+  padding: 0 !important; margin: 0 !important; box-shadow: none !important;
+}
+#yatoon-wrap .yatoon-search-input::placeholder { color: #aaa !important; }
+#yatoon-wrap .yatoon-search-clear { background: none !important; border: none !important; font-size: 14px !important; color: #aaa !important; cursor: pointer !important; padding: 0 !important; flex-shrink: 0 !important; }
+
+/* ===== CATEGORY NAV — desktop: underline tabs ===== */
+#yatoon-wrap .yatoon-cat-nav {
+  position: sticky !important; top: 0 !important; z-index: 100 !important;
+  background: #fff !important; border-bottom: 1px solid #ebebeb !important;
+  margin: 0 !important; padding: 0 !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05) !important;
+}
+
+/* Desktop nav: hamburger icon + scrollable tabs + arrows */
+#yatoon-wrap .yatoon-cat-nav-row {
+  display: flex !important; align-items: stretch !important; position: relative !important;
+}
+
+/* ☰ hamburger icon on desktop (left side, always visible) */
+#yatoon-wrap .yatoon-cat-nav-icon {
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  width: 48px !important; flex-shrink: 0 !important;
+  border-right: 1px solid #ebebeb !important;
+  cursor: pointer !important; background: none !important; border-top: none !important;
+  border-left: none !important; border-bottom: none !important; color: #444 !important;
+  font-size: 18px !important; padding: 0 !important;
+}
+#yatoon-wrap .yatoon-cat-nav-icon:hover { background: #fafafa !important; }
+
+/* Arrow buttons — always shown on desktop */
+#yatoon-wrap .yatoon-cat-arrow {
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  width: 36px !important; flex-shrink: 0 !important;
+  background: #fff !important; border: none !important; cursor: pointer !important;
+  color: #333 !important; font-size: 18px !important; font-weight: 300 !important;
+  transition: background .15s, opacity .15s !important; padding: 0 !important;
+  border-top: none !important; border-bottom: none !important;
+}
+#yatoon-wrap .yatoon-cat-prev { border-right: 1px solid #ebebeb !important; border-left: none !important; }
+#yatoon-wrap .yatoon-cat-next { border-left: 1px solid #ebebeb !important; border-right: none !important; }
+#yatoon-wrap .yatoon-cat-arrow:hover { background: #f5f5f5 !important; }
+#yatoon-wrap .yatoon-cat-arrow:disabled { opacity: 0.25 !important; cursor: default !important; background: #fff !important; }
+
+/* Mobile: hamburger button */
+#yatoon-wrap .yatoon-cat-hamburger {
+  display: none !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 12px 16px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #111 !important;
+  cursor: pointer !important;
+  border: none !important;
+  background: none !important;
+  width: 100% !important;
+}
+#yatoon-wrap .yatoon-cat-hamburger-icon { font-size: 16px !important; }
+#yatoon-wrap .yatoon-cat-hamburger-label { flex: 1 !important; text-align: left !important; }
+#yatoon-wrap .yatoon-cat-hamburger-arrow { font-size: 11px !important; color: #aaa !important; }
+
+/* Desktop: scrollable tabs */
+#yatoon-wrap .yatoon-cat-nav-inner {
+  display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+  gap: 0 !important; overflow-x: auto !important; scrollbar-width: none !important;
+  -ms-overflow-style: none !important; padding: 0 !important; margin: 0 !important; list-style: none !important;
+  align-items: stretch !important; flex: 1 !important;
+  scroll-behavior: smooth !important;
+}
+#yatoon-wrap .yatoon-cat-nav-inner::-webkit-scrollbar { display: none !important; }
+
+#yatoon-wrap .yatoon-cat-tab {
+  display: inline-flex !important; align-items: center !important;
+  padding: 14px 18px !important; font-size: 14px !important; font-weight: 700 !important;
+  color: #888 !important; text-decoration: none !important; white-space: nowrap !important;
+  flex-shrink: 0 !important; border-bottom: 3px solid transparent !important;
+  border-top: none !important; border-left: none !important; border-right: none !important;
+  background: none !important; cursor: pointer !important; line-height: 1.2 !important; margin: 0 !important;
+  transition: color .15s !important;
+}
+#yatoon-wrap .yatoon-cat-tab:hover { color: #111 !important; }
+#yatoon-wrap .yatoon-cat-tab.active { color: #111 !important; border-bottom-color: #111 !important; }
+
+/* Mobile: show hamburger only, hide desktop row */
+@media (max-width: 640px) {
+  #yatoon-wrap .yatoon-cat-nav-row   { display: none !important; }
+  #yatoon-wrap .yatoon-cat-hamburger { display: flex !important; }
+}
+/* Desktop: hide hamburger, show desktop row */
+@media (min-width: 641px) {
+  #yatoon-wrap .yatoon-cat-hamburger { display: none !important; }
+  #yatoon-wrap .yatoon-cat-nav-row   { display: flex !important; }
+}
+
+/* ===== MENU BODY ===== */
+#yatoon-wrap .yatoon-menu-body { padding: 0 !important; }
+
+/* ===== SECTION ===== */
+#yatoon-wrap .yatoon-section { padding: 24px 0 4px !important; scroll-margin-top: 52px !important; margin: 0 !important; border: none !important; }
+#yatoon-wrap .yatoon-section-title {
+  font-size: 22px !important; font-weight: 700 !important; color: #111 !important;
+  padding: 0 0 14px !important; margin: 0 !important;
+  border: none !important; border-bottom: 1px solid #ebebeb !important;
+  background: none !important; line-height: 1.3 !important;
+}
+
+/* ===== ITEMS LIST ===== */
+#yatoon-wrap .yatoon-items-list { display: flex !important; flex-direction: column !important; margin: 0 !important; padding: 0 !important; list-style: none !important; }
+
+/* ===== SINGLE ITEM ROW ===== */
+#yatoon-wrap .yatoon-item {
+  display: flex !important; flex-direction: row !important;
+  justify-content: space-between !important; align-items: center !important;
+  gap: 16px !important; padding: 16px 0 !important;
+  border: none !important; border-bottom: 1px solid #f0f0f0 !important;
+  cursor: pointer !important; background: #fff !important;
+  transition: background .15s !important; text-decoration: none !important; margin: 0 !important;
+}
+#yatoon-wrap .yatoon-item:hover { background: #fafafa !important; }
+#yatoon-wrap .yatoon-item:last-child { border-bottom: none !important; }
+
+/* Left text */
+#yatoon-wrap .yatoon-item-info {
+  flex: 1 1 auto !important; min-width: 0 !important;
+  display: flex !important; flex-direction: column !important; gap: 4px !important;
+}
+#yatoon-wrap .yatoon-item-name { font-size: 16px !important; font-weight: 700 !important; color: #111 !important; margin: 0 !important; padding: 0 !important; line-height: 1.3 !important; }
+#yatoon-wrap .yatoon-item-desc {
+  font-size: 13px !important; color: #888 !important; line-height: 1.5 !important;
+  margin: 0 !important; padding: 0 !important;
+  display: -webkit-box !important; -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important; overflow: hidden !important;
+}
+#yatoon-wrap .yatoon-item-price { font-size: 14px !important; font-weight: 700 !important; color: #111 !important; margin: 0 !important; padding: 0 !important; }
+
+/* Right image + add button */
+#yatoon-wrap .yatoon-item-img-wrap {
+  position: relative !important; flex: 0 0 100px !important;
+  width: 100px !important; height: 100px !important;
+  border-radius: 10px !important; overflow: visible !important; display: block !important;
+}
+#yatoon-wrap .yatoon-item-img {
+  width: 100px !important; height: 100px !important; max-width: 100px !important;
+  min-width: 100px !important; object-fit: cover !important;
+  border-radius: 10px !important; display: block !important;
+}
+#yatoon-wrap .yatoon-item-no-img {
+  background: #f5f5f5 !important; display: flex !important;
+  align-items: flex-end !important; justify-content: flex-end !important;
+  padding: 0 !important;
+}
+
+/* + button — bottom right of image, Uber Eats style */
+/* + button — Uber Eats style: white bg, gray border, dark + */
+#yatoon-wrap .yatoon-item-add-circle {
+  position: absolute !important;
+  bottom: -8px !important; right: -8px !important;
+  width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; border-radius: 50% !important;
+  background: #ffffff !important; background-color: #ffffff !important; color: #222 !important;
+  border: 1.5px solid #d8d8d8 !important;
+  font-size: 18px !important; font-weight: 400 !important; cursor: pointer !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.10) !important;
+  transition: box-shadow .15s !important;
+  line-height: 1 !important; padding: 0 !important;
+  z-index: 5 !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+}
+#yatoon-wrap .yatoon-item-add-circle:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.18) !important; background: #f5f5f5 !important; }
+
+@media (max-width: 640px) {
+  #yatoon-wrap .yatoon-item-img-wrap { flex: 0 0 80px !important; width: 80px !important; height: 80px !important; }
+  #yatoon-wrap .yatoon-item-img { width: 80px !important; height: 80px !important; max-width: 80px !important; min-width: 80px !important; }
+  #yatoon-wrap .yatoon-item-name { font-size: 15px !important; }
+  #yatoon-wrap .yatoon-section { scroll-margin-top: 52px !important; }
+}
+
+/* ===== SEARCH RESULTS ===== */
+#yatoon-wrap .yatoon-search-results { padding-bottom: 24px !important; }
+#yatoon-wrap .yatoon-section-label { font-size: 11px !important; font-weight: 700 !important; color: #aaa !important; text-transform: uppercase !important; letter-spacing: .8px !important; padding: 12px 0 10px !important; margin: 0 !important; }
+
+/* ===== ITEM DETAIL MODAL — Uber Eats style ===== */
+.yatoon-modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.6); z-index: 9900;
+  align-items: flex-end; justify-content: center;
+}
+.yatoon-modal-overlay.open { display: flex; }
+
+.yatoon-modal-sheet {
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  width: 100%; max-width: 540px;
+  max-height: 95vh; overflow-y: auto;
+  position: relative;
+  animation: ytSlideUp .22s ease;
+  font-family: 'Nunito', sans-serif;
+}
+@keyframes ytSlideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* X button — top left, circle */
+.yatoon-modal-close {
+  position: absolute; top: 12px; left: 12px; z-index: 10;
+  background: #fff; border: none; border-radius: 50%;
+  width: 36px; height: 36px; font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2); color: #333;
+  font-weight: 700; line-height: 1;
+}
+/* Checkout X — top RIGHT, doesn't cover title */
+#yatoon-checkout-close {
+  position: absolute; top: 16px; right: 16px; left: auto;
+  box-shadow: none; background: #f0f0f0;
+}
+
+/* Hero image — full width, tall */
+.yatoon-modal-img-wrap {
+  width: 100%; overflow: hidden;
+  border-radius: 16px 16px 0 0;
+}
+.yatoon-modal-img-wrap img {
+  width: 100% !important; height: 280px !important;
+  object-fit: cover !important; display: block !important;
+  border-radius: 0 !important;
+}
+.yatoon-modal-img-wrap.no-img {
+  height: 0px !important;
+}
+
+/* Content area */
+.yatoon-modal-content { padding: 20px 20px 0; }
+.yatoon-modal-name { font-size: 24px; font-weight: 800; color: #111; margin: 0 0 8px; line-height: 1.2; }
+.yatoon-modal-price { font-size: 18px; font-weight: 700; color: #111; margin: 0 0 14px; }
+.yatoon-modal-desc { font-size: 14px; color: #555; line-height: 1.6; margin: 0 0 28px; }
+
+/* Qty row — pill shape like Uber Eats */
+.yatoon-modal-qty {
+  display: inline-flex; align-items: center; gap: 16px;
+  background: #f5f5f5; border-radius: 999px;
+  padding: 8px 20px; margin: 0 0 24px;
+}
+.yatoon-qty-btn {
+  background: transparent; border: none;
+  width: 34px; height: 34px; border-radius: 50%;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 300; color: #333;
+  transition: background .15s;
+}
+.yatoon-qty-btn:hover { background: #e5e5e5; }
+.yatoon-qty-btn:disabled { color: #ccc; cursor: default; }
+#yatoon-modal-qty { font-size: 18px; font-weight: 700; min-width: 20px; text-align: center; color: #111; }
+
+/* Footer — sticky bottom black button */
+.yatoon-modal-footer {
+  position: sticky; bottom: 0;
+  padding: 12px 16px 20px;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+}
+.yatoon-modal-add-btn {
+  width: 100%; background: #111; color: #fff; border: none;
+  border-radius: 999px; padding: 16px 20px;
+  font-size: 17px; font-weight: 700; cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  transition: background .15s; display: flex;
+  align-items: center; justify-content: center; gap: 8px;
+}
+.yatoon-modal-add-btn:hover { background: #2a2a2a; }
+.yatoon-modal-add-btn:disabled { background: #ccc; cursor: default; }
+
+/* ===== FAB ===== */
+.yatoon-fab { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; border: none; border-radius: 999px; padding: 14px 28px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Nunito', sans-serif; z-index: 9800; box-shadow: 0 4px 20px rgba(0,0,0,.28); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.yatoon-fab:hover { background: #333; }
+.yatoon-fab-count { background: #fff; color: #111; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+/* ===== DRAWER ===== */
+.yatoon-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 9850; }
+.yatoon-backdrop.open { display: block; }
+.yatoon-drawer {
+  position: fixed; right: 0; top: 0; bottom: 0; width: 380px; max-width: 100vw;
+  background: #fff; z-index: 9860; display: flex; flex-direction: column;
+  transform: translateX(100%); transition: transform .28s ease;
+  font-family: 'Nunito', sans-serif;
+}
+.yatoon-drawer.open { transform: translateX(0); }
+.yatoon-drawer-head { padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+.yatoon-drawer-head h3 { font-size: 20px; font-weight: 700; margin: 0; }
+.yatoon-drawer-head button { background: none; border: none; font-size: 20px; cursor: pointer; color: #aaa; padding: 0; }
+.yatoon-drawer-body { flex: 1; overflow-y: auto; padding: 16px; }
+.yatoon-empty { color: #bbb; text-align: center; padding: 40px 0; font-size: 15px; margin: 0; }
+.yatoon-cart-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f5f5f5; gap: 10px; }
+.yatoon-cart-name { font-weight: 700; font-size: 14px; }
+.yatoon-cart-price-sm { color: #888; font-size: 13px; }
+.yatoon-cart-qty-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.yatoon-cart-qty-btn { background: #e0e0e0; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 18px; font-weight: 600; color: #111; display: flex; align-items: center; justify-content: center; }
+.yatoon-cart-qty-btn:hover { background: #bbb; }
+.yatoon-drawer-foot { padding: 16px; border-top: 1px solid #eee; }
+.yatoon-drawer-total { display: flex; justify-content: space-between; font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+.yatoon-checkout-btn { width: 100%; background: #111; color: #fff; border: none; border-radius: 999px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Nunito', sans-serif; }
+.yatoon-checkout-btn:disabled { background: #ccc; cursor: default; }
+.yatoon-checkout-btn:not(:disabled):hover { background: #333; }
+
+/* ===== CHECKOUT ===== */
+.yatoon-checkout-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 9870; align-items: flex-end; justify-content: center; }
+.yatoon-checkout-overlay.open { display: flex; }
+.yatoon-checkout-sheet { background: #fff; border-radius: 20px 20px 0 0; width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; padding: 20px 20px 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); position: relative; animation: ytSlideUp .25s ease; font-family: 'Nunito', sans-serif; }
+.yatoon-checkout-sheet h2 { font-size: 19px; font-weight: 700; margin: 0 0 12px; color: #111; padding-right: 40px; }
+.yatoon-pickup-notice { background: #fff8e1; border: 1.5px solid #f0c040; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; font-size: 13px; color: #7a5800; line-height: 1.5; }
+.yatoon-order-review { background: #f9f9f9; border-radius: 10px; padding: 10px; margin-bottom: 12px; font-size: 14px; }
+.yatoon-review-row { display: flex; justify-content: space-between; padding: 3px 0; }
+.yatoon-review-total { display: flex; justify-content: space-between; font-weight: 700; border-top: 1px solid #eee; padding-top: 8px; margin-top: 6px; font-size: 15px; }
+.yatoon-form-row { margin-bottom: 10px; }
+.yatoon-form-row label { display: block; font-size: 12px; font-weight: 700; color: #999; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.yatoon-note { font-size: 11px; font-weight: 400; color: #bbb; text-transform: none; letter-spacing: 0; }
+.yatoon-form-row input, .yatoon-form-row textarea { width: 100%; border: 1.5px solid #eee; border-radius: 10px; padding: 9px 12px; font-size: 14px; font-family: 'Nunito', sans-serif; outline: none; transition: border-color .2s; box-sizing: border-box; background: #fff; color: #111; }
+.yatoon-form-row input:focus, .yatoon-form-row textarea:focus { border-color: #111; }
+.yatoon-time-row { display: flex; gap: 10px; }
+.yatoon-time-opt { flex: 1; cursor: pointer; }
+.yatoon-time-opt input { display: none; }
+.yatoon-time-opt span { display: block; text-align: center; padding: 10px; border: 1.5px solid #eee; border-radius: 10px; font-size: 14px; font-weight: 700; color: #555; transition: all .2s; }
+.yatoon-time-opt input:checked + span { border-color: #111; background: #111; color: #fff; }
+
+/* ===== SUCCESS ===== */
+.yatoon-success-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 9990; display: flex; align-items: center; justify-content: center; }
+.yatoon-success-sheet { background: #fff; border-radius: 20px; padding: 40px 32px; text-align: center; max-width: 400px; width: 90%; font-family: 'Nunito', sans-serif; }
+.yatoon-success-icon { font-size: 52px; margin-bottom: 16px; }
+.yatoon-success-sheet h2 { font-size: 26px; font-weight: 700; margin: 0 0 10px; color: #111; }
+.yatoon-success-sheet p { color: #777; line-height: 1.6; margin-bottom: 14px; }
+.yatoon-pickup-reminder { background: #fff8e1; border: 1.5px solid #f0c040; border-radius: 10px; padding: 12px; font-size: 13px; font-weight: 700; color: #7a5800; margin-bottom: 4px; }
+
+/* ===== OTP VERIFICATION ===== */
+.yatoon-phone-row {
+  display: flex !important; gap: 8px !important; align-items: center !important;
+}
+.yatoon-otp-send-btn {
+  flex-shrink: 0 !important; background: #111 !important; color: #fff !important;
+  border: none !important; border-radius: 8px !important; padding: 10px 14px !important;
+  font-size: 13px !important; font-weight: 700 !important; cursor: pointer !important;
+  font-family: 'Nunito', sans-serif !important; white-space: nowrap !important;
+  transition: background .15s !important;
+}
+.yatoon-otp-send-btn:hover { background: #333 !important; }
+.yatoon-otp-send-btn:disabled { background: #ccc !important; cursor: default !important; }
+.yatoon-otp-input-row {
+  display: flex !important; gap: 8px !important; align-items: center !important;
+}
+.yatoon-verified-badge {
+  margin-top: 8px !important; padding: 8px 12px !important;
+  background: #f0fff4 !important; border: 1.5px solid #52c41a !important;
+  border-radius: 8px !important; font-size: 13px !important;
+  font-weight: 700 !important; color: #2d7a00 !important;
+}
+#yatoon-otp-status.success { color: #2d7a00 !important; font-weight: 700 !important; }
+#yatoon-otp-status.error   { color: #e53e3e !important; font-weight: 600 !important; }
+
+/* ===== FEATURED ITEMS — Uber Eats style ===== */
+#yatoon-wrap .yatoon-featured-wrap {
+  margin: 0 0 20px !important;
+  padding: 0 0 4px !important;
+}
+#yatoon-wrap .yatoon-featured-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 14px !important;
+}
+#yatoon-wrap .yatoon-featured-title {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  color: #111 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+}
+#yatoon-wrap .yatoon-featured-arrows {
+  display: flex !important;
+  gap: 8px !important;
+}
+#yatoon-wrap .yatoon-feat-arrow {
+  flex-shrink: 0 !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  background-color: #fff !important;
+  border: 1.5px solid #dedede !important;
+  color: #222 !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10) !important;
+  text-shadow: none !important;
+  transition: box-shadow .15s, background .15s, border-color .15s !important;
+}
+#yatoon-wrap .yatoon-feat-arrow:hover {
+  background: #f7f7f7 !important;
+  border-color: #d8d8d8 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15) !important;
+}
+#yatoon-wrap .yatoon-feat-arrow:disabled {
+  opacity: 0.3 !important; cursor: default !important; background: #fff !important;
+}
+
+/* Horizontal scroll track */
+#yatoon-wrap .yatoon-featured-track {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 14px !important;
+  overflow-x: auto !important;
+  scroll-behavior: smooth !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  padding-bottom: 12px !important;
+}
+#yatoon-wrap .yatoon-featured-track::-webkit-scrollbar { display: none !important; }
+
+/* Individual card */
+#yatoon-wrap .yatoon-feat-card {
+  flex: 0 0 160px !important;
+  width: 160px !important;
+  cursor: pointer !important;
+  transition: transform .15s !important;
+}
+#yatoon-wrap .yatoon-feat-card:hover { transform: translateY(-2px) !important; }
+
+#yatoon-wrap .yatoon-feat-img-wrap {
+  position: relative !important;
+  width: 160px !important;
+  height: 140px !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  margin-bottom: 10px !important;
+  background: #f5f5f5 !important;
+}
+#yatoon-wrap .yatoon-feat-img {
+  width: 160px !important; height: 140px !important;
+  object-fit: cover !important; display: block !important;
+  border-radius: 14px !important;
+}
+#yatoon-wrap .yatoon-feat-no-img {
+  width: 160px !important; height: 140px !important;
+  display: flex !important; align-items: center !important;
+  justify-content: center !important; font-size: 48px !important;
+  background: #f5f5f5 !important;
+}
+/* + button on featured card */
+#yatoon-wrap .yatoon-feat-add {
+  position: absolute !important;
+  bottom: 8px !important; right: 8px !important;
+  width: 28px !important; height: 28px !important;
+  min-width: 28px !important; min-height: 28px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  background-color: #fff !important;
+  border: 1.5px solid #d8d8d8 !important;
+  color: #111 !important;
+  font-size: 18px !important; font-weight: 400 !important;
+  cursor: pointer !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12) !important;
+  transition: box-shadow .15s !important;
+  padding: 0 !important; line-height: 1 !important;
+  text-shadow: none !important;
+}
+#yatoon-wrap .yatoon-feat-add:hover {
+  background: #f5f5f5 !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2) !important;
+}
+#yatoon-wrap .yatoon-feat-name {
+  font-size: 14px !important; font-weight: 700 !important;
+  color: #111 !important; margin: 0 0 3px !important;
+  padding: 0 !important;
+  white-space: nowrap !important; overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#yatoon-wrap .yatoon-feat-price {
+  font-size: 13px !important; color: #555 !important;
+  font-weight: 600 !important; margin: 0 !important; padding: 0 !important;
+}
+
+@media (max-width: 480px) {
+  #yatoon-wrap .yatoon-feat-card { flex: 0 0 140px !important; width: 140px !important; }
+  #yatoon-wrap .yatoon-feat-img-wrap { width: 140px !important; height: 120px !important; }
+  #yatoon-wrap .yatoon-feat-img { width: 140px !important; height: 120px !important; }
+  #yatoon-wrap .yatoon-feat-no-img { width: 140px !important; height: 120px !important; }
+}
+
+/* ===== STICKY CART ICON (top-right) ===== */
+.yatoon-cart-icon-wrap {
+  position: fixed !important;
+  top: 80px !important;
+  right: 20px !important;
+  z-index: 9790 !important;
+}
+@media (max-width: 640px) {
+  .yatoon-cart-icon-wrap { top: 70px !important; right: 12px !important; }
+}
+
+/* ===== OTP ===== */
+.yatoon-phone-row { display:flex!important; gap:8px!important; }
+.yatoon-otp-send-btn { background:#111!important; color:#fff!important; border:none!important; border-radius:8px!important; padding:10px 14px!important; font-size:13px!important; font-weight:700!important; cursor:pointer!important; white-space:nowrap!important; }
+.yatoon-otp-send-btn:disabled { background:#ccc!important; cursor:default!important; }
+.yatoon-otp-input-row { display:flex!important; gap:8px!important; }
+.yatoon-verified-badge { margin-top:8px!important; padding:8px 12px!important; background:#f0fff4!important; border:1.5px solid #52c41a!important; border-radius:8px!important; font-size:13px!important; font-weight:700!important; color:#2d7a00!important; display:none; }
+
+/* ================================================================
+   YATOON AUTH — Account Modal, Login/Register, Favorites v2.0
+   ================================================================ */
+
+/* Account button (top-right, next to cart) */
+.yatoon-account-btn-wrap {
+  position: fixed !important;
+  top: 80px !important;
+  right: 74px !important;
+  z-index: 9790 !important;
+}
+@media (max-width: 640px) {
+  .yatoon-account-btn-wrap { top: 70px !important; right: 66px !important; }
+}
+.yatoon-account-btn {
+  background: #fff !important;
+  background-color: #fff !important;
+  border: 1.5px solid #dedede !important;
+  border-radius: 50% !important;
+  width: 38px !important; height: 38px !important;
+  min-width: 38px !important; min-height: 38px !important;
+  color: #333 !important;
+  cursor: pointer !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12) !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  position: relative !important;
+  transition: box-shadow .2s !important;
+}
+.yatoon-account-btn:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.18) !important; }
+.yatoon-account-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  display: block !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+.yatoon-account-btn img {
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; border-radius: 50% !important;
+}
+.yatoon-account-badge {
+  position: absolute !important; bottom: -2px !important; right: -2px !important;
+  width: 14px !important; height: 14px !important;
+  background: #111 !important; border: 2px solid #fff !important;
+  border-radius: 50% !important;
+}
+
+/* ── Auth Overlay (modal backdrop) ─────────────────────────────── */
+.yatoon-auth-overlay {
+  display: none;
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(0,0,0,0.55) !important;
+  z-index: 99900 !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+}
+@media (min-width: 640px) {
+  .yatoon-auth-overlay { align-items: center !important; }
+}
+.yatoon-auth-overlay.open { display: flex !important; }
+
+.yatoon-auth-sheet {
+  background: #fff !important;
+  border-radius: 24px 24px 0 0 !important;
+  width: 100% !important;
+  max-width: 460px !important;
+  max-height: 92vh !important;
+  overflow-y: auto !important;
+  padding: 28px 24px 40px !important;
+  position: relative !important;
+  animation: yatoonSlideUp .3s ease !important;
+}
+@media (min-width: 640px) {
+  .yatoon-auth-sheet {
+    border-radius: 20px !important;
+    max-height: 88vh !important;
+    padding: 32px 32px 40px !important;
+  }
+}
+@keyframes yatoonSlideUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.yatoon-auth-close {
+  position: absolute !important; top: 16px !important; right: 16px !important;
+  background: #f5f5f5 !important; border: none !important;
+  border-radius: 50% !important; width: 32px !important; height: 32px !important;
+  font-size: 18px !important; cursor: pointer !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  color: #555 !important;
+}
+
+/* Tabs inside auth modal */
+.yatoon-auth-tabs {
+  display: flex !important;
+  gap: 4px !important;
+  background: #f5f5f5 !important;
+  border-radius: 12px !important;
+  padding: 4px !important;
+  margin-bottom: 24px !important;
+}
+.yatoon-auth-tab {
+  flex: 1 !important;
+  border: none !important;
+  background: transparent !important;
+  border-radius: 9px !important;
+  padding: 9px 0 !important;
+  font-size: 14px !important; font-weight: 700 !important;
+  cursor: pointer !important; color: #888 !important;
+  transition: all .2s !important;
+  font-family: 'Nunito', sans-serif !important;
+}
+.yatoon-auth-tab.active {
+  background: #fff !important;
+  color: #111 !important;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.1) !important;
+}
+
+/* Auth form fields */
+.yatoon-auth-panel { display: none !important; }
+.yatoon-auth-panel.active { display: block !important; }
+
+.yatoon-auth-title {
+  font-size: 22px !important; font-weight: 800 !important;
+  color: #111 !important; margin: 0 0 6px !important;
+}
+.yatoon-auth-sub {
+  font-size: 14px !important; color: #888 !important;
+  margin: 0 0 20px !important;
+}
+.yatoon-auth-field {
+  margin-bottom: 14px !important;
+}
+.yatoon-auth-field label {
+  display: block !important;
+  font-size: 13px !important; font-weight: 700 !important;
+  color: #555 !important; margin-bottom: 6px !important;
+}
+.yatoon-auth-field input {
+  width: 100% !important;
+  border: 1.5px solid #e0e0e0 !important;
+  border-radius: 10px !important;
+  padding: 11px 14px !important;
+  font-size: 15px !important;
+  font-family: 'Nunito', sans-serif !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  transition: border-color .2s !important;
+  background: #fafafa !important;
+}
+.yatoon-auth-field input:focus {
+  border-color: #111 !important;
+  background: #fff !important;
+}
+.yatoon-auth-2col {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px !important;
+}
+
+/* Submit button */
+.yatoon-auth-submit {
+  width: 100% !important;
+  background: #111 !important; color: #fff !important;
+  border: none !important; border-radius: 12px !important;
+  padding: 14px !important;
+  font-size: 16px !important; font-weight: 800 !important;
+  cursor: pointer !important; margin-top: 6px !important;
+  font-family: 'Nunito', sans-serif !important;
+  transition: background .2s !important;
+}
+.yatoon-auth-submit:hover { background: #2a2a2a !important; }
+.yatoon-auth-submit:disabled { background: #ccc !important; cursor: default !important; }
+
+.yatoon-auth-divider {
+  display: flex !important; align-items: center !important;
+  gap: 12px !important; margin: 20px 0 !important;
+  font-size: 13px !important; color: #aaa !important;
+}
+.yatoon-auth-divider::before,
+.yatoon-auth-divider::after {
+  content: '' !important; flex: 1 !important;
+  height: 1px !important; background: #eee !important;
+}
+
+/* Auth error/success messages */
+.yatoon-auth-msg {
+  padding: 10px 14px !important;
+  border-radius: 8px !important;
+  font-size: 14px !important; font-weight: 600 !important;
+  margin-bottom: 14px !important; display: none !important;
+}
+.yatoon-auth-msg.error   { background: #fff5f5 !important; color: #e53e3e !important; border: 1px solid #fed7d7 !important; }
+.yatoon-auth-msg.success { background: #f0fff4 !important; color: #276749 !important; border: 1px solid #c6f6d5 !important; }
+
+/* ── Account Dashboard (when logged in) ────────────────────────── */
+.yatoon-account-dash { display: none !important; }
+.yatoon-account-dash.active { display: block !important; }
+
+.yatoon-dash-avatar-row {
+  display: flex !important; align-items: center !important;
+  gap: 14px !important; margin-bottom: 24px !important;
+}
+.yatoon-dash-avatar {
+  width: 56px !important; height: 56px !important;
+  border-radius: 50% !important; object-fit: cover !important;
+  background: #f0f0f0 !important;
+  color: #111 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+}
+.yatoon-dash-avatar svg {
+  width: 28px !important;
+  height: 28px !important;
+  display: block !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+.yatoon-dash-avatar img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+.yatoon-dash-name { font-size: 20px !important; font-weight: 800 !important; color: #111 !important; margin: 0 0 2px !important; }
+.yatoon-dash-email { font-size: 13px !important; color: #888 !important; margin: 0 !important; }
+
+/* Dash section tabs */
+.yatoon-dash-tabs {
+  display: flex !important; gap: 8px !important;
+  border-bottom: 2px solid #f0f0f0 !important;
+  margin-bottom: 20px !important;
+}
+.yatoon-dash-tab {
+  background: none !important; border: none !important;
+  border-bottom: 2px solid transparent !important;
+  margin-bottom: -2px !important;
+  padding: 8px 12px !important;
+  font-size: 14px !important; font-weight: 700 !important;
+  color: #aaa !important; cursor: pointer !important;
+  font-family: 'Nunito', sans-serif !important;
+  transition: color .2s !important;
+}
+.yatoon-dash-tab.active { color: #111 !important; border-bottom-color: #111 !important; }
+
+.yatoon-dash-panel { display: none !important; }
+.yatoon-dash-panel.active { display: block !important; }
+
+/* Order history list */
+.yatoon-order-hist-item {
+  border: 1.5px solid #f0f0f0 !important;
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  margin-bottom: 12px !important;
+}
+.yatoon-order-hist-head {
+  display: flex !important; justify-content: space-between !important;
+  align-items: center !important; margin-bottom: 8px !important;
+}
+.yatoon-order-hist-num { font-weight: 800 !important; color: #111 !important; font-size: 15px !important; }
+.yatoon-order-hist-total { font-weight: 700 !important; color: #111 !important; }
+.yatoon-order-hist-items { font-size: 13px !important; color: #555 !important; margin: 4px 0 !important; }
+.yatoon-order-hist-date { font-size: 12px !important; color: #aaa !important; }
+.yatoon-order-status-badge {
+  font-size: 11px !important; font-weight: 700 !important;
+  padding: 3px 8px !important; border-radius: 20px !important;
+  text-transform: uppercase !important; letter-spacing: .5px !important;
+}
+.yatoon-order-status-badge.new       { background: #fff3cd !important; color: #856404 !important; }
+.yatoon-order-status-badge.preparing { background: #cce5ff !important; color: #004085 !important; }
+.yatoon-order-status-badge.ready     { background: #d4edda !important; color: #155724 !important; }
+.yatoon-order-status-badge.done      { background: #f5f5f5 !important; color: #888 !important; }
+
+/* Phone verify inside account */
+.yatoon-phone-verify-row {
+  display: flex !important; gap: 8px !important; align-items: center !important;
+  flex-wrap: wrap !important;
+}
+.yatoon-phone-verify-badge {
+  display: inline-flex !important; align-items: center !important; gap: 4px !important;
+  background: #f0fff4 !important; border: 1px solid #52c41a !important;
+  border-radius: 20px !important; padding: 4px 10px !important;
+  font-size: 12px !important; font-weight: 700 !important; color: #276749 !important;
+}
+.yatoon-logout-btn {
+  background: none !important; border: 1.5px solid #e0e0e0 !important;
+  border-radius: 10px !important; padding: 10px 16px !important;
+  font-size: 14px !important; font-weight: 700 !important;
+  color: #e53e3e !important; cursor: pointer !important;
+  width: 100% !important; margin-top: 20px !important;
+  font-family: 'Nunito', sans-serif !important;
+}
+.yatoon-logout-btn:hover { background: #fff5f5 !important; }
+
+/* ── Favorites heart on menu items ─────────────────────────────── */
+.yatoon-fav-btn {
+  position: absolute !important;
+  top: 8px !important; right: 8px !important;
+  background: rgba(255,255,255,0.92) !important;
+  border: none !important; border-radius: 50% !important;
+  width: 30px !important; height: 30px !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  cursor: pointer !important; font-size: 16px !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12) !important;
+  transition: transform .15s !important; padding: 0 !important;
+  z-index: 5 !important;
+}
+.yatoon-fav-btn:hover { transform: scale(1.15) !important; }
+.yatoon-fav-btn.favorited { background: #fff !important; }
+
+/* ── Payment method selector ────────────────────────────────────── */
+.yatoon-payment-methods {
+  display: flex !important; gap: 8px !important;
+  flex-wrap: wrap !important; margin-bottom: 14px !important;
+}
+.yatoon-pay-method-btn {
+  flex: 1 !important; min-width: 80px !important;
+  border: 2px solid #e0e0e0 !important;
+  border-radius: 10px !important;
+  padding: 10px 8px !important;
+  font-size: 13px !important; font-weight: 700 !important;
+  cursor: pointer !important; background: #fff !important;
+  text-align: center !important;
+  font-family: 'Nunito', sans-serif !important;
+  transition: border-color .2s !important; color: #333 !important;
+}
+.yatoon-pay-method-btn.active { border-color: #111 !important; background: #111 !important; color: #fff !important; }
+
+/* ── Register phone verify step ─────────────────────────────────── */
+.yatoon-phone-step {
+  text-align: center !important; padding: 10px 0 !important;
+}
+.yatoon-phone-step-icon { font-size: 40px !important; margin-bottom: 12px !important; }
+.yatoon-phone-step h3 { font-size: 20px !important; font-weight: 800 !important; margin: 0 0 8px !important; }
+.yatoon-phone-step p  { font-size: 14px !important; color: #666 !important; margin: 0 0 20px !important; }
+.yatoon-otp-big-input {
+  width: 100% !important; text-align: center !important;
+  letter-spacing: 10px !important; font-size: 28px !important;
+  border: 2px solid #e0e0e0 !important; border-radius: 12px !important;
+  padding: 14px !important; box-sizing: border-box !important;
+  font-family: 'Nunito', sans-serif !important;
+}
+.yatoon-otp-big-input:focus { border-color: #111 !important; outline: none !important; }
+
+/* Theme color lock: keep customer-facing icon controls white/black. */
+#yatoon-wrap .yatoon-feat-arrow,
+#yatoon-wrap .yatoon-feat-add,
+#yatoon-wrap .yatoon-item-add-circle,
+.yatoon-account-btn {
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #222 !important;
+  border-color: #d8d8d8 !important;
+  background-image: none !important;
+}
+
+/* ── Personal center v2 ────────────────────────────────────────────────── */
+.yatoon-dash-stats{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #f0f0f0;flex-wrap:wrap}
+.yatoon-dash-info{flex:1;min-width:100px}
+.yatoon-dash-stat-cols{display:flex;gap:12px;margin-left:auto}
+.yatoon-dash-stat-col{text-align:center;min-width:48px}
+.yatoon-dash-stat-col span{display:block;font-size:17px;font-weight:700;color:#111}
+.yatoon-dash-stat-col small{font-size:11px;color:#888}
+
+/* Order history cards */
+.yatoon-order-hist-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #f0f0f0;align-items:flex-start}
+.yatoon-order-hist-item:last-child{border-bottom:none}
+.yatoon-order-hist-img{width:52px;height:52px;border-radius:8px;object-fit:cover;flex-shrink:0}
+.yatoon-order-hist-body{flex:1;min-width:0}
+.yatoon-order-hist-head{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.yatoon-order-hist-items{font-size:12px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.yatoon-order-hist-note{font-size:11px;color:#888;margin-bottom:3px;font-style:italic}
+.yatoon-order-hist-meta{display:flex;gap:8px;font-size:11px;color:#888;margin-bottom:5px;flex-wrap:wrap}
+.yatoon-order-again-btn{font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:500}
+.yatoon-order-again-btn:hover{background:#f5f5f5}
+
+/* Favorites panel */
+.yatoon-fav-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.yatoon-fav-row:last-child{border-bottom:none}
+.yatoon-fav-row-img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#f0f0f0}
+.yatoon-fav-no-img{background:#e8e8e8}
+.yatoon-fav-row-info{flex:1;min-width:0}
+.yatoon-fav-row-name{display:block;font-size:13px;font-weight:600;color:#111}
+.yatoon-fav-row-price{font-size:12px;color:#666}
+.yatoon-fav-add-btn{width:30px;height:30px;border-radius:50%;border:1.5px solid #111;background:#111;color:#fff;font-size:18px;line-height:1;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+
+/* Profile / Address */
+.yatoon-profile-section-title{font-size:12px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
+.yatoon-addr-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f0f0f0;cursor:pointer}
+.yatoon-addr-row:hover{background:#fafafa}
+.yatoon-addr-label{font-size:13px;font-weight:600;color:#111;min-width:60px}
+.yatoon-addr-value{flex:1;font-size:12px;color:#666}
+.yatoon-addr-del{background:none;border:none;color:#ccc;cursor:pointer;font-size:18px;line-height:1;padding:0 4px}
+.yatoon-addr-del:hover{color:#e53e3e}

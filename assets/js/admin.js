@@ -1,0 +1,132 @@
+(function ($) {
+  'use strict';
+
+  /* ---- Media Uploader ---- */
+  var mediaFrame;
+  $('#yatoon-media-btn').on('click', function (e) {
+    e.preventDefault();
+    if (mediaFrame) { mediaFrame.open(); return; }
+    mediaFrame = wp.media({ title: 'Choose Item Image', button: { text: 'Use this image' }, multiple: false });
+    mediaFrame.on('select', function () {
+      var attachment = mediaFrame.state().get('selection').first().toJSON();
+      $('#yatoon-image-url').val(attachment.url);
+      $('#yatoon-preview').attr('src', attachment.url).show();
+    });
+    mediaFrame.open();
+  });
+
+  /* ---- Order status buttons ---- */
+  $(document).on('click', '.yatoon-status-btn, .yatoon-ready-btn', function () {
+    var $btn   = $(this);
+    var id     = $btn.data('id');
+    var status = $btn.data('status') || 'ready';
+    var label  = $btn.text();
+    $btn.text('Updating...').prop('disabled', true);
+    $.post(yatoonAdmin.ajaxurl, {
+      action:   'yatoon_update_order_status',
+      nonce:    yatoonAdmin.nonce,
+      order_id: id,
+      status:   status,
+    }, function (res) {
+      if (res.success) { location.reload(); }
+      else { alert('Error: ' + (res.data || 'Unknown error')); $btn.text(label).prop('disabled', false); }
+    });
+  });
+
+  /* ---- Toggle featured ---- */
+  $(document).on('click', '.yatoon-feat-toggle', function () {
+    var $btn  = $(this);
+    var id    = $btn.data('id');
+    var nonce = $btn.data('nonce');
+    $btn.prop('disabled', true);
+    $.post(yatoonAdmin.ajaxurl, {
+      action:  'yatoon_toggle_featured',
+      nonce:   nonce,
+      item_id: id,
+    }, function (res) {
+      if (res.success) {
+        var featured = res.data.featured;
+        $btn.css('opacity', featured ? '1' : '0.3')
+            .toggleClass('is-featured', featured);
+      } else {
+        alert('Error: ' + (res.data || 'Unknown error'));
+      }
+      $btn.prop('disabled', false);
+    });
+  });
+
+  /* ---- Delete order ---- */
+  $(document).on('click', '.yatoon-delete-order-btn', function () {
+    if (!confirm('Delete this order?')) return;
+    var $btn = $(this);
+    var id   = $btn.data('id');
+    $.post(yatoonAdmin.ajaxurl, {
+      action:   'yatoon_delete_order',
+      nonce:    yatoonAdmin.nonce,
+      order_id: id,
+    }, function (res) {
+      if (res.success) $btn.closest('.yatoon-order-card').fadeOut(300, function () { $(this).remove(); });
+    });
+  });
+
+  /* ---- Columns picker highlight ---- */
+  $(document).on('change', 'input[name="grid_columns"]', function () {
+    $('.yatoon-col-option').removeClass('selected');
+    $(this).closest('.yatoon-col-option').addClass('selected');
+  });
+
+  /* ---- Radius picker highlight ---- */
+  $(document).on('change', 'input[name="tab_radius"], input[name="btn_radius"]', function () {
+    $(this).closest('.yatoon-radius-picker').find('.yatoon-radius-option').removeClass('selected');
+    $(this).closest('.yatoon-radius-option').addClass('selected');
+  });
+
+  /* ---- Font size slider ---- */
+  $('input[name=tab_fontsize]').on('input', function () {
+    $('#tab_fontsize_val').text($(this).val() + 'px');
+    updatePreview();
+  });
+
+  /* ---- Live theme preview ---- */
+  function updatePreview() {
+    var navBg       = $('input[name=nav_bg]').val()           || '#ffffff';
+    var tabBg       = $('input[name=tab_bg]').val()           || '#f0f0f0';
+    var tabColor    = $('input[name=tab_color]').val()        || '#333333';
+    var activeBg    = $('input[name=tab_active_bg]').val()    || '#111111';
+    var activeColor = $('input[name=tab_active_color]').val() || '#ffffff';
+    var radius      = $('input[name=tab_radius]:checked').val()  || 24;
+    var fontSize    = $('input[name=tab_fontsize]').val()       || 13;
+    var headColor   = $('input[name=heading_color]').val()    || '#000000';
+    var lineColor   = $('input[name=heading_line]').val()     || '#000000';
+    var priceColor  = $('input[name=price_color]').val()      || '#000000';
+    var btnBg       = $('input[name=btn_bg]').val()           || '#111111';
+    var btnColor    = $('input[name=btn_color]').val()        || '#ffffff';
+    var btnRadius   = $('input[name=btn_radius]:checked').val() || 6;
+
+    // Nav bar bg
+    $('#yatoon-nav-preview').css('background', navBg);
+
+    // Tabs
+    $('.yatoon-preview-tab').css({ borderRadius: radius + 'px', fontSize: fontSize + 'px', padding: '8px 16px', fontWeight: 700, display:'inline-block', cursor:'pointer' });
+    $('.yatoon-preview-tab:first-child').css({ background: activeBg, color: activeColor });
+    $('.yatoon-preview-tab:not(:first-child)').css({ background: tabBg, color: tabColor });
+
+    // Heading
+    $('.yatoon-preview-heading-wrap').css('borderBottomColor', lineColor);
+    $('.yatoon-preview-heading-wrap span').css('color', headColor);
+
+    // Price
+    $('.yatoon-preview-price').css('color', priceColor);
+
+    // Button
+    $('.yatoon-preview-btn').css({ background: btnBg, color: btnColor, borderRadius: btnRadius + 'px', border: 'none', padding: '10px 20px', fontWeight: 700, fontSize: '14px', width: '100%', cursor: 'pointer' });
+
+    // Update hex labels
+    $('input[type=color]').each(function () {
+      $(this).next('.yatoon-color-label').text($(this).val());
+    });
+  }
+
+  $(document).on('input change', 'input[type=color], input[name=tab_radius], input[name=btn_radius]', updatePreview);
+
+}(jQuery));

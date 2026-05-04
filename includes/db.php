@@ -1,0 +1,405 @@
+<?php
+defined('ABSPATH') || exit;
+
+function yatoon_menu_create_tables() {
+    global $wpdb;
+
+    $charset = $wpdb->get_charset_collate();
+    $items   = $wpdb->prefix . 'yatoon_menu_items';
+    $orders  = $wpdb->prefix . 'yatoon_orders';
+
+    $sql_items = "CREATE TABLE {$items} (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        name VARCHAR(255) NOT NULL,
+        description TEXT NULL,
+        price DECIMAL(10,2) NOT NULL DEFAULT 0,
+        category VARCHAR(100) DEFAULT '',
+        image_url TEXT NULL,
+        sort_order INT DEFAULT 0,
+        active TINYINT(1) DEFAULT 1,
+        featured TINYINT(1) DEFAULT 0,
+        modifiers_json LONGTEXT NULL,
+        availability_json LONGTEXT NULL,
+        stock_qty INT DEFAULT -1,
+        max_per_order INT DEFAULT 10,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY  (id)
+    ) {$charset};";
+
+    $sql_orders = "CREATE TABLE {$orders} (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        order_number VARCHAR(20) NOT NULL,
+        customer_id BIGINT UNSIGNED DEFAULT 0,
+        customer_name VARCHAR(255) NOT NULL,
+        customer_phone VARCHAR(50) DEFAULT '',
+        customer_email VARCHAR(255) DEFAULT '',
+        items_json LONGTEXT NOT NULL,
+        subtotal DECIMAL(10,2) NOT NULL DEFAULT 0,
+        discount_total DECIMAL(10,2) NOT NULL DEFAULT 0,
+        tax_total DECIMAL(10,2) NOT NULL DEFAULT 0,
+        tip_total DECIMAL(10,2) NOT NULL DEFAULT 0,
+        service_total DECIMAL(10,2) NOT NULL DEFAULT 0,
+        total DECIMAL(10,2) NOT NULL DEFAULT 0,
+        notes TEXT NULL,
+        fulfillment_type VARCHAR(20) DEFAULT 'pickup',
+        pickup_slot VARCHAR(120) DEFAULT '',
+        payment_method VARCHAR(50) DEFAULT 'cash',
+        payment_status VARCHAR(30) DEFAULT 'pending',
+        coupon_code VARCHAR(100) DEFAULT '',
+        location_name VARCHAR(255) DEFAULT '',
+        status VARCHAR(30) DEFAULT 'new',
+        notified_ready TINYINT(1) DEFAULT 0,
+        order_meta LONGTEXT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY  (id),
+        KEY order_number (order_number),
+        KEY customer_id (customer_id),
+        KEY status (status)
+    ) {$charset};";
+
+    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+    dbDelta($sql_items);
+    dbDelta($sql_orders);
+}
+
+function yatoon_menu_seed_defaults() {
+    global $wpdb;
+
+    $table = $wpdb->prefix . 'yatoon_menu_items';
+    $count = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+    if ($count > 0) {
+        return;
+    }
+
+    $items = [
+        [
+            'name'        => 'Red Curry',
+            'description' => 'Thai curry dish with sliced carrots, broccoli, peppers, mushrooms, snow peas, zucchini, and bamboo shoots.',
+            'price'       => 12.50,
+            'category'    => 'Entrees',
+            'sort_order'  => 1,
+            'modifiers'   => [
+                [
+                    'name'     => 'Rice',
+                    'required' => true,
+                    'max'      => 1,
+                    'options'  => [
+                        ['name' => 'Steamed Rice', 'price' => 0],
+                        ['name' => 'Fried Rice', 'price' => 1.5],
+                        ['name' => 'Noodles', 'price' => 2],
+                    ],
+                ],
+            ],
+        ],
+        [
+            'name'        => 'Teriyaki Chicken',
+            'description' => 'Teriyaki chicken with vegetables and your choice of side.',
+            'price'       => 12.50,
+            'category'    => 'Entrees',
+            'sort_order'  => 2,
+            'modifiers'   => [
+                [
+                    'name'     => 'Side',
+                    'required' => true,
+                    'max'      => 1,
+                    'options'  => [
+                        ['name' => 'Steamed Rice', 'price' => 0],
+                        ['name' => 'Fried Rice', 'price' => 1],
+                    ],
+                ],
+            ],
+        ],
+        [
+            'name'        => "General Tso's Chicken",
+            'description' => 'Lightly fried chicken tossed in house sweet general sauce.',
+            'price'       => 12.50,
+            'category'    => 'Entrees',
+            'sort_order'  => 3,
+            'modifiers'   => [],
+        ],
+    ];
+
+    foreach ($items as $item) {
+        $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            $table,
+            [
+                'name'            => $item['name'],
+                'description'     => $item['description'],
+                'price'           => $item['price'],
+                'category'        => $item['category'],
+                'sort_order'      => $item['sort_order'],
+                'active'          => 1,
+                'featured'        => 0,
+                'modifiers_json'  => wp_json_encode($item['modifiers']),
+                'availability_json' => wp_json_encode([]),
+                'stock_qty'       => -1,
+                'max_per_order'   => 10,
+            ],
+            ['%s', '%s', '%f', '%s', '%d', '%d', '%d', '%s', '%s', '%d', '%d']
+        );
+    }
+}
+
+function yatoon_menu_run_migrations() {
+    global $wpdb;
+
+    $items  = $wpdb->prefix . 'yatoon_menu_items';
+    $orders = $wpdb->prefix . 'yatoon_orders';
+
+    yatoon_maybe_add_column($items, 'featured', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `featured` TINYINT(1) DEFAULT 0 AFTER `active`');
+    yatoon_maybe_add_column($items, 'modifiers_json', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `modifiers_json` LONGTEXT NULL AFTER `featured`');
+    yatoon_maybe_add_column($items, 'availability_json', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `availability_json` LONGTEXT NULL AFTER `modifiers_json`');
+    yatoon_maybe_add_column($items, 'stock_qty', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `stock_qty` INT DEFAULT -1 AFTER `availability_json`');
+    yatoon_maybe_add_column($items, 'max_per_order', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `max_per_order` INT DEFAULT 10 AFTER `stock_qty`');
+
+    yatoon_maybe_add_column($orders, 'customer_id', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `customer_id` BIGINT UNSIGNED DEFAULT 0 AFTER `order_number`');
+    yatoon_maybe_add_column($orders, 'subtotal', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `subtotal` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `items_json`');
+    yatoon_maybe_add_column($orders, 'discount_total', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `discount_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `subtotal`');
+    yatoon_maybe_add_column($orders, 'tax_total', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `tax_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `discount_total`');
+    yatoon_maybe_add_column($orders, 'tip_total', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `tip_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `tax_total`');
+    yatoon_maybe_add_column($orders, 'service_total', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `service_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `tip_total`');
+    yatoon_maybe_add_column($orders, 'fulfillment_type', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `fulfillment_type` VARCHAR(20) DEFAULT \'pickup\' AFTER `notes`');
+    yatoon_maybe_add_column($orders, 'pickup_slot', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `pickup_slot` VARCHAR(120) DEFAULT \'\' AFTER `fulfillment_type`');
+    yatoon_maybe_add_column($orders, 'payment_method', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `payment_method` VARCHAR(50) DEFAULT \'cash\' AFTER `pickup_slot`');
+    yatoon_maybe_add_column($orders, 'payment_status', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `payment_status` VARCHAR(30) DEFAULT \'pending\' AFTER `payment_method`');
+    yatoon_maybe_add_column($orders, 'coupon_code', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `coupon_code` VARCHAR(100) DEFAULT \'\' AFTER `payment_status`');
+    yatoon_maybe_add_column($orders, 'location_name', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `location_name` VARCHAR(255) DEFAULT \'\' AFTER `coupon_code`');
+    yatoon_maybe_add_column($orders, 'order_meta', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `order_meta` LONGTEXT NULL AFTER `notified_ready`');
+}
+add_action('init', 'yatoon_menu_run_migrations');
+
+function yatoon_maybe_add_column($table, $column, $sql) {
+    global $wpdb;
+
+    $table_exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+    if (!$table_exists) {
+        return;
+    }
+
+    $exists = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM `{$table}` LIKE %s", $column)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+    if (!$exists) {
+        $wpdb->query($sql); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+    }
+}
+
+function yatoon_setting($key, $default = '') {
+    // Pro-only settings are read-only zero/empty in the free build so a
+    // downgrade from Pro -> Free never accidentally exposes saved Stripe /
+    // Twilio / Alipay credentials or activates Pro-only code paths.
+    static $pro_bool_keys = [
+        'sms_enabled',
+        'stripe_enabled',
+        'stripe_test_mode',
+        'alipay_enabled',
+        'wechat_enabled',
+    ];
+
+    static $pro_string_keys = [
+        'twilio_sid',
+        'twilio_token',
+        'twilio_from',
+        'stripe_pub_key',
+        'stripe_secret_key',
+        'stripe_test_pub',
+        'stripe_test_secret',
+        'stripe_webhook_secret',
+    ];
+
+    if (in_array($key, $pro_bool_keys, true)) {
+        return 0;
+    }
+
+    if (in_array($key, $pro_string_keys, true)) {
+        return '';
+    }
+
+    return get_option('yatoon_menu_' . $key, $default);
+}
+
+function yatoon_get_menu_items($include_hidden = false) {
+    global $wpdb;
+
+    $table = $wpdb->prefix . 'yatoon_menu_items';
+    $sql   = "SELECT * FROM {$table}";
+    if (!$include_hidden) {
+        $sql .= ' WHERE active=1';
+    }
+    $sql .= ' ORDER BY sort_order ASC, id ASC';
+
+    $items = $wpdb->get_results($sql); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+    return array_map('yatoon_prepare_menu_item', $items);
+}
+
+function yatoon_get_all_items() {
+    return yatoon_get_menu_items(true);
+}
+
+function yatoon_get_menu_item($id) {
+    global $wpdb;
+
+    $table = $wpdb->prefix . 'yatoon_menu_items';
+    $item  = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id=%d", $id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+    return $item ? yatoon_prepare_menu_item($item) : null;
+}
+
+function yatoon_prepare_menu_item($item) {
+    if (!$item) {
+        return null;
+    }
+
+    $item->modifiers_json   = $item->modifiers_json ?: '[]';
+    $item->availability_json = $item->availability_json ?: '{}';
+    $item->modifiers        = yatoon_decode_json($item->modifiers_json, []);
+    $item->availability     = yatoon_decode_json($item->availability_json, []);
+    $item->stock_qty        = isset($item->stock_qty) ? (int) $item->stock_qty : -1;
+    $item->max_per_order    = isset($item->max_per_order) ? (int) $item->max_per_order : 10;
+
+    return $item;
+}
+
+function yatoon_get_featured_items() {
+    $items = yatoon_get_menu_items();
+    return array_values(array_filter($items, static function ($item) {
+        return !empty($item->featured);
+    }));
+}
+
+function yatoon_get_orders($limit = 50) {
+    global $wpdb;
+
+    $table  = $wpdb->prefix . 'yatoon_orders';
+    $orders = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $wpdb->prepare("SELECT * FROM {$table} ORDER BY created_at DESC LIMIT %d", $limit) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    );
+
+    return array_map('yatoon_prepare_order', $orders);
+}
+
+function yatoon_get_order($id) {
+    global $wpdb;
+
+    $table = $wpdb->prefix . 'yatoon_orders';
+    $order = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id=%d", $id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+    return $order ? yatoon_prepare_order($order) : null;
+}
+
+function yatoon_get_order_by_number($number) {
+    global $wpdb;
+
+    $table = $wpdb->prefix . 'yatoon_orders';
+    $order = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE order_number=%s LIMIT 1", $number)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+    return $order ? yatoon_prepare_order($order) : null;
+}
+
+function yatoon_get_orders_for_customer($user_id, $email = '') {
+    global $wpdb;
+
+    $table = $wpdb->prefix . 'yatoon_orders';
+
+    if ($user_id > 0) {
+        $orders = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$table} WHERE customer_id=%d ORDER BY created_at DESC LIMIT 25", $user_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+    } elseif ($email) {
+        $orders = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$table} WHERE customer_email=%s ORDER BY created_at DESC LIMIT 25", $email)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+    } else {
+        $orders = [];
+    }
+
+    return array_map('yatoon_prepare_order', $orders);
+}
+
+function yatoon_prepare_order($order) {
+    if (!$order) {
+        return null;
+    }
+
+    $order->items      = yatoon_decode_json($order->items_json, []);
+    $order->order_meta = yatoon_decode_json($order->order_meta ?: '{}', []);
+
+    return $order;
+}
+
+function yatoon_decode_json($value, $default = []) {
+    if (empty($value)) {
+        return $default;
+    }
+
+    $decoded = json_decode((string) $value, true);
+    return is_array($decoded) ? $decoded : $default;
+}
+
+function yatoon_generate_order_number() {
+    $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $code  = '';
+
+    for ($i = 0; $i < 8; $i++) {
+        $code .= $chars[wp_rand(0, strlen($chars) - 1)];
+    }
+
+    return $code;
+}
+
+function yatoon_generate_unique_order_number() {
+    do {
+        $number = yatoon_generate_order_number();
+        $exists = yatoon_get_order_by_number($number);
+    } while ($exists);
+
+    return $number;
+}
+
+function yatoon_user_favorites($user_id = 0) {
+    $user_id = $user_id ?: get_current_user_id();
+    if (!$user_id) {
+        return [];
+    }
+
+    $favorites = get_user_meta($user_id, 'yatoon_favorites', true);
+    return is_array($favorites) ? array_map('intval', $favorites) : [];
+}
+
+function yatoon_save_user_favorites($favorites, $user_id = 0) {
+    $user_id = $user_id ?: get_current_user_id();
+    if (!$user_id) {
+        return false;
+    }
+
+    $favorites = array_values(array_unique(array_map('intval', $favorites)));
+    update_user_meta($user_id, 'yatoon_favorites', $favorites);
+    return true;
+}
+
+function yatoon_parse_coupon_rules() {
+    $rules = preg_split('/\r\n|\r|\n/', (string) yatoon_setting('coupon_rules', ''));
+    $out   = [];
+
+    foreach ($rules as $rule) {
+        $rule = trim($rule);
+        if ($rule === '' || strpos($rule, '#') === 0) {
+            continue;
+        }
+
+        $parts = array_map('trim', explode('|', $rule));
+        if (count($parts) < 3) {
+            continue;
+        }
+
+        $code = strtoupper($parts[0]);
+        $type = strtolower($parts[1]) === 'percent' ? 'percent' : 'fixed';
+        $out[$code] = [
+            'code'       => $code,
+            'type'       => $type,
+            'amount'     => (float) $parts[2],
+            'minimum'    => isset($parts[3]) ? (float) $parts[3] : 0,
+            'label'      => isset($parts[4]) ? $parts[4] : $code,
+        ];
+    }
+
+    return $out;
+}
+
+function yatoon_get_coupon($code) {
+    $code  = strtoupper(trim($code));
+    $rules = yatoon_parse_coupon_rules();
+    return $rules[$code] ?? null;
+}
