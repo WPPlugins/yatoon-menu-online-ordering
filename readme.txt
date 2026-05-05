@@ -3,7 +3,7 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, menu plugin
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -62,6 +62,12 @@ Free version uses no external services. Freemius SDK is bundled for licensing â€
 * Freemius: https://freemius.com/ Â· Terms: https://freemius.com/terms/
 
 == Changelog ==
+
+= 1.5.1 =
+* Fixed: Modal close button moved from top-left to top-right to prevent overlapping dish name.
+* Fixed: Required modifier groups now highlight in red with a prompt when customer attempts to add item without selecting a required option.
+* Fixed: Cooking Prefs (spice/oil/salt level) now correctly display in the order modal for customers.
+* Fixed: Pro version fatal error on activation caused by missing `yatoon_menu_upgrade_url()` function.
 
 = 1.5.0 =
 * Initial public release on WordPress.org.

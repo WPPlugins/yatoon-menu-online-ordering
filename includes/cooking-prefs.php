@@ -255,7 +255,15 @@ function yatoon_cooking_prefs_localize() {
     wp_localize_script( 'yatoon-menu', 'yatoonCookingPrefs', [
         'prefNames' => array_column( $prefs, 'name' ),
         'prefType'  => 'pref',
+        'prefs'     => $prefs,
     ] );
+    wp_enqueue_script(
+        'yatoon-cooking-prefs-patch',
+        YATOON_MENU_URL . 'assets/js/cooking-prefs-patch.js',
+        [ 'yatoon-menu' ],
+        YATOON_MENU_VERSION,
+        true
+    );
 }
 
 // ── Chip CSS ──────────────────────────────────────────────────────────────────

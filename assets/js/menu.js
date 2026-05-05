@@ -168,6 +168,10 @@
       renderModal();
     });
     $('#yatoon-modal-add-btn').on('click', function () {
+      if (!validateModalSelection()) {
+        $('#yatoon-modal-modifiers .yatoon-required-error').first().find('label').first()[0].scrollIntoView({behavior:'smooth', block:'center'});
+        return;
+      }
       addModalItemToCart();
     });
 
@@ -309,8 +313,12 @@
     var valid = true;
     (state.modalItem.modifiers || []).forEach(function (group, index) {
       if (!group.required) return;
+      var $group = $('#yatoon-modal-modifiers').find('[data-group-index="' + index + '"]').closest('.yatoon-modifier-group');
       if (!$('#yatoon-modal-modifiers input[data-group-index="' + index + '"]:checked').length) {
         valid = false;
+        $group.addClass('yatoon-required-error');
+      } else {
+        $group.removeClass('yatoon-required-error');
       }
     });
     return valid;

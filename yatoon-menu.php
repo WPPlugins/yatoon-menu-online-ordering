@@ -3,7 +3,7 @@
  * Plugin Name: Yatoon Restaurant Menu & Online Ordering
  * Plugin URI:  https://yatoon.com
  * Description: Restaurant menu and pay-at-restaurant ordering. Upgrade to Pro for Stripe card payments, Apple Pay, Google Pay, Alipay, WeChat Pay, SMS, and social login.
- * Version:     1.5.0
+ * Version:     1.5.1
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
