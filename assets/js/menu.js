@@ -218,7 +218,23 @@
       updateFulfillmentFields();
       refreshPreviewTotals();
     });
-    $(document).on('change', 'input[name="yatoon_tip"]', refreshPreviewTotals);
+    $(document).on('change', 'input[name="yatoon_tip_pct"]', function () {
+      var val = $(this).val();
+      if (val === 'custom') {
+        $('#yatoon-tip-custom-row').show();
+        $('#yatoon-tip-amount').val($('#yatoon-tip-custom-input').val() || '0');
+      } else {
+        $('#yatoon-tip-custom-row').hide();
+        var subtotal = state.cart.reduce(function(s, item){ return s + item.unitPrice * item.qty; }, 0);
+        var tipAmt = subtotal * (parseInt(val, 10) / 100);
+        $('#yatoon-tip-amount').val(tipAmt.toFixed(2));
+      }
+      refreshPreviewTotals();
+    });
+    $(document).on('input', '#yatoon-tip-custom-input', function () {
+      $('#yatoon-tip-amount').val($(this).val() || '0');
+      refreshPreviewTotals();
+    });
     $('#yatoon-coupon-apply').on('click', function () {
       state.appliedCoupon = ($('#yatoon-coupon-code').val() || '').trim().toUpperCase();
       refreshPreviewTotals(true);
@@ -381,6 +397,11 @@
       count += item.qty;
       total += item.unitPrice * item.qty;
     });
+    var selPct = $('input[name="yatoon_tip_pct"]:checked').val();
+    if (selPct && selPct !== 'custom' && selPct !== '0') {
+      var tipAmt = total * (parseInt(selPct, 10) / 100);
+      $('#yatoon-tip-amount').val(tipAmt.toFixed(2));
+    }
     $('#yatoon-fab').toggle(count > 0);
     $('#yatoon-cart-icon-wrap').toggle(count > 0);
     $('#yatoon-fab-count, #yatoon-cart-icon-count').text(count);
@@ -480,7 +501,7 @@
       delivery_address: $('#yatoon-delivery-address').val().trim(),
       table_label: $('#yatoon-table-label').val().trim(),
       payment_method: $('input[name="yatoon_payment"]:checked').val() || 'cash',
-      tip_amount: $('input[name="yatoon_tip"]:checked').val() || '0',
+      tip_amount: $('#yatoon-tip-amount').val() || '0',
       coupon_code: state.appliedCoupon || ($('#yatoon-coupon-code').val() || '').trim(),
       otp_token: state.otpToken
     };

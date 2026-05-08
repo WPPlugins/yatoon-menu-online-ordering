@@ -3,7 +3,7 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, menu plugin
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.6.2
+Stable tag: 1.6.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -63,6 +63,9 @@ Free version uses no external services. Freemius SDK is bundled for licensing �
 * Freemius: https://freemius.com/ · Terms: https://freemius.com/terms/
 
 == Changelog ==
+
+= 1.6.3 =
+* Fixed: Tip options changed from fixed dollar amounts to percentages (e.g. 10%/15%/20%) with a custom amount input. Tip automatically recalculates when cart quantity changes.
 
 = 1.6.2 =
 * Added: Item tag badges (Popular, New, Spicy, Vegan, Gluten-Free, Chef Special, Limited) — assign from Add/Edit Item page.

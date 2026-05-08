@@ -128,9 +128,10 @@ function yatoon_admin_page() {
             'order_status_page_url'    => esc_url_raw(wp_unslash($_POST['order_status_page_url'] ?? '')),
             'special_instructions_enabled' => isset($_POST['special_instructions_enabled']) ? 1 : 0,
             'customer_accounts_enabled'=> isset($_POST['customer_accounts_enabled']) ? 1 : 0,
-            'tip_option_1'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_1'] ?? 0))),
-            'tip_option_2'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_2'] ?? 2))),
-            'tip_option_3'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_3'] ?? 4))),
+            
+            'tip_option_2'             => max(0, min(100, (int) sanitize_text_field(wp_unslash($_POST['tip_option_2'] ?? 10)))),
+            'tip_option_3'             => max(0, min(100, (int) sanitize_text_field(wp_unslash($_POST['tip_option_3'] ?? 15)))),
+            'tip_option_4'             => max(0, min(100, (int) sanitize_text_field(wp_unslash($_POST['tip_option_4'] ?? 20)))),
             'nav_bg'                   => sanitize_hex_color(wp_unslash($_POST['nav_bg'] ?? '#ffffff')),
             'tab_color'                => sanitize_hex_color(wp_unslash($_POST['tab_color'] ?? '#666666')),
             'tab_active_bg'            => sanitize_hex_color(wp_unslash($_POST['tab_active_bg'] ?? '#111111')),
@@ -197,10 +198,16 @@ function yatoon_admin_page() {
             <tr><th>Tax Rate (%)</th><td><input type="number" step="0.01" min="0" name="tax_rate" class="small-text" value="<?php echo esc_attr(yatoon_setting('tax_rate', 0)); ?>"></td></tr>
             <tr><th>Service Fee</th><td><input type="number" step="0.01" min="0" name="service_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('service_fee', 0)); ?>"></td></tr>
             <tr><th>Delivery Fee</th><td><input type="number" step="0.01" min="0" name="delivery_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('delivery_fee', 0)); ?>"></td></tr>
-            <tr><th>Tip Buttons</th><td>
-              <input type="number" step="0.01" min="0" name="tip_option_1" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_1', 0)); ?>">
-              <input type="number" step="0.01" min="0" name="tip_option_2" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_2', 2)); ?>">
-              <input type="number" step="0.01" min="0" name="tip_option_3" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_3', 4)); ?>">
+            <tr><th>Tip Options</th><td>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <label style="font-size:13px;color:#555">Option 1:</label>
+                <input type="number" min="0" max="100" name="tip_option_2" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_2', 10)); ?>"> %
+                <label style="font-size:13px;color:#555;margin-left:12px">Option 2:</label>
+                <input type="number" min="0" max="100" name="tip_option_3" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_3', 15)); ?>"> %
+                <label style="font-size:13px;color:#555;margin-left:12px">Option 3:</label>
+                <input type="number" min="0" max="100" name="tip_option_4" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_4', 20)); ?>"> %
+              </div>
+              <p class="description">Percentage options shown at checkout. "No tip" and "Custom" are always included automatically.</p>
             </td></tr>
           </table>
         </div>

@@ -31,9 +31,10 @@ function yatoon_menu_frontend_assets() {
         'fulfillment'       => $fulfillment,
         'account_enabled'   => (int) yatoon_setting('customer_accounts_enabled', 1),
         'tip_options'       => [
-            (float) yatoon_setting('tip_option_1', 0),
-            (float) yatoon_setting('tip_option_2', 2),
-            (float) yatoon_setting('tip_option_3', 4),
+            0,
+            (int) yatoon_setting('tip_option_2', 10),
+            (int) yatoon_setting('tip_option_3', 15),
+            (int) yatoon_setting('tip_option_4', 20),
         ],
         'texts'             => [
             'add'         => yatoon_setting('text_add_btn', 'Add {qty} to order - ${total}'),
@@ -271,11 +272,6 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
         return '';
     }
 
-    $tips = [
-        (float) yatoon_setting('tip_option_1', 0),
-        (float) yatoon_setting('tip_option_2', 2),
-        (float) yatoon_setting('tip_option_3', 4),
-    ];
 
     ob_start();
     ?>
@@ -394,13 +390,32 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
         <div class="yatoon-form-row">
           <label>Tip</label>
           <div class="yatoon-time-row" id="yatoon-tip-row">
-            <?php foreach ($tips as $index => $tip) : ?>
             <label class="yatoon-time-opt">
-              <input type="radio" name="yatoon_tip" value="<?php echo esc_attr($tip); ?>" <?php checked($index, 0); ?>>
-              <span><?php echo $tip > 0 ? '$' . esc_html(number_format($tip, 2)) : 'No tip'; ?></span>
+              <input type="radio" name="yatoon_tip_pct" value="0" checked>
+              <span>No tip</span>
+            </label>
+            <?php
+            $pct2 = (int) yatoon_setting('tip_option_2', 10);
+            $pct3 = (int) yatoon_setting('tip_option_3', 15);
+            $pct4 = (int) yatoon_setting('tip_option_4', 20);
+            foreach ([$pct2, $pct3, $pct4] as $pct) : ?>
+            <label class="yatoon-time-opt">
+              <input type="radio" name="yatoon_tip_pct" value="<?php echo esc_attr($pct); ?>">
+              <span><?php echo esc_html($pct); ?>%</span>
             </label>
             <?php endforeach; ?>
+            <label class="yatoon-time-opt">
+              <input type="radio" name="yatoon_tip_pct" value="custom">
+              <span>Custom</span>
+            </label>
           </div>
+          <div id="yatoon-tip-custom-row" style="display:none;margin-top:8px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:14px;font-weight:700;color:#111">$</span>
+              <input id="yatoon-tip-custom-input" type="number" min="0" step="0.01" placeholder="0.00" style="width:100px">
+            </div>
+          </div>
+          <input type="hidden" id="yatoon-tip-amount" name="tip_amount" value="0">
         </div>
         <div class="yatoon-form-row">
           <label for="yatoon-coupon-code">Coupon code</label>
