@@ -969,3 +969,131 @@
   font-size: 11px;
   font-weight: 400;
 }
+
+/* ===== v2.0 NEW FEATURES ===== */
+
+/* ── Hero Promo Banner ─────────────────────────────────────────── */
+#yatoon-wrap .yatoon-hero-banner {
+  margin: 0 0 16px !important;
+  padding: 20px !important;
+  border-radius: 16px !important;
+  color: #fff !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+#yatoon-wrap .yatoon-hero-tag {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+  opacity: .75 !important;
+  margin-bottom: 6px !important;
+}
+#yatoon-wrap .yatoon-hero-title {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  margin-bottom: 6px !important;
+  color: #fff !important;
+}
+#yatoon-wrap .yatoon-hero-sub {
+  font-size: 13px !important;
+  opacity: .8 !important;
+  margin-bottom: 14px !important;
+  line-height: 1.5 !important;
+}
+#yatoon-wrap .yatoon-hero-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  background: #fff !important;
+  color: #111 !important;
+  border: none !important;
+  border-radius: 20px !important;
+  padding: 8px 16px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  font-family: 'Nunito', sans-serif !important;
+  transition: opacity .15s !important;
+}
+#yatoon-wrap .yatoon-hero-btn:hover { opacity: .9 !important; }
+
+@media (max-width: 640px) {
+  #yatoon-wrap .yatoon-hero-banner { border-radius: 12px !important; padding: 16px !important; }
+  #yatoon-wrap .yatoon-hero-title { font-size: 18px !important; }
+}
+
+/* ── Item Tags / Badges ────────────────────────────────────────── */
+#yatoon-wrap .yatoon-item-name-row {
+  display: flex !important;
+  align-items: flex-start !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin-bottom: 3px !important;
+}
+#yatoon-wrap .yatoon-item-name-row .yatoon-item-name {
+  margin: 0 !important;
+}
+#yatoon-wrap .yatoon-item-tags {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  align-items: center !important;
+}
+#yatoon-wrap .yatoon-item-tag {
+  display: inline-block !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  padding: 2px 7px !important;
+  border-radius: 20px !important;
+  white-space: nowrap !important;
+  text-transform: capitalize !important;
+  letter-spacing: .02em !important;
+  line-height: 1.5 !important;
+}
+#yatoon-wrap .yatoon-tag-popular       { background: #FFF3CD !important; color: #856404 !important; }
+#yatoon-wrap .yatoon-tag-new           { background: #CCE5FF !important; color: #004085 !important; }
+#yatoon-wrap .yatoon-tag-spicy         { background: #FAECE7 !important; color: #993C1D !important; }
+#yatoon-wrap .yatoon-tag-vegan         { background: #D4EDDA !important; color: #155724 !important; }
+#yatoon-wrap .yatoon-tag-gluten_free   { background: #E2E3E5 !important; color: #383D41 !important; }
+#yatoon-wrap .yatoon-tag-chef_special  { background: #E8DAEF !important; color: #512E5F !important; }
+#yatoon-wrap .yatoon-tag-limited       { background: #FDEBD0 !important; color: #784212 !important; }
+
+/* ── Coupon status badge ───────────────────────────────────────── */
+#yatoon-coupon-status.applied {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  background: #f0fff4 !important;
+  border: 1.5px solid #52c41a !important;
+  border-radius: 20px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #276749 !important;
+}
+
+/* ── Clear cart button ─────────────────────────────────────────── */
+.yatoon-drawer-head-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.yatoon-clear-cart-btn {
+  background: none !important;
+  border: 1px solid #e0e0e0 !important;
+  border-radius: 20px !important;
+  padding: 4px 12px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #e53e3e !important;
+  cursor: pointer !important;
+  font-family: 'Nunito', sans-serif !important;
+  transition: background .15s !important;
+  white-space: nowrap !important;
+}
+.yatoon-clear-cart-btn:hover {
+  background: #fff5f5 !important;
+  border-color: #e53e3e !important;
+}

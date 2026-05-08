@@ -69,6 +69,12 @@ function yatoon_menu_shortcode() {
     $banner_text  = yatoon_setting('text_banner', 'Order for Pickup');
     $search_ph    = yatoon_setting('text_search_placeholder', 'Search menu...');
     $pickup_text  = yatoon_setting('text_pickup_notice', 'Pickup only.');
+    $hero_enabled = (bool) yatoon_setting('hero_enabled', 0);
+    $hero_tag     = yatoon_setting('hero_tag', '');
+    $hero_title   = yatoon_setting('hero_title', '');
+    $hero_sub     = yatoon_setting('hero_subtitle', '');
+    $hero_btn     = yatoon_setting('hero_btn_label', 'Order now');
+    $hero_bg      = sanitize_hex_color(yatoon_setting('hero_bg', '#111111')) ?: '#111111';
 
     $grouped = [];
     foreach ($items as $item) {
@@ -78,6 +84,20 @@ function yatoon_menu_shortcode() {
     ob_start();
     ?>
     <div class="yatoon-wrap" id="yatoon-wrap">
+
+      <?php if ($hero_enabled && $hero_title) : ?>
+      <div class="yatoon-hero-banner" style="background:<?php echo esc_attr($hero_bg); ?>">
+        <?php if ($hero_tag) : ?><div class="yatoon-hero-tag"><?php echo esc_html($hero_tag); ?></div><?php endif; ?>
+        <div class="yatoon-hero-title"><?php echo esc_html($hero_title); ?></div>
+        <?php if ($hero_sub) : ?><div class="yatoon-hero-sub"><?php echo esc_html($hero_sub); ?></div><?php endif; ?>
+        <?php if ($hero_btn && $ordering) : ?>
+        <button class="yatoon-hero-btn" type="button" onclick="document.querySelector('#yatoon-wrap .yatoon-cat-nav')?.scrollIntoView({behavior:'smooth'})">
+          <?php echo esc_html($hero_btn); ?> &rsaquo;
+        </button>
+        <?php endif; ?>
+      </div>
+      <?php endif; ?>
+
       <?php if (($ordering && $banner_text) || ($show_hours && $business)) : ?>
       <div class="yatoon-menu-header">
         <?php if ($show_hours && $business) : ?>
@@ -219,7 +239,16 @@ function yatoon_render_menu_card($item, $ordering, $featured = false) {
         <div class="yatoon-feat-price">$<?php echo esc_html(number_format((float) $item->price, 2)); ?></div>
       <?php else : ?>
         <div class="yatoon-item-info">
-          <div class="yatoon-item-name"><?php echo esc_html($item->name); ?></div>
+          <div class="yatoon-item-name-row">
+            <div class="yatoon-item-name"><?php echo esc_html($item->name); ?></div>
+            <?php if (!empty($item->tags)) : ?>
+            <div class="yatoon-item-tags">
+              <?php foreach ((array) $item->tags as $tag) : ?>
+              <span class="yatoon-item-tag yatoon-tag-<?php echo esc_attr(strtolower(str_replace([' ', '-'], '_', $tag))); ?>"><?php echo esc_html(ucfirst($tag)); ?></span>
+              <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+          </div>
           <?php if ($item->description) : ?><div class="yatoon-item-desc"><?php echo esc_html(wp_trim_words($item->description, 18, '...')); ?></div><?php endif; ?>
           <div class="yatoon-item-price">$<?php echo esc_html(number_format((float) $item->price, 2)); ?></div>
           <?php if ($sold_out) : ?><div class="yatoon-item-desc" style="color:#e53e3e">Sold out</div><?php endif; ?>
@@ -296,7 +325,10 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
     <aside id="yatoon-drawer" class="yatoon-drawer">
       <div class="yatoon-drawer-head">
         <h3>Your order</h3>
-        <button id="yatoon-drawer-close" type="button" aria-label="Close order">&times;</button>
+        <div class="yatoon-drawer-head-actions">
+          <button id="yatoon-clear-cart" type="button" class="yatoon-clear-cart-btn" aria-label="Clear cart" style="display:none">Clear all</button>
+          <button id="yatoon-drawer-close" type="button" aria-label="Close order">&times;</button>
+        </div>
       </div>
       <div id="yatoon-drawer-body" class="yatoon-drawer-body"></div>
       <div class="yatoon-drawer-foot">

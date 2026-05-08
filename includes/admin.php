@@ -107,6 +107,12 @@ function yatoon_admin_page() {
             'delivery_fee'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['delivery_fee'] ?? 0))),
             'coupon_rules'             => sanitize_textarea_field(wp_unslash($_POST['coupon_rules'] ?? '')),
             'text_banner'              => sanitize_text_field(wp_unslash($_POST['text_banner'] ?? '')),
+            'hero_enabled'             => isset($_POST['hero_enabled']) ? 1 : 0,
+            'hero_tag'                 => sanitize_text_field(wp_unslash($_POST['hero_tag'] ?? '')),
+            'hero_title'               => sanitize_text_field(wp_unslash($_POST['hero_title'] ?? '')),
+            'hero_subtitle'            => sanitize_text_field(wp_unslash($_POST['hero_subtitle'] ?? '')),
+            'hero_btn_label'           => sanitize_text_field(wp_unslash($_POST['hero_btn_label'] ?? '')),
+            'hero_bg'                  => sanitize_hex_color(wp_unslash($_POST['hero_bg'] ?? '#111111')),
             'text_search_placeholder'  => sanitize_text_field(wp_unslash($_POST['text_search_placeholder'] ?? '')),
             'text_add_btn'             => sanitize_text_field(wp_unslash($_POST['text_add_btn'] ?? '')),
             'text_view_order'          => sanitize_text_field(wp_unslash($_POST['text_view_order'] ?? '')),
@@ -202,13 +208,72 @@ function yatoon_admin_page() {
         <div class="yatoon-card">
           <h2>Coupons</h2>
           <p class="description">One rule per line: <code>CODE|percent|10|20|10% off over $20</code> or <code>SAVE5|fixed|5|0|$5 off</code></p>
-          <textarea name="coupon_rules" class="large-text code" rows="6"><?php echo esc_textarea(yatoon_setting('coupon_rules', "WELCOME10|percent|10|20|10% off over $20\nSAVE5|fixed|5|0|$5 off")); ?></textarea>
+          <p class="description">Add coupon codes below. Each row is one coupon.</p>
+          <div id="yatoon-coupon-manager" style="border:1px solid #ddd;border-radius:6px;overflow:hidden;margin-bottom:8px">
+            <table style="width:100%;border-collapse:collapse;font-size:13px">
+              <thead><tr style="background:#f9f9f9;border-bottom:1px solid #ddd">
+                <th style="padding:8px 10px;text-align:left;font-weight:600;width:130px">Code</th>
+                <th style="padding:8px 10px;text-align:left;font-weight:600;width:100px">Type</th>
+                <th style="padding:8px 10px;text-align:left;font-weight:600;width:80px">Amount</th>
+                <th style="padding:8px 10px;text-align:left;font-weight:600;width:100px">Min. Order</th>
+                <th style="padding:8px 10px;text-align:left;font-weight:600">Label / Note</th>
+                <th style="padding:8px 10px;width:40px"></th>
+              </tr></thead>
+              <tbody id="yatoon-coupon-rows">
+                <?php
+                $coupon_rules = yatoon_parse_coupon_rules();
+                if (empty($coupon_rules)) {
+                    $coupon_rules = [
+                        'WELCOME10' => ['code'=>'WELCOME10','type'=>'percent','amount'=>10,'minimum'=>20,'label'=>'10% off over $20'],
+                        'SAVE5'     => ['code'=>'SAVE5','type'=>'fixed','amount'=>5,'minimum'=>0,'label'=>'$5 off any order'],
+                    ];
+                }
+                foreach ($coupon_rules as $c) : ?>
+                <tr class="yatoon-coupon-row" style="border-bottom:1px solid #f0f0f0">
+                  <td style="padding:6px 10px"><input type="text" class="yc-code" style="width:100%;font-family:monospace;font-weight:600;text-transform:uppercase" value="<?php echo esc_attr($c['code']); ?>"></td>
+                  <td style="padding:6px 10px">
+                    <select class="yc-type" style="width:100%">
+                      <option value="percent" <?php selected($c['type'],'percent'); ?>>% Off</option>
+                      <option value="fixed" <?php selected($c['type'],'fixed'); ?>>$ Fixed</option>
+                    </select>
+                  </td>
+                  <td style="padding:6px 10px"><input type="number" class="yc-amount" step="0.01" min="0" style="width:100%" value="<?php echo esc_attr($c['amount']); ?>"></td>
+                  <td style="padding:6px 10px"><input type="number" class="yc-min" step="0.01" min="0" style="width:100%" value="<?php echo esc_attr($c['minimum']); ?>"></td>
+                  <td style="padding:6px 10px"><input type="text" class="yc-label" style="width:100%" value="<?php echo esc_attr($c['label']); ?>"></td>
+                  <td style="padding:6px 10px;text-align:center"><button type="button" class="yatoon-del-coupon button" style="color:#d63638;border-color:#d63638;padding:2px 8px">✕</button></td>
+                </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+          <button type="button" id="yatoon-add-coupon" class="button">+ Add Coupon</button>
+          <input type="hidden" name="coupon_rules" id="yatoon-coupon-rules-hidden" value="<?php echo esc_attr(yatoon_setting('coupon_rules', '')); ?>">
+          <p class="description" style="margin-top:8px">
+            <strong>Type:</strong> "% Off" = percentage discount | "$ Fixed" = dollar amount off<br>
+            <strong>Min. Order:</strong> minimum subtotal required (0 = no minimum)<br>
+            <strong>Label:</strong> internal note shown in order details
+          </p>
         </div>
 
         <div class="yatoon-card">
           <h2>Customer Text</h2>
           <table class="form-table">
             <tr><th>Banner</th><td><input type="text" name="text_banner" class="regular-text" value="<?php echo esc_attr(yatoon_setting('text_banner', 'Order for Pickup')); ?>"></td></tr>
+            <tr>
+              <th>Hero Promo Banner</th>
+              <td>
+                <label><input type="checkbox" name="hero_enabled" <?php checked(yatoon_setting('hero_enabled', 0), 1); ?>> Enable hero promotional banner at top of menu</label>
+                <div id="yatoon-hero-fields" style="margin-top:12px;padding:12px;background:#f9f9f9;border-radius:6px;border:1px solid #e0e0e0;<?php echo yatoon_setting('hero_enabled', 0) ? '' : 'display:none'; ?>">
+                  <table class="form-table" style="margin:0">
+                    <tr><th style="padding:4px 0;width:120px">Tag line</th><td><input type="text" name="hero_tag" class="regular-text" value="<?php echo esc_attr(yatoon_setting('hero_tag', 'Limited time')); ?>" placeholder="Limited time"></td></tr>
+                    <tr><th style="padding:4px 0">Headline</th><td><input type="text" name="hero_title" class="regular-text" value="<?php echo esc_attr(yatoon_setting('hero_title', 'Free delivery this weekend')); ?>"></td></tr>
+                    <tr><th style="padding:4px 0">Subtitle</th><td><input type="text" name="hero_subtitle" class="regular-text" value="<?php echo esc_attr(yatoon_setting('hero_subtitle', '')); ?>" placeholder="Use code WEEKEND at checkout"></td></tr>
+                    <tr><th style="padding:4px 0">Button Label</th><td><input type="text" name="hero_btn_label" class="regular-text" value="<?php echo esc_attr(yatoon_setting('hero_btn_label', 'Order now')); ?>"></td></tr>
+                    <tr><th style="padding:4px 0">Background Color</th><td><input type="color" name="hero_bg" value="<?php echo esc_attr(yatoon_setting('hero_bg', '#111111')); ?>"></td></tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
             <tr><th>Featured Title</th><td><input type="text" name="text_featured_title" class="regular-text" value="<?php echo esc_attr(yatoon_setting('text_featured_title', 'Featured Items')); ?>"></td></tr>
             <tr><th>Search Placeholder</th><td><input type="text" name="text_search_placeholder" class="regular-text" value="<?php echo esc_attr(yatoon_setting('text_search_placeholder', 'Search menu...')); ?>"></td></tr>
             <tr><th>Add Button</th><td><input type="text" name="text_add_btn" class="regular-text" value="<?php echo esc_attr(yatoon_setting('text_add_btn', 'Add {qty} to order - ${total}')); ?>"></td></tr>
@@ -331,6 +396,7 @@ function yatoon_admin_add_page() {
             'max_per_order'    => max(1, (int) sanitize_text_field(wp_unslash($_POST['item_max_per_order'] ?? 10))),
             'modifiers_json'   => wp_json_encode(yatoon_admin_parse_modifiers(sanitize_textarea_field(wp_unslash($_POST['item_modifiers'] ?? '')))),
             'availability_json'=> wp_json_encode($availability),
+            'tags'             => sanitize_text_field(wp_unslash($_POST['item_tags'] ?? '')),
         ];
 
         if ($edit) {
@@ -366,6 +432,24 @@ function yatoon_admin_add_page() {
             <tr><th>Modifiers</th><td><textarea name="item_modifiers" class="large-text code" rows="8"><?php echo esc_textarea($modifier_text); ?></textarea><p class="description">One option per line: <code>Group|Option|Price|Required(1/0)|Max choices</code></p><?php do_action('yatoon_after_modifier_field'); ?></td></tr>
             <tr><th>Active</th><td><label><input type="checkbox" name="item_active" <?php checked($item->active ?? 1, 1); ?>> Show on menu</label></td></tr>
             <tr><th>Featured</th><td><label><input type="checkbox" name="item_featured" <?php checked($item->featured ?? 0, 1); ?>> Show in featured carousel</label></td></tr>
+            <tr>
+              <th>Tags</th>
+              <td>
+                <?php
+                $all_tags   = ['popular', 'new', 'spicy', 'vegan', 'gluten-free', 'chef-special', 'limited'];
+                $tag_labels = ['popular' => '🔥 Popular', 'new' => '✨ New', 'spicy' => '🌶 Spicy', 'vegan' => '🌿 Vegan', 'gluten-free' => '🌾 Gluten-Free', 'chef-special' => '👨‍🍳 Chef Special', 'limited' => '⏳ Limited'];
+                $item_tags  = isset($item->tags) ? (is_array($item->tags) ? $item->tags : array_filter(array_map('trim', explode(',', (string)$item->tags)))) : [];
+                foreach ($all_tags as $tag) :
+                ?>
+                <label style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 6px 0;cursor:pointer">
+                  <input type="checkbox" name="item_tags_cb[]" value="<?php echo esc_attr($tag); ?>" <?php checked(in_array($tag, $item_tags, true), true); ?>>
+                  <?php echo esc_html($tag_labels[$tag]); ?>
+                </label>
+                <?php endforeach; ?>
+                <input type="hidden" name="item_tags" id="yatoon-tags-hidden" value="<?php echo esc_attr(implode(',', $item_tags)); ?>">
+                <p class="description">Tags display as colored badges on menu items.</p>
+              </td>
+            </tr>
           </table>
           <p><button type="submit" name="yatoon_item_save" class="button button-primary button-large"><?php echo esc_html($edit ? 'Update Item' : 'Add Item'); ?></button></p>
         </form>

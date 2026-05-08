@@ -69,6 +69,60 @@
     });
   });
 
+  /* ---- Tag checkboxes → hidden field sync ---- */
+  function syncTagsHidden() {
+    var selected = [];
+    $('input[name="item_tags_cb[]"]:checked').each(function () {
+      selected.push($(this).val());
+    });
+    $('#yatoon-tags-hidden').val(selected.join(','));
+  }
+  $(document).on('change', 'input[name="item_tags_cb[]"]', syncTagsHidden);
+
+  /* ---- Hero promo toggle ---- */
+  $('input[name="hero_enabled"]').on('change', function () {
+    $('#yatoon-hero-fields').toggle(this.checked);
+  });
+
+  /* ---- Twilio SMS toggle ---- */
+  $('input[name="sms_enabled"]').not('[disabled]').on('change', function () {
+    $('#yatoon-twilio-fields').toggle(this.checked);
+  });
+
+  /* ---- Coupon Manager ---- */
+  var couponRowTpl = '<tr class="yatoon-coupon-row" style="border-bottom:1px solid #f0f0f0">' +
+    '<td style="padding:6px 10px"><input type="text" class="yc-code" style="width:100%;font-family:monospace;font-weight:600;text-transform:uppercase" placeholder="CODE"></td>' +
+    '<td style="padding:6px 10px"><select class="yc-type" style="width:100%"><option value="percent">% Off</option><option value="fixed">$ Fixed</option></select></td>' +
+    '<td style="padding:6px 10px"><input type="number" class="yc-amount" step="0.01" min="0" style="width:100%" value="0"></td>' +
+    '<td style="padding:6px 10px"><input type="number" class="yc-min" step="0.01" min="0" style="width:100%" value="0"></td>' +
+    '<td style="padding:6px 10px"><input type="text" class="yc-label" style="width:100%" placeholder="Description"></td>' +
+    '<td style="padding:6px 10px;text-align:center"><button type="button" class="yatoon-del-coupon button" style="color:#d63638;border-color:#d63638;padding:2px 8px">✕</button></td>' +
+    '</tr>';
+
+  $('#yatoon-add-coupon').on('click', function () {
+    $('#yatoon-coupon-rows').append(couponRowTpl);
+  });
+
+  $(document).on('click', '.yatoon-del-coupon', function () {
+    $(this).closest('tr').fadeOut(200, function () { $(this).remove(); });
+  });
+
+  $('form').on('submit', function () {
+    var lines = [];
+    $('#yatoon-coupon-rows .yatoon-coupon-row').each(function () {
+      var code   = $(this).find('.yc-code').val().trim().toUpperCase();
+      var type   = $(this).find('.yc-type').val();
+      var amount = $(this).find('.yc-amount').val().trim();
+      var min    = $(this).find('.yc-min').val().trim() || '0';
+      var label  = $(this).find('.yc-label').val().trim();
+      if (code && amount) {
+        lines.push([code, type, amount, min, label || code].join('|'));
+      }
+    });
+    $('#yatoon-coupon-rules-hidden').val(lines.join('\n'));
+    syncTagsHidden();
+  });
+
   /* ---- Columns picker highlight ---- */
   $(document).on('change', 'input[name="grid_columns"]', function () {
     $('.yatoon-col-option').removeClass('selected');

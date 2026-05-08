@@ -22,6 +22,7 @@ function yatoon_menu_create_tables() {
         availability_json LONGTEXT NULL,
         stock_qty INT DEFAULT -1,
         max_per_order INT DEFAULT 10,
+        tags VARCHAR(255) DEFAULT '',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY  (id)
     ) {$charset};";
@@ -152,6 +153,7 @@ function yatoon_menu_run_migrations() {
     yatoon_maybe_add_column($items, 'availability_json', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `availability_json` LONGTEXT NULL AFTER `modifiers_json`');
     yatoon_maybe_add_column($items, 'stock_qty', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `stock_qty` INT DEFAULT -1 AFTER `availability_json`');
     yatoon_maybe_add_column($items, 'max_per_order', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `max_per_order` INT DEFAULT 10 AFTER `stock_qty`');
+    yatoon_maybe_add_column($items, 'tags',          'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `tags` VARCHAR(255) DEFAULT \'\' AFTER `max_per_order`');
 
     yatoon_maybe_add_column($orders, 'customer_id', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `customer_id` BIGINT UNSIGNED DEFAULT 0 AFTER `order_number`');
     yatoon_maybe_add_column($orders, 'subtotal', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `subtotal` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `items_json`');
@@ -254,6 +256,7 @@ function yatoon_prepare_menu_item($item) {
     $item->availability     = yatoon_decode_json($item->availability_json, []);
     $item->stock_qty        = isset($item->stock_qty) ? (int) $item->stock_qty : -1;
     $item->max_per_order    = isset($item->max_per_order) ? (int) $item->max_per_order : 10;
+    $item->tags             = isset($item->tags) ? array_filter(array_map('trim', explode(',', $item->tags))) : [];
 
     return $item;
 }
