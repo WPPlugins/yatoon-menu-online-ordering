@@ -7,6 +7,7 @@ add_action('admin_enqueue_scripts', 'yatoon_menu_admin_scripts');
 function yatoon_menu_admin_menu() {
     add_menu_page('Yatoon Restaurant Menu', 'Yatoon Restaurant Menu', 'manage_options', 'yatoon-menu', 'yatoon_admin_page', 'dashicons-food', 26);
     add_submenu_page('yatoon-menu', 'Settings', 'Settings', 'manage_options', 'yatoon-menu', 'yatoon_admin_page');
+    add_submenu_page('yatoon-menu', 'Setup Wizard', 'Setup Wizard', 'manage_options', 'yatoon-menu-setup', 'yatoon_admin_setup_wizard_page');
     add_submenu_page('yatoon-menu', 'Menu Items', 'Menu Items', 'manage_options', 'yatoon-menu-items', 'yatoon_admin_items_page');
     add_submenu_page('yatoon-menu', 'Orders', 'Orders', 'manage_options', 'yatoon-menu-orders', 'yatoon_admin_orders_page');
     add_submenu_page('yatoon-menu', 'Kitchen Display', 'Kitchen Display', 'manage_options', 'yatoon-menu-kitchen', 'yatoon_admin_kitchen_page');
@@ -149,6 +150,18 @@ function yatoon_admin_page() {
             'btn_color'                => sanitize_hex_color(wp_unslash($_POST['btn_color'] ?? '#ffffff')),
             'btn_radius'               => (int) sanitize_text_field(wp_unslash($_POST['btn_radius'] ?? 999)),
         ];
+
+        $extra_fields = apply_filters('yatoon_settings_extra_fields', []);
+        foreach ($extra_fields as $key => $field) {
+            $type = $field['type'] ?? 'text';
+            if ($type === 'checkbox') {
+                $keys[$key] = isset($_POST[$key]) ? 1 : 0;
+            } elseif ($type === 'url') {
+                $keys[$key] = esc_url_raw(wp_unslash($_POST[$key] ?? ''));
+            } else {
+                $keys[$key] = sanitize_text_field(wp_unslash($_POST[$key] ?? ($field['default'] ?? '')));
+            }
+        }
 
         foreach ($keys as $key => $value) {
             update_option('yatoon_menu_' . $key, $value);
@@ -311,6 +324,35 @@ function yatoon_admin_page() {
             <tr><th>SMS Notifications</th><td><?php yatoon_admin_pro_locked_feature('Twilio SMS setup for customer updates and restaurant alerts'); ?></td></tr>
           </table>
         </div>
+
+        <?php $extra_fields = apply_filters('yatoon_settings_extra_fields', []); ?>
+        <?php if (!empty($extra_fields)) : ?>
+        <div class="yatoon-card">
+          <h2>Kitchen Alerts</h2>
+          <table class="form-table">
+            <?php foreach ($extra_fields as $key => $field) :
+                $type    = $field['type'] ?? 'text';
+                $default = $field['default'] ?? '';
+                $value   = yatoon_setting($key, $default);
+                ?>
+                <tr>
+                  <th><?php echo esc_html($field['label'] ?? $key); ?></th>
+                  <td>
+                    <?php if ($type === 'checkbox') : ?>
+                      <label><input type="checkbox" name="<?php echo esc_attr($key); ?>" value="1" <?php checked($value, 1); ?>> <?php echo esc_html($field['desc'] ?? ''); ?></label>
+                    <?php elseif ($type === 'url') : ?>
+                      <input type="url" name="<?php echo esc_attr($key); ?>" class="large-text" value="<?php echo esc_attr($value); ?>">
+                      <?php if (!empty($field['desc'])) : ?><p class="description"><?php echo esc_html($field['desc']); ?></p><?php endif; ?>
+                    <?php else : ?>
+                      <input type="text" name="<?php echo esc_attr($key); ?>" class="regular-text" value="<?php echo esc_attr($value); ?>">
+                      <?php if (!empty($field['desc'])) : ?><p class="description"><?php echo esc_html($field['desc']); ?></p><?php endif; ?>
+                    <?php endif; ?>
+                  </td>
+                </tr>
+            <?php endforeach; ?>
+          </table>
+        </div>
+        <?php endif; ?>
 
         <div class="yatoon-card">
           <h2>Appearance</h2>
