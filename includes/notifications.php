@@ -26,6 +26,25 @@ function yatoon_fill_template( $tpl, $vars ) {
     return str_replace( array_keys( $vars ), array_values( $vars ), $tpl );
 }
 
+function yatoon_order_tracking_url( $order_number, $tracking_token = '' ) {
+    $status_url = yatoon_setting( 'order_status_page_url', '' );
+    if ( ! $status_url ) {
+        return '';
+    }
+
+    if ( ! $tracking_token && function_exists( 'yatoon_get_order_by_number' ) ) {
+        $order = yatoon_get_order_by_number( $order_number );
+        $tracking_token = $order->tracking_token ?? '';
+    }
+
+    $args = [ 'order' => $order_number ];
+    if ( $tracking_token ) {
+        $args['key'] = $tracking_token;
+    }
+
+    return add_query_arg( $args, $status_url );
+}
+
 // ── Order confirmed (sent immediately after placement) ────────────────────────
 
 function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text, $totals, $restaurant_name, $fulfillment_label, $pickup_time = 'ASAP', $delivery_address = '' ) {
@@ -34,7 +53,6 @@ function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text,
     $address   = yatoon_setting( 'restaurant_address', '' );
     $phone     = yatoon_setting( 'restaurant_phone', '' );
     $footer    = yatoon_setting( 'email_footer', '' );
-    $status_url = yatoon_setting( 'order_status_page_url', '' );
 
     $default_subject = 'Your Order #{order_number} is Confirmed!';
     $default_body    = "Hi {customer_name},\n\nThank you for your order!\n\n"
@@ -55,8 +73,9 @@ function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text,
     $delivery_line = $delivery_address
         ? "Delivery to: {$delivery_address}\n"
         : '';
-    $status_line = $status_url
-        ? "Track your order: {$status_url}?order={$order_number}\n\n"
+    $tracking_url = yatoon_order_tracking_url( $order_number );
+    $status_line = $tracking_url
+        ? "Track your order: {$tracking_url}\n\n"
         : '';
 
     $vars = [
@@ -102,11 +121,11 @@ function yatoon_send_status_email( $order, $status ) {
     $num  = $order->order_number   ?? '';
     $rest = yatoon_setting( 'restaurant_name', 'Restaurant' );
 
-    if ( ! $to || ! $num ) return false;
+    if ( ! $num ) return false;
 
-    $status_url = yatoon_setting( 'order_status_page_url', '' );
-    $track_line = $status_url
-        ? "\nTrack your order: {$status_url}?order={$num}"
+    $tracking_url = yatoon_order_tracking_url( $num, $order->tracking_token ?? '' );
+    $track_line = $tracking_url
+        ? "\nTrack your order: {$tracking_url}"
         : '';
 
     $messages = [
@@ -130,7 +149,7 @@ function yatoon_send_status_email( $order, $status ) {
     $body   = $messages[ $status ]['body'];
     if ( $footer ) $body .= "\n\n---\n{$footer}";
 
-    $sent = wp_mail( $to, $messages[ $status ]['subject'], $body );
+    $sent = $to ? wp_mail( $to, $messages[ $status ]['subject'], $body ) : false;
 
     // Pro: also SMS
     if ( yatoon_setting( 'sms_enabled', 0 ) && ! empty( $order->customer_phone ) ) {
@@ -193,6 +212,43 @@ function yatoon_send_restaurant_notification( $order, $items_text ) {
 // ── SMS stub (Pro overrides this) ─────────────────────────────────────────────
 
 function yatoon_send_sms( $to, $message ) {
-    // Free build: SMS disabled at settings layer. Always returns false.
+    $callable = apply_filters( 'yatoon_send_sms_callable', null );
+    if ( is_callable( $callable ) ) {
+        return (bool) call_user_func( $callable, $to, $message );
+    }
+
     return false;
 }
+
+// ── Pro: Real Twilio SMS (overrides the free stub above) ──────────────────────
+// Re-define only if Pro license is active to avoid fatal on downgrade.
+if ( ! function_exists( 'yatoon_send_sms_twilio' ) ) {
+    function yatoon_send_sms_twilio( $to, $message ) {
+        $sid   = yatoon_setting( 'twilio_sid' );
+        $token = yatoon_setting( 'twilio_token' );
+        $from  = yatoon_setting( 'twilio_from' );
+        if ( ! $sid || ! $token || ! $from ) return false;
+
+        $to = preg_replace( '/[^\d+]/', '', $to );
+        if ( strpos( $to, '+' ) !== 0 ) $to = '+1' . $to;
+
+        $response = wp_remote_post(
+            "https://api.twilio.com/2010-04-01/Accounts/{$sid}/Messages.json",
+            [
+                'timeout' => 15,
+                'headers' => [ 'Authorization' => 'Basic ' . base64_encode( "{$sid}:{$token}" ), 'Content-Type' => 'application/x-www-form-urlencoded' ],
+                'body'    => http_build_query( [ 'From' => $from, 'To' => $to, 'Body' => $message ] ),
+            ]
+        );
+        if ( is_wp_error( $response ) ) { return false; }
+        if ( (int) wp_remote_retrieve_response_code( $response ) !== 201 ) { return false; }
+        return true;
+    }
+}
+
+add_filter( 'yatoon_send_sms_callable', function() {
+    return function( $to, $message ) {
+        if ( ! function_exists( 'yatoon_menu_is_pro' ) || ! yatoon_menu_is_pro() ) return false;
+        return yatoon_send_sms_twilio( $to, $message );
+    };
+} );

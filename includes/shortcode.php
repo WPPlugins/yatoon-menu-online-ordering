@@ -8,7 +8,15 @@ add_action('wp_enqueue_scripts', 'yatoon_menu_frontend_assets');
 
 function yatoon_menu_frontend_assets() {
     wp_enqueue_style('yatoon-menu', YATOON_MENU_URL . 'assets/css/menu.css', [], YATOON_MENU_VERSION);
-    wp_enqueue_script('yatoon-menu', YATOON_MENU_URL . 'assets/js/menu.js', ['jquery'], YATOON_MENU_VERSION, true);
+
+    $stripe_publishable_key = function_exists('yatoon_get_stripe_publishable_key') ? yatoon_get_stripe_publishable_key() : '';
+    $script_dependencies    = ['jquery'];
+    if ($stripe_publishable_key) {
+        wp_enqueue_script('stripe-js', 'https://js.stripe.com/v3/', [], YATOON_MENU_VERSION, true);
+        $script_dependencies[] = 'stripe-js';
+    }
+
+    wp_enqueue_script('yatoon-menu', YATOON_MENU_URL . 'assets/js/menu.js', $script_dependencies, YATOON_MENU_VERSION, true);
     wp_enqueue_script('yatoon-cooking-prefs', YATOON_MENU_URL . 'assets/js/cooking-prefs-patch.js', ['yatoon-menu'], YATOON_MENU_VERSION, true);
 
     $fulfillment = [];
@@ -21,20 +29,26 @@ function yatoon_menu_frontend_assets() {
         'nonce'             => wp_create_nonce('yatoon_order_nonce'),
         'orderStatusNonce'  => wp_create_nonce('yatoon_order_status_nonce'),
         'ordering_enabled'  => (int) yatoon_setting('ordering_enabled', 0),
+        'ordering_paused'   => (int) yatoon_setting('ordering_paused', 0),
+        'pause_message'     => yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.'),
         'otp_enabled'       => (int) yatoon_setting('sms_enabled', 0),
+        'stripe_pub_key'    => $stripe_publishable_key ?? '',
         'tax_rate'          => (float) yatoon_setting('tax_rate', 0),
         'service_fee'       => (float) yatoon_setting('service_fee', 0),
         'delivery_fee'      => (float) yatoon_setting('delivery_fee', 0),
         'prep_time_minutes' => (int) yatoon_setting('prep_time_minutes', 20),
         'allow_scheduled'   => (int) yatoon_setting('allow_scheduled_orders', 1),
+        'schedule_interval' => (int) yatoon_setting('schedule_interval_minutes', 15),
+        'schedule_max_days' => (int) yatoon_setting('schedule_max_days', 7),
+        'ordering_start_time' => yatoon_setting('ordering_start_time', ''),
+        'ordering_end_time' => yatoon_setting('ordering_end_time', ''),
         'special_instructions' => (int) yatoon_setting('special_instructions_enabled', 1),
         'fulfillment'       => $fulfillment,
         'account_enabled'   => (int) yatoon_setting('customer_accounts_enabled', 1),
         'tip_options'       => [
-            0,
-            (int) yatoon_setting('tip_option_2', 10),
-            (int) yatoon_setting('tip_option_3', 15),
-            (int) yatoon_setting('tip_option_4', 20),
+            (float) yatoon_setting('tip_option_1', 0),
+            (float) yatoon_setting('tip_option_2', 2),
+            (float) yatoon_setting('tip_option_3', 4),
         ],
         'texts'             => [
             'add'         => yatoon_setting('text_add_btn', 'Add {qty} to order - ${total}'),
@@ -54,7 +68,8 @@ function yatoon_menu_frontend_assets() {
     #yatoon-wrap .yatoon-cat-tab.active { color: " . sanitize_hex_color(yatoon_setting('tab_active_bg', '#111111')) . " !important; border-bottom-color: " . sanitize_hex_color(yatoon_setting('tab_active_bg', '#111111')) . " !important; }
     #yatoon-wrap .yatoon-section-title { color: " . sanitize_hex_color(yatoon_setting('heading_color', '#111111')) . " !important; border-bottom-color: " . sanitize_hex_color(yatoon_setting('heading_line', '#ebebeb')) . " !important; }
     #yatoon-wrap .yatoon-item-price { color: " . sanitize_hex_color(yatoon_setting('price_color', '#111111')) . " !important; }
-    .yatoon-modal-add-btn, .yatoon-checkout-btn, .yatoon-fab { background: " . sanitize_hex_color(yatoon_setting('btn_bg', '#111111')) . " !important; color: " . sanitize_hex_color(yatoon_setting('btn_color', '#ffffff')) . " !important; border-radius: " . (int) yatoon_setting('btn_radius', 999) . "px !important; }
+    .yatoon-modal-add-btn, .yatoon-checkout-btn { background: " . sanitize_hex_color(yatoon_setting('btn_bg', '#111111')) . " !important; color: " . sanitize_hex_color(yatoon_setting('btn_color', '#ffffff')) . " !important; border-radius: " . (int) yatoon_setting('btn_radius', 999) . "px !important; }
+    .yatoon-fab { background: " . sanitize_hex_color(yatoon_setting('btn_bg', '#111111')) . " !important; color: " . sanitize_hex_color(yatoon_setting('btn_color', '#ffffff')) . " !important; }
     ";
     wp_add_inline_style('yatoon-menu', $css);
 }
@@ -63,6 +78,7 @@ function yatoon_menu_shortcode() {
     $items        = yatoon_get_menu_items();
     $featured     = array_slice(yatoon_get_featured_items(), 0, 10);
     $ordering     = (bool) yatoon_setting('ordering_enabled', 0);
+    $paused       = (bool) yatoon_setting('ordering_paused', 0);
     $accounts     = (bool) yatoon_setting('customer_accounts_enabled', 1);
     $restaurant   = yatoon_setting('restaurant_name', 'Restaurant');
     $business     = yatoon_setting('business_hours', '');
@@ -85,6 +101,17 @@ function yatoon_menu_shortcode() {
     ob_start();
     ?>
     <div class="yatoon-wrap" id="yatoon-wrap">
+      <div class="yatoon-app-topbar">
+        <div class="yatoon-app-title">
+          <span class="yatoon-app-kicker"><?php echo $ordering ? esc_html('Order online') : esc_html('Menu'); ?></span>
+          <strong><?php echo esc_html($restaurant); ?></strong>
+        </div>
+        <?php if ($ordering) : ?>
+        <div class="yatoon-app-chip <?php echo $paused ? 'is-paused' : 'is-open'; ?>">
+          <?php echo $paused ? esc_html('Paused') : esc_html('Open'); ?>
+        </div>
+        <?php endif; ?>
+      </div>
 
       <?php if ($hero_enabled && $hero_title) : ?>
       <div class="yatoon-hero-banner" style="background:<?php echo esc_attr($hero_bg); ?>">
@@ -108,6 +135,12 @@ function yatoon_menu_shortcode() {
         <div class="yatoon-pickup-banner">
           <span class="yatoon-banner-icon" aria-hidden="true">bag</span>
           <span class="yatoon-banner-text"><?php echo esc_html($banner_text); ?></span>
+        </div>
+        <?php endif; ?>
+        <?php if ($ordering) : ?>
+        <div class="yatoon-ordering-status <?php echo $paused ? 'is-paused' : 'is-open'; ?>">
+          <span><?php echo $paused ? esc_html(yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.')) : esc_html('Accepting orders'); ?></span>
+          <?php if (!$paused) : ?><strong><?php echo esc_html('ASAP ~' . max(5, (int) yatoon_setting('prep_time_minutes', 20)) . ' min'); ?></strong><?php endif; ?>
         </div>
         <?php endif; ?>
       </div>
@@ -150,6 +183,11 @@ function yatoon_menu_shortcode() {
           <span class="yatoon-cat-hamburger-label" id="yatoon-cat-current">Full Menu</span>
           <span class="yatoon-cat-hamburger-arrow" aria-hidden="true">v</span>
         </button>
+        <div class="yatoon-mobile-cat-strip" id="yatoon-mobile-cat-strip">
+          <?php foreach ($grouped as $cat => $cat_items) : ?>
+          <a class="yatoon-mobile-cat-pill" href="#<?php echo esc_attr('yatoon-sec-' . sanitize_title($cat)); ?>" data-target="<?php echo esc_attr('yatoon-sec-' . sanitize_title($cat)); ?>"><?php echo esc_html($cat); ?></a>
+          <?php endforeach; ?>
+        </div>
         <div class="yatoon-cat-nav-row" id="yatoon-cat-nav-row">
           <button class="yatoon-cat-nav-icon" id="yatoon-cat-nav-icon" type="button" aria-label="Open menu categories">Menu</button>
           <button class="yatoon-cat-arrow yatoon-cat-prev" id="yatoon-cat-prev" type="button" aria-label="Previous category">&lsaquo;</button>
@@ -272,6 +310,11 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
         return '';
     }
 
+    $tips = [
+        (float) yatoon_setting('tip_option_1', 0),
+        (float) yatoon_setting('tip_option_2', 2),
+        (float) yatoon_setting('tip_option_3', 4),
+    ];
 
     ob_start();
     ?>
@@ -337,6 +380,11 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
       <div class="yatoon-checkout-sheet">
         <button id="yatoon-checkout-close" class="yatoon-modal-close" type="button" aria-label="Close checkout">&times;</button>
         <h2>Checkout</h2>
+        <div class="yatoon-checkout-steps" aria-hidden="true">
+          <span class="is-active">Service</span>
+          <span>Details</span>
+          <span>Pay</span>
+        </div>
         <?php if ($pickup_text) : ?><div class="yatoon-pickup-notice"><?php echo esc_html($pickup_text); ?></div><?php endif; ?>
         <div id="yatoon-order-review" class="yatoon-order-review"></div>
         <div class="yatoon-form-row">
@@ -390,32 +438,13 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
         <div class="yatoon-form-row">
           <label>Tip</label>
           <div class="yatoon-time-row" id="yatoon-tip-row">
+            <?php foreach ($tips as $index => $tip) : ?>
             <label class="yatoon-time-opt">
-              <input type="radio" name="yatoon_tip_pct" value="0" checked>
-              <span>No tip</span>
-            </label>
-            <?php
-            $pct2 = (int) yatoon_setting('tip_option_2', 10);
-            $pct3 = (int) yatoon_setting('tip_option_3', 15);
-            $pct4 = (int) yatoon_setting('tip_option_4', 20);
-            foreach ([$pct2, $pct3, $pct4] as $pct) : ?>
-            <label class="yatoon-time-opt">
-              <input type="radio" name="yatoon_tip_pct" value="<?php echo esc_attr($pct); ?>">
-              <span><?php echo esc_html($pct); ?>%</span>
+              <input type="radio" name="yatoon_tip" value="<?php echo esc_attr($tip); ?>" <?php checked($index, 0); ?>>
+              <span><?php echo $tip > 0 ? '$' . esc_html(number_format($tip, 2)) : 'No tip'; ?></span>
             </label>
             <?php endforeach; ?>
-            <label class="yatoon-time-opt">
-              <input type="radio" name="yatoon_tip_pct" value="custom">
-              <span>Custom</span>
-            </label>
           </div>
-          <div id="yatoon-tip-custom-row" style="display:none;margin-top:8px">
-            <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:14px;font-weight:700;color:#111">$</span>
-              <input id="yatoon-tip-custom-input" type="number" min="0" step="0.01" placeholder="0.00" style="width:100px">
-            </div>
-          </div>
-          <input type="hidden" id="yatoon-tip-amount" name="tip_amount" value="0">
         </div>
         <div class="yatoon-form-row">
           <label for="yatoon-coupon-code">Coupon code</label>
@@ -629,10 +658,11 @@ function yatoon_order_status_shortcode() {
     ?>
     <div id="yos-wrap" style="font-family:'Nunito',sans-serif;max-width:480px;margin:0 auto;padding:24px 16px">
       <h2 style="text-align:center;font-weight:800;font-size:22px;margin-bottom:20px">Track Your Order</h2>
-      <div id="yos-search" style="display:flex;gap:8px;margin-bottom:20px">
+      <div id="yos-search" style="display:flex;gap:8px;margin-bottom:12px">
         <input id="yos-input" type="text" placeholder="Enter order number" style="flex:1;padding:12px 16px;border:2px solid #e0e0e0;border-radius:10px;font-size:16px;font-family:inherit;text-transform:uppercase">
         <button id="yos-btn" type="button" style="background:#111;color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer">Track</button>
       </div>
+      <input id="yos-contact" type="text" placeholder="Email or phone used for the order" style="width:100%;box-sizing:border-box;padding:12px 16px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;margin-bottom:20px">
       <div id="yos-result"></div>
     </div>
     <?php
@@ -641,6 +671,7 @@ function yatoon_order_status_shortcode() {
       (function(){
         var btn = document.getElementById('yos-btn');
         var input = document.getElementById('yos-input');
+        var contact = document.getElementById('yos-contact');
         var result = document.getElementById('yos-result');
         if (!btn || !input || !result || !window.yatoonMenu) return;
         function esc(value) {
@@ -655,8 +686,9 @@ function yatoon_order_status_shortcode() {
         }
         function fetchStatus() {
           var order = input.value.trim().toUpperCase();
+          var key = new URLSearchParams(window.location.search).get('key') || '';
           if (!order) return;
-          fetch(window.yatoonMenu.ajaxurl + '?action=yatoon_order_status&nonce=' + encodeURIComponent(window.yatoonMenu.orderStatusNonce) + '&order_number=' + encodeURIComponent(order))
+          fetch(window.yatoonMenu.ajaxurl + '?action=yatoon_order_status&nonce=' + encodeURIComponent(window.yatoonMenu.orderStatusNonce) + '&order_number=' + encodeURIComponent(order) + '&order_contact=' + encodeURIComponent(contact ? contact.value.trim() : '') + '&order_key=' + encodeURIComponent(key))
             .then(function(r){ return r.json(); })
             .then(function(res){
               if (!res.success) {
@@ -668,6 +700,7 @@ function yatoon_order_status_shortcode() {
         }
         btn.addEventListener('click', fetchStatus);
         input.addEventListener('keydown', function(e){ if (e.key === 'Enter') fetchStatus(); });
+        if (contact) contact.addEventListener('keydown', function(e){ if (e.key === 'Enter') fetchStatus(); });
         var params = new URLSearchParams(window.location.search);
         if (params.get('order')) {
           input.value = params.get('order');

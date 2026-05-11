@@ -33,7 +33,7 @@ function yatoon_admin_upgrade_banner() {
     <div class="yatoon-upgrade-banner">
       <div>
         <h2>Upgrade to Yatoon Restaurant Menu Pro</h2>
-        <p>Accept Stripe card payments, Apple Pay, Google Pay, Alipay, WeChat Pay, Twilio SMS notifications, and social login with the Pro add-on.</p>
+        <p>Accept Stripe card payments, Apple Pay, Google Pay, Alipay, WeChat Pay, and Twilio SMS notifications with the Pro add-on.</p>
       </div>
       <a class="button button-primary button-large" href="<?php echo esc_url(yatoon_menu_upgrade_url()); ?>" target="_blank" rel="noopener noreferrer">View Pro Plans</a>
     </div>
@@ -60,14 +60,13 @@ function yatoon_admin_upgrade_page() {
       <h1>Upgrade to Yatoon Restaurant Menu Pro</h1>
       <div class="yatoon-card yatoon-upgrade-page-card">
         <h2>Online payments and premium restaurant tools</h2>
-        <p>Yatoon Restaurant Menu Free is built for menu display and pay-at-restaurant orders. Pro is distributed outside WordPress.org and adds payment, SMS, and social login features.</p>
+        <p>Yatoon Restaurant Menu Free is built for menu display and pay-at-restaurant orders. Pro is distributed outside WordPress.org and adds payment and SMS features.</p>
         <ul class="yatoon-pro-list">
           <li>Stripe credit card payments</li>
           <li>Apple Pay and Google Pay through Stripe</li>
           <li>Alipay and WeChat Pay through Stripe</li>
           <li>Stripe webhook recovery for safer paid orders</li>
           <li>Twilio SMS verification and order notifications</li>
-          <li>Google, Facebook, and Instagram login</li>
         </ul>
         <p>
           <a class="button button-primary button-large" href="<?php echo esc_url(yatoon_menu_upgrade_url()); ?>" target="_blank" rel="noopener noreferrer">View Pro Plans</a>
@@ -88,6 +87,8 @@ function yatoon_admin_page() {
     if (isset($_POST['yatoon_settings_save']) && check_admin_referer('yatoon_settings')) {
         $keys = [
             'ordering_enabled'         => isset($_POST['ordering_enabled']) ? 1 : 0,
+            'ordering_paused'          => isset($_POST['ordering_paused']) ? 1 : 0,
+            'ordering_pause_message'   => sanitize_text_field(wp_unslash($_POST['ordering_pause_message'] ?? '')),
             'email_enabled'            => isset($_POST['email_enabled']) ? 1 : 0,
             'customer_accounts_enabled'=> isset($_POST['customer_accounts_enabled']) ? 1 : 0,
             'allow_pickup'             => isset($_POST['allow_pickup']) ? 1 : 0,
@@ -102,6 +103,11 @@ function yatoon_admin_page() {
             'business_hours'           => sanitize_text_field(wp_unslash($_POST['business_hours'] ?? '')),
             'location_name'            => sanitize_text_field(wp_unslash($_POST['location_name'] ?? '')),
             'prep_time_minutes'        => max(5, (int) sanitize_text_field(wp_unslash($_POST['prep_time_minutes'] ?? 20))),
+            'ordering_start_time'      => sanitize_text_field(wp_unslash($_POST['ordering_start_time'] ?? '')),
+            'ordering_end_time'        => sanitize_text_field(wp_unslash($_POST['ordering_end_time'] ?? '')),
+            'schedule_interval_minutes'=> max(5, (int) sanitize_text_field(wp_unslash($_POST['schedule_interval_minutes'] ?? 15))),
+            'schedule_max_days'        => max(0, (int) sanitize_text_field(wp_unslash($_POST['schedule_max_days'] ?? 7))),
+            'max_orders_per_slot'      => max(0, (int) sanitize_text_field(wp_unslash($_POST['max_orders_per_slot'] ?? 0))),
             'tax_rate'                 => max(0, (float) sanitize_text_field(wp_unslash($_POST['tax_rate'] ?? 0))),
             'service_fee'              => max(0, (float) sanitize_text_field(wp_unslash($_POST['service_fee'] ?? 0))),
             'delivery_fee'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['delivery_fee'] ?? 0))),
@@ -126,12 +132,12 @@ function yatoon_admin_page() {
             'email_body'               => sanitize_textarea_field(wp_unslash($_POST['email_body'] ?? '')),
             'email_footer'             => sanitize_textarea_field(wp_unslash($_POST['email_footer'] ?? '')),
             'order_status_page_url'    => esc_url_raw(wp_unslash($_POST['order_status_page_url'] ?? '')),
+            'order_status_contact_required' => isset($_POST['order_status_contact_required']) ? 1 : 0,
             'special_instructions_enabled' => isset($_POST['special_instructions_enabled']) ? 1 : 0,
             'customer_accounts_enabled'=> isset($_POST['customer_accounts_enabled']) ? 1 : 0,
-            
-            'tip_option_2'             => max(0, min(100, (int) sanitize_text_field(wp_unslash($_POST['tip_option_2'] ?? 10)))),
-            'tip_option_3'             => max(0, min(100, (int) sanitize_text_field(wp_unslash($_POST['tip_option_3'] ?? 15)))),
-            'tip_option_4'             => max(0, min(100, (int) sanitize_text_field(wp_unslash($_POST['tip_option_4'] ?? 20)))),
+            'tip_option_1'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_1'] ?? 0))),
+            'tip_option_2'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_2'] ?? 2))),
+            'tip_option_3'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_3'] ?? 4))),
             'nav_bg'                   => sanitize_hex_color(wp_unslash($_POST['nav_bg'] ?? '#ffffff')),
             'tab_color'                => sanitize_hex_color(wp_unslash($_POST['tab_color'] ?? '#666666')),
             'tab_active_bg'            => sanitize_hex_color(wp_unslash($_POST['tab_active_bg'] ?? '#111111')),
@@ -183,10 +189,11 @@ function yatoon_admin_page() {
           <h2>Ordering Controls</h2>
           <table class="form-table">
             <tr><th>Online Ordering</th><td><label><input type="checkbox" name="ordering_enabled" <?php checked(yatoon_setting('ordering_enabled', 0), 1); ?>> Enable checkout</label></td></tr>
+            <tr><th>Pause Orders</th><td><label><input type="checkbox" name="ordering_paused" <?php checked(yatoon_setting('ordering_paused', 0), 1); ?>> Temporarily stop accepting new orders</label></td></tr>
+            <tr><th>Pause Message</th><td><input type="text" name="ordering_pause_message" class="large-text" value="<?php echo esc_attr(yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.')); ?>"></td></tr>
             <tr><th>Online Payments</th><td><?php yatoon_admin_pro_locked_feature('Stripe cards, Apple Pay, Google Pay, Alipay, and WeChat Pay'); ?></td></tr>
             <tr><th>Email Confirmations</th><td><label><input type="checkbox" name="email_enabled" <?php checked(yatoon_setting('email_enabled', 1), 1); ?>> Send customer confirmation emails</label></td></tr>
             <tr><th>SMS Verification</th><td><?php yatoon_admin_pro_locked_feature('Twilio SMS verification and SMS order notifications'); ?></td></tr>
-            <tr><th>Social Login</th><td><?php yatoon_admin_pro_locked_feature('Google, Facebook, and Instagram login'); ?></td></tr>
             <tr><th>Customer Accounts</th><td><label><input type="checkbox" name="customer_accounts_enabled" <?php checked(yatoon_setting('customer_accounts_enabled', 1), 1); ?>> Enable native sign in, favorites, and order history</label></td></tr>
             <tr><th>Fulfillment Types</th><td>
               <label><input type="checkbox" name="allow_pickup" <?php checked(yatoon_setting('allow_pickup', 1), 1); ?>> Pickup</label><br>
@@ -195,19 +202,17 @@ function yatoon_admin_page() {
             </td></tr>
             <tr><th>Scheduled Orders</th><td><label><input type="checkbox" name="allow_scheduled_orders" <?php checked(yatoon_setting('allow_scheduled_orders', 1), 1); ?>> Allow customers to choose a later time</label></td></tr>
             <tr><th>Prep Time (minutes)</th><td><input type="number" min="5" name="prep_time_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('prep_time_minutes', 20)); ?>"></td></tr>
+            <tr><th>Ordering Window</th><td><input type="time" name="ordering_start_time" value="<?php echo esc_attr(yatoon_setting('ordering_start_time', '')); ?>"> <input type="time" name="ordering_end_time" value="<?php echo esc_attr(yatoon_setting('ordering_end_time', '')); ?>"><p class="description">Optional daily service window for scheduled orders.</p></td></tr>
+            <tr><th>Schedule Interval</th><td><input type="number" min="5" step="5" name="schedule_interval_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('schedule_interval_minutes', 15)); ?>"> minutes</td></tr>
+            <tr><th>Max Scheduled Orders</th><td><input type="number" min="0" name="max_orders_per_slot" class="small-text" value="<?php echo esc_attr(yatoon_setting('max_orders_per_slot', 0)); ?>"> per time slot <p class="description">Use 0 for unlimited.</p></td></tr>
+            <tr><th>Advance Scheduling</th><td><input type="number" min="0" name="schedule_max_days" class="small-text" value="<?php echo esc_attr(yatoon_setting('schedule_max_days', 7)); ?>"> days</td></tr>
             <tr><th>Tax Rate (%)</th><td><input type="number" step="0.01" min="0" name="tax_rate" class="small-text" value="<?php echo esc_attr(yatoon_setting('tax_rate', 0)); ?>"></td></tr>
             <tr><th>Service Fee</th><td><input type="number" step="0.01" min="0" name="service_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('service_fee', 0)); ?>"></td></tr>
             <tr><th>Delivery Fee</th><td><input type="number" step="0.01" min="0" name="delivery_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('delivery_fee', 0)); ?>"></td></tr>
-            <tr><th>Tip Options</th><td>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <label style="font-size:13px;color:#555">Option 1:</label>
-                <input type="number" min="0" max="100" name="tip_option_2" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_2', 10)); ?>"> %
-                <label style="font-size:13px;color:#555;margin-left:12px">Option 2:</label>
-                <input type="number" min="0" max="100" name="tip_option_3" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_3', 15)); ?>"> %
-                <label style="font-size:13px;color:#555;margin-left:12px">Option 3:</label>
-                <input type="number" min="0" max="100" name="tip_option_4" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_4', 20)); ?>"> %
-              </div>
-              <p class="description">Percentage options shown at checkout. "No tip" and "Custom" are always included automatically.</p>
+            <tr><th>Tip Buttons</th><td>
+              <input type="number" step="0.01" min="0" name="tip_option_1" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_1', 0)); ?>">
+              <input type="number" step="0.01" min="0" name="tip_option_2" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_2', 2)); ?>">
+              <input type="number" step="0.01" min="0" name="tip_option_3" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_3', 4)); ?>">
             </td></tr>
           </table>
         </div>
@@ -300,6 +305,7 @@ function yatoon_admin_page() {
             <tr><th>Email Body</th><td><textarea name="email_body" class="large-text" rows="10"><?php echo esc_textarea(yatoon_setting('email_body', $default_body)); ?></textarea></td></tr>
             <tr><th>Email Footer</th><td><textarea name="email_footer" class="large-text" rows="3"><?php echo esc_textarea(yatoon_setting('email_footer', '')); ?></textarea></td></tr>
             <tr><th>Order Status Page URL</th><td><input type="url" name="order_status_page_url" class="large-text" value="<?php echo esc_attr(yatoon_setting('order_status_page_url', '')); ?>"><p class="description">Full URL of the page with <code>[yatoon_order_status]</code>. Included in all customer status emails so they can track their order.</p></td></tr>
+            <tr><th>Status Page Privacy</th><td><label><input type="checkbox" name="order_status_contact_required" value="1" <?php checked(yatoon_setting('order_status_contact_required', 1), 1); ?>> Require email or phone verification when the tracking link does not include a secure key</label></td></tr>
             <tr><th>Special Instructions</th><td><label><input type="checkbox" name="special_instructions_enabled" value="1" <?php checked(yatoon_setting('special_instructions_enabled', 1), 1); ?>> Show free-text "Special instructions" box in the item modal</label></td></tr>
             <tr><th>Customer Accounts</th><td><label><input type="checkbox" name="customer_accounts_enabled" value="1" <?php checked(yatoon_setting('customer_accounts_enabled', 1), 1); ?>> Enable customer accounts (sign-in, order history, favorites, addresses)</label></td></tr>
             <tr><th>SMS Notifications</th><td><?php yatoon_admin_pro_locked_feature('Twilio SMS setup for customer updates and restaurant alerts'); ?></td></tr>

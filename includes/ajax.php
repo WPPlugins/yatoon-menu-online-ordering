@@ -5,7 +5,10 @@ add_action('wp_ajax_yatoon_place_order', 'yatoon_ajax_place_order');
 add_action('wp_ajax_nopriv_yatoon_place_order', 'yatoon_ajax_place_order');
 add_action('wp_ajax_yatoon_preview_order', 'yatoon_ajax_preview_order');
 add_action('wp_ajax_nopriv_yatoon_preview_order', 'yatoon_ajax_preview_order');
-// Note: yatoon_send_otp / yatoon_verify_otp are Pro-only and registered in the Pro version.
+add_action('wp_ajax_yatoon_send_otp', 'yatoon_ajax_send_otp');
+add_action('wp_ajax_nopriv_yatoon_send_otp', 'yatoon_ajax_send_otp');
+add_action('wp_ajax_yatoon_verify_otp', 'yatoon_ajax_verify_otp');
+add_action('wp_ajax_nopriv_yatoon_verify_otp', 'yatoon_ajax_verify_otp');
 add_action('wp_ajax_yatoon_update_order_status', 'yatoon_ajax_update_order_status');
 add_action('wp_ajax_yatoon_delete_order', 'yatoon_ajax_delete_order');
 add_action('wp_ajax_yatoon_toggle_featured', 'yatoon_ajax_toggle_featured');
@@ -31,6 +34,9 @@ function yatoon_ajax_place_order() {
     if (!yatoon_setting('ordering_enabled', 0)) {
         wp_send_json_error('Online ordering is currently disabled.');
     }
+    if (!yatoon_ordering_accepting_orders()) {
+        wp_send_json_error(yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.'));
+    }
 
     $payload = yatoon_collect_order_payload();
     if (is_wp_error($payload)) {
@@ -45,6 +51,7 @@ function yatoon_ajax_place_order() {
     }
 
     $order_number = yatoon_generate_unique_order_number();
+    $tracking_token = yatoon_generate_tracking_token();
     $restaurant   = yatoon_setting('restaurant_name', 'Restaurant');
     $location     = yatoon_setting('location_name', $restaurant);
     $fulfillment  = yatoon_fulfillment_label($payload['fulfillment_type']);
@@ -72,6 +79,7 @@ function yatoon_ajax_place_order() {
         'payment_method'   => $payload['payment_method'],
         'payment_status'   => $payload['payment_status'],
         'coupon_code'      => $payload['coupon_code'],
+        'tracking_token'   => $tracking_token,
         'location_name'    => $location,
         'status'           => 'new',
         'order_meta'       => wp_json_encode($payload['meta']),
@@ -87,6 +95,7 @@ function yatoon_ajax_place_order() {
         yatoon_restore_stock_for_order($payload['items']);
         wp_send_json_error('We could not save your order. Please try again.');
     }
+    yatoon_clear_order_slot_capacity_cache($payload['pickup_slot']);
 
     $items_text = yatoon_render_items_text($payload['items']);
     if (yatoon_setting('email_enabled', 1) && $payload['customer_email']) {
@@ -140,7 +149,8 @@ function yatoon_ajax_place_order() {
         'coupon_code'  => $payload['coupon_code'],
         'sms'          => (bool) ($payload['customer_phone'] && yatoon_setting('sms_enabled', 0)),
         'email'        => (bool) ($payload['customer_email'] && yatoon_setting('email_enabled', 1)),
-        'status_url'   => add_query_arg('order', rawurlencode($order_number), get_permalink()),
+        'status_url'   => add_query_arg(['order' => rawurlencode($order_number), 'key' => rawurlencode($tracking_token)], get_permalink()),
+        'tracking_key'  => $tracking_token,
     ]);
 }
 
@@ -201,6 +211,10 @@ function yatoon_collect_order_payload($require_customer = true) {
         return new WP_Error('missing_table', 'Please add a table or pickup spot.');
     }
 
+    if (!yatoon_ordering_accepting_orders()) {
+        return new WP_Error('ordering_paused', yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.'));
+    }
+
     $normalized = yatoon_normalize_cart_items($items);
     if (is_wp_error($normalized)) {
         return $normalized;
@@ -211,13 +225,22 @@ function yatoon_collect_order_payload($require_customer = true) {
         return $totals;
     }
 
+    $normalized_slot = yatoon_normalize_pickup_slot($pickup_slot);
+    if (is_wp_error($normalized_slot)) {
+        return $normalized_slot;
+    }
+
+    if (!yatoon_order_slot_has_capacity($normalized_slot)) {
+        return new WP_Error('slot_full', 'That time is no longer available. Please choose another time.');
+    }
+
     return [
         'customer_name'   => $name,
         'customer_phone'  => $phone,
         'customer_email'  => $email,
         'notes'           => $notes,
         'fulfillment_type'=> $fulfillment,
-        'pickup_slot'     => yatoon_normalize_pickup_slot($pickup_slot),
+        'pickup_slot'     => $normalized_slot,
         'payment_method'  => in_array($payment_method, ['cash', 'card', 'manual'], true) ? $payment_method : 'cash',
         'payment_status'  => $payment_method === 'cash' ? 'pending' : 'authorized',
         'coupon_code'     => strtoupper($coupon_code),
@@ -407,7 +430,86 @@ function yatoon_normalize_pickup_slot($slot) {
         return 'ASAP (~' . $minutes . ' min)';
     }
 
-    return $slot;
+    if (!yatoon_setting('allow_scheduled_orders', 1)) {
+        return new WP_Error('scheduled_disabled', 'Scheduled orders are not available right now.');
+    }
+
+    try {
+        $timezone = wp_timezone();
+        $requested = new DateTimeImmutable($slot, $timezone);
+    } catch (Exception $e) {
+        return new WP_Error('invalid_time', 'Please choose a valid requested time.');
+    }
+
+    $now = new DateTimeImmutable('now', wp_timezone());
+    $prep_minutes = max(5, (int) yatoon_setting('prep_time_minutes', 20));
+    if ($requested < $now->modify('+' . $prep_minutes . ' minutes')) {
+        return new WP_Error('too_soon', sprintf('Please choose a time at least %d minutes from now.', $prep_minutes));
+    }
+
+    $max_days = max(0, (int) yatoon_setting('schedule_max_days', 7));
+    if ($max_days > 0 && $requested > $now->modify('+' . $max_days . ' days')) {
+        return new WP_Error('too_far', sprintf('Please choose a time within %d days.', $max_days));
+    }
+
+    $start = yatoon_setting('ordering_start_time', '');
+    $end   = yatoon_setting('ordering_end_time', '');
+    if ($start && $end) {
+        $time = $requested->format('H:i');
+        if ($start <= $end) {
+            $in_window = ($time >= $start && $time <= $end);
+        } else {
+            $in_window = ($time >= $start || $time <= $end);
+        }
+        if (!$in_window) {
+            return new WP_Error('outside_hours', 'That time is outside ordering hours.');
+        }
+    }
+
+    $interval = max(5, (int) yatoon_setting('schedule_interval_minutes', 15));
+    $minute = (int) $requested->format('i');
+    if ($minute % $interval !== 0) {
+        return new WP_Error('invalid_interval', sprintf('Please choose a time in %d-minute increments.', $interval));
+    }
+
+    return $requested->format('M j, g:i A');
+}
+
+function yatoon_ordering_accepting_orders() {
+    if ((int) yatoon_setting('ordering_paused', 0) === 1) {
+        return false;
+    }
+
+    return true;
+}
+
+function yatoon_order_slot_has_capacity($slot) {
+    $limit = (int) yatoon_setting('max_orders_per_slot', 0);
+    if ($limit <= 0 || stripos($slot, 'ASAP') === 0) {
+        return true;
+    }
+
+    global $wpdb;
+    $table     = esc_sql($wpdb->prefix . 'yatoon_orders');
+    $cache_key = 'yatoon_slot_count_' . md5((string) $slot);
+    $count     = wp_cache_get($cache_key, 'yatoon_menu');
+    if (false === $count) {
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Count is cached below; table name is derived from $wpdb->prefix.
+        $count = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom order table count; result is cached below.
+        $wpdb->prepare(
+            'SELECT COUNT(*) FROM `' . $table . "` WHERE pickup_slot=%s AND status IN ('new','preparing','ready')",
+            $slot
+        )
+        ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+        wp_cache_set($cache_key, $count, 'yatoon_menu', MINUTE_IN_SECONDS);
+    }
+
+    return $count < $limit;
+}
+
+function yatoon_clear_order_slot_capacity_cache($slot) {
+    wp_cache_delete('yatoon_slot_count_' . md5((string) $slot), 'yatoon_menu');
 }
 
 function yatoon_fulfillment_label($type) {
@@ -459,7 +561,7 @@ function yatoon_render_items_text($items) {
 function yatoon_reserve_stock_for_order($items) {
     global $wpdb;
 
-    $table    = $wpdb->prefix . 'yatoon_menu_items';
+    $table    = esc_sql($wpdb->prefix . 'yatoon_menu_items');
     $reserved = [];
 
     foreach ($items as $item) {
@@ -471,14 +573,16 @@ function yatoon_reserve_stock_for_order($items) {
             continue;
         }
 
-        $updated = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Stock update targets a fixed plugin table derived from $wpdb->prefix.
+        $updated = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom stock table update.
             $wpdb->prepare(
-                "UPDATE {$table} SET stock_qty = stock_qty - %d WHERE id = %d AND stock_qty >= %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                'UPDATE `' . $table . '` SET stock_qty = stock_qty - %d WHERE id = %d AND stock_qty >= %d',
                 $qty,
                 $item_id,
                 $qty
             )
-        );
+        ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
 
         if ($updated !== 1) {
             yatoon_restore_stock_for_order($reserved);
@@ -499,7 +603,7 @@ function yatoon_reserve_stock_for_order($items) {
 function yatoon_restore_stock_for_order($items) {
     global $wpdb;
 
-    $table = $wpdb->prefix . 'yatoon_menu_items';
+    $table = esc_sql($wpdb->prefix . 'yatoon_menu_items');
 
     foreach ($items as $item) {
         $item_id = (int) ($item['id'] ?? 0);
@@ -509,13 +613,15 @@ function yatoon_restore_stock_for_order($items) {
             continue;
         }
 
-        $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Stock update targets a fixed plugin table derived from $wpdb->prefix.
+        $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom stock table update.
             $wpdb->prepare(
-                "UPDATE {$table} SET stock_qty = stock_qty + %d WHERE id = %d AND stock_qty >= 0", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                'UPDATE `' . $table . '` SET stock_qty = stock_qty + %d WHERE id = %d AND stock_qty >= 0',
                 $qty,
                 $item_id
             )
-        );
+        ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
     }
 }
 
@@ -545,7 +651,91 @@ function yatoon_enabled_fulfillment_types() {
 // In the free build, yatoon_validate_otp_token() is a stub that always passes
 // because yatoon_setting('sms_enabled') is forced to 0 in includes/db.php.
 function yatoon_validate_otp_token($phone, $token) {
+    if (!function_exists('yatoon_menu_is_pro') || !yatoon_menu_is_pro() || !yatoon_setting('sms_enabled', 0)) {
+        return true;
+    }
+
+    $phone = yatoon_normalize_phone($phone);
+    $token = sanitize_text_field($token);
+    if (!$phone || !$token) {
+        return new WP_Error('otp_required', 'Please verify your phone number before placing the order.');
+    }
+
+    $stored = get_transient(yatoon_otp_verified_key($phone, $token));
+    if (!$stored) {
+        return new WP_Error('otp_invalid', 'Phone verification expired. Please request a new code.');
+    }
+
     return true;
+}
+
+function yatoon_ajax_send_otp() {
+    check_ajax_referer('yatoon_order_nonce', 'nonce');
+
+    if (!function_exists('yatoon_menu_is_pro') || !yatoon_menu_is_pro() || !yatoon_setting('sms_enabled', 0)) {
+        wp_send_json_error('SMS verification is not enabled.');
+    }
+
+    $phone_input = sanitize_text_field(wp_unslash($_POST['phone'] ?? ''));
+    $phone = yatoon_normalize_phone($phone_input);
+    if (!$phone) {
+        wp_send_json_error('Please enter a valid phone number.');
+    }
+
+    if (!yatoon_rate_limit_ok('otp_send_' . yatoon_get_request_ip() . '_' . md5($phone), 5, 10 * MINUTE_IN_SECONDS)) {
+        wp_send_json_error('Too many verification requests. Please wait a few minutes.');
+    }
+
+    $code = (string) wp_rand(100000, 999999);
+    set_transient(yatoon_otp_pending_key($phone), [
+        'hash'     => wp_hash_password($code),
+        'attempts' => 0,
+    ], 10 * MINUTE_IN_SECONDS);
+
+    if (!yatoon_send_sms($phone, 'Your Yatoon verification code is ' . $code . '. It expires in 10 minutes.')) {
+        delete_transient(yatoon_otp_pending_key($phone));
+        wp_send_json_error('Could not send the verification code. Please check SMS settings.');
+    }
+
+    wp_send_json_success(['sent' => true]);
+}
+
+function yatoon_ajax_verify_otp() {
+    check_ajax_referer('yatoon_order_nonce', 'nonce');
+
+    $phone_input = sanitize_text_field(wp_unslash($_POST['phone'] ?? ''));
+    $otp_input   = sanitize_text_field(wp_unslash($_POST['otp'] ?? ''));
+    $phone = yatoon_normalize_phone($phone_input);
+    $code  = preg_replace('/\D+/', '', $otp_input);
+    if (!$phone || strlen($code) !== 6) {
+        wp_send_json_error('Please enter the 6-digit verification code.');
+    }
+
+    if (!yatoon_rate_limit_ok('otp_verify_' . yatoon_get_request_ip() . '_' . md5($phone), 8, 10 * MINUTE_IN_SECONDS)) {
+        wp_send_json_error('Too many verification attempts. Please request a new code.');
+    }
+
+    $pending = get_transient(yatoon_otp_pending_key($phone));
+    if (!is_array($pending) || empty($pending['hash'])) {
+        wp_send_json_error('Verification code expired. Please request a new code.');
+    }
+
+    $attempts = (int) ($pending['attempts'] ?? 0);
+    if ($attempts >= 5) {
+        delete_transient(yatoon_otp_pending_key($phone));
+        wp_send_json_error('Too many incorrect codes. Please request a new code.');
+    }
+
+    if (!wp_check_password($code, $pending['hash'])) {
+        $pending['attempts'] = $attempts + 1;
+        set_transient(yatoon_otp_pending_key($phone), $pending, 10 * MINUTE_IN_SECONDS);
+        wp_send_json_error('Incorrect verification code.');
+    }
+
+    delete_transient(yatoon_otp_pending_key($phone));
+    $token = wp_generate_password(32, false, false);
+    set_transient(yatoon_otp_verified_key($phone, $token), 1, HOUR_IN_SECONDS);
+    wp_send_json_success(['token' => $token]);
 }
 
 function yatoon_ajax_update_order_status() {
@@ -627,8 +817,10 @@ function yatoon_ajax_kitchen_orders() {
     }
 
     global $wpdb;
-    $table  = $wpdb->prefix . 'yatoon_orders';
-    $orders = $wpdb->get_results("SELECT * FROM {$table} WHERE status IN ('new','preparing','ready') ORDER BY created_at ASC LIMIT 50"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+    $table  = esc_sql($wpdb->prefix . 'yatoon_orders');
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Kitchen display query targets a fixed plugin table derived from $wpdb->prefix.
+    $orders = $wpdb->get_results('SELECT * FROM `' . $table . "` WHERE status IN ('new','preparing','ready') ORDER BY created_at ASC LIMIT 50"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom order table for kitchen display; table name is derived from $wpdb->prefix.
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
     $data   = [];
 
     foreach ($orders as $order) {
@@ -658,6 +850,8 @@ function yatoon_ajax_order_status() {
     }
 
     $number = strtoupper(sanitize_text_field(wp_unslash($_GET['order_number'] ?? '')));
+    $contact = sanitize_text_field(wp_unslash($_GET['order_contact'] ?? ''));
+    $key = sanitize_text_field(wp_unslash($_GET['order_key'] ?? ''));
     if ($number === '') {
         wp_send_json_error('Missing order number.');
     }
@@ -665,6 +859,10 @@ function yatoon_ajax_order_status() {
     $order = yatoon_get_order_by_number($number);
     if (!$order) {
         wp_send_json_error('Order not found.');
+    }
+
+    if (!yatoon_order_status_access_allowed($order, $contact, $key)) {
+        wp_send_json_error('Please enter the email or phone number used for this order.');
     }
 
     wp_send_json_success([
@@ -699,6 +897,46 @@ function yatoon_get_request_ip() {
     return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '';
 }
 
+function yatoon_rate_limit_ok($name, $limit, $ttl) {
+    $key = 'yatoon_rate_' . md5((string) $name);
+    $attempts = (int) get_transient($key);
+    if ($attempts >= $limit) {
+        return false;
+    }
+
+    set_transient($key, $attempts + 1, $ttl);
+    return true;
+}
+
+function yatoon_order_status_access_allowed($order, $contact, $key = '') {
+    $stored_key = (string) ($order->tracking_token ?? '');
+    if ($stored_key && $key && hash_equals($stored_key, $key)) {
+        return true;
+    }
+
+    if ((int) yatoon_setting('order_status_contact_required', 1) !== 1) {
+        return true;
+    }
+
+    $contact = trim((string) $contact);
+    if ($contact === '') {
+        return false;
+    }
+
+    $email = sanitize_email($contact);
+    if ($email && !empty($order->customer_email) && strtolower($email) === strtolower($order->customer_email)) {
+        return true;
+    }
+
+    $digits = preg_replace('/\D+/', '', $contact);
+    $order_digits = preg_replace('/\D+/', '', (string) ($order->customer_phone ?? ''));
+    if ($digits && $order_digits && substr($order_digits, -4) === substr($digits, -4)) {
+        return true;
+    }
+
+    return false;
+}
+
 function yatoon_ajax_auth_session() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
     wp_send_json_success(yatoon_auth_payload());
@@ -716,8 +954,12 @@ function yatoon_ajax_auth_register() {
         wp_send_json_error('Please provide name, email, and a password with at least 6 characters.');
     }
 
+    if (!yatoon_rate_limit_ok('register_' . yatoon_get_request_ip(), 5, HOUR_IN_SECONDS)) {
+        wp_send_json_error('Too many registration attempts. Please try again later.');
+    }
+
     if (email_exists($email)) {
-        wp_send_json_error('That email is already registered.');
+        wp_send_json_error('We could not create that account. Please sign in or use another email.');
     }
 
     $username = sanitize_user(current(explode('@', $email)), true);
@@ -757,8 +999,12 @@ function yatoon_ajax_auth_login() {
     $password = (string) wp_unslash($_POST['password'] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Passwords must not be sanitized before authentication.
     $user     = get_user_by('email', $email);
 
+    if (!yatoon_rate_limit_ok('login_' . yatoon_get_request_ip() . '_' . md5(strtolower($email)), 8, 15 * MINUTE_IN_SECONDS)) {
+        wp_send_json_error('Too many sign-in attempts. Please wait a few minutes and try again.');
+    }
+
     if (!$user) {
-        wp_send_json_error('No account found for that email.');
+        wp_send_json_error('Incorrect email or password.');
     }
 
     $signed_in = wp_signon([
@@ -924,4 +1170,36 @@ function yatoon_ajax_update_profile() {
     }
 
     wp_send_json_success(yatoon_auth_payload($user_id));
+}
+
+function yatoon_normalize_phone($phone) {
+    $phone = preg_replace('/[^\d+]/', '', (string) $phone);
+    if ($phone === '') {
+        return '';
+    }
+
+    if (strpos($phone, '+') !== 0) {
+        $digits = preg_replace('/\D+/', '', $phone);
+        if (strlen($digits) === 10) {
+            $phone = '+1' . $digits;
+        } elseif (strlen($digits) > 10) {
+            $phone = '+' . $digits;
+        } else {
+            return '';
+        }
+    }
+
+    return preg_match('/^\+\d{10,15}$/', $phone) ? $phone : '';
+}
+
+function yatoon_otp_pending_key($phone) {
+    return 'yatoon_otp_' . md5((string) $phone);
+}
+
+function yatoon_otp_verified_key($phone, $token) {
+    return 'yatoon_otp_ok_' . md5((string) $phone . '|' . (string) $token);
+}
+
+function yatoon_generate_tracking_token() {
+    return wp_generate_password(32, false, false);
 }

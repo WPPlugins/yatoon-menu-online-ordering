@@ -73,25 +73,27 @@ function yatoon_rest_new_orders( WP_REST_Request $request ) {
     global $wpdb;
 
     $since = (int) $request->get_param( 'since' );
-    $table = $wpdb->prefix . 'yatoon_orders';
-
-    $safe_table = esc_sql( $table );
+    $safe_table = esc_sql( $wpdb->prefix . 'yatoon_orders' );
 
     if ( $since > 0 ) {
         $since_dt = gmdate( 'Y-m-d H:i:s', $since );
+        // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- REST polling query targets a fixed plugin table derived from $wpdb->prefix.
         $rows     = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->prepare(
-                "SELECT id, order_number, customer_name, total, fulfillment_type, created_at FROM `{$safe_table}` WHERE created_at > %s AND status = 'new' ORDER BY created_at DESC LIMIT 10", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                'SELECT id, order_number, customer_name, total, fulfillment_type, created_at FROM `' . $safe_table . "` WHERE created_at > %s AND status = 'new' ORDER BY created_at DESC LIMIT 10",
                 $since_dt
             )
-        );
+        ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
+        // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
     } else {
+        // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- REST polling query targets a fixed plugin table derived from $wpdb->prefix.
         $rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->prepare(
-                "SELECT id, order_number, customer_name, total, fulfillment_type, created_at FROM `{$safe_table}` WHERE status = %s ORDER BY created_at DESC LIMIT 5", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                'SELECT id, order_number, customer_name, total, fulfillment_type, created_at FROM `' . $safe_table . '` WHERE status = %s ORDER BY created_at DESC LIMIT 5',
                 'new'
             )
-        );
+        ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
+        // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
     }
 
     return rest_ensure_response( [
