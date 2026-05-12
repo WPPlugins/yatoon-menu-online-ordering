@@ -183,12 +183,73 @@ input[type=color] { width:44px; height:30px; border:1px solid #ddd; border-radiu
   }
 }
 
+.yatoon-ops-grid {
+  display: grid;
+  grid-template-columns: 1.25fr repeat(5, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.yatoon-ops-card {
+  position: relative;
+  min-height: 112px;
+  background: rgba(255,255,255,.86);
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 10px 28px rgba(17,24,39,.06);
+}
+.yatoon-ops-card strong {
+  display: block;
+  color: #111827;
+  font-size: 15px;
+  margin: 16px 0 6px;
+}
+.yatoon-ops-card p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.yatoon-ops-card-hero {
+  color: #fff;
+  background: linear-gradient(135deg, #111827, #2f3a4a);
+  border-color: transparent;
+}
+.yatoon-ops-card-hero strong {
+  color: #fff;
+  font-size: 34px;
+  margin: 8px 0 2px;
+  letter-spacing: 0;
+}
+.yatoon-ops-card-hero p,
+.yatoon-ops-label {
+  color: rgba(255,255,255,.76);
+}
+.yatoon-dot {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #d1d5db;
+  box-shadow: 0 0 0 4px rgba(209,213,219,.24);
+}
+.yatoon-dot.is-on {
+  background: #30d158;
+  box-shadow: 0 0 0 4px rgba(48,209,88,.18);
+}
+.yatoon-growth-card {
+  border-color: #dbeafe;
+  background: linear-gradient(180deg, #ffffff, #f8fbff);
+}
+
 /* 2.x product polish */
 .yatoon-wrap { max-width: 1180px; }
 .yatoon-card {
-  border-color: #dfe3e8;
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  border-color: #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(17,24,39,.05);
 }
 .yatoon-wrap .form-table th { width: 210px; font-weight: 700; color: #1f2937; }
 .yatoon-wrap input[type=text],
@@ -199,7 +260,7 @@ input[type=color] { width:44px; height:30px; border:1px solid #ddd; border-radiu
 .yatoon-wrap textarea,
 .yatoon-wrap select {
   border-color: #cfd6dd;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 .yatoon-report-filter {
   display: flex;
@@ -208,7 +269,7 @@ input[type=color] { width:44px; height:30px; border:1px solid #ddd; border-radiu
   flex-wrap: wrap;
   background: #fff;
   border: 1px solid #dfe3e8;
-  border-radius: 8px;
+  border-radius: 14px;
   padding: 12px;
   margin: 14px 0;
 }
@@ -218,7 +279,7 @@ input[type=color] { width:44px; height:30px; border:1px solid #ddd; border-radiu
   gap: 16px;
   flex-wrap: wrap;
   border: 1px solid #edf0f2;
-  border-radius: 8px;
+  border-radius: 14px;
   padding: 14px;
   margin-bottom: 10px;
   background: #fbfcfd;
@@ -238,6 +299,16 @@ input[type=color] { width:44px; height:30px; border:1px solid #ddd; border-radiu
 .yatoon-status-confirmed { background: #e7f7ee; color: #126b3a; }
 .yatoon-status-seated { background: #e9f2ff; color: #174ea6; }
 .yatoon-status-cancelled { background: #fdecec; color: #a4262c; }
+@media (max-width: 1100px) {
+  .yatoon-ops-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .yatoon-ops-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .yatoon-raw-rules-collapsed { display: none !important; }
 .yatoon-rule-editor { margin-top: 10px; max-width: 920px; }
 .yatoon-rule-table {

@@ -3,7 +3,7 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, delivery
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 2.1.1
+Stable tag: 2.3.0
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -33,6 +33,7 @@ Yatoon Restaurant Menu & Online Ordering helps restaurants publish a digital men
 * Browser-based auto-print helper for kitchen tickets
 * Optional cloud print webhook for thermal print bridges
 * Customer accounts with order history, favorites, profile, and address book
+* Loyalty points, follow-up email campaigns, birthday coupon planning, and Google Business profile prompts
 * Email notifications and browser sound alerts for new orders
 * Item tags and hero promotional banner
 
@@ -44,7 +45,7 @@ Yatoon Restaurant Menu & Online Ordering helps restaurants publish a digital men
 
 = Upgrade to Pro =
 
-Yatoon Restaurant Menu Pro adds Stripe card payments, Apple Pay, Google Pay, Alipay, WeChat Pay, Stripe webhook recovery, and Twilio SMS.
+Yatoon Restaurant Menu Pro adds Stripe card payments, Apple Pay, Google Pay, Alipay, WeChat Pay, PayPal, Stripe webhook recovery, and Twilio SMS.
 
 == Installation ==
 
@@ -63,6 +64,12 @@ The Free version does not call payment or SMS services. QR table cards use goQR.
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+= 2.3.0 =
+* Added Apple-inspired front-end polish with cleaner menu cards, softer shadows, rounded controls, and mobile cart improvements.
+* Added an operations dashboard with order, sales, payment, delivery, print, and Google Business health cards.
+* Added loyalty points, birthday coupon planning, follow-up email campaigns, abandoned-cart campaign settings, and Google Business profile prompts.
+* Updated Pro messaging to include PayPal alongside Stripe, wallets, Alipay, WeChat Pay, and Twilio SMS.
 
 = 2.1.0 =
 * Added visual row editors for locations, delivery zones, closed dates, reservation slots, and QR tables.

@@ -99,6 +99,7 @@ function yatoon_ajax_place_order() {
         wp_send_json_error('We could not save your order. Please try again.');
     }
     yatoon_clear_order_slot_capacity_cache($payload['pickup_slot']);
+    yatoon_after_order_created((int) $wpdb->insert_id, (float) $payload['totals']['total'], $customer_id);
 
     $items_text = yatoon_render_items_text($payload['items']);
     if (yatoon_setting('email_enabled', 1) && $payload['customer_email']) {
@@ -156,6 +157,50 @@ function yatoon_ajax_place_order() {
         'status_url'   => add_query_arg(['order' => rawurlencode($order_number), 'key' => rawurlencode($tracking_token)], get_permalink()),
         'tracking_key'  => $tracking_token,
     ]);
+}
+
+function yatoon_after_order_created($order_id, $order_total, $customer_id = 0) {
+    $customer_id = $customer_id ?: get_current_user_id();
+    if ($customer_id && (int) yatoon_setting('loyalty_enabled', 1) === 1) {
+        $rate   = max(0, (float) yatoon_setting('loyalty_points_per_dollar', 1));
+        $points = (int) floor(max(0, (float) $order_total) * $rate);
+        if ($points > 0) {
+            $current = (int) get_user_meta($customer_id, 'yatoon_loyalty_points', true);
+            update_user_meta($customer_id, 'yatoon_loyalty_points', $current + $points);
+            update_user_meta($customer_id, 'yatoon_loyalty_last_award', [
+                'order_id' => (int) $order_id,
+                'points'   => $points,
+                'date'     => current_time('mysql', true),
+            ]);
+        }
+    }
+
+    if ((int) yatoon_setting('followup_email_enabled', 0) === 1 && $order_id > 0 && !wp_next_scheduled('yatoon_send_followup_email', [(int) $order_id])) {
+        $days = max(1, (int) yatoon_setting('followup_email_delay_days', 7));
+        wp_schedule_single_event(time() + ($days * DAY_IN_SECONDS), 'yatoon_send_followup_email', [(int) $order_id]);
+    }
+}
+
+add_action('yatoon_send_followup_email', 'yatoon_send_followup_email');
+function yatoon_send_followup_email($order_id) {
+    $order = yatoon_get_order((int) $order_id);
+    if (!$order || empty($order->customer_email)) {
+        return;
+    }
+
+    $subject = yatoon_setting('followup_email_subject', 'Ready for your next order?');
+    $coupon  = trim((string) yatoon_setting('followup_coupon_code', ''));
+    $body    = yatoon_setting('followup_email_body', "Hi {customer_name},\n\nThanks again for ordering from {restaurant_name}. We would love to cook for you again soon.\n\n{coupon_line}\n\nOrder online: {ordering_url}");
+    $coupon_line = $coupon ? 'Use code ' . $coupon . ' on your next order.' : '';
+    $body = strtr($body, [
+        '{customer_name}'   => $order->customer_name,
+        '{restaurant_name}' => yatoon_setting('restaurant_name', 'Restaurant'),
+        '{coupon_code}'     => $coupon,
+        '{coupon_line}'     => $coupon_line,
+        '{ordering_url}'    => yatoon_ordering_page_url(),
+    ]);
+
+    wp_mail($order->customer_email, $subject, $body);
 }
 
 function yatoon_ajax_preview_order() {
@@ -1231,6 +1276,8 @@ function yatoon_auth_payload($user_id = 0) {
     $total_spend   = array_sum(array_map(function($o){ return (float)$o->total; }, $orders));
     $order_count   = count($orders);
     $addresses     = yatoon_get_user_addresses($user_id);
+    $loyalty_points = (int) get_user_meta($user_id, 'yatoon_loyalty_points', true);
+    $reward_threshold = max(1, (int) yatoon_setting('loyalty_reward_threshold', 100));
 
     return [
         'loggedIn'       => true,
@@ -1244,6 +1291,8 @@ function yatoon_auth_payload($user_id = 0) {
         'addresses'      => $addresses,
         'orderCount'     => $order_count,
         'totalSpend'     => number_format($total_spend, 2),
+        'loyaltyPoints'  => $loyalty_points,
+        'loyaltyNext'    => max(0, $reward_threshold - ($loyalty_points % $reward_threshold)),
     ];
 }
 

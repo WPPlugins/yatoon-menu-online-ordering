@@ -820,7 +820,7 @@
   }
 
   function updateAuthState(auth) {
-    state.auth = $.extend({ loggedIn: false, favorites: [], orders: [], addresses: [], orderCount: 0, totalSpend: '0.00' }, auth || {});
+    state.auth = $.extend({ loggedIn: false, favorites: [], orders: [], addresses: [], orderCount: 0, totalSpend: '0.00', loyaltyPoints: 0, loyaltyNext: 0 }, auth || {});
     window.yatoonAuth = state.auth;
 
     if (state.auth.loggedIn) {
@@ -830,6 +830,7 @@
       $('#yatoon-dash-email').text(state.auth.email || '');
       $('#yatoon-stat-orders').text(state.auth.orderCount || 0);
       $('#yatoon-stat-spend').text('$' + (state.auth.totalSpend || '0'));
+      $('#yatoon-stat-points').text(state.auth.loyaltyPoints || 0);
       $('#yatoon-profile-name').val(state.auth.name || '');
       $('#yatoon-profile-phone').val(state.auth.phone || '');
       $('#yatoon-profile-phone-badge').toggle(!!state.auth.phoneVerified);

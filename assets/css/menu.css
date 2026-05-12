@@ -1538,3 +1538,113 @@
     border-radius: 14px !important;
   }
 }
+
+/* Apple-inspired polish layer */
+#yatoon-wrap {
+  max-width: 1120px !important;
+  color: #111827 !important;
+  background: transparent !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif !important;
+}
+#yatoon-wrap .yatoon-search-box,
+#yatoon-wrap .yatoon-cat-nav,
+#yatoon-wrap .yatoon-item,
+#yatoon-wrap .yatoon-feat-card,
+.yatoon-drawer,
+.yatoon-checkout-sheet,
+.yatoon-modal-sheet,
+.yatoon-auth-sheet {
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+#yatoon-wrap .yatoon-search-box {
+  background: rgba(245,247,250,.88) !important;
+  border-color: rgba(17,24,39,.08) !important;
+  border-radius: 14px !important;
+  min-height: 44px !important;
+}
+#yatoon-wrap .yatoon-cat-nav {
+  background: rgba(255,255,255,.86) !important;
+  border-bottom-color: rgba(17,24,39,.08) !important;
+  box-shadow: 0 8px 24px rgba(17,24,39,.06) !important;
+}
+#yatoon-wrap .yatoon-cat-tab.active {
+  border-bottom-color: #007aff !important;
+  color: #0f172a !important;
+}
+#yatoon-wrap .yatoon-section-title {
+  border-bottom: none !important;
+  font-size: 24px !important;
+  font-weight: 800 !important;
+}
+#yatoon-wrap .yatoon-items-list {
+  gap: 12px !important;
+}
+#yatoon-wrap .yatoon-item {
+  padding: 14px !important;
+  border: 1px solid rgba(17,24,39,.08) !important;
+  border-radius: 16px !important;
+  background: rgba(255,255,255,.92) !important;
+  box-shadow: 0 10px 26px rgba(17,24,39,.055) !important;
+}
+#yatoon-wrap .yatoon-item:hover {
+  background: #fff !important;
+  box-shadow: 0 16px 34px rgba(17,24,39,.09) !important;
+}
+#yatoon-wrap .yatoon-item-img,
+#yatoon-wrap .yatoon-item-img-wrap,
+#yatoon-wrap .yatoon-item-no-img {
+  border-radius: 14px !important;
+}
+.yatoon-fab,
+.yatoon-checkout-btn,
+.yatoon-modal-add-btn,
+.yatoon-otp-send-btn {
+  background: #111827 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 12px 26px rgba(17,24,39,.22) !important;
+}
+.yatoon-form-row input,
+.yatoon-form-row textarea,
+.yatoon-form-row select,
+#yatoon-wrap input,
+#yatoon-wrap textarea,
+#yatoon-wrap select {
+  border-radius: 12px !important;
+  border-color: rgba(17,24,39,.12) !important;
+}
+.yatoon-time-opt span,
+.yatoon-pay-option span,
+.yatoon-fulfillment-option span {
+  border-radius: 14px !important;
+  background: #f8fafc !important;
+}
+.yatoon-time-opt input:checked + span,
+.yatoon-pay-option input:checked + span,
+.yatoon-fulfillment-option input:checked + span {
+  border-color: #111827 !important;
+  background: #111827 !important;
+  color: #fff !important;
+}
+@media (min-width: 760px) {
+  #yatoon-wrap .yatoon-items-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  #yatoon-wrap .yatoon-item {
+    min-height: 132px !important;
+  }
+}
+@media (max-width: 640px) {
+  #yatoon-wrap {
+    padding: 0 12px !important;
+  }
+  #yatoon-wrap .yatoon-section {
+    padding-top: 18px !important;
+  }
+  .yatoon-fab {
+    bottom: 14px !important;
+    width: calc(100vw - 28px) !important;
+    justify-content: center !important;
+  }
+}

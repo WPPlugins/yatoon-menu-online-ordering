@@ -39,7 +39,7 @@ function yatoon_admin_upgrade_banner() {
     <div class="yatoon-upgrade-banner">
       <div>
         <h2>Upgrade to Yatoon Restaurant Menu Pro</h2>
-        <p>Accept Stripe card payments, Apple Pay, Google Pay, Alipay, WeChat Pay, and Twilio SMS notifications with the Pro add-on.</p>
+        <p>Accept Stripe card payments, Apple Pay, Google Pay, Alipay, WeChat Pay, PayPal, and Twilio SMS notifications with the Pro add-on.</p>
       </div>
       <a class="button button-primary button-large" href="<?php echo esc_url(yatoon_menu_upgrade_url()); ?>" target="_blank" rel="noopener noreferrer">View Pro Plans</a>
     </div>
@@ -71,6 +71,7 @@ function yatoon_admin_upgrade_page() {
           <li>Stripe credit card payments</li>
           <li>Apple Pay and Google Pay through Stripe</li>
           <li>Alipay and WeChat Pay through Stripe</li>
+          <li>PayPal Smart Buttons</li>
           <li>Stripe webhook recovery for safer paid orders</li>
           <li>Twilio SMS verification and order notifications</li>
         </ul>
@@ -79,6 +80,39 @@ function yatoon_admin_upgrade_page() {
         </p>
         <p class="description">After purchase, download the Pro ZIP, deactivate the free version, upload Pro, and activate your license.</p>
       </div>
+    </div>
+    <?php
+}
+
+function yatoon_admin_dashboard_cards() {
+    global $wpdb;
+
+    $orders_table = esc_sql($wpdb->prefix . 'yatoon_orders');
+    $today_start  = gmdate('Y-m-d 00:00:00', current_time('timestamp', true));
+    $today_end    = gmdate('Y-m-d 23:59:59', current_time('timestamp', true));
+
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Admin dashboard summary reads plugin-owned order data.
+    $today_orders = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM `' . $orders_table . '` WHERE created_at BETWEEN %s AND %s', $today_start, $today_end));
+    $today_sales  = (float) $wpdb->get_var($wpdb->prepare('SELECT COALESCE(SUM(total),0) FROM `' . $orders_table . '` WHERE created_at BETWEEN %s AND %s', $today_start, $today_end));
+    $open_orders  = (int) $wpdb->get_var('SELECT COUNT(*) FROM `' . $orders_table . "` WHERE status IN ('new','preparing','ready')");
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+
+    $payment_ready = function_exists('yatoon_get_stripe_publishable_key') && yatoon_get_stripe_publishable_key();
+    $delivery_on   = (int) yatoon_setting('allow_delivery', 0) === 1;
+    $print_ready   = (bool) yatoon_setting('cloud_print_webhook', '');
+    $google_url    = yatoon_setting('google_business_url', '');
+    ?>
+    <div class="yatoon-ops-grid">
+      <div class="yatoon-ops-card yatoon-ops-card-hero">
+        <span class="yatoon-ops-label">Today</span>
+        <strong>$<?php echo esc_html(number_format($today_sales, 2)); ?></strong>
+        <p><?php echo esc_html((string) $today_orders); ?> orders today, <?php echo esc_html((string) $open_orders); ?> still open</p>
+      </div>
+      <div class="yatoon-ops-card"><span class="yatoon-dot <?php echo yatoon_setting('ordering_enabled', 0) && !yatoon_setting('ordering_paused', 0) ? 'is-on' : ''; ?>"></span><strong>Ordering</strong><p><?php echo yatoon_setting('ordering_paused', 0) ? 'Paused' : (yatoon_setting('ordering_enabled', 0) ? 'Accepting orders' : 'Disabled'); ?></p></div>
+      <div class="yatoon-ops-card"><span class="yatoon-dot <?php echo $payment_ready ? 'is-on' : ''; ?>"></span><strong>Payments</strong><p><?php echo $payment_ready ? 'Configured' : 'Pay-at-restaurant mode'; ?></p></div>
+      <div class="yatoon-ops-card"><span class="yatoon-dot <?php echo $delivery_on ? 'is-on' : ''; ?>"></span><strong>Delivery</strong><p><?php echo $delivery_on ? 'Delivery enabled' : 'Pickup only'; ?></p></div>
+      <div class="yatoon-ops-card"><span class="yatoon-dot <?php echo $print_ready ? 'is-on' : ''; ?>"></span><strong>Kitchen Print</strong><p><?php echo $print_ready ? 'Cloud print webhook ready' : 'Use browser print/KDS'; ?></p></div>
+      <div class="yatoon-ops-card"><span class="yatoon-dot <?php echo $google_url ? 'is-on' : ''; ?>"></span><strong>Google Growth</strong><p><?php echo $google_url ? 'Business link saved' : 'Add your Google Business link'; ?></p></div>
     </div>
     <?php
 }
@@ -99,6 +133,17 @@ function yatoon_admin_page() {
             'closed_dates'             => sanitize_textarea_field(wp_unslash($_POST['closed_dates'] ?? '')),
             'email_enabled'            => isset($_POST['email_enabled']) ? 1 : 0,
             'customer_accounts_enabled'=> isset($_POST['customer_accounts_enabled']) ? 1 : 0,
+            'loyalty_enabled'          => isset($_POST['loyalty_enabled']) ? 1 : 0,
+            'loyalty_points_per_dollar'=> max(0, (float) sanitize_text_field(wp_unslash($_POST['loyalty_points_per_dollar'] ?? 1))),
+            'loyalty_reward_threshold' => max(1, (int) sanitize_text_field(wp_unslash($_POST['loyalty_reward_threshold'] ?? 100))),
+            'birthday_coupon_code'      => sanitize_text_field(wp_unslash($_POST['birthday_coupon_code'] ?? '')),
+            'followup_email_enabled'   => isset($_POST['followup_email_enabled']) ? 1 : 0,
+            'followup_email_delay_days'=> max(1, (int) sanitize_text_field(wp_unslash($_POST['followup_email_delay_days'] ?? 7))),
+            'followup_coupon_code'     => sanitize_text_field(wp_unslash($_POST['followup_coupon_code'] ?? '')),
+            'followup_email_subject'   => sanitize_text_field(wp_unslash($_POST['followup_email_subject'] ?? 'Ready for your next order?')),
+            'followup_email_body'      => sanitize_textarea_field(wp_unslash($_POST['followup_email_body'] ?? '')),
+            'abandoned_cart_enabled'   => isset($_POST['abandoned_cart_enabled']) ? 1 : 0,
+            'google_business_url'      => esc_url_raw(wp_unslash($_POST['google_business_url'] ?? '')),
             'allow_pickup'             => isset($_POST['allow_pickup']) ? 1 : 0,
             'allow_delivery'           => isset($_POST['allow_delivery']) ? 1 : 0,
             'allow_dinein'             => isset($_POST['allow_dinein']) ? 1 : 0,
@@ -197,6 +242,7 @@ function yatoon_admin_page() {
       <h1>Yatoon Restaurant Menu</h1>
       <?php echo wp_kses_post($message); ?>
       <?php yatoon_admin_upgrade_banner(); ?>
+      <?php yatoon_admin_dashboard_cards(); ?>
       <form method="post">
         <?php wp_nonce_field('yatoon_settings'); ?>
 
@@ -204,6 +250,21 @@ function yatoon_admin_page() {
           <h2>Shortcode</h2>
           <code class="yatoon-code">[yatoon_menu]</code>
           <p class="description">Kitchen screen: <code>[yatoon_kitchen]</code> | Order status page: <code>[yatoon_order_status]</code></p>
+        </div>
+
+        <div class="yatoon-card yatoon-growth-card">
+          <h2>Growth Tools</h2>
+          <table class="form-table">
+            <tr><th>Loyalty Points</th><td><label><input type="checkbox" name="loyalty_enabled" <?php checked(yatoon_setting('loyalty_enabled', 1), 1); ?>> Give signed-in customers points after each order</label></td></tr>
+            <tr><th>Points Rule</th><td><input type="number" step="0.1" min="0" name="loyalty_points_per_dollar" class="small-text" value="<?php echo esc_attr(yatoon_setting('loyalty_points_per_dollar', 1)); ?>"> points per $1, reward reminder every <input type="number" min="1" name="loyalty_reward_threshold" class="small-text" value="<?php echo esc_attr(yatoon_setting('loyalty_reward_threshold', 100)); ?>"> points</td></tr>
+            <tr><th>Birthday Coupon</th><td><input type="text" name="birthday_coupon_code" class="regular-text" value="<?php echo esc_attr(yatoon_setting('birthday_coupon_code', 'BIRTHDAY')); ?>"><p class="description">Use this code in your birthday emails, printed cards, or SMS campaigns.</p></td></tr>
+            <tr><th>Follow-up Email</th><td><label><input type="checkbox" name="followup_email_enabled" <?php checked(yatoon_setting('followup_email_enabled', 0), 1); ?>> Email customers after an order</label> <input type="number" min="1" name="followup_email_delay_days" class="small-text" value="<?php echo esc_attr(yatoon_setting('followup_email_delay_days', 7)); ?>"> days later</td></tr>
+            <tr><th>Follow-up Coupon</th><td><input type="text" name="followup_coupon_code" class="regular-text" value="<?php echo esc_attr(yatoon_setting('followup_coupon_code', 'WELCOME10')); ?>"></td></tr>
+            <tr><th>Follow-up Subject</th><td><input type="text" name="followup_email_subject" class="large-text" value="<?php echo esc_attr(yatoon_setting('followup_email_subject', 'Ready for your next order?')); ?>"></td></tr>
+            <tr><th>Follow-up Body</th><td><textarea name="followup_email_body" class="large-text" rows="5"><?php echo esc_textarea(yatoon_setting('followup_email_body', "Hi {customer_name},\n\nThanks again for ordering from {restaurant_name}. We would love to cook for you again soon.\n\n{coupon_line}\n\nOrder online: {ordering_url}")); ?></textarea><p class="description">Placeholders: <code>{customer_name}</code>, <code>{restaurant_name}</code>, <code>{coupon_code}</code>, <code>{coupon_line}</code>, <code>{ordering_url}</code>.</p></td></tr>
+            <tr><th>Abandoned Cart</th><td><label><input type="checkbox" name="abandoned_cart_enabled" <?php checked(yatoon_setting('abandoned_cart_enabled', 0), 1); ?>> Reserve this campaign slot for cart recovery when email capture is enabled</label></td></tr>
+            <tr><th>Google Business URL</th><td><input type="url" name="google_business_url" class="large-text" value="<?php echo esc_attr(yatoon_setting('google_business_url', '')); ?>" placeholder="https://g.page/r/..."><p class="description">Use this to point customers toward reviews and your Google ordering/discovery profile.</p></td></tr>
+          </table>
         </div>
 
         <div class="yatoon-card">
@@ -231,7 +292,7 @@ function yatoon_admin_page() {
               <p class="description">Optional. One date per line: <code>YYYY-MM-DD|Message</code>. Orders are blocked on matching dates in the site timezone.</p>
             </td></tr>
             <tr><th>Closed Message</th><td><input type="text" name="closed_message" class="large-text" value="<?php echo esc_attr(yatoon_setting('closed_message', 'Online ordering is closed today. Please choose another day.')); ?>"></td></tr>
-            <tr><th>Online Payments</th><td><?php yatoon_admin_pro_locked_feature('Stripe cards, Apple Pay, Google Pay, Alipay, and WeChat Pay'); ?></td></tr>
+            <tr><th>Online Payments</th><td><?php yatoon_admin_pro_locked_feature('Stripe cards, Apple Pay, Google Pay, Alipay, WeChat Pay, and PayPal'); ?></td></tr>
             <tr><th>Email Confirmations</th><td><label><input type="checkbox" name="email_enabled" <?php checked(yatoon_setting('email_enabled', 1), 1); ?>> Send customer confirmation emails</label></td></tr>
             <tr><th>SMS Verification</th><td><?php yatoon_admin_pro_locked_feature('Twilio SMS verification and SMS order notifications'); ?></td></tr>
             <tr><th>Customer Accounts</th><td><label><input type="checkbox" name="customer_accounts_enabled" <?php checked(yatoon_setting('customer_accounts_enabled', 1), 1); ?>> Enable native sign in, favorites, and order history</label></td></tr>

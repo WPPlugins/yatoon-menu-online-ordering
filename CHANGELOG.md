@@ -1,5 +1,15 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 2.3.0 - 2026-05-12
+
+### Added
+- Apple-inspired front-end polish with cleaner cards, softer shadows, rounded controls, and mobile cart improvements.
+- Operations dashboard cards for today's sales, open orders, ordering status, payments, delivery, kitchen print, and Google Business setup.
+- Growth tools for loyalty points, birthday coupon planning, delayed follow-up email campaigns, abandoned-cart campaign planning, and Google Business profile prompts.
+
+### Changed
+- Updated Pro upgrade messaging to include PayPal alongside Stripe, Apple Pay, Google Pay, Alipay, WeChat Pay, and Twilio SMS.
+
 ## 2.1.1 - 2026-05-11
 
 ### Fixed

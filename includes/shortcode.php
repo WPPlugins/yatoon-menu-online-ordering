@@ -566,6 +566,7 @@ function yatoon_render_auth_markup() {
               <div class="yatoon-dash-stat-col"><span id="yatoon-stat-spend">$0</span><small>Spent</small></div>
               <div class="yatoon-dash-stat-col"><span id="yatoon-stat-orders">0</span><small>Orders</small></div>
               <div class="yatoon-dash-stat-col"><span id="yatoon-stat-favs">0</span><small>Saved</small></div>
+              <div class="yatoon-dash-stat-col"><span id="yatoon-stat-points">0</span><small>Points</small></div>
             </div>
           </div>
           <!-- Tabs -->
