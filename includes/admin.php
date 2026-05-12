@@ -270,7 +270,7 @@ function yatoon_admin_page() {
         <div class="yatoon-card">
           <h2>Restaurant</h2>
           <table class="form-table">
-            <tr><th>Name</th><td><input type="text" name="restaurant_name" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_name', 'Restaurant')); ?>"></td></tr>
+            <tr><th>Name</th><td><input type="text" name="restaurant_name" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_name', 'Your Restaurant')); ?>"></td></tr>
             <tr><th>Location Label</th><td><input type="text" name="location_name" class="regular-text" value="<?php echo esc_attr(yatoon_setting('location_name', 'Main Location')); ?>"><p class="description">Used on orders and for future multi-location expansion.</p></td></tr>
             <tr><th>Locations</th><td><textarea name="locations" id="yatoon-locations-raw" class="large-text code yatoon-visual-source" rows="4" placeholder="main|Main Location|Mon-Sun 11 AM - 9 PM|123 Main St"><?php echo esc_textarea(yatoon_setting('locations', '')); ?></textarea><div id="yatoon-locations-editor" class="yatoon-rule-editor" data-target="yatoon-locations-raw" data-kind="locations"></div><p class="description">One location per line: <code>key|Name|Hours|Address</code>. Menu items can be limited to specific keys.</p></td></tr>
             <tr><th>Restaurant Email</th><td><input type="email" name="restaurant_email" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_email', '')); ?>"></td></tr>
@@ -402,7 +402,7 @@ function yatoon_admin_page() {
             <tr><th>View Order</th><td><input type="text" name="text_view_order" class="regular-text" value="<?php echo esc_attr(yatoon_setting('text_view_order', 'View Order')); ?>"></td></tr>
             <tr><th>Checkout</th><td><input type="text" name="text_checkout_btn" class="regular-text" value="<?php echo esc_attr(yatoon_setting('text_checkout_btn', 'Proceed to Checkout')); ?>"></td></tr>
             <tr><th>Place Order</th><td><input type="text" name="text_place_order" class="regular-text" value="<?php echo esc_attr(yatoon_setting('text_place_order', 'Place Order')); ?>"></td></tr>
-            <tr><th>Pickup Notice</th><td><textarea name="text_pickup_notice" class="large-text" rows="2"><?php echo esc_textarea(yatoon_setting('text_pickup_notice', 'Pickup only.')); ?></textarea></td></tr>
+            <tr><th>Pickup Notice</th><td><textarea name="text_pickup_notice" class="large-text" rows="2"><?php echo esc_textarea(yatoon_setting('text_pickup_notice', 'Pickup is available for this order.')); ?></textarea></td></tr>
           </table>
         </div>
 
@@ -861,8 +861,11 @@ function yatoon_admin_orders_page() {
     ?>
     <div class="wrap yatoon-wrap">
       <h1>Orders</h1>
-      <p><a class="button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=yatoon_export_orders_csv&range=all'), 'yatoon_export_orders_csv')); ?>">Export Orders CSV</a></p>
+      <div class="yatoon-orders-toolbar">
+        <a class="button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=yatoon_export_orders_csv&range=all'), 'yatoon_export_orders_csv')); ?>">Export Orders CSV</a>
+      </div>
       <?php if (!$orders) : ?><p>No orders yet.</p><?php endif; ?>
+      <div class="yatoon-orders-list">
       <?php foreach ($orders as $order) : ?>
         <div class="yatoon-order-card">
           <div class="yatoon-order-head">
@@ -899,6 +902,7 @@ function yatoon_admin_orders_page() {
           </div>
         </div>
       <?php endforeach; ?>
+      </div>
     </div>
     <?php
 }

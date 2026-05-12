@@ -150,7 +150,7 @@ function yatoon_admin_setup_wizard_page() {
         <div class="yatoon-card">
           <h2>2. Restaurant Basics</h2>
           <table class="form-table">
-            <tr><th>Name</th><td><input type="text" name="restaurant_name" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_name', 'Restaurant')); ?>"></td></tr>
+            <tr><th>Name</th><td><input type="text" name="restaurant_name" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_name', 'Your Restaurant')); ?>"></td></tr>
             <tr><th>Email</th><td><input type="email" name="restaurant_email" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_email', '')); ?>"></td></tr>
             <tr><th>Phone</th><td><input type="text" name="restaurant_phone" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_phone', '')); ?>"></td></tr>
             <tr><th>Address</th><td><textarea name="restaurant_address" class="large-text" rows="2"><?php echo esc_textarea(yatoon_setting('restaurant_address', '')); ?></textarea></td></tr>

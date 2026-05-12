@@ -629,7 +629,8 @@
         $('#yatoon-coupon-status').text(res.data || 'Could not place your order.').css('color', '#e53e3e');
         return;
       }
-      $('#yatoon-success-msg').text('Order #' + res.data.order_number + ' confirmed. Total ' + money(res.data.total) + '. ' + res.data.pickup_time + '.');
+      $('#yatoon-success-msg').text('Order #' + res.data.order_number + ' confirmed. Total ' + money(res.data.total) + '.');
+      $('#yatoon-success-detail').text('Estimated pickup: ' + (res.data.pickup_time || 'ASAP'));
       $('#yatoon-checkout-overlay').removeClass('open');
       $('#yatoon-success-overlay').show();
       state.cart = [];

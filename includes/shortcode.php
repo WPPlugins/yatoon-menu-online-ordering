@@ -62,7 +62,7 @@ function yatoon_menu_frontend_assets() {
             'view'        => yatoon_setting('text_view_order', 'View Order'),
             'checkout'    => yatoon_setting('text_checkout_btn', 'Proceed to Checkout'),
             'place'       => yatoon_setting('text_place_order', 'Place Order'),
-            'pickup'      => yatoon_setting('text_pickup_notice', 'Pickup only.'),
+            'pickup'      => yatoon_setting('text_pickup_notice', 'Pickup is available for this order.'),
             'featured'    => yatoon_setting('text_featured_title', 'Featured Items'),
             'search'      => yatoon_setting('text_search_placeholder', 'Search menu...'),
         ],
@@ -102,12 +102,12 @@ function yatoon_menu_shortcode() {
     $closed_msg   = yatoon_closed_message_for_today();
     $paused       = (bool) yatoon_setting('ordering_paused', 0) || $closed_msg !== '';
     $accounts     = (bool) yatoon_setting('customer_accounts_enabled', 1);
-    $restaurant   = yatoon_setting('restaurant_name', 'Restaurant');
+    $restaurant   = yatoon_setting('restaurant_name', 'Your Restaurant');
     $business     = yatoon_setting('business_hours', '');
     $show_hours   = (bool) yatoon_setting('show_hours', 1);
     $banner_text  = yatoon_setting('text_banner', 'Order for Pickup');
     $search_ph    = yatoon_setting('text_search_placeholder', 'Search menu...');
-    $pickup_text  = yatoon_setting('text_pickup_notice', 'Pickup only.');
+    $pickup_text  = yatoon_setting('text_pickup_notice', 'Pickup is available for this order.');
     $hero_enabled = (bool) yatoon_setting('hero_enabled', 0);
     $hero_tag     = yatoon_setting('hero_tag', '');
     $hero_title   = yatoon_setting('hero_title', '');
@@ -157,7 +157,9 @@ function yatoon_menu_shortcode() {
         <?php endif; ?>
         <?php if ($ordering && $banner_text) : ?>
         <div class="yatoon-pickup-banner">
-          <span class="yatoon-banner-icon" aria-hidden="true">bag</span>
+          <span class="yatoon-banner-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M6.5 8.5h11l-1 11h-9l-1-11Z"></path><path d="M9 8.5v-2a3 3 0 0 1 6 0v2"></path></svg>
+          </span>
           <span class="yatoon-banner-text"><?php echo esc_html($banner_text); ?></span>
         </div>
         <?php endif; ?>
@@ -198,7 +200,9 @@ function yatoon_menu_shortcode() {
         <div class="yatoon-location-note"><?php echo esc_html(trim(($active_loc['name'] ?? '') . ' ' . ($active_loc['hours'] ? '- ' . $active_loc['hours'] : ''))); ?></div>
         <?php endif; ?>
         <div class="yatoon-search-box">
-          <span class="yatoon-search-icon" aria-hidden="true">Search</span>
+          <span class="yatoon-search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg>
+          </span>
           <input type="text" id="yatoon-search" class="yatoon-search-input" placeholder="<?php echo esc_attr($search_ph); ?>">
           <button class="yatoon-search-clear" id="yatoon-search-clear" style="display:none" type="button" aria-label="Clear search">&times;</button>
         </div>
@@ -492,7 +496,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
           <label>Payment</label>
           <div class="yatoon-time-row">
             <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="cash" checked><span>Pay in store</span></label>
-            <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="manual"><span>Collect manually</span></label>
+            <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="manual"><span>Pay at pickup</span></label>
           </div>
         </div>
         <button id="yatoon-place-btn" class="yatoon-checkout-btn" type="button"><?php echo esc_html(yatoon_setting('text_place_order', 'Place Order')); ?></button>
@@ -504,7 +508,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
         <div class="yatoon-success-icon">&check;</div>
         <h2>Order confirmed</h2>
         <p id="yatoon-success-msg"></p>
-        <div class="yatoon-pickup-reminder"><?php echo esc_html($restaurant); ?></div>
+        <div class="yatoon-pickup-reminder" id="yatoon-success-detail"><?php echo esc_html('Restaurant notified'); ?></div>
         <button id="yatoon-new-order-btn" class="yatoon-checkout-btn" type="button">Start a new order</button>
       </div>
     </div>

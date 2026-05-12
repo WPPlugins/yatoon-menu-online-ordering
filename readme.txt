@@ -3,7 +3,7 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, delivery
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -64,6 +64,10 @@ The Free version does not call payment or SMS services. QR table cards use goQR.
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+= 2.3.1 =
+* Polished front-end icons, checkout copy, pickup notice styling, cart drawer height, and order confirmation details.
+* Improved admin menu item and order screens with cleaner cards, table spacing, image styling, and action layout.
 
 = 2.3.0 =
 * Added Apple-inspired front-end polish with cleaner menu cards, softer shadows, rounded controls, and mobile cart improvements.

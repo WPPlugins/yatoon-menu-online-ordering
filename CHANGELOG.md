@@ -1,5 +1,12 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 2.3.1 - 2026-05-12
+
+### Changed
+- Replaced text placeholders in the pickup banner and search box with inline SVG icons.
+- Refined pickup notice, success confirmation, and mobile cart drawer styling for a cleaner Apple-inspired checkout flow.
+- Improved admin Menu Items and Orders screens with card-style tables, tighter spacing, image polish, and clearer action groups.
+
 ## 2.3.0 - 2026-05-12
 
 ### Added

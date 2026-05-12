@@ -349,3 +349,120 @@ input[type=color] { width:44px; height:30px; border:1px solid #ddd; border-radiu
   .yatoon-rule-row { display: block; }
   .yatoon-rule-row input { margin-bottom: 6px; }
 }
+
+/* 2.3.1 admin polish */
+.yatoon-wrap h1 {
+  color: #111827;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+.yatoon-items-table {
+  border: 1px solid #e5e7eb !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+  background: #fff !important;
+  box-shadow: 0 14px 34px rgba(17,24,39,.055);
+}
+.yatoon-items-table thead th {
+  background: #f8fafc !important;
+  color: #64748b !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #e5e7eb !important;
+}
+.yatoon-items-table th,
+.yatoon-items-table td {
+  padding: 14px 16px !important;
+  vertical-align: middle !important;
+}
+.yatoon-items-table tbody tr:nth-child(odd) {
+  background: #fff !important;
+}
+.yatoon-items-table tbody tr:nth-child(even) {
+  background: #fbfcfd !important;
+}
+.yatoon-items-table tbody tr:hover {
+  background: #f1f5f9 !important;
+}
+.yatoon-items-table img {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 14px !important;
+  object-fit: cover !important;
+  box-shadow: 0 8px 20px rgba(15,23,42,.1);
+}
+.yatoon-items-table .button,
+.yatoon-orders-toolbar .button,
+.yatoon-order-actions .button {
+  border-radius: 9px !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+.yatoon-orders-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 16px;
+}
+.yatoon-orders-list {
+  display: grid;
+  gap: 14px;
+}
+.yatoon-order-card {
+  border: 1px solid #e5e7eb !important;
+  border-radius: 16px !important;
+  padding: 20px 22px !important;
+  margin: 0 !important;
+  background: #fff !important;
+  box-shadow: 0 12px 30px rgba(17,24,39,.055);
+}
+.yatoon-order-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: flex-start;
+}
+.yatoon-order-number {
+  font-size: 19px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-right: 10px;
+}
+.yatoon-order-meta {
+  color: #64748b;
+  font-size: 13px;
+}
+.yatoon-order-body {
+  display: grid;
+  grid-template-columns: minmax(220px, .7fr) 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+.yatoon-order-item-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #f4f1eb;
+  color: #7c5200;
+  font-weight: 700;
+  padding: 6px 12px;
+  margin: 0 8px 8px 0;
+}
+.yatoon-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+@media (max-width: 900px) {
+  .yatoon-order-head,
+  .yatoon-order-body {
+    display: block;
+  }
+  .yatoon-order-meta,
+  .yatoon-order-items {
+    margin-top: 10px;
+  }
+}
