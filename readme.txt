@@ -3,8 +3,9 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, delivery
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.8.0
+Stable tag: 2.1.1
 Requires PHP: 7.4
+Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,8 +21,17 @@ Yatoon Restaurant Menu & Online Ordering helps restaurants publish a digital men
 * Responsive menu with photos, categories, featured items, and search
 * Modifiers, cooking preferences, and special instructions
 * Pay-at-restaurant ordering for pickup, delivery, and dine-in
-* Coupons, tips, tax, service fee, delivery fee, scheduled orders, and slot capacity
+* Delivery zones with minimum order, zone fees, and ETA labels
+* Closed dates / holiday controls for blocking orders on special days
+* Coupons, tips, tax, service fee, scheduled orders, and slot capacity
 * Kitchen Display shortcode and customer Order Status shortcode
+* QR table tools for dine-in ordering
+* 30-day reports, CSV exports, and printable kitchen tickets
+* Table reservations with time slots, party size, location, and admin confirmation
+* Reservation capacity controls and customizable reservation emails
+* Multi-location menu visibility and front-end location switching
+* Browser-based auto-print helper for kitchen tickets
+* Optional cloud print webhook for thermal print bridges
 * Customer accounts with order history, favorites, profile, and address book
 * Email notifications and browser sound alerts for new orders
 * Item tags and hero promotional banner
@@ -46,11 +56,38 @@ Yatoon Restaurant Menu Pro adds Stripe card payments, Apple Pay, Google Pay, Ali
 
 == External Services ==
 
-The Free version does not call payment or SMS services. Freemius SDK is bundled for licensing and account services.
+The Free version does not call payment or SMS services. QR table cards use goQR.me's public QR image endpoint in the WordPress admin when you open the QR Tables page. If you configure Cloud Print Webhook, new-order ticket JSON is sent to the URL you enter. Freemius SDK is bundled for licensing and account services.
 
+* goQR.me QR Server: https://goqr.me/api/ Terms: https://goqr.me/api/doc/ Privacy: https://goqr.me/privacy/
+* Optional merchant-configured print webhook: terms and privacy depend on the webhook provider you enter.
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+= 2.1.0 =
+* Added visual row editors for locations, delivery zones, closed dates, reservation slots, and QR tables.
+* Added reservation capacity per time slot and location.
+* Added reservation request, confirmation, and cancellation email templates.
+* Added optional cloud print webhook for thermal/cloud print bridge integrations.
+* Updated the front-end menu into a card block layout and added WordPress.org screenshot assets.
+
+= 2.0.0 =
+* Added table reservation form shortcode, reservation database table, and admin confirmation workflow.
+* Added multi-location setup, front-end location switcher, and menu item visibility by location.
+* Upgraded reports with date filters, daily sales chart, top item revenue, and range-based CSV export.
+* Added browser auto-print helper for new kitchen tickets.
+* Refined front-end and admin UI for cleaner restaurant operations.
+
+= 1.9.5 =
+* Added closed dates / holiday controls with custom customer-facing closure messages.
+* Added CSV export for all orders and last-30-day reports.
+* Added printable kitchen/order tickets from the Orders screen.
+
+= 1.9.0 =
+* Added delivery zones with address matching, zone fees, minimum order checks, and ETA labels.
+* Added QR Tables admin page with printable table cards and dine-in prefill links.
+* Added Reports dashboard for 30-day sales, order counts, fulfillment mix, statuses, and top items.
+* Added table and delivery zone context to kitchen display cards.
 
 = 1.8.0 =
 * Added Setup Wizard with launch checklist and automatic page creation.

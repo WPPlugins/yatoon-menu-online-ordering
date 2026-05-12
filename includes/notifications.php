@@ -209,6 +209,88 @@ function yatoon_send_restaurant_notification( $order, $items_text ) {
     return wp_mail( $email, $subject, implode( "\n", $lines ) );
 }
 
+function yatoon_reservation_vars( $reservation ) {
+    return [
+        '{reservation_number}' => $reservation->reservation_number ?? '',
+        '{customer_name}'      => $reservation->customer_name ?? '',
+        '{customer_phone}'     => $reservation->customer_phone ?? '',
+        '{customer_email}'     => $reservation->customer_email ?? '',
+        '{party_size}'         => (string) ( $reservation->party_size ?? '' ),
+        '{reservation_date}'   => $reservation->reservation_date ?? '',
+        '{reservation_time}'   => $reservation->reservation_time ?? '',
+        '{location_name}'      => $reservation->location_name ?? '',
+        '{restaurant_name}'    => yatoon_setting( 'restaurant_name', 'Restaurant' ),
+        '{restaurant_phone}'   => yatoon_setting( 'restaurant_phone', '' ),
+    ];
+}
+
+function yatoon_send_reservation_email( $reservation, $type = 'request' ) {
+    $to = $reservation->customer_email ?? '';
+    if ( ! $to ) {
+        return false;
+    }
+
+    $defaults = [
+        'request' => [
+            'subject' => 'Reservation request received #{reservation_number}',
+            'body'    => "Hi {customer_name},\n\nWe received your reservation request for {party_size} guests on {reservation_date} at {reservation_time}.\n\nWe will confirm shortly.\n\n{restaurant_name}",
+        ],
+        'confirm' => [
+            'subject' => 'Reservation confirmed #{reservation_number}',
+            'body'    => "Hi {customer_name},\n\nYour reservation is confirmed for {party_size} guests on {reservation_date} at {reservation_time}.\n\n{restaurant_name}",
+        ],
+        'cancel' => [
+            'subject' => 'Reservation update #{reservation_number}',
+            'body'    => "Hi {customer_name},\n\nYour reservation request #{reservation_number} has been cancelled. Please contact us if you need help.\n\n{restaurant_name}",
+        ],
+    ];
+
+    $config = $defaults[ $type ] ?? $defaults['request'];
+    $subject = yatoon_setting( 'reservation_' . $type . '_subject', $config['subject'] );
+    $body    = yatoon_setting( 'reservation_' . $type . '_body', $config['body'] );
+    $vars    = yatoon_reservation_vars( $reservation );
+    $footer  = yatoon_setting( 'email_footer', '' );
+
+    $message = yatoon_fill_template( $body, $vars );
+    if ( $footer ) {
+        $message .= "\n\n---\n{$footer}";
+    }
+
+    return wp_mail( $to, yatoon_fill_template( $subject, $vars ), $message );
+}
+
+function yatoon_send_cloud_print_order( $order, $items_text ) {
+    $webhook = yatoon_setting( 'cloud_print_webhook', '' );
+    if ( ! $webhook ) {
+        return false;
+    }
+
+    $payload = [
+        'token'        => yatoon_setting( 'cloud_print_token', '' ),
+        'order_number' => $order['order_number'] ?? '',
+        'created_at'   => current_time( 'mysql' ),
+        'customer'     => [
+            'name'  => $order['customer_name'] ?? '',
+            'phone' => $order['customer_phone'] ?? '',
+            'email' => $order['customer_email'] ?? '',
+        ],
+        'fulfillment'  => $order['fulfillment_type'] ?? '',
+        'pickup_slot'  => $order['pickup_slot'] ?? '',
+        'items_text'   => $items_text,
+        'total'        => (float) ( $order['total'] ?? 0 ),
+        'notes'        => $order['notes'] ?? '',
+        'location'     => $order['location_name'] ?? '',
+    ];
+
+    $response = wp_remote_post( $webhook, [
+        'timeout' => 8,
+        'headers' => [ 'Content-Type' => 'application/json' ],
+        'body'    => wp_json_encode( $payload ),
+    ] );
+
+    return ! is_wp_error( $response );
+}
+
 // ── SMS stub (Pro overrides this) ─────────────────────────────────────────────
 
 function yatoon_send_sms( $to, $message ) {

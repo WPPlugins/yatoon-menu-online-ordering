@@ -7,6 +7,7 @@ function yatoon_menu_create_tables() {
     $charset = $wpdb->get_charset_collate();
     $items   = $wpdb->prefix . 'yatoon_menu_items';
     $orders  = $wpdb->prefix . 'yatoon_orders';
+    $reservations = $wpdb->prefix . 'yatoon_reservations';
 
     $sql_items = "CREATE TABLE {$items} (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -23,6 +24,7 @@ function yatoon_menu_create_tables() {
         stock_qty INT DEFAULT -1,
         max_per_order INT DEFAULT 10,
         tags VARCHAR(255) DEFAULT '',
+        location_keys VARCHAR(255) DEFAULT '',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY  (id)
     ) {$charset};";
@@ -60,9 +62,30 @@ function yatoon_menu_create_tables() {
         KEY tracking_token (tracking_token)
     ) {$charset};";
 
+    $sql_reservations = "CREATE TABLE {$reservations} (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        reservation_number VARCHAR(20) NOT NULL,
+        customer_name VARCHAR(255) NOT NULL,
+        customer_phone VARCHAR(50) DEFAULT '',
+        customer_email VARCHAR(255) DEFAULT '',
+        party_size INT DEFAULT 2,
+        reservation_date DATE NOT NULL,
+        reservation_time VARCHAR(20) NOT NULL,
+        location_key VARCHAR(80) DEFAULT '',
+        location_name VARCHAR(255) DEFAULT '',
+        notes TEXT NULL,
+        status VARCHAR(30) DEFAULT 'pending',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY  (id),
+        KEY reservation_number (reservation_number),
+        KEY reservation_date (reservation_date),
+        KEY status (status)
+    ) {$charset};";
+
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta($sql_items);
     dbDelta($sql_orders);
+    dbDelta($sql_reservations);
 }
 
 function yatoon_menu_seed_defaults() {
@@ -151,6 +174,7 @@ function yatoon_menu_run_migrations() {
 
     $items  = $wpdb->prefix . 'yatoon_menu_items';
     $orders = $wpdb->prefix . 'yatoon_orders';
+    $reservations = $wpdb->prefix . 'yatoon_reservations';
 
     yatoon_maybe_add_column($items, 'featured', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `featured` TINYINT(1) DEFAULT 0 AFTER `active`');
     yatoon_maybe_add_column($items, 'modifiers_json', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `modifiers_json` LONGTEXT NULL AFTER `featured`');
@@ -158,6 +182,7 @@ function yatoon_menu_run_migrations() {
     yatoon_maybe_add_column($items, 'stock_qty', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `stock_qty` INT DEFAULT -1 AFTER `availability_json`');
     yatoon_maybe_add_column($items, 'max_per_order', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `max_per_order` INT DEFAULT 10 AFTER `stock_qty`');
     yatoon_maybe_add_column($items, 'tags',          'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `tags` VARCHAR(255) DEFAULT \'\' AFTER `max_per_order`');
+    yatoon_maybe_add_column($items, 'location_keys', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `location_keys` VARCHAR(255) DEFAULT \'\' AFTER `tags`');
 
     yatoon_maybe_add_column($orders, 'customer_id', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `customer_id` BIGINT UNSIGNED DEFAULT 0 AFTER `order_number`');
     yatoon_maybe_add_column($orders, 'subtotal', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `subtotal` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `items_json`');
@@ -173,6 +198,10 @@ function yatoon_menu_run_migrations() {
     yatoon_maybe_add_column($orders, 'tracking_token', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `tracking_token` VARCHAR(64) DEFAULT \'\' AFTER `coupon_code`');
     yatoon_maybe_add_column($orders, 'location_name', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `location_name` VARCHAR(255) DEFAULT \'\' AFTER `coupon_code`');
     yatoon_maybe_add_column($orders, 'order_meta', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `order_meta` LONGTEXT NULL AFTER `notified_ready`');
+
+    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $reservations)) !== $reservations) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        yatoon_menu_create_tables();
+    }
 }
 add_action('init', 'yatoon_menu_run_migrations');
 
@@ -227,6 +256,181 @@ function yatoon_setting($key, $default = '') {
     return get_option('yatoon_menu_' . $key, $default);
 }
 
+function yatoon_parse_delivery_zones($raw = null) {
+    $raw   = $raw === null ? yatoon_setting('delivery_zones', '') : $raw;
+    $lines = preg_split('/\r\n|\r|\n/', trim((string) $raw));
+    $zones = [];
+
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '') {
+            continue;
+        }
+
+        $parts   = array_map('trim', explode('|', $line));
+        $name    = sanitize_text_field($parts[0] ?? '');
+        $matches = array_filter(array_map('sanitize_text_field', array_map('trim', explode(',', $parts[1] ?? ''))));
+
+        if ($name === '' || empty($matches)) {
+            continue;
+        }
+
+        $zones[] = [
+            'name'    => $name,
+            'matches' => array_values($matches),
+            'minimum' => max(0, (float) ($parts[2] ?? 0)),
+            'fee'     => max(0, (float) ($parts[3] ?? yatoon_setting('delivery_fee', 0))),
+            'eta'     => sanitize_text_field($parts[4] ?? ''),
+        ];
+    }
+
+    return $zones;
+}
+
+function yatoon_delivery_zones_to_text($zones) {
+    $lines = [];
+
+    foreach ((array) $zones as $zone) {
+        $lines[] = implode('|', [
+            sanitize_text_field($zone['name'] ?? ''),
+            implode(',', array_map('sanitize_text_field', (array) ($zone['matches'] ?? []))),
+            max(0, (float) ($zone['minimum'] ?? 0)),
+            max(0, (float) ($zone['fee'] ?? 0)),
+            sanitize_text_field($zone['eta'] ?? ''),
+        ]);
+    }
+
+    return implode("\n", array_filter($lines));
+}
+
+function yatoon_match_delivery_zone($address) {
+    $address = strtolower((string) $address);
+    if ($address === '') {
+        return null;
+    }
+
+    foreach (yatoon_parse_delivery_zones() as $zone) {
+        foreach ($zone['matches'] as $match) {
+            $needle = strtolower((string) $match);
+            if ($needle !== '' && strpos($address, $needle) !== false) {
+                return $zone;
+            }
+        }
+    }
+
+    return null;
+}
+
+function yatoon_get_table_labels() {
+    $raw    = (string) yatoon_setting('qr_tables', '');
+    $lines  = preg_split('/\r\n|\r|\n/', trim($raw));
+    $tables = [];
+
+    foreach ($lines as $line) {
+        $label = sanitize_text_field($line);
+        if ($label !== '') {
+            $tables[] = $label;
+        }
+    }
+
+    return array_values(array_unique($tables));
+}
+
+function yatoon_ordering_page_url() {
+    $page_id = absint(yatoon_setting('ordering_page_id', 0));
+    if ($page_id) {
+        $permalink = get_permalink($page_id);
+        if ($permalink) {
+            return $permalink;
+        }
+    }
+
+    return home_url('/');
+}
+
+function yatoon_parse_locations($raw = null) {
+    $raw = $raw === null ? yatoon_setting('locations', '') : $raw;
+    $locations = [];
+    foreach (preg_split('/\r\n|\r|\n/', trim((string) $raw)) as $line) {
+        $line = trim($line);
+        if ($line === '') {
+            continue;
+        }
+        $parts = array_map('trim', explode('|', $line));
+        $key = sanitize_key($parts[0] ?? '');
+        $name = sanitize_text_field($parts[1] ?? '');
+        if ($key === '' || $name === '') {
+            continue;
+        }
+        $locations[$key] = [
+            'key'     => $key,
+            'name'    => $name,
+            'hours'   => sanitize_text_field($parts[2] ?? ''),
+            'address' => sanitize_text_field($parts[3] ?? ''),
+        ];
+    }
+
+    if (empty($locations)) {
+        $locations['main'] = [
+            'key'     => 'main',
+            'name'    => yatoon_setting('location_name', 'Main Location'),
+            'hours'   => yatoon_setting('business_hours', ''),
+            'address' => yatoon_setting('restaurant_address', ''),
+        ];
+    }
+
+    return $locations;
+}
+
+function yatoon_current_location_key() {
+    $locations = yatoon_parse_locations();
+    $requested = isset($_GET['yatoon_location']) ? sanitize_key(wp_unslash($_GET['yatoon_location'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public menu location selector.
+    if ($requested && isset($locations[$requested])) {
+        return $requested;
+    }
+
+    return array_key_first($locations);
+}
+
+function yatoon_get_location($key = '') {
+    $locations = yatoon_parse_locations();
+    $key = $key ? sanitize_key($key) : yatoon_current_location_key();
+    return $locations[$key] ?? reset($locations);
+}
+
+function yatoon_parse_closed_dates($raw = null) {
+    $raw      = $raw === null ? yatoon_setting('closed_dates', '') : $raw;
+    $lines    = preg_split('/\r\n|\r|\n/', trim((string) $raw));
+    $closures = [];
+
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '') {
+            continue;
+        }
+
+        $parts = array_map('trim', explode('|', $line, 2));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $parts[0] ?? '')) {
+            continue;
+        }
+
+        $closures[$parts[0]] = sanitize_text_field($parts[1] ?? '');
+    }
+
+    return $closures;
+}
+
+function yatoon_closed_message_for_today() {
+    $today    = wp_date('Y-m-d');
+    $closures = yatoon_parse_closed_dates();
+
+    if (!array_key_exists($today, $closures)) {
+        return '';
+    }
+
+    return $closures[$today] ?: yatoon_setting('closed_message', 'Online ordering is closed today. Please choose another day.');
+}
+
 function yatoon_get_menu_items($include_hidden = false) {
     global $wpdb;
 
@@ -240,7 +444,15 @@ function yatoon_get_menu_items($include_hidden = false) {
     // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom plugin table query assembled from fixed clauses.
     $items = $wpdb->get_results($sql); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom menu table query; SQL contains only a fixed plugin table name and fixed clauses.
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
-    return array_map('yatoon_prepare_menu_item', $items);
+    $prepared = array_map('yatoon_prepare_menu_item', $items);
+    if (!$include_hidden) {
+        $location_key = yatoon_current_location_key();
+        $prepared = array_values(array_filter($prepared, static function ($item) use ($location_key) {
+            return empty($item->location_keys) || in_array($location_key, $item->location_keys, true);
+        }));
+    }
+
+    return $prepared;
 }
 
 function yatoon_get_all_items() {
@@ -269,6 +481,7 @@ function yatoon_prepare_menu_item($item) {
     $item->stock_qty        = isset($item->stock_qty) ? (int) $item->stock_qty : -1;
     $item->max_per_order    = isset($item->max_per_order) ? (int) $item->max_per_order : 10;
     $item->tags             = isset($item->tags) ? array_filter(array_map('trim', explode(',', $item->tags))) : [];
+    $item->location_keys    = isset($item->location_keys) ? array_filter(array_map('sanitize_key', array_map('trim', explode(',', $item->location_keys)))) : [];
 
     return $item;
 }
@@ -301,6 +514,27 @@ function yatoon_get_order($id) {
     $order = $wpdb->get_row($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE id=%d', $id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom order table; table name is derived from $wpdb->prefix.
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
     return $order ? yatoon_prepare_order($order) : null;
+}
+
+function yatoon_get_reservations($limit = 100) {
+    global $wpdb;
+    $table = esc_sql($wpdb->prefix . 'yatoon_reservations');
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom reservation table.
+    $rows = $wpdb->get_results($wpdb->prepare('SELECT * FROM `' . $table . '` ORDER BY reservation_date DESC, reservation_time DESC LIMIT %d', $limit)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    return $rows ?: [];
+}
+
+function yatoon_get_reservation($id) {
+    global $wpdb;
+    $table = esc_sql($wpdb->prefix . 'yatoon_reservations');
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom reservation table.
+    return $wpdb->get_row($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE id=%d', $id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+}
+
+function yatoon_generate_reservation_number() {
+    return 'R' . yatoon_generate_order_number();
 }
 
 function yatoon_get_order_by_number($number) {

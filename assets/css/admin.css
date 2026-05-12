@@ -182,3 +182,99 @@ input[type=color] { width:44px; height:30px; border:1px solid #ddd; border-radiu
     flex-direction: column;
   }
 }
+
+/* 2.x product polish */
+.yatoon-wrap { max-width: 1180px; }
+.yatoon-card {
+  border-color: #dfe3e8;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(16,24,40,.04);
+}
+.yatoon-wrap .form-table th { width: 210px; font-weight: 700; color: #1f2937; }
+.yatoon-wrap input[type=text],
+.yatoon-wrap input[type=email],
+.yatoon-wrap input[type=url],
+.yatoon-wrap input[type=password],
+.yatoon-wrap input[type=number],
+.yatoon-wrap textarea,
+.yatoon-wrap select {
+  border-color: #cfd6dd;
+  border-radius: 6px;
+}
+.yatoon-report-filter {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 14px 0;
+}
+.yatoon-res-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border: 1px solid #edf0f2;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 10px;
+  background: #fbfcfd;
+}
+.yatoon-status-pending,
+.yatoon-status-confirmed,
+.yatoon-status-cancelled,
+.yatoon-status-seated {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.yatoon-status-pending { background: #fff7e6; color: #8a5a00; }
+.yatoon-status-confirmed { background: #e7f7ee; color: #126b3a; }
+.yatoon-status-seated { background: #e9f2ff; color: #174ea6; }
+.yatoon-status-cancelled { background: #fdecec; color: #a4262c; }
+.yatoon-raw-rules-collapsed { display: none !important; }
+.yatoon-rule-editor { margin-top: 10px; max-width: 920px; }
+.yatoon-rule-table {
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.yatoon-rule-head,
+.yatoon-rule-row {
+  display: grid;
+  grid-template-columns: repeat(var(--yt-rule-cols, 5), minmax(90px, 1fr)) 90px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+}
+.yatoon-rule-head {
+  background: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+  color: #475569;
+  text-transform: uppercase;
+}
+.yatoon-rule-row { border-top: 1px solid #edf0f2; }
+.yatoon-rule-field { width: 100%; }
+.yatoon-rule-add { margin: 10px 0 10px 10px !important; }
+.yatoon-rule-toggle { margin-left: 8px; }
+#yatoon-locations-editor .yatoon-rule-head,
+#yatoon-locations-editor .yatoon-rule-row { --yt-rule-cols: 4; }
+#yatoon-closed-dates-editor .yatoon-rule-head,
+#yatoon-closed-dates-editor .yatoon-rule-row { --yt-rule-cols: 2; }
+#yatoon-reservation-slots-editor .yatoon-rule-head,
+#yatoon-reservation-slots-editor .yatoon-rule-row,
+#yatoon-qr-tables-editor .yatoon-rule-head,
+#yatoon-qr-tables-editor .yatoon-rule-row { --yt-rule-cols: 1; max-width: 360px; }
+@media (max-width: 760px) {
+  .yatoon-rule-head { display: none; }
+  .yatoon-rule-row { display: block; }
+  .yatoon-rule-row input { margin-bottom: 6px; }
+}

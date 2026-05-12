@@ -1,5 +1,49 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 2.1.1 - 2026-05-11
+
+### Fixed
+- `includes/ajax.php`: Added `wp_unslash()` to `$_POST["party_size"]` to satisfy Plugin Check `MissingUnslash` and `InputNotSanitized` warnings.
+- `includes/ajax.php`: Added `WordPress.DB.DirectDatabaseQuery.DirectQuery` to the `phpcs:disable` block in `yatoon_reservation_slot_guest_count()` to suppress the remaining `DirectQuery` Plugin Check warning.
+
+## 2.1.0 - 2026-05-11
+
+### Added
+- Visual row editors for locations, delivery zones, closed dates, reservation slots, and QR tables.
+- Reservation capacity per time slot and location.
+- Reservation request, confirmation, and cancellation email templates.
+- Optional cloud print webhook for thermal/cloud print bridge integrations.
+- WordPress.org listing screenshot asset pack.
+
+### Changed
+- Front-end menu now uses a card block layout for easier scanning and selection.
+
+## 2.0.0 - 2026-05-11
+
+### Added
+- Table reservation shortcode, reservation table, and admin confirmation workflow.
+- Multi-location setup with menu item visibility and front-end location switching.
+- Report date filters, daily sales chart, top item revenue, and range-based CSV export.
+- Browser auto-print helper for new kitchen tickets.
+
+### Changed
+- Refined front-end and admin UI for cleaner restaurant operations.
+
+## 1.9.5 - 2026-05-11
+
+### Added
+- Closed dates / holiday controls with custom customer-facing messages.
+- CSV export for all orders and last-30-day reports.
+- Printable kitchen/order tickets from the Orders screen.
+
+## 1.9.0 - 2026-05-11
+
+### Added
+- Delivery zones with address matching, per-zone fee, minimum order checks, and ETA labels.
+- QR Tables admin page for printable dine-in cards and table-aware menu links.
+- Reports dashboard for 30-day gross sales, order count, average order, fulfillment mix, status counts, and top items.
+- Table and delivery zone context on kitchen display cards.
+
 ## 1.8.0 - 2026-05-11
 
 ### Added

@@ -3,6 +3,8 @@ defined('ABSPATH') || exit;
 
 add_action('admin_menu', 'yatoon_menu_admin_menu');
 add_action('admin_enqueue_scripts', 'yatoon_menu_admin_scripts');
+add_action('admin_post_yatoon_export_orders_csv', 'yatoon_admin_export_orders_csv');
+add_action('admin_post_yatoon_print_order_ticket', 'yatoon_admin_print_order_ticket');
 
 function yatoon_menu_admin_menu() {
     add_menu_page('Yatoon Restaurant Menu', 'Yatoon Restaurant Menu', 'manage_options', 'yatoon-menu', 'yatoon_admin_page', 'dashicons-food', 26);
@@ -10,7 +12,10 @@ function yatoon_menu_admin_menu() {
     add_submenu_page('yatoon-menu', 'Setup Wizard', 'Setup Wizard', 'manage_options', 'yatoon-menu-setup', 'yatoon_admin_setup_wizard_page');
     add_submenu_page('yatoon-menu', 'Menu Items', 'Menu Items', 'manage_options', 'yatoon-menu-items', 'yatoon_admin_items_page');
     add_submenu_page('yatoon-menu', 'Orders', 'Orders', 'manage_options', 'yatoon-menu-orders', 'yatoon_admin_orders_page');
+    add_submenu_page('yatoon-menu', 'Reservations', 'Reservations', 'manage_options', 'yatoon-menu-reservations', 'yatoon_admin_reservations_page');
     add_submenu_page('yatoon-menu', 'Kitchen Display', 'Kitchen Display', 'manage_options', 'yatoon-menu-kitchen', 'yatoon_admin_kitchen_page');
+    add_submenu_page('yatoon-menu', 'Reports', 'Reports', 'manage_options', 'yatoon-menu-reports', 'yatoon_admin_reports_page');
+    add_submenu_page('yatoon-menu', 'QR Tables', 'QR Tables', 'manage_options', 'yatoon-menu-qr-tables', 'yatoon_admin_qr_tables_page');
     add_submenu_page('yatoon-menu', 'Add Item', 'Add Item', 'manage_options', 'yatoon-menu-add', 'yatoon_admin_add_page');
     add_submenu_page('yatoon-menu', 'Upgrade to Pro', 'Upgrade to Pro', 'manage_options', 'yatoon-menu-upgrade', 'yatoon_admin_upgrade_page');
 }
@@ -90,6 +95,8 @@ function yatoon_admin_page() {
             'ordering_enabled'         => isset($_POST['ordering_enabled']) ? 1 : 0,
             'ordering_paused'          => isset($_POST['ordering_paused']) ? 1 : 0,
             'ordering_pause_message'   => sanitize_text_field(wp_unslash($_POST['ordering_pause_message'] ?? '')),
+            'closed_message'           => sanitize_text_field(wp_unslash($_POST['closed_message'] ?? '')),
+            'closed_dates'             => sanitize_textarea_field(wp_unslash($_POST['closed_dates'] ?? '')),
             'email_enabled'            => isset($_POST['email_enabled']) ? 1 : 0,
             'customer_accounts_enabled'=> isset($_POST['customer_accounts_enabled']) ? 1 : 0,
             'allow_pickup'             => isset($_POST['allow_pickup']) ? 1 : 0,
@@ -103,6 +110,16 @@ function yatoon_admin_page() {
             'restaurant_address'       => sanitize_textarea_field(wp_unslash($_POST['restaurant_address'] ?? '')),
             'business_hours'           => sanitize_text_field(wp_unslash($_POST['business_hours'] ?? '')),
             'location_name'            => sanitize_text_field(wp_unslash($_POST['location_name'] ?? '')),
+            'locations'                => sanitize_textarea_field(wp_unslash($_POST['locations'] ?? '')),
+            'reservation_slots'        => sanitize_text_field(wp_unslash($_POST['reservation_slots'] ?? '17:00,17:30,18:00,18:30,19:00,19:30,20:00')),
+            'reservation_max_party'    => max(1, (int) sanitize_text_field(wp_unslash($_POST['reservation_max_party'] ?? 12))),
+            'reservation_capacity_per_slot' => max(0, (int) sanitize_text_field(wp_unslash($_POST['reservation_capacity_per_slot'] ?? 0))),
+            'reservation_request_subject' => sanitize_text_field(wp_unslash($_POST['reservation_request_subject'] ?? 'Reservation request received #{reservation_number}')),
+            'reservation_request_body' => sanitize_textarea_field(wp_unslash($_POST['reservation_request_body'] ?? '')),
+            'reservation_confirm_subject' => sanitize_text_field(wp_unslash($_POST['reservation_confirm_subject'] ?? 'Reservation confirmed #{reservation_number}')),
+            'reservation_confirm_body' => sanitize_textarea_field(wp_unslash($_POST['reservation_confirm_body'] ?? '')),
+            'reservation_cancel_subject' => sanitize_text_field(wp_unslash($_POST['reservation_cancel_subject'] ?? 'Reservation update #{reservation_number}')),
+            'reservation_cancel_body' => sanitize_textarea_field(wp_unslash($_POST['reservation_cancel_body'] ?? '')),
             'prep_time_minutes'        => max(5, (int) sanitize_text_field(wp_unslash($_POST['prep_time_minutes'] ?? 20))),
             'ordering_start_time'      => sanitize_text_field(wp_unslash($_POST['ordering_start_time'] ?? '')),
             'ordering_end_time'        => sanitize_text_field(wp_unslash($_POST['ordering_end_time'] ?? '')),
@@ -112,6 +129,9 @@ function yatoon_admin_page() {
             'tax_rate'                 => max(0, (float) sanitize_text_field(wp_unslash($_POST['tax_rate'] ?? 0))),
             'service_fee'              => max(0, (float) sanitize_text_field(wp_unslash($_POST['service_fee'] ?? 0))),
             'delivery_fee'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['delivery_fee'] ?? 0))),
+            'delivery_zones'           => sanitize_textarea_field(wp_unslash($_POST['delivery_zones'] ?? '')),
+            'cloud_print_webhook'      => esc_url_raw(wp_unslash($_POST['cloud_print_webhook'] ?? '')),
+            'cloud_print_token'        => sanitize_text_field(wp_unslash($_POST['cloud_print_token'] ?? '')),
             'coupon_rules'             => sanitize_textarea_field(wp_unslash($_POST['coupon_rules'] ?? '')),
             'text_banner'              => sanitize_text_field(wp_unslash($_POST['text_banner'] ?? '')),
             'hero_enabled'             => isset($_POST['hero_enabled']) ? 1 : 0,
@@ -149,6 +169,7 @@ function yatoon_admin_page() {
             'btn_bg'                   => sanitize_hex_color(wp_unslash($_POST['btn_bg'] ?? '#111111')),
             'btn_color'                => sanitize_hex_color(wp_unslash($_POST['btn_color'] ?? '#ffffff')),
             'btn_radius'               => (int) sanitize_text_field(wp_unslash($_POST['btn_radius'] ?? 999)),
+            'menu_layout'              => sanitize_text_field(wp_unslash($_POST['menu_layout'] ?? 'single')),
         ];
 
         $extra_fields = apply_filters('yatoon_settings_extra_fields', []);
@@ -190,6 +211,7 @@ function yatoon_admin_page() {
           <table class="form-table">
             <tr><th>Name</th><td><input type="text" name="restaurant_name" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_name', 'Restaurant')); ?>"></td></tr>
             <tr><th>Location Label</th><td><input type="text" name="location_name" class="regular-text" value="<?php echo esc_attr(yatoon_setting('location_name', 'Main Location')); ?>"><p class="description">Used on orders and for future multi-location expansion.</p></td></tr>
+            <tr><th>Locations</th><td><textarea name="locations" id="yatoon-locations-raw" class="large-text code yatoon-visual-source" rows="4" placeholder="main|Main Location|Mon-Sun 11 AM - 9 PM|123 Main St"><?php echo esc_textarea(yatoon_setting('locations', '')); ?></textarea><div id="yatoon-locations-editor" class="yatoon-rule-editor" data-target="yatoon-locations-raw" data-kind="locations"></div><p class="description">One location per line: <code>key|Name|Hours|Address</code>. Menu items can be limited to specific keys.</p></td></tr>
             <tr><th>Restaurant Email</th><td><input type="email" name="restaurant_email" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_email', '')); ?>"></td></tr>
             <tr><th>Phone</th><td><input type="text" name="restaurant_phone" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_phone', '')); ?>"></td></tr>
             <tr><th>Address</th><td><textarea name="restaurant_address" class="large-text" rows="2"><?php echo esc_textarea(yatoon_setting('restaurant_address', '')); ?></textarea></td></tr>
@@ -204,6 +226,11 @@ function yatoon_admin_page() {
             <tr><th>Online Ordering</th><td><label><input type="checkbox" name="ordering_enabled" <?php checked(yatoon_setting('ordering_enabled', 0), 1); ?>> Enable checkout</label></td></tr>
             <tr><th>Pause Orders</th><td><label><input type="checkbox" name="ordering_paused" <?php checked(yatoon_setting('ordering_paused', 0), 1); ?>> Temporarily stop accepting new orders</label></td></tr>
             <tr><th>Pause Message</th><td><input type="text" name="ordering_pause_message" class="large-text" value="<?php echo esc_attr(yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.')); ?>"></td></tr>
+            <tr><th>Closed Dates</th><td>
+              <textarea name="closed_dates" id="yatoon-closed-dates-raw" class="large-text code yatoon-visual-source" rows="4" placeholder="2026-12-25|Closed for Christmas"><?php echo esc_textarea(yatoon_setting('closed_dates', '')); ?></textarea><div id="yatoon-closed-dates-editor" class="yatoon-rule-editor" data-target="yatoon-closed-dates-raw" data-kind="closed_dates"></div>
+              <p class="description">Optional. One date per line: <code>YYYY-MM-DD|Message</code>. Orders are blocked on matching dates in the site timezone.</p>
+            </td></tr>
+            <tr><th>Closed Message</th><td><input type="text" name="closed_message" class="large-text" value="<?php echo esc_attr(yatoon_setting('closed_message', 'Online ordering is closed today. Please choose another day.')); ?>"></td></tr>
             <tr><th>Online Payments</th><td><?php yatoon_admin_pro_locked_feature('Stripe cards, Apple Pay, Google Pay, Alipay, and WeChat Pay'); ?></td></tr>
             <tr><th>Email Confirmations</th><td><label><input type="checkbox" name="email_enabled" <?php checked(yatoon_setting('email_enabled', 1), 1); ?>> Send customer confirmation emails</label></td></tr>
             <tr><th>SMS Verification</th><td><?php yatoon_admin_pro_locked_feature('Twilio SMS verification and SMS order notifications'); ?></td></tr>
@@ -219,9 +246,18 @@ function yatoon_admin_page() {
             <tr><th>Schedule Interval</th><td><input type="number" min="5" step="5" name="schedule_interval_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('schedule_interval_minutes', 15)); ?>"> minutes</td></tr>
             <tr><th>Max Scheduled Orders</th><td><input type="number" min="0" name="max_orders_per_slot" class="small-text" value="<?php echo esc_attr(yatoon_setting('max_orders_per_slot', 0)); ?>"> per time slot <p class="description">Use 0 for unlimited.</p></td></tr>
             <tr><th>Advance Scheduling</th><td><input type="number" min="0" name="schedule_max_days" class="small-text" value="<?php echo esc_attr(yatoon_setting('schedule_max_days', 7)); ?>"> days</td></tr>
+            <tr><th>Reservation Slots</th><td><input type="text" name="reservation_slots" id="yatoon-reservation-slots-raw" class="large-text yatoon-visual-source" value="<?php echo esc_attr(yatoon_setting('reservation_slots', '17:00,17:30,18:00,18:30,19:00,19:30,20:00')); ?>"><div id="yatoon-reservation-slots-editor" class="yatoon-rule-editor" data-target="yatoon-reservation-slots-raw" data-kind="reservation_slots"></div><p class="description">Times used by <code>[yatoon_reservations]</code>.</p></td></tr>
+            <tr><th>Max Reservation Party</th><td><input type="number" min="1" name="reservation_max_party" class="small-text" value="<?php echo esc_attr(yatoon_setting('reservation_max_party', 12)); ?>"></td></tr>
+            <tr><th>Reservation Capacity</th><td><input type="number" min="0" name="reservation_capacity_per_slot" class="small-text" value="<?php echo esc_attr(yatoon_setting('reservation_capacity_per_slot', 0)); ?>"> guests per location/time slot <p class="description">Use 0 for unlimited.</p></td></tr>
             <tr><th>Tax Rate (%)</th><td><input type="number" step="0.01" min="0" name="tax_rate" class="small-text" value="<?php echo esc_attr(yatoon_setting('tax_rate', 0)); ?>"></td></tr>
             <tr><th>Service Fee</th><td><input type="number" step="0.01" min="0" name="service_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('service_fee', 0)); ?>"></td></tr>
             <tr><th>Delivery Fee</th><td><input type="number" step="0.01" min="0" name="delivery_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('delivery_fee', 0)); ?>"></td></tr>
+            <tr><th>Delivery Zones</th><td>
+              <textarea name="delivery_zones" id="yatoon-delivery-zones-raw" class="large-text code yatoon-visual-source" rows="5" placeholder="Downtown|46204,46225|25|3.99|35 min"><?php echo esc_textarea(yatoon_setting('delivery_zones', '')); ?></textarea><div id="yatoon-delivery-zones-editor" class="yatoon-rule-editor" data-target="yatoon-delivery-zones-raw" data-kind="delivery_zones"></div>
+              <p class="description">Optional. One zone per line: <code>Name|ZIP or keywords|Minimum order|Delivery fee|ETA</code>. If zones are listed, delivery addresses must match one of them.</p>
+            </td></tr>
+            <tr><th>Cloud Print Webhook</th><td><input type="url" name="cloud_print_webhook" class="large-text" value="<?php echo esc_attr(yatoon_setting('cloud_print_webhook', '')); ?>" placeholder="https://print-service.example/webhook"><p class="description">Optional. Send new-order ticket JSON to a print bridge or cloud printer service.</p></td></tr>
+            <tr><th>Cloud Print Token</th><td><input type="text" name="cloud_print_token" class="regular-text" value="<?php echo esc_attr(yatoon_setting('cloud_print_token', '')); ?>" placeholder="Optional shared secret"></td></tr>
             <tr><th>Tip Buttons</th><td>
               <input type="number" step="0.01" min="0" name="tip_option_1" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_1', 0)); ?>">
               <input type="number" step="0.01" min="0" name="tip_option_2" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_2', 2)); ?>">
@@ -317,6 +353,9 @@ function yatoon_admin_page() {
             <tr><th>Email Subject</th><td><input type="text" name="email_subject" class="large-text" value="<?php echo esc_attr(yatoon_setting('email_subject', 'Your Order #{order_number} is Confirmed!')); ?>"></td></tr>
             <tr><th>Email Body</th><td><textarea name="email_body" class="large-text" rows="10"><?php echo esc_textarea(yatoon_setting('email_body', $default_body)); ?></textarea></td></tr>
             <tr><th>Email Footer</th><td><textarea name="email_footer" class="large-text" rows="3"><?php echo esc_textarea(yatoon_setting('email_footer', '')); ?></textarea></td></tr>
+            <tr><th>Reservation Request Email</th><td><input type="text" name="reservation_request_subject" class="large-text" value="<?php echo esc_attr(yatoon_setting('reservation_request_subject', 'Reservation request received #{reservation_number}')); ?>"><textarea name="reservation_request_body" class="large-text" rows="4"><?php echo esc_textarea(yatoon_setting('reservation_request_body', "Hi {customer_name},\n\nWe received your reservation request for {party_size} guests on {reservation_date} at {reservation_time}.\n\nWe will confirm shortly.\n\n{restaurant_name}")); ?></textarea></td></tr>
+            <tr><th>Reservation Confirm Email</th><td><input type="text" name="reservation_confirm_subject" class="large-text" value="<?php echo esc_attr(yatoon_setting('reservation_confirm_subject', 'Reservation confirmed #{reservation_number}')); ?>"><textarea name="reservation_confirm_body" class="large-text" rows="4"><?php echo esc_textarea(yatoon_setting('reservation_confirm_body', "Hi {customer_name},\n\nYour reservation is confirmed for {party_size} guests on {reservation_date} at {reservation_time}.\n\n{restaurant_name}")); ?></textarea></td></tr>
+            <tr><th>Reservation Cancel Email</th><td><input type="text" name="reservation_cancel_subject" class="large-text" value="<?php echo esc_attr(yatoon_setting('reservation_cancel_subject', 'Reservation update #{reservation_number}')); ?>"><textarea name="reservation_cancel_body" class="large-text" rows="4"><?php echo esc_textarea(yatoon_setting('reservation_cancel_body', "Hi {customer_name},\n\nYour reservation request #{reservation_number} has been cancelled. Please contact us if you need help.\n\n{restaurant_name}")); ?></textarea></td></tr>
             <tr><th>Order Status Page URL</th><td><input type="url" name="order_status_page_url" class="large-text" value="<?php echo esc_attr(yatoon_setting('order_status_page_url', '')); ?>"><p class="description">Full URL of the page with <code>[yatoon_order_status]</code>. Included in all customer status emails so they can track their order.</p></td></tr>
             <tr><th>Status Page Privacy</th><td><label><input type="checkbox" name="order_status_contact_required" value="1" <?php checked(yatoon_setting('order_status_contact_required', 1), 1); ?>> Require email or phone verification when the tracking link does not include a secure key</label></td></tr>
             <tr><th>Special Instructions</th><td><label><input type="checkbox" name="special_instructions_enabled" value="1" <?php checked(yatoon_setting('special_instructions_enabled', 1), 1); ?>> Show free-text "Special instructions" box in the item modal</label></td></tr>
@@ -367,6 +406,17 @@ function yatoon_admin_page() {
             <tr><th>Button Background</th><td><input type="color" name="btn_bg" value="<?php echo esc_attr(yatoon_setting('btn_bg', '#111111')); ?>"></td></tr>
             <tr><th>Button Text</th><td><input type="color" name="btn_color" value="<?php echo esc_attr(yatoon_setting('btn_color', '#ffffff')); ?>"></td></tr>
             <tr><th>Button Radius</th><td><input type="number" min="0" max="999" name="btn_radius" class="small-text" value="<?php echo esc_attr(yatoon_setting('btn_radius', 999)); ?>"></td></tr>
+            <tr>
+              <th>菜单布局 / Menu Layout</th>
+              <td>
+                <select name="menu_layout">
+                  <option value="single" <?php selected(yatoon_setting('menu_layout', 'single'), 'single'); ?>>单列 — 每行一个菜品 (Single column)</option>
+                  <option value="auto2" <?php selected(yatoon_setting('menu_layout', 'single'), 'auto2'); ?>>最多两列 (Max 2 columns)</option>
+                  <option value="auto3" <?php selected(yatoon_setting('menu_layout', 'single'), 'auto3'); ?>>自动多列 (Auto multi-column)</option>
+                </select>
+                <p class="description">选择菜单在桌面端的显示方式。手机端始终单列显示。</p>
+              </td>
+            </tr>
           </table>
         </div>
 
@@ -396,16 +446,17 @@ function yatoon_admin_items_page() {
     <div class="wrap yatoon-wrap">
       <h1>Menu Items <a href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-add')); ?>" class="page-title-action">Add New</a></h1>
       <table class="wp-list-table widefat fixed striped yatoon-items-table">
-        <thead><tr><th width="80">Image</th><th>Name</th><th width="120">Category</th><th width="80">Price</th><th width="70">Stock</th><th width="80">Featured</th><th width="160">Actions</th></tr></thead>
+        <thead><tr><th width="80">Image</th><th>Name</th><th width="120">Category</th><th width="110">Locations</th><th width="80">Price</th><th width="70">Stock</th><th width="80">Featured</th><th width="160">Actions</th></tr></thead>
         <tbody>
         <?php if (!$items) : ?>
-          <tr><td colspan="7">No items yet.</td></tr>
+          <tr><td colspan="8">No items yet.</td></tr>
         <?php endif; ?>
         <?php foreach ($items as $item) : ?>
           <tr>
             <td><?php if ($item->image_url) : ?><img src="<?php echo esc_url($item->image_url); ?>" style="width:70px;height:52px;object-fit:cover;border-radius:4px;"><?php else : ?><span class="yatoon-no-img">No img</span><?php endif; ?></td>
             <td><strong><?php echo esc_html($item->name); ?></strong><br><small style="color:#666"><?php echo esc_html(wp_trim_words($item->description, 12)); ?></small></td>
             <td><?php echo esc_html($item->category); ?></td>
+            <td><?php echo empty($item->location_keys) ? esc_html__('All', 'yatoon-menu-online-ordering') : esc_html(implode(', ', $item->location_keys)); ?></td>
             <td>$<?php echo esc_html(number_format((float) $item->price, 2)); ?></td>
             <td><?php echo $item->stock_qty < 0 ? esc_html__('Unlimited', 'yatoon-menu-online-ordering') : esc_html($item->stock_qty); ?></td>
             <td style="text-align:center"><button class="yatoon-feat-toggle <?php echo $item->featured ? 'is-featured' : ''; ?>" data-id="<?php echo esc_attr($item->id); ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('yatoon_toggle_featured_' . $item->id)); ?>" type="button" aria-label="<?php echo esc_attr__('Toggle featured item', 'yatoon-menu-online-ordering'); ?>" style="background:none;border:none;cursor:pointer;font-size:20px;padding:2px 4px;opacity:<?php echo $item->featured ? '1' : '0.3'; ?>">&#9733;</button></td>
@@ -437,6 +488,9 @@ function yatoon_admin_add_page() {
             'start' => sanitize_text_field(wp_unslash($_POST['available_from'] ?? '')),
             'end'   => sanitize_text_field(wp_unslash($_POST['available_until'] ?? '')),
         ];
+        $selected_locations = array_values(array_filter(array_map('sanitize_key', (array) ($_POST['item_locations'] ?? []))));
+        $all_location_keys  = array_keys(yatoon_parse_locations());
+        $location_keys      = count(array_intersect($all_location_keys, $selected_locations)) === count($all_location_keys) ? '' : implode(',', $selected_locations);
 
         $data = [
             'name'             => sanitize_text_field(wp_unslash($_POST['item_name'] ?? '')),
@@ -452,6 +506,7 @@ function yatoon_admin_add_page() {
             'modifiers_json'   => wp_json_encode(yatoon_admin_parse_modifiers(sanitize_textarea_field(wp_unslash($_POST['item_modifiers'] ?? '')))),
             'availability_json'=> wp_json_encode($availability),
             'tags'             => sanitize_text_field(wp_unslash($_POST['item_tags'] ?? '')),
+            'location_keys'    => $location_keys,
         ];
 
         if ($edit) {
@@ -479,6 +534,12 @@ function yatoon_admin_add_page() {
             <tr><th>Description</th><td><textarea name="item_desc" class="large-text" rows="4"><?php echo esc_textarea($item->description ?? ''); ?></textarea></td></tr>
             <tr><th>Price *</th><td><input type="number" step="0.01" min="0" name="item_price" class="small-text" required value="<?php echo esc_attr($item->price ?? ''); ?>"></td></tr>
             <tr><th>Category</th><td><input type="text" name="item_cat" class="regular-text" value="<?php echo esc_attr($item->category ?? ''); ?>"></td></tr>
+            <tr><th>Locations</th><td>
+              <?php foreach (yatoon_parse_locations() as $loc) : ?>
+                <label style="display:inline-block;margin:0 12px 6px 0"><input type="checkbox" name="item_locations[]" value="<?php echo esc_attr($loc['key']); ?>" <?php checked(empty($item->location_keys) || in_array($loc['key'], (array) ($item->location_keys ?? []), true)); ?>> <?php echo esc_html($loc['name']); ?></label>
+              <?php endforeach; ?>
+              <p class="description">Leave all selected for every location.</p>
+            </td></tr>
             <tr><th>Image</th><td><input type="text" name="item_image" id="yatoon-image-url" class="large-text" value="<?php echo esc_attr($item->image_url ?? ''); ?>"><button type="button" id="yatoon-media-btn" class="button">Choose Image</button><br><img id="yatoon-preview" src="<?php echo esc_attr($item->image_url ?? ''); ?>" style="margin-top:8px;max-width:200px;border-radius:6px;<?php echo empty($item->image_url) ? 'display:none' : ''; ?>"></td></tr>
             <tr><th>Sort Order</th><td><input type="number" name="item_order" class="small-text" value="<?php echo esc_attr($item->sort_order ?? 0); ?>"></td></tr>
             <tr><th>Stock</th><td><input type="number" name="item_stock" class="small-text" value="<?php echo esc_attr($item->stock_qty ?? -1); ?>"><p class="description">Use <code>-1</code> for unlimited stock.</p></td></tr>
@@ -529,6 +590,207 @@ function yatoon_admin_kitchen_page() {
     echo '</div>';
 }
 
+function yatoon_admin_reservations_page() {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    $reservations = yatoon_get_reservations(200);
+    ?>
+    <div class="wrap yatoon-wrap">
+      <h1>Reservations</h1>
+      <div class="yatoon-card">
+        <p class="description">Add <code>[yatoon_reservations]</code> to any page to collect table requests.</p>
+        <?php if (!$reservations) : ?><p>No reservations yet.</p><?php endif; ?>
+        <?php foreach ($reservations as $reservation) : ?>
+          <div class="yatoon-res-row">
+            <div>
+              <strong>#<?php echo esc_html($reservation->reservation_number); ?></strong>
+              <span class="yatoon-status-<?php echo esc_attr($reservation->status); ?>"><?php echo esc_html(ucfirst($reservation->status)); ?></span>
+              <div><?php echo esc_html($reservation->reservation_date . ' ' . $reservation->reservation_time); ?> | <?php echo esc_html((string) $reservation->party_size); ?> guests | <?php echo esc_html($reservation->location_name); ?></div>
+              <div><?php echo esc_html($reservation->customer_name); ?> <?php echo esc_html($reservation->customer_phone); ?> <?php if ($reservation->customer_email) : ?><a href="mailto:<?php echo esc_attr($reservation->customer_email); ?>"><?php echo esc_html($reservation->customer_email); ?></a><?php endif; ?></div>
+              <?php if ($reservation->notes) : ?><em><?php echo esc_html($reservation->notes); ?></em><?php endif; ?>
+            </div>
+            <div class="yatoon-order-actions">
+              <?php foreach (['confirmed' => 'Confirm', 'seated' => 'Seat', 'cancelled' => 'Cancel'] as $status => $label) : ?>
+                <button class="button yatoon-res-status-btn" data-id="<?php echo esc_attr($reservation->id); ?>" data-status="<?php echo esc_attr($status); ?>"><?php echo esc_html($label); ?></button>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <script>
+    jQuery(function($){
+      $('.yatoon-res-status-btn').on('click', function(){
+        var btn = $(this);
+        $.post(ajaxurl, {action:'yatoon_update_reservation_status', nonce:yatoonAdmin.nonce, reservation_id:btn.data('id'), status:btn.data('status')}, function(res){
+          if (res.success) { window.location.reload(); }
+        });
+      });
+    });
+    </script>
+    <?php
+}
+
+function yatoon_admin_reports_page() {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+
+    global $wpdb;
+    $table = esc_sql($wpdb->prefix . 'yatoon_orders');
+    $date_from = sanitize_text_field(wp_unslash($_GET['date_from'] ?? gmdate('Y-m-d', strtotime('-30 days')))); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only report filter.
+    $date_to = sanitize_text_field(wp_unslash($_GET['date_to'] ?? gmdate('Y-m-d'))); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only report filter.
+    $since = gmdate('Y-m-d 00:00:00', strtotime($date_from));
+    $until = gmdate('Y-m-d 23:59:59', strtotime($date_to));
+
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Admin report reads from the plugin order table.
+    $orders = $wpdb->get_results($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE created_at BETWEEN %s AND %s ORDER BY created_at DESC', $since, $until)); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+
+    $gross = 0;
+    $status_counts = [];
+    $fulfillment_counts = [];
+    $top_items = [];
+    $top_revenue = [];
+    $daily_sales = [];
+
+    foreach ($orders as $order) {
+        $prepared = yatoon_prepare_order($order);
+        $gross += (float) $prepared->total;
+        $day = get_date_from_gmt($prepared->created_at, 'Y-m-d');
+        $daily_sales[$day] = ($daily_sales[$day] ?? 0) + (float) $prepared->total;
+        $status_counts[$prepared->status] = ($status_counts[$prepared->status] ?? 0) + 1;
+        $fulfillment_counts[$prepared->fulfillment_type] = ($fulfillment_counts[$prepared->fulfillment_type] ?? 0) + 1;
+
+        foreach ($prepared->items as $item) {
+            $name = sanitize_text_field($item['name'] ?? '');
+            if ($name === '') {
+                continue;
+            }
+            $top_items[$name] = ($top_items[$name] ?? 0) + (int) ($item['qty'] ?? 1);
+            $top_revenue[$name] = ($top_revenue[$name] ?? 0) + (float) ($item['line_total'] ?? 0);
+        }
+    }
+
+    arsort($top_items);
+    arsort($top_revenue);
+    $order_count = count($orders);
+    $average = $order_count > 0 ? $gross / $order_count : 0;
+    ksort($daily_sales);
+    $max_day = empty($daily_sales) ? 0 : max($daily_sales);
+    ?>
+    <div class="wrap yatoon-wrap">
+      <h1>Reports</h1>
+      <form method="get" class="yatoon-report-filter">
+        <input type="hidden" name="page" value="yatoon-menu-reports">
+        <label>From <input type="date" name="date_from" value="<?php echo esc_attr($date_from); ?>"></label>
+        <label>To <input type="date" name="date_to" value="<?php echo esc_attr($date_to); ?>"></label>
+        <button class="button button-primary">Apply</button>
+        <a class="button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=yatoon_export_orders_csv&date_from=' . rawurlencode($date_from) . '&date_to=' . rawurlencode($date_to)), 'yatoon_export_orders_csv')); ?>">Export CSV</a>
+      </form>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:18px 0">
+        <div class="yatoon-card"><h2>Gross Sales</h2><p style="font-size:28px;font-weight:800;margin:0">$<?php echo esc_html(number_format($gross, 2)); ?></p></div>
+        <div class="yatoon-card"><h2>Orders</h2><p style="font-size:28px;font-weight:800;margin:0"><?php echo esc_html((string) $order_count); ?></p></div>
+        <div class="yatoon-card"><h2>Average Order</h2><p style="font-size:28px;font-weight:800;margin:0">$<?php echo esc_html(number_format($average, 2)); ?></p></div>
+      </div>
+      <div class="yatoon-card">
+        <h2>Sales Chart</h2>
+        <?php if (empty($daily_sales)) : ?><p>No sales in this range.</p><?php endif; ?>
+        <?php foreach ($daily_sales as $day => $amount) : ?>
+          <div style="display:grid;grid-template-columns:92px 1fr 80px;align-items:center;gap:10px;margin:8px 0">
+            <span><?php echo esc_html($day); ?></span>
+            <span style="height:12px;background:#eef2f7;border-radius:999px;overflow:hidden"><span style="display:block;height:12px;width:<?php echo esc_attr($max_day > 0 ? (string) max(4, round(($amount / $max_day) * 100)) : '0'); ?>%;background:#111;border-radius:999px"></span></span>
+            <strong>$<?php echo esc_html(number_format((float) $amount, 2)); ?></strong>
+          </div>
+        <?php endforeach; ?>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+        <div class="yatoon-card">
+          <h2>Top Items by Quantity</h2>
+          <?php if (empty($top_items)) : ?><p>No item sales yet.</p><?php endif; ?>
+          <?php foreach (array_slice($top_items, 0, 10, true) as $name => $qty) : ?>
+            <p style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0;margin:0"><span><?php echo esc_html($name); ?></span><strong><?php echo esc_html((string) $qty); ?></strong></p>
+          <?php endforeach; ?>
+        </div>
+        <div class="yatoon-card">
+          <h2>Top Items by Sales</h2>
+          <?php if (empty($top_revenue)) : ?><p>No item sales yet.</p><?php endif; ?>
+          <?php foreach (array_slice($top_revenue, 0, 10, true) as $name => $amount) : ?>
+            <p style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0;margin:0"><span><?php echo esc_html($name); ?></span><strong>$<?php echo esc_html(number_format((float) $amount, 2)); ?></strong></p>
+          <?php endforeach; ?>
+        </div>
+        <div class="yatoon-card">
+          <h2>Fulfillment</h2>
+          <?php foreach (['pickup', 'delivery', 'dinein'] as $type) : ?>
+            <p style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0;margin:0"><span><?php echo esc_html(yatoon_fulfillment_label($type)); ?></span><strong><?php echo esc_html((string) ($fulfillment_counts[$type] ?? 0)); ?></strong></p>
+          <?php endforeach; ?>
+        </div>
+        <div class="yatoon-card">
+          <h2>Status</h2>
+          <?php foreach (['new', 'preparing', 'ready', 'done', 'cancelled'] as $status) : ?>
+            <p style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0;margin:0"><span><?php echo esc_html(ucfirst($status)); ?></span><strong><?php echo esc_html((string) ($status_counts[$status] ?? 0)); ?></strong></p>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </div>
+    <?php
+}
+
+function yatoon_admin_qr_tables_page() {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+
+    $message = '';
+    if (isset($_POST['yatoon_qr_tables_save']) && check_admin_referer('yatoon_qr_tables')) {
+        update_option('yatoon_menu_qr_tables', sanitize_textarea_field(wp_unslash($_POST['qr_tables'] ?? '')));
+        update_option('yatoon_menu_ordering_page_id', absint($_POST['ordering_page_id'] ?? 0));
+        $message = '<div class="notice notice-success is-dismissible"><p>QR table settings saved.</p></div>';
+    }
+
+    $base_url = yatoon_ordering_page_url();
+    $tables   = yatoon_get_table_labels();
+    ?>
+    <div class="wrap yatoon-wrap">
+      <h1>QR Tables</h1>
+      <?php echo wp_kses_post($message); ?>
+      <div class="yatoon-card">
+        <form method="post">
+          <?php wp_nonce_field('yatoon_qr_tables'); ?>
+          <table class="form-table">
+            <tr><th>Ordering Page</th><td>
+              <?php wp_dropdown_pages(['name' => 'ordering_page_id', 'selected' => absint(yatoon_setting('ordering_page_id', 0)), 'show_option_none' => 'Homepage / current menu page']); ?>
+              <p class="description">QR links open this page and prefill dine-in ordering with the table label.</p>
+            </td></tr>
+            <tr><th>Tables</th><td>
+              <textarea name="qr_tables" id="yatoon-qr-tables-raw" class="large-text code yatoon-visual-source" rows="8" placeholder="Table 1&#10;Table 2&#10;Patio 1"><?php echo esc_textarea(yatoon_setting('qr_tables', '')); ?></textarea><div id="yatoon-qr-tables-editor" class="yatoon-rule-editor" data-target="yatoon-qr-tables-raw" data-kind="qr_tables"></div>
+              <p class="description">One table or pickup spot per line.</p>
+            </td></tr>
+          </table>
+          <p><button class="button button-primary" name="yatoon_qr_tables_save" value="1">Save QR Tables</button></p>
+        </form>
+      </div>
+      <div class="yatoon-card">
+        <h2>Printable QR Cards</h2>
+        <?php if (empty($tables)) : ?><p>Add tables above, then save to generate cards.</p><?php endif; ?>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px">
+          <?php foreach ($tables as $table_label) :
+              $table_url = add_query_arg('yatoon_table', $table_label, $base_url);
+              $qr_url    = add_query_arg(['size' => '180x180', 'data' => $table_url], 'https://api.qrserver.com/v1/create-qr-code/');
+              ?>
+            <div style="border:1px solid #ddd;border-radius:8px;padding:16px;text-align:center;background:#fff">
+              <h3 style="margin-top:0"><?php echo esc_html($table_label); ?></h3>
+              <img src="<?php echo esc_url($qr_url); ?>" alt="<?php echo esc_attr($table_label); ?> QR code" width="180" height="180">
+              <p><a href="<?php echo esc_url($table_url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($table_url); ?></a></p>
+            </div>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </div>
+    <?php
+}
+
 function yatoon_admin_orders_page() {
     if (!current_user_can('manage_options')) {
         return;
@@ -538,6 +800,7 @@ function yatoon_admin_orders_page() {
     ?>
     <div class="wrap yatoon-wrap">
       <h1>Orders</h1>
+      <p><a class="button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=yatoon_export_orders_csv&range=all'), 'yatoon_export_orders_csv')); ?>">Export Orders CSV</a></p>
       <?php if (!$orders) : ?><p>No orders yet.</p><?php endif; ?>
       <?php foreach ($orders as $order) : ?>
         <div class="yatoon-order-card">
@@ -570,12 +833,145 @@ function yatoon_admin_orders_page() {
             <?php if ($order->status === 'new') : ?><button class="button yatoon-status-btn" data-id="<?php echo esc_attr($order->id); ?>" data-status="preparing">Mark Preparing</button><?php endif; ?>
             <?php if ($order->status === 'preparing') : ?><button class="button button-primary yatoon-ready-btn" data-id="<?php echo esc_attr($order->id); ?>">Mark Ready</button><?php endif; ?>
             <?php if ($order->status === 'ready') : ?><button class="button yatoon-status-btn" data-id="<?php echo esc_attr($order->id); ?>" data-status="done">Complete</button><?php endif; ?>
+            <a class="button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=yatoon_print_order_ticket&order_id=' . absint($order->id)), 'yatoon_print_order_ticket_' . absint($order->id))); ?>" target="_blank" rel="noopener noreferrer">Print Ticket</a>
             <button class="button yatoon-delete-order-btn" data-id="<?php echo esc_attr($order->id); ?>">Delete</button>
           </div>
         </div>
       <?php endforeach; ?>
     </div>
     <?php
+}
+
+function yatoon_admin_export_orders_csv() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Unauthorized', 'yatoon-menu-online-ordering'));
+    }
+
+    check_admin_referer('yatoon_export_orders_csv');
+
+    $range = sanitize_key(wp_unslash($_GET['range'] ?? '30'));
+    global $wpdb;
+    $table = esc_sql($wpdb->prefix . 'yatoon_orders');
+
+    $date_from = sanitize_text_field(wp_unslash($_GET['date_from'] ?? ''));
+    $date_to = sanitize_text_field(wp_unslash($_GET['date_to'] ?? ''));
+    if ($date_from && $date_to) {
+        $since = gmdate('Y-m-d 00:00:00', strtotime($date_from));
+        $until = gmdate('Y-m-d 23:59:59', strtotime($date_to));
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Admin CSV export reads from the plugin order table.
+        $orders = $wpdb->get_results($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE created_at BETWEEN %s AND %s ORDER BY created_at DESC', $since, $until)); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+        $suffix = $date_from . '-to-' . $date_to;
+    } elseif ($range === 'all') {
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Admin CSV export reads from the plugin order table.
+        $orders = $wpdb->get_results('SELECT * FROM `' . $table . '` ORDER BY created_at DESC'); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+        $suffix = 'all';
+    } else {
+        $since = gmdate('Y-m-d H:i:s', strtotime('-30 days'));
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Admin CSV export reads from the plugin order table.
+        $orders = $wpdb->get_results($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE created_at >= %s ORDER BY created_at DESC', $since)); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+        $suffix = 'last-30-days';
+    }
+
+    nocache_headers();
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename=yatoon-orders-' . $suffix . '-' . gmdate('Ymd') . '.csv');
+
+    $output = fopen('php://output', 'w'); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- CSV stream response.
+    fputcsv($output, ['Order Number', 'Created', 'Customer', 'Phone', 'Email', 'Status', 'Fulfillment', 'Pickup Slot', 'Items', 'Subtotal', 'Discount', 'Tax', 'Tip', 'Fees', 'Total', 'Payment Method', 'Payment Status', 'Coupon', 'Delivery Address', 'Table', 'Notes']);
+
+    foreach ($orders as $order) {
+        $prepared = yatoon_prepare_order($order);
+        fputcsv($output, [
+            $prepared->order_number,
+            get_date_from_gmt($prepared->created_at, 'Y-m-d H:i:s'),
+            $prepared->customer_name,
+            $prepared->customer_phone,
+            $prepared->customer_email,
+            $prepared->status,
+            $prepared->fulfillment_type,
+            $prepared->pickup_slot,
+            yatoon_render_items_text($prepared->items),
+            number_format((float) $prepared->subtotal, 2, '.', ''),
+            number_format((float) $prepared->discount_total, 2, '.', ''),
+            number_format((float) $prepared->tax_total, 2, '.', ''),
+            number_format((float) $prepared->tip_total, 2, '.', ''),
+            number_format((float) $prepared->service_total, 2, '.', ''),
+            number_format((float) $prepared->total, 2, '.', ''),
+            $prepared->payment_method,
+            $prepared->payment_status,
+            $prepared->coupon_code,
+            $prepared->order_meta['delivery_address'] ?? '',
+            $prepared->order_meta['table_label'] ?? '',
+            $prepared->notes,
+        ]);
+    }
+
+    fclose($output); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- CSV stream response.
+    exit;
+}
+
+function yatoon_admin_print_order_ticket() {
+    $order_id = absint($_GET['order_id'] ?? 0);
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Unauthorized', 'yatoon-menu-online-ordering'));
+    }
+
+    check_admin_referer('yatoon_print_order_ticket_' . $order_id);
+    $order = yatoon_get_order($order_id);
+    if (!$order) {
+        wp_die(esc_html__('Order not found.', 'yatoon-menu-online-ordering'));
+    }
+
+    ?>
+    <!doctype html>
+    <html>
+    <head>
+      <meta charset="<?php bloginfo('charset'); ?>">
+      <title><?php echo esc_html('#' . $order->order_number); ?></title>
+      <style>
+        body{font-family:Arial,sans-serif;margin:0;padding:18px;color:#111}
+        .ticket{max-width:360px;margin:0 auto}
+        h1{font-size:28px;margin:0 0 8px}
+        .meta{border-top:1px dashed #999;border-bottom:1px dashed #999;padding:10px 0;margin:10px 0;font-size:14px}
+        .row{display:flex;justify-content:space-between;gap:12px;margin:6px 0}
+        .item{border-bottom:1px solid #eee;padding:8px 0}
+        .mods{font-size:12px;color:#555;margin-top:4px}
+        .total{font-size:20px;font-weight:700;border-top:1px dashed #999;margin-top:10px;padding-top:10px}
+        @media print{button{display:none} body{padding:0}}
+      </style>
+    </head>
+    <body onload="window.print()">
+      <div class="ticket">
+        <button type="button" onclick="window.print()">Print</button>
+        <h1>#<?php echo esc_html($order->order_number); ?></h1>
+        <div><?php echo esc_html(get_date_from_gmt($order->created_at, 'M j, Y g:i A')); ?></div>
+        <div class="meta">
+          <div><strong><?php echo esc_html($order->customer_name); ?></strong></div>
+          <div><?php echo esc_html(yatoon_fulfillment_label($order->fulfillment_type)); ?> | <?php echo esc_html($order->pickup_slot); ?></div>
+          <?php if (!empty($order->order_meta['table_label'])) : ?><div><?php echo esc_html($order->order_meta['table_label']); ?></div><?php endif; ?>
+          <?php if (!empty($order->order_meta['delivery_address'])) : ?><div><?php echo esc_html($order->order_meta['delivery_address']); ?></div><?php endif; ?>
+          <?php if ($order->notes) : ?><div><em><?php echo esc_html($order->notes); ?></em></div><?php endif; ?>
+        </div>
+        <?php foreach ($order->items as $item) : ?>
+          <div class="item">
+            <div class="row"><strong><?php echo esc_html($item['qty'] ?? 1); ?> x <?php echo esc_html($item['name'] ?? 'Item'); ?></strong><span>$<?php echo esc_html(number_format((float) ($item['line_total'] ?? 0), 2)); ?></span></div>
+            <?php foreach ((array) ($item['modifiers'] ?? []) as $group) : ?>
+              <div class="mods"><?php echo esc_html($group['group'] ?? 'Options'); ?>: <?php echo esc_html(implode(', ', wp_list_pluck((array) ($group['options'] ?? []), 'name'))); ?></div>
+            <?php endforeach; ?>
+          </div>
+        <?php endforeach; ?>
+        <div class="row"><span>Subtotal</span><span>$<?php echo esc_html(number_format((float) $order->subtotal, 2)); ?></span></div>
+        <div class="row"><span>Tax</span><span>$<?php echo esc_html(number_format((float) $order->tax_total, 2)); ?></span></div>
+        <div class="row"><span>Fees</span><span>$<?php echo esc_html(number_format((float) $order->service_total, 2)); ?></span></div>
+        <div class="row total"><span>Total</span><span>$<?php echo esc_html(number_format((float) $order->total, 2)); ?></span></div>
+      </div>
+    </body>
+    </html>
+    <?php
+    exit;
 }
 
 function yatoon_admin_parse_modifiers($raw) {

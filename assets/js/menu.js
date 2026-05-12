@@ -528,6 +528,10 @@
       html += '<label class="yatoon-time-opt"><input type="radio" name="yatoon_fulfillment" value="' + escHtml(key) + '"' + (index === 0 ? ' checked' : '') + '><span>' + escHtml(window.yatoonMenu.fulfillment[key]) + '</span></label>';
     });
     $('#yatoon-fulfillment-row').html(html);
+    if (window.yatoonMenu.table_label && window.yatoonMenu.fulfillment && window.yatoonMenu.fulfillment.dinein) {
+      $('input[name="yatoon_fulfillment"][value="dinein"]').prop('checked', true);
+      $('#yatoon-table-label').val(window.yatoonMenu.table_label);
+    }
     updateFulfillmentFields();
   }
 
@@ -564,6 +568,7 @@
       pickup_time: $('input[name="yt_pickup_mode"]:checked').val() === 'later' ? $('#yatoon-time-val').val() : 'ASAP',
       delivery_address: $('#yatoon-delivery-address').val().trim(),
       table_label: $('#yatoon-table-label').val().trim(),
+      location_key: window.yatoonMenu.location_key || '',
       payment_method: $('input[name="yatoon_payment"]:checked').val() || 'cash',
       tip_amount: $('input[name="yatoon_tip"]:checked').val() || '0',
       coupon_code: state.appliedCoupon || ($('#yatoon-coupon-code').val() || '').trim(),
@@ -579,12 +584,17 @@
         return;
       }
       state.totals = res.data.totals;
+      var deliveryInfo = '';
+      if (res.data.delivery && res.data.delivery.zone) {
+        deliveryInfo = '<div class="yatoon-review-row"><span>Delivery Zone</span><span>' + escHtml(res.data.delivery.zone + (res.data.delivery.eta ? ' (' + res.data.delivery.eta + ')' : '')) + '</span></div>';
+      }
       $('#yatoon-order-totals').html(
         '<div class="yatoon-review-row"><span>Subtotal</span><span>' + money(res.data.totals.subtotal) + '</span></div>' +
         '<div class="yatoon-review-row"><span>Discount</span><span>-' + money(res.data.totals.discount) + '</span></div>' +
         '<div class="yatoon-review-row"><span>Tax</span><span>' + money(res.data.totals.tax) + '</span></div>' +
         '<div class="yatoon-review-row"><span>Tip</span><span>' + money(res.data.totals.tip) + '</span></div>' +
         '<div class="yatoon-review-row"><span>Fees</span><span>' + money(res.data.totals.service) + '</span></div>' +
+        deliveryInfo +
         '<div class="yatoon-review-total"><span>Total</span><span>' + money(res.data.totals.total) + '</span></div>'
       );
       if (showStatus) {

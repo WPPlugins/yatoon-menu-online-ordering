@@ -183,4 +183,101 @@
 
   $(document).on('input change', 'input[type=color], input[name=tab_radius], input[name=btn_radius]', updatePreview);
 
+  /* ---- Visual rule editors ---- */
+  var ruleSchemas = {
+    locations: [
+      ['key', 'Key', 'text'], ['name', 'Name', 'text'], ['hours', 'Hours', 'text'], ['address', 'Address', 'text']
+    ],
+    delivery_zones: [
+      ['name', 'Zone', 'text'], ['matches', 'ZIP / Keywords', 'text'], ['minimum', 'Min', 'number'], ['fee', 'Fee', 'number'], ['eta', 'ETA', 'text']
+    ],
+    closed_dates: [
+      ['date', 'Date', 'date'], ['message', 'Message', 'text']
+    ],
+    reservation_slots: [
+      ['time', 'Time', 'time']
+    ],
+    qr_tables: [
+      ['label', 'Table / Spot', 'text']
+    ]
+  };
+
+  function splitLines(value, kind) {
+    if (kind === 'reservation_slots') {
+      return (value || '').split(',').map(function (line) { return line.trim(); }).filter(Boolean);
+    }
+    return (value || '').split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+  }
+
+  function renderRuleEditor($editor) {
+    var kind = $editor.data('kind');
+    var schema = ruleSchemas[kind];
+    var $target = $('#' + $editor.data('target'));
+    if (!schema || !$target.length) return;
+
+    $target.addClass('yatoon-raw-rules-collapsed');
+    var rows = splitLines($target.val(), kind);
+    if (!rows.length) rows = [''];
+    var html = '<div class="yatoon-rule-table"><div class="yatoon-rule-head">';
+    schema.forEach(function (field) { html += '<span>' + field[1] + '</span>'; });
+    html += '<span></span></div><div class="yatoon-rule-body">';
+    rows.forEach(function (line) {
+      html += ruleRowHtml(schema, kind, line);
+    });
+    html += '</div><button type="button" class="button yatoon-rule-add">Add Row</button> <button type="button" class="button-link yatoon-rule-toggle">Show raw rules</button></div>';
+    $editor.html(html);
+    syncRuleEditor($editor);
+  }
+
+  function ruleRowHtml(schema, kind, line) {
+    var parts = kind === 'reservation_slots' || kind === 'qr_tables' ? [line] : line.split('|');
+    var html = '<div class="yatoon-rule-row">';
+    schema.forEach(function (field, index) {
+      var type = field[2] || 'text';
+      var step = type === 'number' ? ' step="0.01" min="0"' : '';
+      html += '<input type="' + type + '" class="yatoon-rule-field" data-index="' + index + '"' + step + ' value="' + escAttr(parts[index] || '') + '">';
+    });
+    html += '<button type="button" class="button yatoon-rule-remove">Remove</button></div>';
+    return html;
+  }
+
+  function escAttr(value) {
+    return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  function syncRuleEditor($editor) {
+    var kind = $editor.data('kind');
+    var $target = $('#' + $editor.data('target'));
+    var lines = [];
+    $editor.find('.yatoon-rule-row').each(function () {
+      var values = [];
+      $(this).find('.yatoon-rule-field').each(function () {
+        values.push($(this).val().trim());
+      });
+      if (values.some(Boolean)) {
+        lines.push(kind === 'reservation_slots' || kind === 'qr_tables' ? values[0] : values.join('|'));
+      }
+    });
+    $target.val(kind === 'reservation_slots' ? lines.join(',') : lines.join('\n'));
+  }
+
+  $('.yatoon-rule-editor').each(function () { renderRuleEditor($(this)); });
+  $(document).on('input change', '.yatoon-rule-field', function () { syncRuleEditor($(this).closest('.yatoon-rule-editor')); });
+  $(document).on('click', '.yatoon-rule-add', function () {
+    var $editor = $(this).closest('.yatoon-rule-editor');
+    $editor.find('.yatoon-rule-body').append(ruleRowHtml(ruleSchemas[$editor.data('kind')], $editor.data('kind'), ''));
+    syncRuleEditor($editor);
+  });
+  $(document).on('click', '.yatoon-rule-remove', function () {
+    var $editor = $(this).closest('.yatoon-rule-editor');
+    $(this).closest('.yatoon-rule-row').remove();
+    syncRuleEditor($editor);
+  });
+  $(document).on('click', '.yatoon-rule-toggle', function () {
+    var $editor = $(this).closest('.yatoon-rule-editor');
+    var $target = $('#' + $editor.data('target'));
+    $target.toggleClass('yatoon-raw-rules-collapsed');
+    $(this).text($target.hasClass('yatoon-raw-rules-collapsed') ? 'Show raw rules' : 'Hide raw rules');
+  });
+
 }(jQuery));

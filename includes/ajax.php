@@ -27,6 +27,9 @@ add_action('wp_ajax_yatoon_account_data', 'yatoon_ajax_account_data');
 add_action('wp_ajax_nopriv_yatoon_account_data', 'yatoon_ajax_account_data');
 add_action('wp_ajax_yatoon_toggle_favorite', 'yatoon_ajax_toggle_favorite');
 add_action('wp_ajax_nopriv_yatoon_toggle_favorite', 'yatoon_ajax_toggle_favorite');
+add_action('wp_ajax_yatoon_submit_reservation', 'yatoon_ajax_submit_reservation');
+add_action('wp_ajax_nopriv_yatoon_submit_reservation', 'yatoon_ajax_submit_reservation');
+add_action('wp_ajax_yatoon_update_reservation_status', 'yatoon_ajax_update_reservation_status');
 
 function yatoon_ajax_place_order() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
@@ -35,7 +38,7 @@ function yatoon_ajax_place_order() {
         wp_send_json_error('Online ordering is currently disabled.');
     }
     if (!yatoon_ordering_accepting_orders()) {
-        wp_send_json_error(yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.'));
+        wp_send_json_error(yatoon_ordering_closed_message());
     }
 
     $payload = yatoon_collect_order_payload();
@@ -53,7 +56,7 @@ function yatoon_ajax_place_order() {
     $order_number = yatoon_generate_unique_order_number();
     $tracking_token = yatoon_generate_tracking_token();
     $restaurant   = yatoon_setting('restaurant_name', 'Restaurant');
-    $location     = yatoon_setting('location_name', $restaurant);
+    $location     = $payload['meta']['location_name'] ?? yatoon_setting('location_name', $restaurant);
     $fulfillment  = yatoon_fulfillment_label($payload['fulfillment_type']);
     $customer_id  = get_current_user_id();
 
@@ -115,6 +118,7 @@ function yatoon_ajax_place_order() {
         array_merge($insert, ['order_number' => $order_number]),
         $items_text
     );
+    yatoon_send_cloud_print_order(array_merge($insert, ['order_number' => $order_number]), $items_text);
 
     if (yatoon_setting('sms_enabled', 0) && $payload['customer_phone']) {
         yatoon_send_sms(
@@ -167,6 +171,10 @@ function yatoon_ajax_preview_order() {
             return number_format((float) $value, 2);
         }, $payload['totals']),
         'coupon_code' => $payload['coupon_code'],
+        'delivery'    => [
+            'zone' => $payload['meta']['delivery_zone'] ?? '',
+            'eta'  => $payload['meta']['delivery_eta'] ?? '',
+        ],
         'summary'     => yatoon_render_items_text($payload['items']),
     ]);
 }
@@ -184,6 +192,8 @@ function yatoon_collect_order_payload($require_customer = true) {
     $coupon_code     = sanitize_text_field(wp_unslash($_POST['coupon_code'] ?? ''));
     $delivery_addr   = sanitize_textarea_field(wp_unslash($_POST['delivery_address'] ?? ''));
     $table_label     = sanitize_text_field(wp_unslash($_POST['table_label'] ?? ''));
+    $location_key    = sanitize_key(wp_unslash($_POST['location_key'] ?? yatoon_current_location_key()));
+    $location        = yatoon_get_location($location_key);
 
     $items = yatoon_decode_request_json(wp_unslash($_POST['items'] ?? '[]')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON cart items are decoded then sanitized and validated item-by-item.
     // phpcs:enable WordPress.Security.NonceVerification.Missing
@@ -212,7 +222,7 @@ function yatoon_collect_order_payload($require_customer = true) {
     }
 
     if (!yatoon_ordering_accepting_orders()) {
-        return new WP_Error('ordering_paused', yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.'));
+        return new WP_Error('ordering_paused', yatoon_ordering_closed_message());
     }
 
     $normalized = yatoon_normalize_cart_items($items);
@@ -220,7 +230,26 @@ function yatoon_collect_order_payload($require_customer = true) {
         return $normalized;
     }
 
-    $totals = yatoon_calculate_totals($normalized, $coupon_code, $tip, $fulfillment);
+    $delivery_zone = null;
+    if ($fulfillment === 'delivery') {
+        $zones = yatoon_parse_delivery_zones();
+        if (!empty($zones)) {
+            $delivery_zone = yatoon_match_delivery_zone($delivery_addr);
+            if (!$delivery_zone) {
+                return new WP_Error('delivery_zone_unavailable', 'Delivery is not available for that address. Please choose pickup or contact the restaurant.');
+            }
+
+            $subtotal_for_zone = array_sum(array_map(static function ($item) {
+                return (float) $item['line_total'];
+            }, $normalized));
+
+            if ($subtotal_for_zone < (float) $delivery_zone['minimum']) {
+                return new WP_Error('delivery_minimum', sprintf('%s delivery requires a minimum order of $%0.2f.', $delivery_zone['name'], (float) $delivery_zone['minimum']));
+            }
+        }
+    }
+
+    $totals = yatoon_calculate_totals($normalized, $coupon_code, $tip, $fulfillment, $delivery_zone);
     if (is_wp_error($totals)) {
         return $totals;
     }
@@ -248,9 +277,102 @@ function yatoon_collect_order_payload($require_customer = true) {
         'totals'          => $totals,
         'meta'            => [
             'delivery_address' => $delivery_addr,
+            'delivery_zone'    => $delivery_zone['name'] ?? '',
+            'delivery_eta'     => $delivery_zone['eta'] ?? '',
+            'delivery_minimum' => $delivery_zone['minimum'] ?? 0,
             'table_label'      => $table_label,
+            'location_key'     => $location['key'] ?? '',
+            'location_name'    => $location['name'] ?? '',
         ],
     ];
+}
+
+function yatoon_ajax_submit_reservation() {
+    check_ajax_referer('yatoon_order_nonce', 'nonce');
+
+    $name = sanitize_text_field(wp_unslash($_POST['customer_name'] ?? ''));
+    $phone = sanitize_text_field(wp_unslash($_POST['customer_phone'] ?? ''));
+    $email = sanitize_email(wp_unslash($_POST['customer_email'] ?? ''));
+    $party = max(1, min((int) yatoon_setting('reservation_max_party', 12), (int) wp_unslash($_POST['party_size'] ?? 2)));
+    $date = sanitize_text_field(wp_unslash($_POST['reservation_date'] ?? ''));
+    $time = sanitize_text_field(wp_unslash($_POST['reservation_time'] ?? ''));
+    $notes = sanitize_textarea_field(wp_unslash($_POST['notes'] ?? ''));
+    $location = yatoon_get_location(sanitize_key(wp_unslash($_POST['location_key'] ?? '')));
+
+    if ($name === '' || $phone === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || $time === '') {
+        wp_send_json_error('Please enter your name, phone, date, and time.');
+    }
+
+    if ($date < wp_date('Y-m-d')) {
+        wp_send_json_error('Please choose a future date.');
+    }
+
+    $capacity = (int) yatoon_setting('reservation_capacity_per_slot', 0);
+    if ($capacity > 0 && yatoon_reservation_slot_guest_count($date, $time, $location['key'] ?? '') + $party > $capacity) {
+        wp_send_json_error('That reservation time is full. Please choose another time.');
+    }
+
+    global $wpdb;
+    $number = yatoon_generate_reservation_number();
+    $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->prefix . 'yatoon_reservations',
+        [
+            'reservation_number' => $number,
+            'customer_name'      => $name,
+            'customer_phone'     => $phone,
+            'customer_email'     => $email,
+            'party_size'         => $party,
+            'reservation_date'   => $date,
+            'reservation_time'   => $time,
+            'location_key'       => $location['key'] ?? '',
+            'location_name'      => $location['name'] ?? '',
+            'notes'              => $notes,
+            'status'             => 'pending',
+            'created_at'         => current_time('mysql', true),
+        ]
+    );
+    $reservation = yatoon_get_reservation((int) $wpdb->insert_id);
+    if ($reservation) {
+        yatoon_send_reservation_email($reservation, 'request');
+    }
+
+    wp_send_json_success(['reservation_number' => $number]);
+}
+
+function yatoon_reservation_slot_guest_count($date, $time, $location_key) {
+    global $wpdb;
+    $table = esc_sql($wpdb->prefix . 'yatoon_reservations');
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom reservation capacity check.
+    return (int) $wpdb->get_var(
+        $wpdb->prepare(
+            'SELECT COALESCE(SUM(party_size),0) FROM `' . $table . "` WHERE reservation_date=%s AND reservation_time=%s AND location_key=%s AND status IN ('pending','confirmed','seated')",
+            $date,
+            $time,
+            $location_key
+        )
+    ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+}
+
+function yatoon_ajax_update_reservation_status() {
+    check_ajax_referer('yatoon_admin_nonce', 'nonce');
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error('Unauthorized');
+    }
+    $id = absint($_POST['reservation_id'] ?? 0);
+    $status = sanitize_key(wp_unslash($_POST['status'] ?? ''));
+    if (!$id || !in_array($status, ['pending', 'confirmed', 'cancelled', 'seated'], true)) {
+        wp_send_json_error('Invalid reservation update.');
+    }
+    global $wpdb;
+    $wpdb->update($wpdb->prefix . 'yatoon_reservations', ['status' => $status], ['id' => $id]); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+    $reservation = yatoon_get_reservation($id);
+    if ($reservation && $status === 'confirmed') {
+        yatoon_send_reservation_email($reservation, 'confirm');
+    } elseif ($reservation && $status === 'cancelled') {
+        yatoon_send_reservation_email($reservation, 'cancel');
+    }
+    wp_send_json_success(['status' => $status]);
 }
 
 function yatoon_decode_request_json($raw) {
@@ -379,7 +501,7 @@ function yatoon_normalize_item_modifiers($menu, $submitted) {
     ];
 }
 
-function yatoon_calculate_totals($items, $coupon_code, $tip, $fulfillment) {
+function yatoon_calculate_totals($items, $coupon_code, $tip, $fulfillment, $delivery_zone = null) {
     $subtotal = 0;
     foreach ($items as $item) {
         $subtotal += (float) $item['line_total'];
@@ -405,7 +527,7 @@ function yatoon_calculate_totals($items, $coupon_code, $tip, $fulfillment) {
     $discount = min($discount, $subtotal);
     $service  = (float) yatoon_setting('service_fee', 0);
     if ($fulfillment === 'delivery') {
-        $service += (float) yatoon_setting('delivery_fee', 0);
+        $service += is_array($delivery_zone) ? (float) $delivery_zone['fee'] : (float) yatoon_setting('delivery_fee', 0);
     }
 
     $taxable = max(0, $subtotal - $discount + $service);
@@ -480,7 +602,16 @@ function yatoon_ordering_accepting_orders() {
         return false;
     }
 
-    return true;
+    return yatoon_closed_message_for_today() === '';
+}
+
+function yatoon_ordering_closed_message() {
+    $closed_message = yatoon_closed_message_for_today();
+    if ($closed_message !== '') {
+        return $closed_message;
+    }
+
+    return yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.');
 }
 
 function yatoon_order_slot_has_capacity($slot) {
@@ -834,6 +965,11 @@ function yatoon_ajax_kitchen_orders() {
             'notes'           => $prepared->notes,
             'pickup_slot'     => $prepared->pickup_slot,
             'fulfillment_type'=> $prepared->fulfillment_type,
+            'delivery_address'=> $prepared->order_meta['delivery_address'] ?? '',
+            'delivery_zone'   => $prepared->order_meta['delivery_zone'] ?? '',
+            'delivery_eta'    => $prepared->order_meta['delivery_eta'] ?? '',
+            'table_label'     => $prepared->order_meta['table_label'] ?? '',
+            'print_url'       => wp_nonce_url(admin_url('admin-post.php?action=yatoon_print_order_ticket&order_id=' . absint($prepared->id)), 'yatoon_print_order_ticket_' . absint($prepared->id)),
             'items'           => $prepared->items,
             'created_at'      => $prepared->created_at,
         ];

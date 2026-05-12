@@ -251,6 +251,93 @@
 }
 #yatoon-wrap .yatoon-item-add-circle:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.18) !important; background: #f5f5f5 !important; }
 
+#yatoon-wrap .yatoon-location-switcher {
+  display: flex !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  padding: 0 0 10px !important;
+}
+#yatoon-wrap .yatoon-location-switcher a {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 34px !important;
+  padding: 7px 12px !important;
+  border: 1px solid #ddd !important;
+  border-radius: 999px !important;
+  color: #333 !important;
+  background: #fff !important;
+  text-decoration: none !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+#yatoon-wrap .yatoon-location-switcher a.active {
+  background: #111 !important;
+  color: #fff !important;
+  border-color: #111 !important;
+}
+#yatoon-wrap .yatoon-location-note {
+  font-size: 13px !important;
+  color: #555 !important;
+  margin-bottom: 10px !important;
+}
+
+.yatoon-reservation-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-family: 'Nunito', sans-serif;
+}
+.yatoon-reservation-wrap h2 { margin: 0 0 16px; font-size: 24px; }
+.yatoon-res-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 10px; }
+.yatoon-reservation-wrap input,
+.yatoon-reservation-wrap select,
+.yatoon-reservation-wrap textarea {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 11px 12px;
+  margin-bottom: 10px;
+  font: inherit;
+}
+.yatoon-reservation-wrap button {
+  border: 0;
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  padding: 12px 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+#yr-status { margin-top: 10px; font-weight: 700; }
+
+/* Card block menu layout */
+#yatoon-wrap .yatoon-items-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+  gap: 12px !important;
+}
+#yatoon-wrap .yatoon-item {
+  align-items: stretch !important;
+  border: 1px solid #eceff3 !important;
+  border-radius: 8px !important;
+  padding: 14px !important;
+  box-shadow: 0 1px 2px rgba(16,24,40,.04) !important;
+}
+#yatoon-wrap .yatoon-item:hover {
+  background: #fff !important;
+  box-shadow: 0 8px 22px rgba(16,24,40,.08) !important;
+  border-color: #d7dde5 !important;
+}
+#yatoon-wrap .yatoon-section-title { margin-bottom: 12px !important; }
+@media (max-width: 640px) {
+  #yatoon-wrap .yatoon-items-list { grid-template-columns: 1fr !important; }
+  #yatoon-wrap .yatoon-item { border-radius: 8px !important; }
+}
+
 @media (max-width: 640px) {
   #yatoon-wrap .yatoon-item-img-wrap { flex: 0 0 80px !important; width: 80px !important; height: 80px !important; }
   #yatoon-wrap .yatoon-item-img { width: 80px !important; height: 80px !important; max-width: 80px !important; min-width: 80px !important; }

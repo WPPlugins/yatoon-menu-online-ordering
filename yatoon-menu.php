@@ -3,7 +3,7 @@
  * Plugin Name: Yatoon Restaurant Menu & Online Ordering
  * Plugin URI:  https://yatoon.com
  * Description: Restaurant menu and pay-at-restaurant ordering. Upgrade to Pro for Stripe card payments, Apple Pay, Google Pay, Alipay, WeChat Pay, SMS.
- * Version:     1.8.0
+ * Version:     2.1.1
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -26,7 +26,7 @@ if (defined('YATOON_MENU_PATH') || function_exists('yatoon_menu_create_tables'))
     return;
 }
 
-define('YATOON_MENU_VERSION', '1.8.0');
+define('YATOON_MENU_VERSION', '2.1.0');
 define('YATOON_MENU_PATH',    plugin_dir_path(__FILE__));
 define('YATOON_MENU_URL',     plugin_dir_url(__FILE__));
 define('YATOON_MENU_UPGRADE_URL', 'https://checkout.freemius.com/plugin/26363/plan/43705/');

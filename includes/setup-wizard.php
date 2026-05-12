@@ -101,6 +101,7 @@ function yatoon_setup_wizard_save() {
         $menu_page    = yatoon_setup_create_page('Order Online', '[yatoon_menu]', 'ordering_page_id');
         $kitchen_page = yatoon_setup_create_page('Kitchen Display', '[yatoon_kitchen]', 'kitchen_page_id');
         $status_page  = yatoon_setup_create_page('Order Status', '[yatoon_order_status]', 'order_status_page_id');
+        yatoon_setup_create_page('Reservations', '[yatoon_reservations]', 'reservations_page_id');
 
         if ($status_page) {
             update_option('yatoon_menu_order_status_page_url', get_permalink($status_page));
@@ -142,7 +143,7 @@ function yatoon_admin_setup_wizard_page() {
 
         <div class="yatoon-card">
           <h2>1. Create Required Pages</h2>
-          <p><label><input type="checkbox" name="create_pages" value="1" checked> Create or connect Order Online, Kitchen Display, and Order Status pages</label></p>
+          <p><label><input type="checkbox" name="create_pages" value="1" checked> Create or connect Order Online, Kitchen Display, Order Status, and Reservations pages</label></p>
           <p class="description">The pages use <code>[yatoon_menu]</code>, <code>[yatoon_kitchen]</code>, and <code>[yatoon_order_status]</code>.</p>
         </div>
 
