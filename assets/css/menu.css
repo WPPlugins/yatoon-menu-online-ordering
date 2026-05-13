@@ -996,6 +996,10 @@
 }
 .yatoon-fav-btn:hover { transform: scale(1.15) !important; }
 .yatoon-fav-btn.favorited { background: #fff !important; }
+.yatoon-fav-btn.is-loading {
+  opacity: .55 !important;
+  pointer-events: none !important;
+}
 
 /* ── Payment method selector ────────────────────────────────────── */
 .yatoon-payment-methods {

@@ -756,26 +756,6 @@
       });
     });
 
-    $(document).on('click', '.yatoon-fav-btn', function (e) {
-      e.stopPropagation();
-      var itemId = parseInt($(this).attr('data-item-id'), 10) || parseInt($(this).closest('[data-id]').attr('data-id'), 10);
-      if (!state.auth.loggedIn) {
-        $('#yatoon-auth-overlay').addClass('open');
-        renderAuthPanels();
-        return;
-      }
-      $.post(window.yatoonMenu.ajaxurl, {
-        action: 'yatoon_toggle_favorite',
-        nonce: window.yatoonMenu.nonce,
-        item_id: itemId
-      }, function (res) {
-        if (!res.success) return;
-        state.auth.favorites = res.data.favorites || [];
-        markFavoriteButtons();
-        renderFavorites();
-      });
-    });
-
     $(document).on('click', '.yatoon-order-again-btn', function () {
       var orderIndex = parseInt($(this).attr('data-order-index'), 10);
       var order = state.auth.orders[orderIndex];
@@ -809,6 +789,38 @@
 
     renderAuthPanels();
     markFavoriteButtons();
+  }
+
+  function initFavorites() {
+    $(document).on('click', '.yatoon-fav-btn', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (!state.auth.loggedIn) {
+        markFavoriteButtons();
+        return;
+      }
+
+      var $btn = $(this);
+      var itemId = parseInt($btn.attr('data-item-id'), 10) || parseInt($btn.closest('[data-id]').attr('data-id'), 10);
+      if (!itemId || $btn.hasClass('is-loading')) return;
+
+      $btn.addClass('is-loading');
+      $.post(window.yatoonMenu.ajaxurl, {
+        action: 'yatoon_toggle_favorite',
+        nonce: window.yatoonMenu.nonce,
+        item_id: itemId
+      }, function (res) {
+        if (!res.success) {
+          return;
+        }
+        state.auth.favorites = res.data.favorites || [];
+        markFavoriteButtons();
+        renderFavorites();
+      }).always(function () {
+        $btn.removeClass('is-loading');
+      });
+    });
   }
 
   function handleAuthResponse(res) {
@@ -940,9 +952,13 @@
 
   function markFavoriteButtons() {
     $('.yatoon-fav-btn').each(function () {
+      if (!state.auth.loggedIn) {
+        $(this).hide().removeClass('favorited is-loading').text('\u2661');
+        return;
+      }
       var itemId = parseInt($(this).attr('data-item-id') || $(this).closest('[data-id]').attr('data-id'), 10);
       var favorited = state.auth.loggedIn && (state.auth.favorites || []).indexOf(itemId) !== -1;
-      $(this).toggleClass('favorited', favorited).text(favorited ? '\u2665' : '\u2661');
+      $(this).show().toggleClass('favorited', favorited).text(favorited ? '\u2665' : '\u2661');
     });
   }
 
@@ -1057,6 +1073,7 @@
   initCategoryNav();
   initOrdering();
   initAuth();
+  initFavorites();
   updateCartUI();
   refreshPreviewTotals();
 }(jQuery));

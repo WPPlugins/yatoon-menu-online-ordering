@@ -1,5 +1,13 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 2.3.2 - 2026-05-13
+
+### Changed
+- Favorites hearts are now hidden for signed-out visitors and shown only for signed-in customers.
+
+### Fixed
+- Favorite button click handling now initializes independently from the account panel so saved items update reliably after login.
+
 ## 2.3.1 - 2026-05-12
 
 ### Changed
