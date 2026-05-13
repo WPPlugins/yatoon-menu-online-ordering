@@ -1,5 +1,24 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 2.3.6 - 2026-05-13
+
+### Fixed
+- Favorite heart buttons are now hidden by default at the CSS layer and only shown after customer sign-in.
+
+## 2.3.5 - 2026-05-13
+
+### Fixed
+- Favorite hearts now stay hidden for signed-out visitors and WordPress administrators, and appear only for customer accounts.
+
+## 2.3.4 - 2026-05-13
+
+### Added
+- Productized admin launch dashboard with readiness progress, key setup actions, and stronger restaurant-focused positioning.
+- Subtle front-end trust badges for direct restaurant ordering, no marketplace commission, and order updates.
+
+### Changed
+- Updated readme positioning to better explain the product value for independent restaurants.
+
 ## 2.3.3 - 2026-05-13
 
 ### Fixed

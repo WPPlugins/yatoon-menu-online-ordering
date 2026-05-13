@@ -797,7 +797,7 @@
       e.preventDefault();
       e.stopPropagation();
 
-      if (!state.auth.loggedIn) {
+      if (!state.auth.loggedIn || state.auth.isManager) {
         markFavoriteButtons();
         return;
       }
@@ -834,7 +834,7 @@
   }
 
   function updateAuthState(auth) {
-    state.auth = $.extend({ loggedIn: false, favorites: [], orders: [], addresses: [], orderCount: 0, totalSpend: '0.00', loyaltyPoints: 0, loyaltyNext: 0 }, auth || {});
+    state.auth = $.extend({ loggedIn: false, isManager: false, favorites: [], orders: [], addresses: [], orderCount: 0, totalSpend: '0.00', loyaltyPoints: 0, loyaltyNext: 0 }, auth || {});
     window.yatoonAuth = state.auth;
 
     if (state.auth.loggedIn) {
@@ -953,13 +953,13 @@
 
   function markFavoriteButtons() {
     $('.yatoon-fav-btn').each(function () {
-      if (!state.auth.loggedIn) {
-        $(this).hide().removeClass('favorited is-loading').text('\u2661');
+      if (!state.auth.loggedIn || state.auth.isManager) {
+        $(this).removeClass('is-visible favorited is-loading').text('\u2661');
         return;
       }
       var itemId = parseInt($(this).attr('data-item-id') || $(this).closest('[data-id]').attr('data-id'), 10);
       var favorited = state.auth.loggedIn && (state.auth.favorites || []).indexOf(itemId) !== -1;
-      $(this).show().toggleClass('favorited', favorited).text(favorited ? '\u2665' : '\u2661');
+      $(this).addClass('is-visible').toggleClass('favorited', favorited).text(favorited ? '\u2665' : '\u2661');
     });
   }
 

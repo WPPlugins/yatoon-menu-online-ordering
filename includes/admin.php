@@ -117,6 +117,50 @@ function yatoon_admin_dashboard_cards() {
     <?php
 }
 
+function yatoon_admin_launch_panel() {
+    $menu_page_id    = (int) get_option('yatoon_menu_ordering_page_id', 0);
+    $has_items       = count(yatoon_get_menu_items(true)) > 0;
+    $ordering_on     = (bool) yatoon_setting('ordering_enabled', 0);
+    $restaurant_name = yatoon_setting('restaurant_name', 'Your Restaurant');
+    $restaurant_set  = $restaurant_name && $restaurant_name !== 'Your Restaurant';
+    $email_set       = (bool) yatoon_setting('restaurant_email', '');
+    $ready_items     = [
+        'Restaurant profile' => $restaurant_set,
+        'Menu items'         => $has_items,
+        'Ordering page'      => $menu_page_id && get_post($menu_page_id),
+        'Email contact'      => $email_set,
+        'Checkout enabled'   => $ordering_on,
+    ];
+    $ready_count = count(array_filter($ready_items));
+    $ready_total = count($ready_items);
+    $progress    = (int) round(($ready_count / max(1, $ready_total)) * 100);
+    ?>
+    <div class="yatoon-product-hero">
+      <div class="yatoon-product-copy">
+        <span class="yatoon-product-kicker">Commission-free ordering for WordPress restaurants</span>
+        <h2>Turn your website into a clean, mobile ordering experience.</h2>
+        <p>Publish the menu, accept pickup or delivery orders, send confirmations, print kitchen tickets, and keep customers coming back from one simple dashboard.</p>
+        <div class="yatoon-product-actions">
+          <a class="button button-primary button-large" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-setup')); ?>">Finish Launch Checklist</a>
+          <a class="button button-large" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-add')); ?>">Add Menu Item</a>
+          <a class="button button-large" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-orders')); ?>">View Orders</a>
+        </div>
+      </div>
+      <div class="yatoon-launch-card">
+        <div class="yatoon-launch-ring" style="--yatoon-progress: <?php echo esc_attr((string) $progress); ?>;">
+          <span><?php echo esc_html((string) $progress); ?>%</span>
+        </div>
+        <strong>Launch readiness</strong>
+        <ul>
+          <?php foreach ($ready_items as $label => $done) : ?>
+            <li class="<?php echo $done ? 'is-done' : 'is-todo'; ?>"><span><?php echo $done ? 'Ready' : 'Todo'; ?></span><?php echo esc_html($label); ?></li>
+          <?php endforeach; ?>
+        </ul>
+      </div>
+    </div>
+    <?php
+}
+
 function yatoon_admin_page() {
     if (!current_user_can('manage_options')) {
         return;
@@ -242,6 +286,7 @@ function yatoon_admin_page() {
       <h1>Yatoon Restaurant Menu</h1>
       <?php echo wp_kses_post($message); ?>
       <?php yatoon_admin_upgrade_banner(); ?>
+      <?php yatoon_admin_launch_panel(); ?>
       <?php yatoon_admin_dashboard_cards(); ?>
       <form method="post">
         <?php wp_nonce_field('yatoon_settings'); ?>

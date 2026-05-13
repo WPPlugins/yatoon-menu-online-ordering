@@ -3,17 +3,21 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, delivery
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 2.3.3
+Stable tag: 2.3.6
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Restaurant menu and pay-at-restaurant ordering with no monthly fees and no commission.
+Commission-free restaurant menu and online ordering for WordPress.
 
 == Description ==
 
-Yatoon Restaurant Menu & Online Ordering helps restaurants publish a digital menu and accept pickup, delivery, and dine-in orders directly from WordPress.
+Yatoon Restaurant Menu & Online Ordering helps restaurants turn a WordPress website into a clean mobile ordering experience without marketplace commissions.
+
+It is built for small restaurants that want to own the customer relationship: publish a photo menu, accept pickup, delivery, and dine-in orders, print kitchen tickets, send confirmations, and bring customers back with favorites, loyalty points, coupons, and follow-up emails.
+
+Unlike generic form or ecommerce plugins, Yatoon is organized around the daily restaurant workflow: menu, order, kitchen, customer status, reports, QR tables, and launch readiness.
 
 = Highlights =
 
@@ -64,6 +68,16 @@ The Free version does not call payment or SMS services. QR table cards use goQR.
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+= 2.3.6 =
+* Fixed favorite heart visibility so CSS cannot expose the button before a customer is signed in.
+
+= 2.3.5 =
+* Hid favorite hearts for signed-out visitors and WordPress administrators; favorites now appear only for customer accounts.
+
+= 2.3.4 =
+* Added a productized admin launch dashboard with readiness progress, clear setup actions, and stronger restaurant-focused positioning.
+* Added subtle front-end trust badges for direct restaurant ordering and customer order updates.
 
 = 2.3.3 =
 * Prevented browser username autofill from appearing in the menu search box.

@@ -168,6 +168,13 @@ function yatoon_menu_shortcode() {
           <span><?php echo $paused ? esc_html($closed_msg !== '' ? $closed_msg : yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.')) : esc_html('Accepting orders'); ?></span>
           <?php if (!$paused) : ?><strong><?php echo esc_html('ASAP ~' . max(5, (int) yatoon_setting('prep_time_minutes', 20)) . ' min'); ?></strong><?php endif; ?>
         </div>
+        <?php if (!$paused) : ?>
+        <div class="yatoon-trust-row" aria-label="Ordering benefits">
+          <span>Direct restaurant ordering</span>
+          <span>No marketplace commission</span>
+          <span>Order updates available</span>
+        </div>
+        <?php endif; ?>
         <?php endif; ?>
       </div>
       <?php endif; ?>
@@ -334,7 +341,7 @@ function yatoon_render_menu_card($item, $ordering, $featured = false) {
           <img src="<?php echo esc_url($item->image_url); ?>" alt="<?php echo esc_attr($item->name); ?>" class="yatoon-item-img" loading="lazy">
           <?php endif; ?>
           <?php if ($ordering && !$sold_out) : ?><button class="yatoon-item-add-circle" aria-label="Add <?php echo esc_attr($item->name); ?>" type="button">+</button><?php endif; ?>
-          <button class="yatoon-fav-btn" data-item-id="<?php echo esc_attr($item->id); ?>" aria-label="Favorite" title="Save to favorites" type="button" style="<?php echo is_user_logged_in() ? '' : 'display:none'; ?>">&#9825;</button>
+          <button class="yatoon-fav-btn" data-item-id="<?php echo esc_attr($item->id); ?>" aria-label="Favorite" title="Save to favorites" type="button" style="<?php echo is_user_logged_in() && !current_user_can('manage_options') ? '' : 'display:none'; ?>">&#9825;</button>
         </div>
       <?php endif; ?>
     </div>

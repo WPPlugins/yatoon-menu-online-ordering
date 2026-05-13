@@ -988,12 +988,13 @@
   background: rgba(255,255,255,0.92) !important;
   border: none !important; border-radius: 50% !important;
   width: 30px !important; height: 30px !important;
-  display: flex !important; align-items: center !important; justify-content: center !important;
+  display: none !important; align-items: center !important; justify-content: center !important;
   cursor: pointer !important; font-size: 16px !important;
   box-shadow: 0 1px 4px rgba(0,0,0,0.12) !important;
   transition: transform .15s !important; padding: 0 !important;
   z-index: 5 !important;
 }
+.yatoon-fav-btn.is-visible { display: flex !important; }
 .yatoon-fav-btn:hover { transform: scale(1.15) !important; }
 .yatoon-fav-btn.favorited { background: #fff !important; }
 .yatoon-fav-btn.is-loading {
@@ -1308,6 +1309,33 @@
   color: #9b2c2c !important;
   border: 1px solid #fed7d7 !important;
 }
+#yatoon-wrap .yatoon-trust-row {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px 10px !important;
+  margin: 10px 0 0 !important;
+  color: #64748b !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+#yatoon-wrap .yatoon-trust-row span {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  border: 1px solid rgba(15,23,42,.08) !important;
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.86) !important;
+  padding: 6px 10px !important;
+  box-shadow: 0 6px 16px rgba(15,23,42,.035) !important;
+}
+#yatoon-wrap .yatoon-trust-row span::before {
+  content: "" !important;
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 999px !important;
+  background: #22c55e !important;
+}
 .yatoon-checkout-steps {
   display: grid !important;
   grid-template-columns: repeat(3, 1fr) !important;
@@ -1362,6 +1390,18 @@
   #yatoon-wrap .yatoon-ordering-status {
     border-radius: 10px !important;
     margin-top: 8px !important;
+  }
+  #yatoon-wrap .yatoon-trust-row {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    padding-bottom: 2px !important;
+    scrollbar-width: none !important;
+  }
+  #yatoon-wrap .yatoon-trust-row::-webkit-scrollbar {
+    display: none !important;
+  }
+  #yatoon-wrap .yatoon-trust-row span {
+    flex: 0 0 auto !important;
   }
   #yatoon-wrap .yatoon-search-wrap {
     position: sticky !important;

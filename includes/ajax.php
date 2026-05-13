@@ -338,7 +338,7 @@ function yatoon_ajax_submit_reservation() {
     $name = sanitize_text_field(wp_unslash($_POST['customer_name'] ?? ''));
     $phone = sanitize_text_field(wp_unslash($_POST['customer_phone'] ?? ''));
     $email = sanitize_email(wp_unslash($_POST['customer_email'] ?? ''));
-    $party = max(1, min((int) yatoon_setting('reservation_max_party', 12), absint($_POST['party_size'] ?? 2)));
+    $party = max(1, min((int) yatoon_setting('reservation_max_party', 12), (int) wp_unslash($_POST['party_size'] ?? 2)));
     $date = sanitize_text_field(wp_unslash($_POST['reservation_date'] ?? ''));
     $time = sanitize_text_field(wp_unslash($_POST['reservation_time'] ?? ''));
     $notes = sanitize_textarea_field(wp_unslash($_POST['notes'] ?? ''));
@@ -1250,6 +1250,7 @@ function yatoon_auth_payload($user_id = 0) {
     if (!$user_id) {
         return [
             'loggedIn'  => false,
+            'isManager' => false,
             'favorites' => [],
             'orders'    => [],
         ];
@@ -1282,6 +1283,7 @@ function yatoon_auth_payload($user_id = 0) {
     return [
         'loggedIn'       => true,
         'id'             => $user_id,
+        'isManager'      => current_user_can('manage_options'),
         'name'           => $user ? ($user->display_name ?: $user->user_login) : '',
         'email'          => $user ? $user->user_email : '',
         'phone'          => (string) get_user_meta($user_id, 'yatoon_phone', true),
