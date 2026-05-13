@@ -1,5 +1,10 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 2.3.7 - 2026-05-13
+
+### Changed
+- Favorite hearts now use an icon-only style without the circular background.
+
 ## 2.3.6 - 2026-05-13
 
 ### Fixed
