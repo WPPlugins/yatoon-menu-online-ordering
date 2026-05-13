@@ -203,7 +203,7 @@ function yatoon_menu_shortcode() {
           <span class="yatoon-search-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg>
           </span>
-          <input type="text" id="yatoon-search" class="yatoon-search-input" placeholder="<?php echo esc_attr($search_ph); ?>">
+          <input type="search" id="yatoon-search" name="yatoon_menu_search" class="yatoon-search-input" placeholder="<?php echo esc_attr($search_ph); ?>" autocomplete="off" autocapitalize="none" spellcheck="false">
           <button class="yatoon-search-clear" id="yatoon-search-clear" style="display:none" type="button" aria-label="Clear search">&times;</button>
         </div>
       </div>

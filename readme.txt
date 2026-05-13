@@ -3,7 +3,7 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, delivery
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 2.3.2
+Stable tag: 2.3.3
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -64,6 +64,9 @@ The Free version does not call payment or SMS services. QR table cards use goQR.
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+= 2.3.3 =
+* Prevented browser username autofill from appearing in the menu search box.
 
 = 2.3.2 =
 * Changed favorites so heart buttons are hidden for signed-out visitors and shown only after sign-in.

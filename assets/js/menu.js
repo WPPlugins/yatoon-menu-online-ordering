@@ -70,6 +70,7 @@
     var $results = $('#yatoon-search-results');
     var $list = $('#yatoon-search-list');
     var $body = $('#yatoon-menu-body');
+    $search.val('');
 
     $search.on('input', function () {
       var query = $(this).val().trim().toLowerCase();

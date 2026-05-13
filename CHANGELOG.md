@@ -1,5 +1,10 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 2.3.3 - 2026-05-13
+
+### Fixed
+- Prevented browser username autofill from appearing in the front-end menu search box.
+
 ## 2.3.2 - 2026-05-13
 
 ### Changed
