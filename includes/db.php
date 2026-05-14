@@ -336,6 +336,35 @@ function yatoon_get_table_labels() {
     return array_values(array_unique($tables));
 }
 
+function yatoon_is_qr_table_label($label) {
+    $label = trim((string) $label);
+    if ($label === '') {
+        return false;
+    }
+
+    $tables = yatoon_get_table_labels();
+    if (empty($tables)) {
+        return true;
+    }
+
+    foreach ($tables as $table) {
+        if (strcasecmp($label, $table) === 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function yatoon_format_table_label($label) {
+    $label = trim((string) $label);
+    if ($label === '') {
+        return '';
+    }
+
+    return preg_match('/\b(table|spot|patio|bar|seat)\b/i', $label) ? $label : 'Table ' . $label;
+}
+
 function yatoon_ordering_page_url() {
     $page_id = absint(yatoon_setting('ordering_page_id', 0));
     if ($page_id) {

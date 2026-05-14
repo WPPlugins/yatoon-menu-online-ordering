@@ -1,5 +1,10 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 2.3.8 - 2026-05-13
+
+### Fixed
+- QR table links now persist the table label through checkout, force the order into dine-in mode, and show the table clearly in admin orders and printed tickets.
+
 ## 2.3.7 - 2026-05-13
 
 ### Changed

@@ -254,7 +254,11 @@ function yatoon_collect_order_payload($require_customer = true) {
         return new WP_Error('missing_name', 'Please enter your name.');
     }
 
-    if (!in_array($fulfillment, yatoon_enabled_fulfillment_types(), true)) {
+    if ($table_label !== '' && yatoon_is_qr_table_label($table_label) && $fulfillment !== 'delivery') {
+        $fulfillment = 'dinein';
+    }
+
+    if (!in_array($fulfillment, yatoon_enabled_fulfillment_types(), true) && $fulfillment !== 'dinein') {
         $fulfillment = 'pickup';
     }
 

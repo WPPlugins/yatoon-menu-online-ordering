@@ -919,7 +919,7 @@ function yatoon_admin_orders_page() {
               <span class="yatoon-status-<?php echo esc_attr($order->status); ?>"><?php echo esc_html(ucfirst($order->status)); ?></span>
             </div>
             <div class="yatoon-order-meta">
-              <?php echo esc_html(get_date_from_gmt($order->created_at, 'M j, g:i a')); ?> | <?php echo esc_html(ucfirst($order->fulfillment_type)); ?> | <strong>$<?php echo esc_html(number_format((float) $order->total, 2)); ?></strong>
+              <?php echo esc_html(get_date_from_gmt($order->created_at, 'M j, g:i a')); ?> | <?php echo esc_html(yatoon_fulfillment_label($order->fulfillment_type)); ?><?php if (!empty($order->order_meta['table_label'])) : ?> | <strong><?php echo esc_html(yatoon_format_table_label($order->order_meta['table_label'])); ?></strong><?php endif; ?> | <strong>$<?php echo esc_html(number_format((float) $order->total, 2)); ?></strong>
             </div>
           </div>
           <div class="yatoon-order-body">
@@ -929,7 +929,7 @@ function yatoon_admin_orders_page() {
               <?php if ($order->customer_email) : ?><a href="mailto:<?php echo esc_attr($order->customer_email); ?>"><?php echo esc_html($order->customer_email); ?></a><br><?php endif; ?>
               <?php if ($order->pickup_slot) : ?><span><?php echo esc_html($order->pickup_slot); ?></span><br><?php endif; ?>
               <?php if (!empty($order->order_meta['delivery_address'])) : ?><em><?php echo esc_html($order->order_meta['delivery_address']); ?></em><br><?php endif; ?>
-              <?php if (!empty($order->order_meta['table_label'])) : ?><em><?php echo esc_html($order->order_meta['table_label']); ?></em><br><?php endif; ?>
+              <?php if (!empty($order->order_meta['table_label'])) : ?><em><?php echo esc_html(yatoon_format_table_label($order->order_meta['table_label'])); ?></em><br><?php endif; ?>
               <?php if ($order->notes) : ?><p><em><?php echo esc_html($order->notes); ?></em></p><?php endif; ?>
             </div>
             <div class="yatoon-order-items">
@@ -1061,7 +1061,7 @@ function yatoon_admin_print_order_ticket() {
         <div class="meta">
           <div><strong><?php echo esc_html($order->customer_name); ?></strong></div>
           <div><?php echo esc_html(yatoon_fulfillment_label($order->fulfillment_type)); ?> | <?php echo esc_html($order->pickup_slot); ?></div>
-          <?php if (!empty($order->order_meta['table_label'])) : ?><div><?php echo esc_html($order->order_meta['table_label']); ?></div><?php endif; ?>
+          <?php if (!empty($order->order_meta['table_label'])) : ?><div><strong><?php echo esc_html(yatoon_format_table_label($order->order_meta['table_label'])); ?></strong></div><?php endif; ?>
           <?php if (!empty($order->order_meta['delivery_address'])) : ?><div><?php echo esc_html($order->order_meta['delivery_address']); ?></div><?php endif; ?>
           <?php if ($order->notes) : ?><div><em><?php echo esc_html($order->notes); ?></em></div><?php endif; ?>
         </div>

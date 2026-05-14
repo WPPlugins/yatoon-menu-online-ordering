@@ -525,11 +525,15 @@
   function buildFulfillmentOptions() {
     var html = '';
     var keys = Object.keys(window.yatoonMenu.fulfillment || {});
+    if (window.yatoonMenu.table_label && keys.indexOf('dinein') === -1) {
+      keys.unshift('dinein');
+      window.yatoonMenu.fulfillment = $.extend({ dinein: 'Dine-in' }, window.yatoonMenu.fulfillment || {});
+    }
     keys.forEach(function (key, index) {
       html += '<label class="yatoon-time-opt"><input type="radio" name="yatoon_fulfillment" value="' + escHtml(key) + '"' + (index === 0 ? ' checked' : '') + '><span>' + escHtml(window.yatoonMenu.fulfillment[key]) + '</span></label>';
     });
     $('#yatoon-fulfillment-row').html(html);
-    if (window.yatoonMenu.table_label && window.yatoonMenu.fulfillment && window.yatoonMenu.fulfillment.dinein) {
+    if (window.yatoonMenu.table_label) {
       $('input[name="yatoon_fulfillment"][value="dinein"]').prop('checked', true);
       $('#yatoon-table-label').val(window.yatoonMenu.table_label);
     }
