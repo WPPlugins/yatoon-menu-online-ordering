@@ -3,7 +3,7 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, delivery
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 2.3.8
+Stable tag: 2.4.0
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -11,33 +11,32 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Commission-free restaurant menu and online ordering for WordPress.
 
+Live demo: https://yatoon.com/menuorderingdemo/
+
 == Description ==
 
 Yatoon Restaurant Menu & Online Ordering helps restaurants turn a WordPress website into a clean mobile ordering experience without marketplace commissions.
 
-It is built for small restaurants that want to own the customer relationship: publish a photo menu, accept pickup, delivery, and dine-in orders, print kitchen tickets, send confirmations, and bring customers back with favorites, loyalty points, coupons, and follow-up emails.
+It is built for small restaurants that want to own the customer relationship: publish a photo menu, accept pickup orders, print kitchen tickets, send confirmations, and start direct online ordering without marketplace commissions.
 
-Unlike generic form or ecommerce plugins, Yatoon is organized around the daily restaurant workflow: menu, order, kitchen, customer status, reports, QR tables, and launch readiness.
+Unlike generic form or ecommerce plugins, Yatoon is organized around the daily restaurant workflow: menu, order, kitchen, customer status, and launch readiness.
+
+Try the live ordering demo at https://yatoon.com/menuorderingdemo/.
 
 = Highlights =
 
 * Setup Wizard with launch checklist and automatic page creation
 * Responsive menu with photos, categories, featured items, and search
 * Modifiers, cooking preferences, and special instructions
-* Pay-at-restaurant ordering for pickup, delivery, and dine-in
-* Delivery zones with minimum order, zone fees, and ETA labels
+* Pay-at-restaurant ordering for pickup
 * Closed dates / holiday controls for blocking orders on special days
 * Coupons, tips, tax, service fee, scheduled orders, and slot capacity
 * Kitchen Display shortcode and customer Order Status shortcode
-* QR table tools for dine-in ordering
-* 30-day reports, CSV exports, and printable kitchen tickets
+* Printable kitchen tickets
 * Table reservations with time slots, party size, location, and admin confirmation
 * Reservation capacity controls and customizable reservation emails
-* Multi-location menu visibility and front-end location switching
+* Single-location menu setup
 * Browser-based auto-print helper for kitchen tickets
-* Optional cloud print webhook for thermal print bridges
-* Customer accounts with order history, favorites, profile, and address book
-* Loyalty points, follow-up email campaigns, birthday coupon planning, and Google Business profile prompts
 * Email notifications and browser sound alerts for new orders
 * Item tags and hero promotional banner
 
@@ -49,7 +48,7 @@ Unlike generic form or ecommerce plugins, Yatoon is organized around the daily r
 
 = Upgrade to Pro =
 
-Yatoon Restaurant Menu Pro adds Stripe card payments, Apple Pay, Google Pay, Alipay, WeChat Pay, PayPal, Stripe webhook recovery, and Twilio SMS.
+Yatoon Restaurant Menu Pro adds Stripe card payments, Apple Pay, Google Pay, Alipay, WeChat Pay, PayPal, Stripe webhook recovery, Twilio SMS, delivery/dine-in/QR table workflows, customer accounts, loyalty, reports, CSV exports, and cloud print integrations.
 
 == Installation ==
 
@@ -58,16 +57,26 @@ Yatoon Restaurant Menu Pro adds Stripe card payments, Apple Pay, Google Pay, Ali
 3. Create the required pages and configure restaurant settings.
 4. Add or edit menu items.
 5. Test a complete order before going live.
+6. Preview the customer experience at https://yatoon.com/menuorderingdemo/.
 
 == External Services ==
 
-The Free version does not call payment or SMS services. QR table cards use goQR.me's public QR image endpoint in the WordPress admin when you open the QR Tables page. If you configure Cloud Print Webhook, new-order ticket JSON is sent to the URL you enter. Freemius SDK is bundled for licensing and account services.
+The Free version does not call payment, SMS, QR, cloud print, or reporting services. Freemius SDK is bundled for upgrade/account services.
 
-* goQR.me QR Server: https://goqr.me/api/ Terms: https://goqr.me/api/doc/ Privacy: https://goqr.me/privacy/
-* Optional merchant-configured print webhook: terms and privacy depend on the webhook provider you enter.
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+= 2.4.0 =
+* Hardened the Free edition so Pro-only settings remain locked and cannot activate saved premium credentials after a downgrade.
+* Added upgrade gates for reports, CSV export, QR tables, delivery/dine-in, customer accounts, loyalty, SMS, payment, follow-up, and cloud print capabilities.
+* Added request rate limiting for ordering, cart previews, reservations, OTP, and account auth endpoints.
+* Updated Free readme positioning to clearly separate Free and Pro capabilities.
+* Fixed checkout UX issues: add-to-cart no longer triggers customer-name alerts, SMS phone verification stays hidden in Free, email is required, and mobile sticky navigation avoids overlap.
+* Kept phone number collection for restaurant follow-up while keeping SMS verification and tip prompts out of the Free pickup flow.
+* Improved checkout clarity by hiding single-option pickup/payment rows, adding an Edit Cart action in checkout, making readiness todos clickable, and switching option choices to radio-dot styling.
+* Added the live ordering demo link to the plugin metadata and readme.
+* Added industry storefront templates for Apple Minimal, Sushi Bar, Chinese Takeout, and Cafe & Bakery menu experiences.
 
 = 2.3.8 =
 * Fixed QR table orders so scanned table labels are saved, treated as dine-in orders, and shown clearly in Orders and printed tickets.

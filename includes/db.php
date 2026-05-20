@@ -223,34 +223,10 @@ function yatoon_maybe_add_column($table, $column, $sql) {
 }
 
 function yatoon_setting($key, $default = '') {
-    // Pro-only settings are read-only zero/empty in the free build so a
-    // downgrade from Pro -> Free never accidentally exposes saved Stripe /
-    // Twilio / Alipay credentials or activates Pro-only code paths.
-    static $pro_bool_keys = [
-        'sms_enabled',
-        'stripe_enabled',
-        'stripe_test_mode',
-        'alipay_enabled',
-        'wechat_enabled',
-    ];
-
-    static $pro_string_keys = [
-        'twilio_sid',
-        'twilio_token',
-        'twilio_from',
-        'stripe_pub_key',
-        'stripe_secret_key',
-        'stripe_test_pub',
-        'stripe_test_secret',
-        'stripe_webhook_secret',
-    ];
-
-    if (in_array($key, $pro_bool_keys, true)) {
-        return 0;
-    }
-
-    if (in_array($key, $pro_string_keys, true)) {
-        return '';
+    // Pro-only settings are read-only zero/empty in the free build so a downgrade
+    // from Pro to Free never exposes stored credentials or activates Pro code paths.
+    if (function_exists('yatoon_security_is_protected_setting') && yatoon_security_is_protected_setting($key)) {
+        return yatoon_security_default_for_locked_setting($key, $default);
     }
 
     return get_option('yatoon_menu_' . $key, $default);

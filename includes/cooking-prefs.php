@@ -12,7 +12,7 @@ function yatoon_get_cooking_prefs() {
     $raw = get_option( 'yatoon_cooking_prefs', '' );
     if ( ! $raw ) return yatoon_cooking_prefs_defaults();
     $d = json_decode( $raw, true );
-    return is_array( $d ) ? $d : yatoon_cooking_prefs_defaults();
+    return is_array( $d ) ? yatoon_normalize_cooking_prefs( $d ) : yatoon_cooking_prefs_defaults();
 }
 
 function yatoon_save_cooking_prefs( $prefs ) {
@@ -21,7 +21,7 @@ function yatoon_save_cooking_prefs( $prefs ) {
 
 function yatoon_cooking_prefs_defaults() {
     return [
-        [ 'id'=>'spice',     'name'=>'Spice Level',    'emoji'=>'🌶️', 'required'=>false, 'max'=>1, 'options'=>[['name'=>'No Spice','price'=>0],['name'=>'Mild','price'=>0],['name'=>'Medium','price'=>0],['name'=>'Spicy','price'=>0],['name'=>'Extra Spicy','price'=>0]] ],
+        [ 'id'=>'spice',     'name'=>'Spicy Level',    'emoji'=>'🌶️', 'required'=>false, 'max'=>1, 'options'=>[['name'=>'No Spice','price'=>0],['name'=>'Mild','price'=>0],['name'=>'Medium','price'=>0],['name'=>'Spicy','price'=>0],['name'=>'Extra Spicy','price'=>0]] ],
         [ 'id'=>'salt',      'name'=>'Salt Level',     'emoji'=>'🧂', 'required'=>false, 'max'=>1, 'options'=>[['name'=>'Less Salt','price'=>0],['name'=>'Regular Salt','price'=>0],['name'=>'Extra Salt','price'=>0]] ],
         [ 'id'=>'oil',       'name'=>'Oil Level',      'emoji'=>'🫙', 'required'=>false, 'max'=>1, 'options'=>[['name'=>'Less Oil','price'=>0],['name'=>'Regular Oil','price'=>0]] ],
         [ 'id'=>'sweetness', 'name'=>'Sweetness',      'emoji'=>'🍯', 'required'=>false, 'max'=>1, 'options'=>[['name'=>'Less Sweet','price'=>0],['name'=>'Regular Sweet','price'=>0],['name'=>'Extra Sweet','price'=>0]] ],
@@ -29,6 +29,16 @@ function yatoon_cooking_prefs_defaults() {
         [ 'id'=>'garlic',    'name'=>'Garlic',         'emoji'=>'🧄', 'required'=>false, 'max'=>1, 'options'=>[['name'=>'No Garlic','price'=>0],['name'=>'Less Garlic','price'=>0],['name'=>'Regular','price'=>0],['name'=>'Extra Garlic','price'=>0]] ],
         [ 'id'=>'allergens', 'name'=>'Allergen Notes', 'emoji'=>'⚠️', 'required'=>false, 'max'=>5, 'options'=>[['name'=>'No Nuts','price'=>0],['name'=>'No Dairy','price'=>0],['name'=>'No Gluten','price'=>0],['name'=>'No Eggs','price'=>0],['name'=>'No Seafood','price'=>0]] ],
     ];
+}
+
+function yatoon_normalize_cooking_prefs( $prefs ) {
+    foreach ( $prefs as &$group ) {
+        if ( isset( $group['name'] ) && strcasecmp( (string) $group['name'], 'Spice Level' ) === 0 ) {
+            $group['name'] = 'Spicy Level';
+        }
+    }
+    unset( $group );
+    return $prefs;
 }
 
 // ── Admin menu ────────────────────────────────────────────────────────────────
@@ -78,7 +88,7 @@ function yatoon_cooking_prefs_admin_page() {
     <div class="wrap">
       <h1>Cooking Preferences</h1>
       <p class="description" style="max-width:640px;margin-bottom:1rem">
-        Create and edit the preference groups customers see when ordering (Spice Level, Salt Level, Sugar, etc.).
+        Create and edit the preference groups customers see when ordering (Spicy Level, Salt Level, Sugar, etc.).
         After saving, open any menu item and click the Quick Insert buttons to attach preferences to that item.
       </p>
       <?php echo wp_kses_post( $msg ); ?>
@@ -119,7 +129,7 @@ function yatoon_cooking_prefs_admin_page() {
           + '<div class="yatoon-pref-group-head">'
           + '<input type="hidden" name="pref_groups['+idx+'][id]" value="">'
           + '<input type="text" class="emoji-field" name="pref_groups['+idx+'][emoji]" value="" placeholder="🌶️" title="Emoji">'
-          + '<input type="text" name="pref_groups['+idx+'][name]" value="" placeholder="Group name, e.g. Spice Level" class="regular-text">'
+          + '<input type="text" name="pref_groups['+idx+'][name]" value="" placeholder="Group name, e.g. Spicy Level" class="regular-text">'
           + '<label><input type="checkbox" name="pref_groups['+idx+'][required]" value="1"> Required</label>'
           + '<label>Max <input type="number" class="max-field" name="pref_groups['+idx+'][max]" value="1" min="1" max="20"></label>'
           + '<button type="button" class="yatoon-pref-group-del" title="Remove">&times;</button>'
@@ -176,7 +186,7 @@ function yatoon_render_pref_group_row( $gi, $group, $return = false ) {
       <div class="yatoon-pref-group-head">
         <input type="hidden" name="pref_groups[<?php echo esc_attr($gi); ?>][id]" value="<?php echo esc_attr( $id ); ?>">
         <input type="text" class="emoji-field" name="pref_groups[<?php echo esc_attr($gi); ?>][emoji]" value="<?php echo esc_attr( $emoji ); ?>" placeholder="🌶️" title="Emoji">
-        <input type="text" name="pref_groups[<?php echo esc_attr($gi); ?>][name]" value="<?php echo esc_attr( $name ); ?>" placeholder="Group name, e.g. Spice Level" class="regular-text">
+        <input type="text" name="pref_groups[<?php echo esc_attr($gi); ?>][name]" value="<?php echo esc_attr( $name ); ?>" placeholder="Group name, e.g. Spicy Level" class="regular-text">
         <label><input type="checkbox" name="pref_groups[<?php echo esc_attr($gi); ?>][required]" value="1" <?php checked($req); ?>> Required</label>
         <label>Max <input type="number" class="max-field" name="pref_groups[<?php echo esc_attr($gi); ?>][max]" value="<?php echo esc_attr($max); ?>" min="1" max="20"></label>
         <button type="button" class="yatoon-pref-group-del" title="Remove group">&times;</button>

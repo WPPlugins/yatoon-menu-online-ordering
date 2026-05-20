@@ -94,6 +94,9 @@ function yatoon_setup_wizard_save() {
     }
 
     foreach ($settings as $key => $value) {
+        if (function_exists('yatoon_security_is_protected_setting') && yatoon_security_is_protected_setting($key)) {
+            continue;
+        }
         update_option('yatoon_menu_' . $key, $value);
     }
 

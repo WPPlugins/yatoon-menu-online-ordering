@@ -8,6 +8,30 @@
   margin-bottom: 20px;
 }
 .yatoon-card h2 { font-size: 16px; font-weight: 700; margin: 0 0 16px; color: #1d1d1d; }
+.yatoon-template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+.yatoon-template-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+.yatoon-template-option:hover,
+.yatoon-template-option.is-selected {
+  border-color: #111827;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+}
+.yatoon-template-option input { margin-top: 3px; }
+.yatoon-template-option strong { display: block; color: #111827; font-size: 13px; }
+.yatoon-template-option small { display: block; color: #64748b; font-size: 12px; line-height: 1.35; margin-top: 3px; }
 .yatoon-code {
   display: inline-block;
   background: #f0ede6;
@@ -583,5 +607,316 @@ input[type=color] { width:44px; height:30px; border:1px solid #ddd; border-radiu
   .yatoon-order-meta,
   .yatoon-order-items {
     margin-top: 10px;
+  }
+}
+
+/* 2.4.0 admin clarity polish */
+.yatoon-wrap {
+  max-width: 1240px;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+}
+.yatoon-wrap h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 850;
+  letter-spacing: 0;
+}
+.yatoon-wrap .page-title-action {
+  border-radius: 999px;
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  font-weight: 750;
+}
+.yatoon-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(15,23,42,.08);
+  border-radius: 20px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 16px 42px rgba(15,23,42,.06);
+}
+.yatoon-card h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eef2f7;
+  color: #0f172a;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 850;
+  letter-spacing: 0;
+}
+.yatoon-card h2::after {
+  content: "";
+  width: 34px;
+  height: 4px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: #111827;
+  opacity: .16;
+}
+.yatoon-card .description,
+.yatoon-wrap p.description {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.yatoon-code {
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.yatoon-wrap .form-table {
+  margin-top: 0;
+}
+.yatoon-wrap .form-table tr {
+  display: grid;
+  grid-template-columns: minmax(160px, 230px) minmax(0, 1fr);
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+.yatoon-wrap .form-table tr:last-child {
+  border-bottom: 0;
+}
+.yatoon-wrap .form-table th,
+.yatoon-wrap .form-table td {
+  display: block;
+  width: auto;
+  padding: 0;
+  vertical-align: top;
+}
+.yatoon-wrap .form-table th {
+  color: #1e293b;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 850;
+}
+.yatoon-wrap .form-table td {
+  color: #334155;
+}
+.yatoon-wrap input[type=text],
+.yatoon-wrap input[type=email],
+.yatoon-wrap input[type=url],
+.yatoon-wrap input[type=password],
+.yatoon-wrap input[type=number],
+.yatoon-wrap input[type=time],
+.yatoon-wrap input[type=date],
+.yatoon-wrap textarea,
+.yatoon-wrap select {
+  min-height: 40px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 1px 0 rgba(15,23,42,.02);
+}
+.yatoon-wrap textarea {
+  padding-top: 10px;
+}
+.yatoon-wrap input:focus,
+.yatoon-wrap textarea:focus,
+.yatoon-wrap select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  outline: none;
+}
+.yatoon-wrap .button,
+.yatoon-wrap .button.button-small,
+.yatoon-wrap .button.button-large {
+  border-radius: 11px !important;
+  min-height: 36px;
+  padding: 4px 14px;
+  font-weight: 750;
+  letter-spacing: 0;
+}
+.yatoon-wrap .button-primary {
+  border-color: #111827 !important;
+  background: #111827 !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px rgba(15,23,42,.16) !important;
+}
+.yatoon-save-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  max-width: calc(100vw - 48px);
+  margin: 22px 0 8px auto;
+  padding: 10px;
+  border: 1px solid rgba(15,23,42,.08);
+  border-radius: 18px;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 18px 46px rgba(15,23,42,.16);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+.yatoon-save-bar span {
+  padding-right: 6px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 650;
+}
+.yatoon-product-copy,
+.yatoon-launch-card,
+.yatoon-ops-card,
+.yatoon-order-card,
+.yatoon-items-table,
+.yatoon-report-filter,
+.yatoon-res-row {
+  border-color: rgba(15,23,42,.08) !important;
+  box-shadow: 0 16px 42px rgba(15,23,42,.06) !important;
+}
+.yatoon-product-copy h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: 0;
+}
+.yatoon-ops-grid {
+  grid-template-columns: minmax(240px, 1.25fr) repeat(5, minmax(132px, 1fr));
+}
+.yatoon-ops-card,
+.yatoon-order-card {
+  border-radius: 18px;
+}
+.yatoon-status-new,
+.yatoon-status-prep,
+.yatoon-status-ready,
+.yatoon-status-done,
+.yatoon-status-pending,
+.yatoon-status-confirmed,
+.yatoon-status-cancelled,
+.yatoon-status-seated,
+.yatoon-items-table .yatoon-badge-on,
+.yatoon-items-table .yatoon-badge-off {
+  border-radius: 999px;
+  letter-spacing: 0;
+}
+.yatoon-items-table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+.yatoon-items-table .button,
+.yatoon-order-actions .button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  margin: 2px 2px 2px 0 !important;
+}
+.yatoon-order-card {
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.yatoon-order-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 20px 52px rgba(15,23,42,.09) !important;
+}
+.yatoon-order-item-pill {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+}
+.yatoon-ready-btn {
+  border-color: #15803d !important;
+  background: #16a34a !important;
+}
+.yatoon-rule-table,
+#yatoon-coupon-manager,
+#yatoon-modifier-builder,
+#yatoon-hero-fields,
+#yatoon-paypal-fields,
+#yatoon-stripe-fields,
+#yatoon-twilio-fields {
+  border-color: #e2e8f0 !important;
+  border-radius: 14px !important;
+  background: #f8fafc !important;
+}
+input[type=color] {
+  width: 48px;
+  height: 36px;
+  border-radius: 10px;
+  background: #fff;
+}
+.yatoon-launch-card li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.yatoon-launch-card li a:hover {
+  color: #0f172a;
+}
+.yatoon-launch-card li a:hover span {
+  transform: translateX(2px);
+}
+.yatoon-card[id] {
+  scroll-margin-top: 48px;
+}
+@media (max-width: 960px) {
+  .yatoon-product-hero,
+  .yatoon-order-body {
+    grid-template-columns: 1fr;
+  }
+  .yatoon-ops-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 782px) {
+  .yatoon-wrap {
+    margin-right: 12px;
+  }
+  .yatoon-wrap h1 {
+    font-size: 24px;
+    flex-wrap: wrap;
+  }
+  .yatoon-card {
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .yatoon-wrap .form-table tr {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 14px 0;
+  }
+  .yatoon-wrap .form-table th {
+    font-size: 12px;
+  }
+  .yatoon-wrap input.regular-text,
+  .yatoon-wrap input.large-text,
+  .yatoon-wrap textarea.large-text {
+    width: 100%;
+  }
+  .yatoon-ops-grid {
+    grid-template-columns: 1fr;
+  }
+  .yatoon-items-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .yatoon-save-bar {
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    width: auto;
+    max-width: none;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+  .yatoon-save-bar span {
+    display: none;
   }
 }

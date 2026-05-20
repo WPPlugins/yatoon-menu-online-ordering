@@ -34,6 +34,115 @@ function yatoon_menu_admin_scripts($hook) {
     ]);
 }
 
+function yatoon_menu_industry_templates() {
+    return [
+        'custom' => [
+            'label' => 'Custom',
+            'desc'  => 'Use the manual colors and text below.',
+        ],
+        'apple' => [
+            'label' => 'Apple Minimal',
+            'desc'  => 'Clean black-and-white ordering for any modern restaurant.',
+            'settings' => [
+                'text_banner' => 'Order Online',
+                'text_featured_title' => 'Popular Picks',
+                'text_search_placeholder' => 'Search menu...',
+                'text_checkout_btn' => 'Checkout',
+                'hero_tag' => 'Fresh today',
+                'hero_title' => 'Order direct from us',
+                'hero_subtitle' => 'Pickup, delivery, and customer updates from our own website.',
+                'hero_btn_label' => 'Start order',
+                'hero_bg' => '#111827',
+                'nav_bg' => '#ffffff',
+                'tab_color' => '#64748b',
+                'tab_active_bg' => '#111827',
+                'heading_color' => '#111827',
+                'heading_line' => '#e5e7eb',
+                'price_color' => '#111827',
+                'btn_bg' => '#111827',
+                'btn_color' => '#ffffff',
+                'btn_radius' => 999,
+                'menu_layout' => 'single',
+            ],
+        ],
+        'sushi' => [
+            'label' => 'Sushi Bar',
+            'desc'  => 'Rice-paper whites, deep ink buttons, and fresh wasabi accents.',
+            'settings' => [
+                'text_banner' => 'Fresh Sushi Pickup',
+                'text_featured_title' => 'Chef Favorites',
+                'text_search_placeholder' => 'Search rolls, sashimi, bento...',
+                'text_checkout_btn' => 'Review Order',
+                'hero_tag' => 'Made fresh',
+                'hero_title' => 'Sushi night starts here',
+                'hero_subtitle' => 'Order rolls, bento, and kitchen favorites direct from our sushi bar.',
+                'hero_btn_label' => 'Browse menu',
+                'hero_bg' => '#12352f',
+                'nav_bg' => '#f7fbf8',
+                'tab_color' => '#4b635d',
+                'tab_active_bg' => '#12352f',
+                'heading_color' => '#12352f',
+                'heading_line' => '#dbece4',
+                'price_color' => '#0f5132',
+                'btn_bg' => '#12352f',
+                'btn_color' => '#ffffff',
+                'btn_radius' => 999,
+                'menu_layout' => 'auto2',
+            ],
+        ],
+        'chinese' => [
+            'label' => 'Chinese Takeout',
+            'desc'  => 'Warm red accents, fast scanning, and pickup-first wording.',
+            'settings' => [
+                'text_banner' => 'Pickup & Takeout',
+                'text_featured_title' => 'House Specials',
+                'text_search_placeholder' => 'Search combo, lo mein, fried rice...',
+                'text_checkout_btn' => 'Place Takeout Order',
+                'hero_tag' => 'Hot and ready',
+                'hero_title' => 'Classic takeout, ordered direct',
+                'hero_subtitle' => 'Skip marketplace fees and order pickup from our kitchen.',
+                'hero_btn_label' => 'Order now',
+                'hero_bg' => '#7f1d1d',
+                'nav_bg' => '#fff8f1',
+                'tab_color' => '#7c2d12',
+                'tab_active_bg' => '#991b1b',
+                'heading_color' => '#7f1d1d',
+                'heading_line' => '#fed7aa',
+                'price_color' => '#991b1b',
+                'btn_bg' => '#991b1b',
+                'btn_color' => '#ffffff',
+                'btn_radius' => 12,
+                'menu_layout' => 'single',
+            ],
+        ],
+        'cafe' => [
+            'label' => 'Cafe & Bakery',
+            'desc'  => 'Soft, bright styling for coffee, pastries, and lunch.',
+            'settings' => [
+                'text_banner' => 'Cafe Pickup',
+                'text_featured_title' => 'Today\'s Favorites',
+                'text_search_placeholder' => 'Search coffee, pastry, sandwich...',
+                'text_checkout_btn' => 'Checkout',
+                'hero_tag' => 'Morning ready',
+                'hero_title' => 'Coffee, pastry, and lunch to go',
+                'hero_subtitle' => 'Order ahead and we will have it ready at the counter.',
+                'hero_btn_label' => 'Start order',
+                'hero_bg' => '#365314',
+                'nav_bg' => '#fbfdf5',
+                'tab_color' => '#4d7c0f',
+                'tab_active_bg' => '#365314',
+                'heading_color' => '#365314',
+                'heading_line' => '#d9f99d',
+                'price_color' => '#3f6212',
+                'btn_bg' => '#365314',
+                'btn_color' => '#ffffff',
+                'btn_radius' => 999,
+                'menu_layout' => 'auto2',
+            ],
+        ],
+    ];
+}
+
 function yatoon_admin_upgrade_banner() {
     ?>
     <div class="yatoon-upgrade-banner">
@@ -131,6 +240,13 @@ function yatoon_admin_launch_panel() {
         'Email contact'      => $email_set,
         'Checkout enabled'   => $ordering_on,
     ];
+    $ready_links     = [
+        'Restaurant profile' => admin_url('admin.php?page=yatoon-menu#yatoon-settings-business'),
+        'Menu items'         => admin_url('admin.php?page=yatoon-menu-items'),
+        'Ordering page'      => admin_url('admin.php?page=yatoon-menu-setup'),
+        'Email contact'      => admin_url('admin.php?page=yatoon-menu#yatoon-settings-email'),
+        'Checkout enabled'   => admin_url('admin.php?page=yatoon-menu#yatoon-settings-ordering'),
+    ];
     $ready_count = count(array_filter($ready_items));
     $ready_total = count($ready_items);
     $progress    = (int) round(($ready_count / max(1, $ready_total)) * 100);
@@ -153,7 +269,11 @@ function yatoon_admin_launch_panel() {
         <strong>Launch readiness</strong>
         <ul>
           <?php foreach ($ready_items as $label => $done) : ?>
-            <li class="<?php echo $done ? 'is-done' : 'is-todo'; ?>"><span><?php echo $done ? 'Ready' : 'Todo'; ?></span><?php echo esc_html($label); ?></li>
+            <li class="<?php echo $done ? 'is-done' : 'is-todo'; ?>">
+              <a href="<?php echo esc_url($ready_links[$label] ?? admin_url('admin.php?page=yatoon-menu')); ?>">
+                <span><?php echo $done ? 'Ready' : 'Todo'; ?></span><?php echo esc_html($label); ?>
+              </a>
+            </li>
           <?php endforeach; ?>
         </ul>
       </div>
@@ -176,6 +296,7 @@ function yatoon_admin_page() {
             'closed_message'           => sanitize_text_field(wp_unslash($_POST['closed_message'] ?? '')),
             'closed_dates'             => sanitize_textarea_field(wp_unslash($_POST['closed_dates'] ?? '')),
             'email_enabled'            => isset($_POST['email_enabled']) ? 1 : 0,
+            'industry_template'        => sanitize_key(wp_unslash($_POST['industry_template'] ?? 'custom')),
             'customer_accounts_enabled'=> isset($_POST['customer_accounts_enabled']) ? 1 : 0,
             'loyalty_enabled'          => isset($_POST['loyalty_enabled']) ? 1 : 0,
             'loyalty_points_per_dollar'=> max(0, (float) sanitize_text_field(wp_unslash($_POST['loyalty_points_per_dollar'] ?? 1))),
@@ -245,9 +366,9 @@ function yatoon_admin_page() {
             'order_status_contact_required' => isset($_POST['order_status_contact_required']) ? 1 : 0,
             'special_instructions_enabled' => isset($_POST['special_instructions_enabled']) ? 1 : 0,
             'customer_accounts_enabled'=> isset($_POST['customer_accounts_enabled']) ? 1 : 0,
-            'tip_option_1'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_1'] ?? 0))),
-            'tip_option_2'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_2'] ?? 2))),
-            'tip_option_3'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_3'] ?? 4))),
+            'tip_option_1'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_1'] ?? 15))),
+            'tip_option_2'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_2'] ?? 18))),
+            'tip_option_3'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['tip_option_3'] ?? 20))),
             'nav_bg'                   => sanitize_hex_color(wp_unslash($_POST['nav_bg'] ?? '#ffffff')),
             'tab_color'                => sanitize_hex_color(wp_unslash($_POST['tab_color'] ?? '#666666')),
             'tab_active_bg'            => sanitize_hex_color(wp_unslash($_POST['tab_active_bg'] ?? '#111111')),
@@ -260,6 +381,17 @@ function yatoon_admin_page() {
             'btn_radius'               => (int) sanitize_text_field(wp_unslash($_POST['btn_radius'] ?? 999)),
             'menu_layout'              => sanitize_text_field(wp_unslash($_POST['menu_layout'] ?? 'single')),
         ];
+
+        $templates = yatoon_menu_industry_templates();
+        if (!isset($templates[$keys['industry_template']])) {
+            $keys['industry_template'] = 'custom';
+        }
+        if (!empty($_POST['apply_industry_template']) && !empty($templates[$keys['industry_template']]['settings'])) {
+            foreach ($templates[$keys['industry_template']]['settings'] as $preset_key => $preset_value) {
+                $keys[$preset_key] = $preset_value;
+            }
+            $keys['hero_enabled'] = 1;
+        }
 
         $extra_fields = apply_filters('yatoon_settings_extra_fields', []);
         foreach ($extra_fields as $key => $field) {
@@ -274,6 +406,9 @@ function yatoon_admin_page() {
         }
 
         foreach ($keys as $key => $value) {
+            if (function_exists('yatoon_security_is_protected_setting') && yatoon_security_is_protected_setting($key)) {
+                continue;
+            }
             update_option('yatoon_menu_' . $key, $value);
         }
 
@@ -312,7 +447,7 @@ function yatoon_admin_page() {
           </table>
         </div>
 
-        <div class="yatoon-card">
+        <div class="yatoon-card" id="yatoon-settings-business">
           <h2>Restaurant</h2>
           <table class="form-table">
             <tr><th>Name</th><td><input type="text" name="restaurant_name" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_name', 'Your Restaurant')); ?>"></td></tr>
@@ -326,7 +461,7 @@ function yatoon_admin_page() {
           </table>
         </div>
 
-        <div class="yatoon-card">
+        <div class="yatoon-card" id="yatoon-settings-ordering">
           <h2>Ordering Controls</h2>
           <table class="form-table">
             <tr><th>Online Ordering</th><td><label><input type="checkbox" name="ordering_enabled" <?php checked(yatoon_setting('ordering_enabled', 0), 1); ?>> Enable checkout</label></td></tr>
@@ -364,10 +499,11 @@ function yatoon_admin_page() {
             </td></tr>
             <tr><th>Cloud Print Webhook</th><td><input type="url" name="cloud_print_webhook" class="large-text" value="<?php echo esc_attr(yatoon_setting('cloud_print_webhook', '')); ?>" placeholder="https://print-service.example/webhook"><p class="description">Optional. Send new-order ticket JSON to a print bridge or cloud printer service.</p></td></tr>
             <tr><th>Cloud Print Token</th><td><input type="text" name="cloud_print_token" class="regular-text" value="<?php echo esc_attr(yatoon_setting('cloud_print_token', '')); ?>" placeholder="Optional shared secret"></td></tr>
-            <tr><th>Tip Buttons</th><td>
-              <input type="number" step="0.01" min="0" name="tip_option_1" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_1', 0)); ?>">
-              <input type="number" step="0.01" min="0" name="tip_option_2" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_2', 2)); ?>">
-              <input type="number" step="0.01" min="0" name="tip_option_3" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_3', 4)); ?>">
+            <tr><th>Online Tip Percentages</th><td>
+              <input type="number" step="0.01" min="0" name="tip_option_1" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_1', 15)); ?>">%
+              <input type="number" step="0.01" min="0" name="tip_option_2" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_2', 18)); ?>">%
+              <input type="number" step="0.01" min="0" name="tip_option_3" class="small-text" value="<?php echo esc_attr(yatoon_setting('tip_option_3', 20)); ?>">%
+              <p class="description">Shown only when an online payment method is available in Pro.</p>
             </td></tr>
           </table>
         </div>
@@ -451,7 +587,7 @@ function yatoon_admin_page() {
           </table>
         </div>
 
-        <div class="yatoon-card">
+        <div class="yatoon-card" id="yatoon-settings-email">
           <h2>Emails & SMS</h2>
           <table class="form-table">
             <tr><th>Email From Name</th><td><input type="text" name="email_from_name" class="regular-text" value="<?php echo esc_attr(yatoon_setting('email_from_name', yatoon_setting('restaurant_name', 'Restaurant'))); ?>"></td></tr>
@@ -501,6 +637,22 @@ function yatoon_admin_page() {
 
         <div class="yatoon-card">
           <h2>Appearance</h2>
+          <?php
+          $industry_templates = yatoon_menu_industry_templates();
+          $current_template   = yatoon_setting('industry_template', 'custom');
+          ?>
+          <div class="yatoon-template-grid" aria-label="Industry templates">
+            <?php foreach ($industry_templates as $template_key => $template) : ?>
+              <label class="yatoon-template-option <?php echo $current_template === $template_key ? 'is-selected' : ''; ?>">
+                <input type="radio" name="industry_template" value="<?php echo esc_attr($template_key); ?>" <?php checked($current_template, $template_key); ?>>
+                <span>
+                  <strong><?php echo esc_html($template['label']); ?></strong>
+                  <small><?php echo esc_html($template['desc']); ?></small>
+                </span>
+              </label>
+            <?php endforeach; ?>
+          </div>
+          <p class="description"><label><input type="checkbox" name="apply_industry_template" value="1"> Apply selected template colors and customer text on save</label></p>
           <table class="form-table">
             <tr><th>Nav Background</th><td><input type="color" name="nav_bg" value="<?php echo esc_attr(yatoon_setting('nav_bg', '#ffffff')); ?>"></td></tr>
             <tr><th>Tab Color</th><td><input type="color" name="tab_color" value="<?php echo esc_attr(yatoon_setting('tab_color', '#666666')); ?>"></td></tr>
@@ -526,7 +678,7 @@ function yatoon_admin_page() {
           </table>
         </div>
 
-        <p><button type="submit" name="yatoon_settings_save" class="button button-primary button-large">Save Settings</button></p>
+        <p class="yatoon-save-bar"><button type="submit" name="yatoon_settings_save" class="button button-primary button-large">Save Settings</button><span>Changes apply to your live ordering page.</span></p>
       </form>
     </div>
     <?php
@@ -743,6 +895,11 @@ function yatoon_admin_reports_page() {
         return;
     }
 
+    if (!yatoon_security_feature_allowed('reports')) {
+        echo '<div class="wrap yatoon-wrap"><h1>Reports</h1><div class="yatoon-card"><h2>Upgrade required</h2><p>Sales reports and CSV exports are available in Yatoon Pro.</p><p><a class="button button-primary" href="' . esc_url(yatoon_menu_upgrade_url()) . '" target="_blank" rel="noopener noreferrer">Upgrade to Pro</a></p></div></div>';
+        return;
+    }
+
     global $wpdb;
     $table = esc_sql($wpdb->prefix . 'yatoon_orders');
     $date_from = sanitize_text_field(wp_unslash($_GET['date_from'] ?? gmdate('Y-m-d', strtotime('-30 days')))); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only report filter.
@@ -845,6 +1002,11 @@ function yatoon_admin_reports_page() {
 
 function yatoon_admin_qr_tables_page() {
     if (!current_user_can('manage_options')) {
+        return;
+    }
+
+    if (!yatoon_security_feature_allowed('qr_tables')) {
+        echo '<div class="wrap yatoon-wrap"><h1>QR Tables</h1><div class="yatoon-card"><h2>Upgrade required</h2><p>QR table ordering is available in Yatoon Pro.</p><p><a class="button button-primary" href="' . esc_url(yatoon_menu_upgrade_url()) . '" target="_blank" rel="noopener noreferrer">Upgrade to Pro</a></p></div></div>';
         return;
     }
 
@@ -955,6 +1117,9 @@ function yatoon_admin_orders_page() {
 function yatoon_admin_export_orders_csv() {
     if (!current_user_can('manage_options')) {
         wp_die(esc_html__('Unauthorized', 'yatoon-menu-online-ordering'));
+    }
+    if (!yatoon_security_feature_allowed('reports')) {
+        wp_die(esc_html__('CSV export requires Yatoon Pro.', 'yatoon-menu-online-ordering'));
     }
 
     check_admin_referer('yatoon_export_orders_csv');

@@ -1,5 +1,34 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 2.4.0 - 2026-05-19
+
+### Security
+- Hardened the Free edition so Pro-only settings remain locked and cannot activate saved premium credentials after a downgrade.
+- Added upgrade gates for reports, CSV export, QR tables, delivery/dine-in, customer accounts, loyalty, SMS, payment, follow-up, and cloud print capabilities.
+- Added request rate limiting for ordering, cart previews, reservations, OTP, and account auth endpoints.
+
+### Fixed
+- Removed a duplicate checkout payload path that could trigger customer-name alerts when adding items to the cart.
+- Hid SMS phone verification in Free, made email the required contact field, simplified pay-at-pickup wording, reduced the mobile bottom checkout button, and prevented mobile sticky search/category overlap.
+- Kept phone number collection available for restaurant follow-up while keeping SMS verification and tip prompts out of the Free pickup flow.
+- Made dashboard readiness tasks clickable, hid single-choice pickup/payment rows, added an Edit Cart action during checkout, and changed single-choice option controls to radio-dot styling.
+- Renamed default Spice Level wording to Spicy Level, including existing saved preference display.
+
+### Added
+- Added industry storefront templates for Apple Minimal, Sushi Bar, Chinese Takeout, and Cafe & Bakery menu experiences.
+
+## 2.3.10 - 2026-05-19
+
+### Changed
+- Refined the front-end ordering UI with a cleaner Apple-style top bar, search, category navigation, item cards, modals, and checkout controls.
+- Polished the admin settings, menu item, and orders screens with clearer cards, better form spacing, stronger mobile behavior, and a sticky save action.
+
+## 2.3.9 - 2026-05-19
+
+### Changed
+- Upgraded the front-end cart entry into an app-style bottom order bar with cart summary, badge count, total, and direct checkout action.
+- Improved mobile cart drawer polish and responsive typography so long menu names and buttons adapt better across screen sizes.
+
 ## 2.3.8 - 2026-05-13
 
 ### Fixed

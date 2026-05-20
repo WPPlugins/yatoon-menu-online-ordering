@@ -34,6 +34,16 @@ add_action('wp_ajax_yatoon_update_reservation_status', 'yatoon_ajax_update_reser
 function yatoon_ajax_place_order() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
 
+    // Peek at rate-limit counter WITHOUT incrementing yet.
+    // We only commit a hit after a successful DB insert so that
+    // validation failures (wrong coupon, closed hours, etc.) do
+    // not burn through the quota and lock out legitimate customers.
+    $rl_ip  = function_exists('yatoon_get_request_ip') ? yatoon_get_request_ip() : '';
+    $rl_key = 'yatoon_sec_' . md5('place_order|' . $rl_ip);
+    if ((int) get_transient($rl_key) >= 12) {
+        wp_send_json_error('Too many order attempts. Please wait a few minutes and try again.');
+    }
+
     if (!yatoon_setting('ordering_enabled', 0)) {
         wp_send_json_error('Online ordering is currently disabled.');
     }
@@ -100,6 +110,8 @@ function yatoon_ajax_place_order() {
     }
     yatoon_clear_order_slot_capacity_cache($payload['pickup_slot']);
     yatoon_after_order_created((int) $wpdb->insert_id, (float) $payload['totals']['total'], $customer_id);
+    // Commit rate-limit hit now that the order is confirmed.
+    set_transient($rl_key, (int) get_transient($rl_key) + 1, 5 * MINUTE_IN_SECONDS);
 
     $items_text = yatoon_render_items_text($payload['items']);
     if (yatoon_setting('email_enabled', 1) && $payload['customer_email']) {
@@ -206,6 +218,10 @@ function yatoon_send_followup_email($order_id) {
 function yatoon_ajax_preview_order() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
 
+    if (!yatoon_security_rate_limit('preview_order', 90, MINUTE_IN_SECONDS)) {
+        wp_send_json_error('Too many cart updates. Please wait a moment and try again.');
+    }
+
     $payload = yatoon_collect_order_payload(false);
     if (is_wp_error($payload)) {
         wp_send_json_error($payload->get_error_message());
@@ -254,8 +270,20 @@ function yatoon_collect_order_payload($require_customer = true) {
         return new WP_Error('missing_name', 'Please enter your name.');
     }
 
+    if ($require_customer && $phone === '') {
+        return new WP_Error('missing_phone', 'Please enter your phone number.');
+    }
+
+    if ($require_customer && ($email === '' || !is_email($email))) {
+        return new WP_Error('missing_email', 'Please enter a valid email address.');
+    }
+
     if ($table_label !== '' && yatoon_is_qr_table_label($table_label) && $fulfillment !== 'delivery') {
         $fulfillment = 'dinein';
+    }
+
+    if (in_array($fulfillment, ['delivery', 'dinein'], true) && !yatoon_security_feature_allowed('advanced_fulfillment')) {
+        return new WP_Error('pro_fulfillment', ucfirst($fulfillment) . ' ordering requires Yatoon Pro.');
     }
 
     if (!in_array($fulfillment, yatoon_enabled_fulfillment_types(), true) && $fulfillment !== 'dinein') {
@@ -338,6 +366,10 @@ function yatoon_collect_order_payload($require_customer = true) {
 
 function yatoon_ajax_submit_reservation() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
+
+    if (!yatoon_security_rate_limit('submit_reservation', 8, 10 * MINUTE_IN_SECONDS)) {
+        wp_send_json_error('Too many reservation attempts. Please wait a few minutes and try again.');
+    }
 
     $name = sanitize_text_field(wp_unslash($_POST['customer_name'] ?? ''));
     $phone = sanitize_text_field(wp_unslash($_POST['customer_phone'] ?? ''));
@@ -1124,11 +1156,17 @@ function yatoon_order_status_access_allowed($order, $contact, $key = '') {
 
 function yatoon_ajax_auth_session() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
+    if (!yatoon_setting('customer_accounts_enabled', 0)) {
+        wp_send_json_success(['loggedIn' => false, 'isManager' => false, 'favorites' => [], 'orders' => []]);
+    }
     wp_send_json_success(yatoon_auth_payload());
 }
 
 function yatoon_ajax_auth_register() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
+    if (!yatoon_setting('customer_accounts_enabled', 0)) {
+        wp_send_json_error('Customer accounts require Yatoon Pro.');
+    }
 
     $name     = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
     $email    = sanitize_email(wp_unslash($_POST['email'] ?? ''));
@@ -1179,6 +1217,9 @@ function yatoon_ajax_auth_register() {
 
 function yatoon_ajax_auth_login() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
+    if (!yatoon_setting('customer_accounts_enabled', 0)) {
+        wp_send_json_error('Customer accounts require Yatoon Pro.');
+    }
 
     $email    = sanitize_email(wp_unslash($_POST['email'] ?? ''));
     $password = (string) wp_unslash($_POST['password'] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Passwords must not be sanitized before authentication.
@@ -1213,6 +1254,9 @@ function yatoon_ajax_auth_logout() {
 
 function yatoon_ajax_account_data() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
+    if (!yatoon_setting('customer_accounts_enabled', 0)) {
+        wp_send_json_error('Customer accounts require Yatoon Pro.');
+    }
 
     if (!is_user_logged_in()) {
         wp_send_json_error('Please sign in first.');
@@ -1223,6 +1267,9 @@ function yatoon_ajax_account_data() {
 
 function yatoon_ajax_toggle_favorite() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
+    if (!yatoon_setting('customer_accounts_enabled', 0)) {
+        wp_send_json_error('Favorites require Yatoon Pro.');
+    }
 
     if (!is_user_logged_in()) {
         wp_send_json_error('Please sign in to save favorites.');
@@ -1308,6 +1355,9 @@ add_action('wp_ajax_yatoon_delete_address',  'yatoon_ajax_delete_address');
 
 function yatoon_ajax_save_address() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
+    if (!yatoon_setting('customer_accounts_enabled', 0)) {
+        wp_send_json_error('Saved addresses require Yatoon Pro.');
+    }
     $user_id = get_current_user_id();
     if (!$user_id) { wp_send_json_error('Please sign in.'); }
 
@@ -1325,6 +1375,9 @@ function yatoon_ajax_save_address() {
 
 function yatoon_ajax_delete_address() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
+    if (!yatoon_setting('customer_accounts_enabled', 0)) {
+        wp_send_json_error('Saved addresses require Yatoon Pro.');
+    }
     $user_id = get_current_user_id();
     if (!$user_id) { wp_send_json_error('Please sign in.'); }
 
