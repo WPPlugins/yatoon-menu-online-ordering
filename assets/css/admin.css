@@ -32,6 +32,35 @@
 .yatoon-template-option input { margin-top: 3px; }
 .yatoon-template-option strong { display: block; color: #111827; font-size: 13px; }
 .yatoon-template-option small { display: block; color: #64748b; font-size: 12px; line-height: 1.35; margin-top: 3px; }
+.yatoon-template-status,
+.yatoon-apply-template {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 4px 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.yatoon-template-status {
+  justify-content: space-between;
+}
+.yatoon-template-status strong {
+  color: #111827;
+  font-size: 13px;
+}
+.yatoon-template-status span {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.yatoon-apply-template {
+  width: fit-content;
+  font-weight: 700;
+  color: #111827;
+  cursor: pointer;
+}
 .yatoon-code {
   display: inline-block;
   background: #f0ede6;

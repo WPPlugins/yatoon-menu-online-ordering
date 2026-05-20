@@ -331,6 +331,8 @@ function yatoon_admin_page() {
             'reservation_cancel_subject' => sanitize_text_field(wp_unslash($_POST['reservation_cancel_subject'] ?? 'Reservation update #{reservation_number}')),
             'reservation_cancel_body' => sanitize_textarea_field(wp_unslash($_POST['reservation_cancel_body'] ?? '')),
             'prep_time_minutes'        => max(5, (int) sanitize_text_field(wp_unslash($_POST['prep_time_minutes'] ?? 20))),
+            'prep_extra_unique_minutes'=> max(0, (int) sanitize_text_field(wp_unslash($_POST['prep_extra_unique_minutes'] ?? 20))),
+            'prep_extra_same_minutes'  => max(0, (int) sanitize_text_field(wp_unslash($_POST['prep_extra_same_minutes'] ?? 10))),
             'ordering_start_time'      => sanitize_text_field(wp_unslash($_POST['ordering_start_time'] ?? '')),
             'ordering_end_time'        => sanitize_text_field(wp_unslash($_POST['ordering_end_time'] ?? '')),
             'schedule_interval_minutes'=> max(5, (int) sanitize_text_field(wp_unslash($_POST['schedule_interval_minutes'] ?? 15))),
@@ -482,7 +484,12 @@ function yatoon_admin_page() {
               <label><input type="checkbox" name="allow_dinein" <?php checked(yatoon_setting('allow_dinein', 0), 1); ?>> Dine-in / QR ordering</label>
             </td></tr>
             <tr><th>Scheduled Orders</th><td><label><input type="checkbox" name="allow_scheduled_orders" <?php checked(yatoon_setting('allow_scheduled_orders', 1), 1); ?>> Allow customers to choose a later time</label></td></tr>
-            <tr><th>Prep Time (minutes)</th><td><input type="number" min="5" name="prep_time_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('prep_time_minutes', 20)); ?>"></td></tr>
+            <tr><th>Smart Prep Time</th><td>
+              Base <input type="number" min="5" name="prep_time_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('prep_time_minutes', 20)); ?>"> min
+              &nbsp; Different item +<input type="number" min="0" name="prep_extra_unique_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('prep_extra_unique_minutes', 20)); ?>"> min
+              &nbsp; Same item +<input type="number" min="0" name="prep_extra_same_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('prep_extra_same_minutes', 10)); ?>"> min
+              <p class="description">Example: 1 dish uses the base time. Each different dish adds the different-item time. Extra quantity of the same dish adds the same-item time.</p>
+            </td></tr>
             <tr><th>Ordering Window</th><td><input type="time" name="ordering_start_time" value="<?php echo esc_attr(yatoon_setting('ordering_start_time', '')); ?>"> <input type="time" name="ordering_end_time" value="<?php echo esc_attr(yatoon_setting('ordering_end_time', '')); ?>"><p class="description">Optional daily service window for scheduled orders.</p></td></tr>
             <tr><th>Schedule Interval</th><td><input type="number" min="5" step="5" name="schedule_interval_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('schedule_interval_minutes', 15)); ?>"> minutes</td></tr>
             <tr><th>Max Scheduled Orders</th><td><input type="number" min="0" name="max_orders_per_slot" class="small-text" value="<?php echo esc_attr(yatoon_setting('max_orders_per_slot', 0)); ?>"> per time slot <p class="description">Use 0 for unlimited.</p></td></tr>
@@ -640,7 +647,12 @@ function yatoon_admin_page() {
           <?php
           $industry_templates = yatoon_menu_industry_templates();
           $current_template   = yatoon_setting('industry_template', 'custom');
+          $current_label      = $industry_templates[$current_template]['label'] ?? 'Custom';
           ?>
+          <div class="yatoon-template-status">
+            <strong>Current style: <?php echo esc_html($current_label); ?></strong>
+            <span>Pick a template, check Apply template, then save to copy its colors and customer-facing text.</span>
+          </div>
           <div class="yatoon-template-grid" aria-label="Industry templates">
             <?php foreach ($industry_templates as $template_key => $template) : ?>
               <label class="yatoon-template-option <?php echo $current_template === $template_key ? 'is-selected' : ''; ?>">
@@ -652,7 +664,7 @@ function yatoon_admin_page() {
               </label>
             <?php endforeach; ?>
           </div>
-          <p class="description"><label><input type="checkbox" name="apply_industry_template" value="1"> Apply selected template colors and customer text on save</label></p>
+          <label class="yatoon-apply-template"><input type="checkbox" name="apply_industry_template" value="1"> Apply selected template colors and customer text on save</label>
           <table class="form-table">
             <tr><th>Nav Background</th><td><input type="color" name="nav_bg" value="<?php echo esc_attr(yatoon_setting('nav_bg', '#ffffff')); ?>"></td></tr>
             <tr><th>Tab Color</th><td><input type="color" name="tab_color" value="<?php echo esc_attr(yatoon_setting('tab_color', '#666666')); ?>"></td></tr>

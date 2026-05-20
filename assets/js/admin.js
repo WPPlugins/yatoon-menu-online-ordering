@@ -129,6 +129,12 @@
     $(this).closest('.yatoon-col-option').addClass('selected');
   });
 
+  /* ---- Industry template picker highlight ---- */
+  $(document).on('change', 'input[name="industry_template"]', function () {
+    $('.yatoon-template-option').removeClass('is-selected');
+    $(this).closest('.yatoon-template-option').addClass('is-selected');
+  });
+
   /* ---- Radius picker highlight ---- */
   $(document).on('change', 'input[name="tab_radius"], input[name="btn_radius"]', function () {
     $(this).closest('.yatoon-radius-picker').find('.yatoon-radius-option').removeClass('selected');

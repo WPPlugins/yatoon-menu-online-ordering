@@ -1,5 +1,54 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 2.4.6 - 2026-05-20
+
+### Improved
+- Added smart prep-time estimates based on cart quantity and different dishes.
+- Scheduled-order minimum time now uses the same smart prep estimate.
+- Added admin controls for base prep time, different-item increments, and same-item increments.
+
+## 2.4.5 - 2026-05-20
+
+### Improved
+- Improved the order success screen with pickup, total, and order tracking details.
+- Corrected the Stripe webhook URL shown in setup guidance.
+- Synced versioning with the Pro checkout polish release.
+
+## 2.4.4 - 2026-05-20
+
+### Changed
+- Synced the Free package version with the Pro payment release.
+- Clarified that Apple Pay and Google Pay are Pro online-payment capabilities powered by Stripe.
+
+## 2.4.3 - 2026-05-20
+
+### Improved
+- Added mobile app-style polish for product sheets, checkout sheets, bottom cart bar, category pills, and menu item cards.
+- Improved mobile touch density, safe-area spacing, and scroll behavior for iPhone-style browsers.
+- Tightened mobile modifier typography again so special-request choices feel lighter and more native.
+
+## 2.4.2 - 2026-05-20
+
+### Fixed
+- Removed the desktop cart count badge from the template so no black corner dot can appear.
+- Further reduced special-request option label and choice typography for a cleaner compact modal.
+- Clarified coupon fallback messaging when customers type a coupon that is not applied or invalid.
+- Bumped front-end asset versions so stores receive the cart and modifier refinements immediately.
+
+## 2.4.1 - 2026-05-20
+
+### Fixed
+- Hid the bottom cart bar on desktop and kept it mobile-only after items are added.
+- Added responsive re-checking for resize and orientation changes so the cart bar cannot remain visible when switching from mobile to desktop width.
+- Added a compact desktop cart pill with item count and total, while hiding duplicate mobile cart controls.
+- Improved the empty cart drawer with a cleaner empty state and removed disabled checkout controls when empty.
+- Made industry template selection clearer in admin with current-template guidance and live selected-card highlighting.
+- Removed the duplicate desktop cart badge that could appear as a black corner mark.
+- Tightened special-request option typography and spacing for a cleaner modal.
+- Added checkout AJAX recovery so coupon and order buttons always show feedback and reset after request failures.
+- Made coupon handling non-blocking so invalid or un-applied coupon text cannot prevent a valid order from being placed.
+- Bumped the plugin version to refresh front-end CSS and JavaScript assets.
+
 ## 2.4.0 - 2026-05-19
 
 ### Security

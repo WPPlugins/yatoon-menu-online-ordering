@@ -89,6 +89,8 @@ function yatoon_menu_frontend_assets() {
         'service_fee'       => (float) yatoon_setting('service_fee', 0),
         'delivery_fee'      => (float) yatoon_setting('delivery_fee', 0),
         'prep_time_minutes' => (int) yatoon_setting('prep_time_minutes', 20),
+        'prep_extra_unique_minutes' => (int) yatoon_setting('prep_extra_unique_minutes', 20),
+        'prep_extra_same_minutes' => (int) yatoon_setting('prep_extra_same_minutes', 10),
         'allow_scheduled'   => (int) yatoon_setting('allow_scheduled_orders', 1),
         'schedule_interval' => (int) yatoon_setting('schedule_interval_minutes', 15),
         'schedule_max_days' => (int) yatoon_setting('schedule_max_days', 7),
@@ -216,7 +218,7 @@ function yatoon_menu_shortcode() {
         <?php if ($ordering) : ?>
         <div class="yatoon-ordering-status <?php echo $paused ? 'is-paused' : 'is-open'; ?>">
           <span><?php echo $paused ? esc_html($closed_msg !== '' ? $closed_msg : yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.')) : esc_html('Accepting orders'); ?></span>
-          <?php if (!$paused) : ?><strong><?php echo esc_html('ASAP ~' . max(5, (int) yatoon_setting('prep_time_minutes', 20)) . ' min'); ?></strong><?php endif; ?>
+          <?php if (!$paused) : ?><strong id="yatoon-asap-estimate"><?php echo esc_html('ASAP ~' . max(5, (int) yatoon_setting('prep_time_minutes', 20)) . ' min'); ?></strong><?php endif; ?>
         </div>
         <?php if (!$paused) : ?>
         <div class="yatoon-trust-row" aria-label="Ordering benefits">
@@ -446,7 +448,10 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
           <circle cx="18" cy="20" r="1.5"></circle>
           <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H7"></path>
         </svg>
-        <span id="yatoon-cart-icon-count" class="yatoon-account-badge">0</span>
+        <span class="yatoon-cart-icon-copy">
+          <strong id="yatoon-cart-icon-items">0 items</strong>
+          <small id="yatoon-cart-icon-total">$0.00</small>
+        </span>
       </button>
     </div>
 
@@ -599,7 +604,12 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
         <div class="yatoon-success-icon">&check;</div>
         <h2>Order confirmed</h2>
         <p id="yatoon-success-msg"></p>
+        <div class="yatoon-success-summary">
+          <div><span>Pickup</span><strong id="yatoon-success-pickup">ASAP</strong></div>
+          <div><span>Total</span><strong id="yatoon-success-total">$0.00</strong></div>
+        </div>
         <div class="yatoon-pickup-reminder" id="yatoon-success-detail"><?php echo esc_html('Restaurant notified'); ?></div>
+        <a id="yatoon-status-link" class="yatoon-status-link" href="#" style="display:none">Track order</a>
         <button id="yatoon-new-order-btn" class="yatoon-checkout-btn" type="button">Start a new order</button>
       </div>
     </div>

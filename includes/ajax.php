@@ -34,13 +34,7 @@ add_action('wp_ajax_yatoon_update_reservation_status', 'yatoon_ajax_update_reser
 function yatoon_ajax_place_order() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
 
-    // Peek at rate-limit counter WITHOUT incrementing yet.
-    // We only commit a hit after a successful DB insert so that
-    // validation failures (wrong coupon, closed hours, etc.) do
-    // not burn through the quota and lock out legitimate customers.
-    $rl_ip  = function_exists('yatoon_get_request_ip') ? yatoon_get_request_ip() : '';
-    $rl_key = 'yatoon_sec_' . md5('place_order|' . $rl_ip);
-    if ((int) get_transient($rl_key) >= 12) {
+    if (!yatoon_security_rate_limit('place_order', 12, 5 * MINUTE_IN_SECONDS)) {
         wp_send_json_error('Too many order attempts. Please wait a few minutes and try again.');
     }
 
@@ -110,8 +104,6 @@ function yatoon_ajax_place_order() {
     }
     yatoon_clear_order_slot_capacity_cache($payload['pickup_slot']);
     yatoon_after_order_created((int) $wpdb->insert_id, (float) $payload['totals']['total'], $customer_id);
-    // Commit rate-limit hit now that the order is confirmed.
-    set_transient($rl_key, (int) get_transient($rl_key) + 1, 5 * MINUTE_IN_SECONDS);
 
     $items_text = yatoon_render_items_text($payload['items']);
     if (yatoon_setting('email_enabled', 1) && $payload['customer_email']) {
@@ -328,10 +320,19 @@ function yatoon_collect_order_payload($require_customer = true) {
 
     $totals = yatoon_calculate_totals($normalized, $coupon_code, $tip, $fulfillment, $delivery_zone);
     if (is_wp_error($totals)) {
-        return $totals;
+        if ($require_customer && $coupon_code !== '' && in_array($totals->get_error_code(), ['coupon_invalid', 'coupon_minimum'], true)) {
+            // Checkout should not block a valid food order just because a promo code is unusable.
+            $coupon_code = '';
+            $totals = yatoon_calculate_totals($normalized, '', $tip, $fulfillment, $delivery_zone);
+            if (is_wp_error($totals)) {
+                return $totals;
+            }
+        } else {
+            return $totals;
+        }
     }
 
-    $normalized_slot = yatoon_normalize_pickup_slot($pickup_slot);
+    $normalized_slot = yatoon_normalize_pickup_slot($pickup_slot, $normalized);
     if (is_wp_error($normalized_slot)) {
         return $normalized_slot;
     }
@@ -626,10 +627,35 @@ function yatoon_calculate_totals($items, $coupon_code, $tip, $fulfillment, $deli
     ];
 }
 
-function yatoon_normalize_pickup_slot($slot) {
+function yatoon_estimated_prep_minutes($items = []) {
+    $base_minutes      = max(5, (int) yatoon_setting('prep_time_minutes', 20));
+    $different_minutes = max(0, (int) yatoon_setting('prep_extra_unique_minutes', 20));
+    $same_minutes      = max(0, (int) yatoon_setting('prep_extra_same_minutes', 10));
+
+    $total_qty = 0;
+    $unique    = 0;
+    foreach ((array) $items as $item) {
+        $qty = max(0, (int) ($item['qty'] ?? 0));
+        if ($qty <= 0) {
+            continue;
+        }
+        $unique++;
+        $total_qty += $qty;
+    }
+
+    if ($total_qty <= 1) {
+        return $base_minutes;
+    }
+
+    return $base_minutes
+        + max(0, $unique - 1) * $different_minutes
+        + max(0, $total_qty - $unique) * $same_minutes;
+}
+
+function yatoon_normalize_pickup_slot($slot, $items = []) {
     $slot = trim((string) $slot);
     if ($slot === '' || strtoupper($slot) === 'ASAP') {
-        $minutes = max(5, (int) yatoon_setting('prep_time_minutes', 20));
+        $minutes = yatoon_estimated_prep_minutes($items);
         return 'ASAP (~' . $minutes . ' min)';
     }
 
@@ -645,9 +671,9 @@ function yatoon_normalize_pickup_slot($slot) {
     }
 
     $now = new DateTimeImmutable('now', wp_timezone());
-    $prep_minutes = max(5, (int) yatoon_setting('prep_time_minutes', 20));
+    $prep_minutes = yatoon_estimated_prep_minutes($items);
     if ($requested < $now->modify('+' . $prep_minutes . ' minutes')) {
-        return new WP_Error('too_soon', sprintf('Please choose a time at least %d minutes from now.', $prep_minutes));
+        return new WP_Error('too_soon', sprintf('This order needs about %d minutes. Please choose a later time.', $prep_minutes));
     }
 
     $max_days = max(0, (int) yatoon_setting('schedule_max_days', 7));

@@ -3,7 +3,7 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, delivery
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 2.4.0
+Stable tag: 2.4.6
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -66,6 +66,43 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+= 2.4.6 =
+* Added smart prep-time estimates based on cart quantity and different dishes.
+* Scheduled-order minimum time now uses the same smart prep estimate.
+* Added admin controls for base prep time, different-item increments, and same-item increments.
+
+= 2.4.5 =
+* Improved the order success screen with pickup, total, and order tracking details.
+* Corrected the Stripe webhook URL shown in setup guidance.
+* Synced versioning with the Pro checkout polish release.
+
+= 2.4.4 =
+* Synced the Free package version with the Pro payment release.
+* Clarified that Apple Pay and Google Pay are Pro online-payment capabilities powered by Stripe.
+
+= 2.4.3 =
+* Added mobile app-style polish for product sheets, checkout sheets, bottom cart bar, category pills, and menu item cards.
+* Improved mobile touch density, safe-area spacing, and scroll behavior for iPhone-style browsers.
+* Tightened mobile modifier typography again so special-request choices feel lighter and more native.
+
+= 2.4.2 =
+* Removed the desktop cart count badge from the template so no black corner dot can appear.
+* Further reduced special-request option label and choice typography for a cleaner compact modal.
+* Clarified coupon fallback messaging when customers type a coupon that is not applied or invalid.
+* Bumped front-end asset versions so stores receive the cart and modifier refinements immediately.
+
+= 2.4.1 =
+* Hid the app-style bottom cart bar on desktop for a cleaner restaurant page.
+* Kept the bottom cart bar mobile-only and visible only after customers add items.
+* Added a compact desktop cart pill with item count and total after customers add food.
+* Polished the cart drawer empty state and hid checkout controls when the order is empty.
+* Clarified industry template setup in admin and made template selection update visually before saving.
+* Removed the duplicate desktop cart badge that could appear as a black corner mark.
+* Tightened special-request option typography and spacing for a cleaner modal.
+* Added checkout AJAX recovery so coupon and order buttons always show feedback and reset after request failures.
+* Made coupon handling non-blocking so invalid or un-applied coupon text cannot prevent a valid order from being placed.
+* Bumped front-end asset versions so the cart bar visibility fix is not blocked by cached 2.4.0 CSS or JavaScript.
 
 = 2.4.0 =
 * Hardened the Free edition so Pro-only settings remain locked and cannot activate saved premium credentials after a downgrade.

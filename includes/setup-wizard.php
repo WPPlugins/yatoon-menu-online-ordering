@@ -70,6 +70,8 @@ function yatoon_setup_wizard_save() {
         'allow_dinein'             => isset($_POST['allow_dinein']) ? 1 : 0,
         'allow_scheduled_orders'   => isset($_POST['allow_scheduled_orders']) ? 1 : 0,
         'prep_time_minutes'        => max(5, (int) sanitize_text_field(wp_unslash($_POST['prep_time_minutes'] ?? 20))),
+        'prep_extra_unique_minutes'=> max(0, (int) sanitize_text_field(wp_unslash($_POST['prep_extra_unique_minutes'] ?? 20))),
+        'prep_extra_same_minutes'  => max(0, (int) sanitize_text_field(wp_unslash($_POST['prep_extra_same_minutes'] ?? 10))),
         'schedule_interval_minutes'=> max(5, (int) sanitize_text_field(wp_unslash($_POST['schedule_interval_minutes'] ?? 15))),
         'max_orders_per_slot'      => max(0, (int) sanitize_text_field(wp_unslash($_POST['max_orders_per_slot'] ?? 0))),
         'tax_rate'                 => max(0, (float) sanitize_text_field(wp_unslash($_POST['tax_rate'] ?? 0))),
@@ -134,7 +136,7 @@ function yatoon_admin_setup_wizard_page() {
     $kitchen_page_id = (int) get_option('yatoon_menu_kitchen_page_id', 0);
     $status_page_id  = (int) get_option('yatoon_menu_order_status_page_id', 0);
     $has_items       = count(yatoon_get_menu_items(true)) > 0;
-    $webhook_url     = rest_url('yatoon-menu/v1/stripe-webhook');
+    $webhook_url     = rest_url('yatoon/v1/stripe/webhook');
     ?>
     <div class="wrap yatoon-wrap">
       <h1>Yatoon Setup Wizard</h1>
@@ -172,7 +174,11 @@ function yatoon_admin_setup_wizard_page() {
               <label><input type="checkbox" name="allow_dinein" value="1" <?php checked(yatoon_setting('allow_dinein', 0), 1); ?>> Dine-in / QR ordering</label>
             </td></tr>
             <tr><th>Scheduling</th><td><label><input type="checkbox" name="allow_scheduled_orders" value="1" <?php checked(yatoon_setting('allow_scheduled_orders', 1), 1); ?>> Allow scheduled orders</label></td></tr>
-            <tr><th>Prep Time</th><td><input type="number" min="5" name="prep_time_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('prep_time_minutes', 20)); ?>"> minutes</td></tr>
+            <tr><th>Smart Prep</th><td>
+              Base <input type="number" min="5" name="prep_time_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('prep_time_minutes', 20)); ?>"> min
+              &nbsp; Different item +<input type="number" min="0" name="prep_extra_unique_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('prep_extra_unique_minutes', 20)); ?>"> min
+              &nbsp; Same item +<input type="number" min="0" name="prep_extra_same_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('prep_extra_same_minutes', 10)); ?>"> min
+            </td></tr>
             <tr><th>Slot Interval</th><td><input type="number" min="5" step="5" name="schedule_interval_minutes" class="small-text" value="<?php echo esc_attr(yatoon_setting('schedule_interval_minutes', 15)); ?>"> minutes</td></tr>
             <tr><th>Max Orders Per Slot</th><td><input type="number" min="0" name="max_orders_per_slot" class="small-text" value="<?php echo esc_attr(yatoon_setting('max_orders_per_slot', 0)); ?>"> <span class="description">0 means unlimited.</span></td></tr>
             <tr><th>Fees</th><td>Tax <input type="number" step="0.01" min="0" name="tax_rate" class="small-text" value="<?php echo esc_attr(yatoon_setting('tax_rate', 0)); ?>"> % Service <input type="number" step="0.01" min="0" name="service_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('service_fee', 0)); ?>"> Delivery <input type="number" step="0.01" min="0" name="delivery_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('delivery_fee', 0)); ?>"></td></tr>
