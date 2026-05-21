@@ -492,6 +492,19 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
       </div>
     </aside>
 
+    <div id="yatoon-confirm-overlay" class="yatoon-confirm-overlay" aria-hidden="true">
+      <div class="yatoon-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="yatoon-confirm-title">
+        <div class="yatoon-confirm-grabber" aria-hidden="true"></div>
+        <div class="yatoon-confirm-icon" aria-hidden="true">!</div>
+        <h3 id="yatoon-confirm-title">Clear order?</h3>
+        <p id="yatoon-confirm-message">This will remove all items from your cart.</p>
+        <div class="yatoon-confirm-actions">
+          <button id="yatoon-confirm-cancel" class="yatoon-confirm-secondary" type="button">Keep order</button>
+          <button id="yatoon-confirm-ok" class="yatoon-confirm-danger" type="button">Clear all</button>
+        </div>
+      </div>
+    </div>
+
     <div id="yatoon-checkout-overlay" class="yatoon-checkout-overlay">
       <div class="yatoon-checkout-sheet">
         <button id="yatoon-checkout-close" class="yatoon-modal-close" type="button" aria-label="Close checkout">&times;</button>
@@ -502,6 +515,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
           <span>Pay</span>
         </div>
         <?php if ($pickup_text) : ?><div class="yatoon-pickup-notice"><?php echo esc_html($pickup_text); ?></div><?php endif; ?>
+        <div id="yatoon-checkout-alert" class="yatoon-checkout-alert" role="alert" style="display:none"></div>
         <div id="yatoon-order-review" class="yatoon-order-review"></div>
         <button id="yatoon-edit-cart-btn" class="yatoon-edit-cart-btn" type="button">Edit cart</button>
         <div class="yatoon-form-row" id="yatoon-fulfillment-section">
@@ -605,6 +619,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
         <h2>Order confirmed</h2>
         <p id="yatoon-success-msg"></p>
         <div class="yatoon-success-summary">
+          <div><span>Order</span><strong id="yatoon-success-order">--</strong></div>
           <div><span>Pickup</span><strong id="yatoon-success-pickup">ASAP</strong></div>
           <div><span>Total</span><strong id="yatoon-success-total">$0.00</strong></div>
         </div>

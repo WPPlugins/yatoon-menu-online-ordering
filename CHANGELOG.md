@@ -1,5 +1,23 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 2.4.9 - 2026-05-21
+
+### Changed
+- Synced versioning with the Pro express-wallet checkout polish release.
+
+## 2.4.8 - 2026-05-21
+
+### Improved
+- Replaced the browser clear-cart confirmation with an app-style confirmation sheet.
+- Improved cart cleanup behavior so totals and coupon state refresh immediately after clearing.
+
+## 2.4.7 - 2026-05-21
+
+### Improved
+- Added clearer checkout error recovery with a visible alert above order details.
+- Improved the order confirmation sheet with an order-number summary card.
+- Added a test-order readiness step so merchants know to place one order before launch.
+
 ## 2.4.6 - 2026-05-20
 
 ### Improved

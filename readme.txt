@@ -3,7 +3,7 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, delivery
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 2.4.6
+Stable tag: 2.4.9
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -66,6 +66,18 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+= 2.4.9 =
+* Synced versioning with the Pro express-wallet checkout polish release.
+
+= 2.4.8 =
+* Replaced the browser clear-cart confirmation with an app-style confirmation sheet.
+* Improved cart cleanup behavior so totals and coupon state refresh immediately after clearing.
+
+= 2.4.7 =
+* Added clearer checkout error recovery with a visible alert above order details.
+* Improved the order confirmation sheet with an order-number summary card.
+* Added a test-order readiness step so merchants know to place one order before launch.
 
 = 2.4.6 =
 * Added smart prep-time estimates based on cart quantity and different dishes.

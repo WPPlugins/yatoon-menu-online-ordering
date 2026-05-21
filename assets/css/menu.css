@@ -447,6 +447,91 @@
 /* ===== DRAWER ===== */
 .yatoon-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 9850; }
 .yatoon-backdrop.open { display: block; }
+.yatoon-confirm-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  display: none !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  z-index: 9995 !important;
+  background: rgba(15, 23, 42, .46) !important;
+  padding: 18px !important;
+  box-sizing: border-box !important;
+}
+.yatoon-confirm-overlay.open {
+  display: flex !important;
+}
+.yatoon-confirm-sheet {
+  width: min(420px, 100%) !important;
+  border: 1px solid rgba(15, 23, 42, .08) !important;
+  border-radius: 28px !important;
+  background: rgba(255,255,255,.96) !important;
+  box-shadow: 0 24px 80px rgba(15,23,42,.22) !important;
+  padding: 12px 18px 18px !important;
+  text-align: center !important;
+  font-family: 'Nunito', system-ui, sans-serif !important;
+  transform: translateY(14px) scale(.98) !important;
+  opacity: 0 !important;
+  transition: transform .18s ease, opacity .18s ease !important;
+}
+.yatoon-confirm-overlay.open .yatoon-confirm-sheet {
+  transform: translateY(0) scale(1) !important;
+  opacity: 1 !important;
+}
+.yatoon-confirm-grabber {
+  width: 44px !important;
+  height: 5px !important;
+  margin: 0 auto 14px !important;
+  border-radius: 999px !important;
+  background: #d1d5db !important;
+}
+.yatoon-confirm-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  margin-bottom: 10px !important;
+  border-radius: 999px !important;
+  background: #fff1f2 !important;
+  color: #be123c !important;
+  font-weight: 900 !important;
+  font-size: 22px !important;
+}
+.yatoon-confirm-sheet h3 {
+  margin: 0 0 6px !important;
+  color: #111827 !important;
+  font-size: 22px !important;
+  line-height: 1.15 !important;
+}
+.yatoon-confirm-sheet p {
+  margin: 0 6px 18px !important;
+  color: #64748b !important;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+}
+.yatoon-confirm-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+}
+.yatoon-confirm-actions button {
+  min-height: 52px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-size: 15px !important;
+  font-weight: 850 !important;
+  cursor: pointer !important;
+  font-family: inherit !important;
+}
+.yatoon-confirm-secondary {
+  background: #f1f5f9 !important;
+  color: #111827 !important;
+}
+.yatoon-confirm-danger {
+  background: #111827 !important;
+  color: #fff !important;
+}
 .yatoon-drawer {
   position: fixed; right: 0; top: 0; bottom: 0; width: 380px; max-width: 100vw;
   background: #fff; z-index: 9860; display: flex; flex-direction: column;
@@ -485,6 +570,22 @@
 .yatoon-note { font-size: 11px; font-weight: 400; color: #bbb; text-transform: none; letter-spacing: 0; }
 .yatoon-form-row input, .yatoon-form-row textarea { width: 100%; border: 1.5px solid #eee; border-radius: 10px; padding: 9px 12px; font-size: 14px; font-family: 'Nunito', sans-serif; outline: none; transition: border-color .2s; box-sizing: border-box; background: #fff; color: #111; }
 .yatoon-form-row input:focus, .yatoon-form-row textarea:focus { border-color: #111; }
+.yatoon-checkout-alert {
+  margin: 0 0 12px !important;
+  padding: 12px 14px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(220,38,38,.22) !important;
+  background: #fff7f7 !important;
+  color: #b91c1c !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  line-height: 1.35 !important;
+}
+.yatoon-checkout-alert.is-info {
+  border-color: rgba(37,99,235,.18) !important;
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+}
 .yatoon-time-row { display: flex; gap: 10px; }
 .yatoon-time-opt { flex: 1; cursor: pointer; }
 .yatoon-time-opt input { display: none; }
@@ -493,13 +594,13 @@
 
 /* ===== SUCCESS ===== */
 .yatoon-success-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 9990; display: flex; align-items: center; justify-content: center; }
-.yatoon-success-sheet { background: #fff; border-radius: 20px; padding: 40px 32px; text-align: center; max-width: 400px; width: 90%; font-family: 'Nunito', sans-serif; }
+.yatoon-success-sheet { background: #fff; border-radius: 20px; padding: 40px 32px; text-align: center; max-width: 460px; width: 90%; font-family: 'Nunito', sans-serif; }
 .yatoon-success-icon { font-size: 52px; margin-bottom: 16px; }
 .yatoon-success-sheet h2 { font-size: 26px; font-weight: 700; margin: 0 0 10px; color: #111; }
 .yatoon-success-sheet p { color: #777; line-height: 1.6; margin-bottom: 14px; }
 .yatoon-success-summary {
   display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 10px !important;
   margin: 18px 0 !important;
 }
@@ -540,6 +641,10 @@
   text-decoration: none !important;
 }
 .yatoon-pickup-reminder { background: #fff8e1; border: 1.5px solid #f0c040; border-radius: 10px; padding: 12px; font-size: 13px; font-weight: 700; color: #7a5800; margin-bottom: 4px; }
+
+@media (max-width: 520px) {
+  .yatoon-success-summary { grid-template-columns: 1fr !important; }
+}
 
 /* ===== OTP VERIFICATION ===== */
 .yatoon-phone-row {

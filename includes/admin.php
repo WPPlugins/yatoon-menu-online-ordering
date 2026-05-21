@@ -233,12 +233,14 @@ function yatoon_admin_launch_panel() {
     $restaurant_name = yatoon_setting('restaurant_name', 'Your Restaurant');
     $restaurant_set  = $restaurant_name && $restaurant_name !== 'Your Restaurant';
     $email_set       = (bool) yatoon_setting('restaurant_email', '');
+    $test_order_done = count(yatoon_get_orders(1)) > 0;
     $ready_items     = [
         'Restaurant profile' => $restaurant_set,
         'Menu items'         => $has_items,
         'Ordering page'      => $menu_page_id && get_post($menu_page_id),
         'Email contact'      => $email_set,
         'Checkout enabled'   => $ordering_on,
+        'Test order'         => $test_order_done,
     ];
     $ready_links     = [
         'Restaurant profile' => admin_url('admin.php?page=yatoon-menu#yatoon-settings-business'),
@@ -246,6 +248,7 @@ function yatoon_admin_launch_panel() {
         'Ordering page'      => admin_url('admin.php?page=yatoon-menu-setup'),
         'Email contact'      => admin_url('admin.php?page=yatoon-menu#yatoon-settings-email'),
         'Checkout enabled'   => admin_url('admin.php?page=yatoon-menu#yatoon-settings-ordering'),
+        'Test order'         => admin_url('admin.php?page=yatoon-menu-orders'),
     ];
     $ready_count = count(array_filter($ready_items));
     $ready_total = count($ready_items);
@@ -254,8 +257,8 @@ function yatoon_admin_launch_panel() {
     <div class="yatoon-product-hero">
       <div class="yatoon-product-copy">
         <span class="yatoon-product-kicker">Commission-free ordering for WordPress restaurants</span>
-        <h2>Turn your website into a clean, mobile ordering experience.</h2>
-        <p>Publish the menu, accept pickup or delivery orders, send confirmations, print kitchen tickets, and keep customers coming back from one simple dashboard.</p>
+        <h2>Launch restaurant ordering in a few clear steps.</h2>
+        <p>Set the restaurant profile, add food, turn on checkout, then place one test pickup order before going live.</p>
         <div class="yatoon-product-actions">
           <a class="button button-primary button-large" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-setup')); ?>">Finish Launch Checklist</a>
           <a class="button button-large" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-add')); ?>">Add Menu Item</a>
@@ -267,6 +270,7 @@ function yatoon_admin_launch_panel() {
           <span><?php echo esc_html((string) $progress); ?>%</span>
         </div>
         <strong>Launch readiness</strong>
+        <p class="yatoon-launch-note">Click any todo to jump straight to that setting.</p>
         <ul>
           <?php foreach ($ready_items as $label => $done) : ?>
             <li class="<?php echo $done ? 'is-done' : 'is-todo'; ?>">

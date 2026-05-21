@@ -891,6 +891,11 @@ input[type=color] {
 .yatoon-launch-card li a:hover span {
   transform: translateX(2px);
 }
+.yatoon-launch-note {
+  margin: 4px 0 12px;
+  color: #64748b;
+  font-size: 13px;
+}
 .yatoon-card[id] {
   scroll-margin-top: 48px;
 }
