@@ -9,6 +9,7 @@ add_action('admin_post_yatoon_print_order_ticket', 'yatoon_admin_print_order_tic
 function yatoon_menu_admin_menu() {
     add_menu_page('Yatoon Restaurant Menu', 'Yatoon Restaurant Menu', 'manage_options', 'yatoon-menu', 'yatoon_admin_page', 'dashicons-food', 26);
     add_submenu_page('yatoon-menu', 'Settings', 'Settings', 'manage_options', 'yatoon-menu', 'yatoon_admin_page');
+    add_submenu_page('yatoon-menu', 'AI Assistant', 'AI Assistant', 'manage_options', 'yatoon-menu-ai', 'yatoon_menu_ai_admin_page');
     add_submenu_page('yatoon-menu', 'Setup Wizard', 'Setup Wizard', 'manage_options', 'yatoon-menu-setup', 'yatoon_admin_setup_wizard_page');
     add_submenu_page('yatoon-menu', 'Menu Items', 'Menu Items', 'manage_options', 'yatoon-menu-items', 'yatoon_admin_items_page');
     add_submenu_page('yatoon-menu', 'Orders', 'Orders', 'manage_options', 'yatoon-menu-orders', 'yatoon_admin_orders_page');

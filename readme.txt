@@ -1,15 +1,15 @@
-=== Yatoon Restaurant Menu & Online Ordering ===
+=== Yatoon AI Restaurant Menu & Online Ordering ===
 Contributors: yatoon
-Tags: restaurant menu, online ordering, food ordering, pickup, delivery
+Tags: restaurant menu, online ordering, food ordering, pickup, delivery, ai
 Requires at least: 5.8
-Tested up to: 6.9
-Stable tag: 2.4.9
+Tested up to: 7.0
+Stable tag: 3.0.0
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Commission-free restaurant menu and online ordering for WordPress.
+AI-ready commission-free restaurant menu and online ordering for WordPress.
 
 Live demo: https://yatoon.com/menuorderingdemo/
 
@@ -22,6 +22,16 @@ It is built for small restaurants that want to own the customer relationship: pu
 Unlike generic form or ecommerce plugins, Yatoon is organized around the daily restaurant workflow: menu, order, kitchen, customer status, and launch readiness.
 
 Try the live ordering demo at https://yatoon.com/menuorderingdemo/.
+
+= WordPress 7.0 AI-ready ordering =
+
+Yatoon 3.0 works with the WordPress 7.0 AI Client when an AI provider is connected in WordPress Settings > Connectors. Customers can describe cravings, budget, group size, spice preference, or dietary notes, and AI suggests clickable dishes from the restaurant's real menu.
+
+* **AI Food Assistant** - customers describe what they want and AI recommends matching dishes
+* **Clickable recommendations** - suggested dishes open the normal item modal so modifiers, quantity, stock, and checkout rules stay intact
+* **No plugin-owned AI billing** - AI provider/API keys are managed by WordPress Connectors; usage costs depend on the site owner's chosen AI provider
+* **Provider fallback** - Yatoon prefers OpenAI/GPT first, then Google/Gemini, then Anthropic/Claude
+* **Compatibility-first** - WordPress 6.9 and older keep the regular ordering flow; AI generation requires WordPress 7.0 AI Client support
 
 = Highlights =
 
@@ -66,6 +76,12 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+= 3.0.0 =
+* New: AI-ready restaurant ordering experience for WordPress 7.0 AI Client.
+* New: AI Food Assistant suggests clickable dishes from the restaurant's real menu.
+* New: Dedicated AI Assistant admin page with switch, connector guidance, and provider priority.
+* Improved: WordPress 6.9 and older remain compatible; ordering works normally without AI generation.
 
 = 2.4.9 =
 * Synced versioning with the Pro express-wallet checkout polish release.

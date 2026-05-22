@@ -398,6 +398,80 @@
     });
   }
 
+  function initAIFoodAssistant() {
+    $(document).on('click', '#yatoon-ai-food-submit', function (e) {
+      e.preventDefault();
+      var ai = window.yatoonMenu.ai || {};
+      var $btn = $(this);
+      var $need = $('#yatoon-ai-food-need');
+      var $status = $('#yatoon-ai-food-status');
+      var $result = $('#yatoon-ai-food-result');
+      var need = ($need.val() || '').trim();
+
+      if (!ai.helperEnabled || !ai.available) {
+        $status.text(ai.status || 'AI is not available yet.');
+        return;
+      }
+      if (need.length < 3) {
+        $status.text('Tell us what you feel like eating first.');
+        $need.trigger('focus');
+        return;
+      }
+
+      $btn.prop('disabled', true).text('Finding dishes...');
+      $status.text('');
+      $result.hide().empty();
+
+      $.post(window.yatoonMenu.ajaxurl, {
+        action: 'yatoon_menu_ai_recommendations',
+        nonce: window.yatoonMenu.nonce,
+        need: need
+      }).done(function (resp) {
+        if (resp && resp.success && resp.data && resp.data.answer) {
+          var recHtml = '';
+          var recs = Array.isArray(resp.data.recommendations) ? resp.data.recommendations : [];
+          if (recs.length) {
+            recHtml += '<div class="yatoon-ai-food-picks"><strong>Recommended dishes</strong><div class="yatoon-ai-food-pick-list">';
+            recs.forEach(function (rec) {
+              var name = escHtml(rec.name || 'Dish');
+              var meta = [rec.category ? escHtml(rec.category) : '', rec.price ? money(rec.price) : ''].filter(Boolean).join(' - ');
+              recHtml += '<button type="button" class="yatoon-ai-pick-item" data-item-id="' + parseInt(rec.id, 10) + '"><span>' + name + '</span>';
+              if (meta) recHtml += '<small>' + meta + '</small>';
+              recHtml += '</button>';
+            });
+            recHtml += '</div></div>';
+          }
+          $result.html(recHtml + resp.data.answer).show();
+        } else {
+          $status.text(resp && resp.data && resp.data.message ? resp.data.message : 'AI could not help right now.');
+        }
+      }).fail(function () {
+        $status.text('AI could not help right now.');
+      }).always(function () {
+        $btn.prop('disabled', false).text('Ask AI for Dish Recommendations');
+      });
+    });
+
+    $(document).on('click', '.yatoon-ai-pick-item', function (e) {
+      e.preventDefault();
+      var itemId = parseInt($(this).attr('data-item-id'), 10);
+      if (!itemId) return;
+      var $item = $('.yatoon-item[data-id="' + itemId + '"]').first();
+      if (!$item.length) {
+        $item = $('.yatoon-feat-card[data-id="' + itemId + '"]').first();
+      }
+      if (!$item.length) {
+        $('#yatoon-ai-food-status').text('This recommended item is not visible on the menu right now.');
+        return;
+      }
+      $('html, body').animate({ scrollTop: Math.max(0, $item.offset().top - 90) }, 280, function () {
+        $item.trigger('click');
+        $item.addClass('yatoon-ai-food-picked');
+        setTimeout(function () { $item.removeClass('yatoon-ai-food-picked'); }, 900);
+      });
+    });
+  }
+
   function openModal(item) {
     state.modalItem = {
       id: item.id,
@@ -1327,6 +1401,7 @@
 
   initSearch();
   initCategoryNav();
+  initAIFoodAssistant();
   initOrdering();
   initAuth();
   initFavorites();

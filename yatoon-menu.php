@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Yatoon Restaurant Menu & Online Ordering
+ * Plugin Name: Yatoon AI Restaurant Menu & Online Ordering
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
- * Description: Commission-free restaurant menu and online ordering for WordPress. Upgrade to Pro for Stripe, Apple Pay, Google Pay, PayPal, and SMS.
- * Version:     2.4.9
+ * Description: AI-ready commission-free restaurant menu and online ordering for WordPress. Upgrade to Pro for Stripe, Apple Pay, Google Pay, PayPal, and SMS.
+ * Version:     3.0.0
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -26,7 +26,7 @@ if (defined('YATOON_MENU_PATH') || function_exists('yatoon_menu_create_tables'))
     return;
 }
 
-define('YATOON_MENU_VERSION', '2.4.9');
+define('YATOON_MENU_VERSION', '3.0.0');
 define('YATOON_MENU_PATH',    plugin_dir_path(__FILE__));
 define('YATOON_MENU_URL',     plugin_dir_url(__FILE__));
 define('YATOON_MENU_UPGRADE_URL', 'https://checkout.freemius.com/plugin/26363/plan/43705/');
@@ -103,6 +103,7 @@ require_once YATOON_MENU_PATH . 'includes/db.php';
 require_once YATOON_MENU_PATH . 'includes/security.php';
 require_once YATOON_MENU_PATH . 'includes/setup-wizard.php';
 require_once YATOON_MENU_PATH . 'includes/admin.php';
+require_once YATOON_MENU_PATH . 'includes/ai.php';
 require_once YATOON_MENU_PATH . 'includes/shortcode.php';
 require_once YATOON_MENU_PATH . 'includes/ajax.php';
 require_once YATOON_MENU_PATH . 'includes/notifications.php';

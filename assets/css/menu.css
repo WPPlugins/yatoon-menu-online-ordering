@@ -12,6 +12,127 @@
   margin-bottom: 4px !important;
 }
 
+.yatoon-ai-food-helper {
+  margin: 14px 0 18px;
+  padding: 14px;
+  border: 1px solid #dbe4ef;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.yatoon-ai-food-header {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 10px;
+}
+.yatoon-ai-food-header strong {
+  color: #111827;
+  font-size: 15px;
+}
+.yatoon-ai-food-header span,
+#yatoon-ai-food-status {
+  color: #64748b;
+  font-size: 13px;
+}
+.yatoon-ai-food-helper textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+}
+.yatoon-ai-food-helper textarea:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+.yatoon-ai-food-notice {
+  margin: 0 0 10px;
+  padding: 9px 10px;
+  border-left: 3px solid #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.yatoon-ai-food-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.yatoon-ai-food-submit,
+.yatoon-ai-pick-item {
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #0f172a;
+  cursor: pointer;
+  font: inherit;
+}
+.yatoon-ai-food-submit {
+  padding: 10px 14px;
+  font-weight: 800;
+}
+.yatoon-ai-food-submit:hover,
+.yatoon-ai-food-submit:focus,
+.yatoon-ai-pick-item:hover,
+.yatoon-ai-pick-item:focus {
+  border-color: #2563eb;
+  background: #dbeafe;
+  outline: none;
+}
+.yatoon-ai-food-result {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  line-height: 1.55;
+}
+.yatoon-ai-food-result p {
+  margin: 0 0 8px;
+}
+.yatoon-ai-food-picks {
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.yatoon-ai-food-picks strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #111827;
+  font-size: 13px;
+}
+.yatoon-ai-food-pick-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.yatoon-ai-pick-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  max-width: 100%;
+  padding: 9px 12px;
+  text-align: left;
+}
+.yatoon-ai-pick-item span {
+  font-weight: 800;
+}
+.yatoon-ai-pick-item small {
+  color: #475569;
+  font-size: 12px;
+}
+.yatoon-ai-food-picked {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .22) !important;
+}
+
 #yatoon-wrap .yatoon-biz-hours {
   font-size: 13px !important; color: #888 !important;
   margin-bottom: 6px !important; font-weight: 400 !important;
