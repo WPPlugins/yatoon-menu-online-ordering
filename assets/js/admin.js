@@ -287,3 +287,101 @@
   });
 
 }(jQuery));
+
+/* ── Spreadsheet-style resizable admin tables ─────────────────── */
+(function ($) {
+  'use strict';
+
+  enhanceResizableTables();
+  $(window).on('resize', function () {
+    $('.yatoon-wrap table.yatoon-resizable-table').each(function () {
+      syncResizableTableWidth($(this));
+    });
+  });
+
+  function enhanceResizableTables() {
+    $('.yatoon-wrap table.wp-list-table, .yatoon-wrap table.widefat, .yatoon-wrap table.yatoon-items-table').not('.form-table').each(function (tableIndex) {
+      var $table = $(this);
+      if ($table.data('yatoonResizableReady') || !$table.find('thead th').length) {
+        return;
+      }
+
+      $table.data('yatoonResizableReady', true).addClass('yatoon-resizable-table');
+      if (!$table.parent().hasClass('yatoon-admin-table-scroll')) {
+        $table.wrap('<div class="yatoon-admin-table-scroll"></div>');
+      }
+
+      var page = new URLSearchParams(location.search).get('page') || 'page';
+      var storageKey = 'yatoon-menu-table-widths:' + location.pathname + ':' + page + ':' + ($table.attr('id') || tableIndex);
+      var savedWidths = {};
+      try {
+        savedWidths = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      } catch (err) {
+        savedWidths = {};
+      }
+
+      $table.find('thead th').each(function (colIndex) {
+        var $th = $(this);
+        if ($th.attr('colspan')) {
+          return;
+        }
+        var saved = parseInt(savedWidths[colIndex], 10);
+        var current = saved || Math.max(56, Math.round($th.outerWidth()));
+        setColumnWidth($table, colIndex, current);
+        $('<span class="yatoon-col-resizer" aria-hidden="true"></span>').appendTo($th).on('mousedown touchstart', function (e) {
+          var point = e.originalEvent.touches ? e.originalEvent.touches[0] : e;
+          var startX = point.pageX;
+          var startWidth = $th.outerWidth();
+          var $handle = $(this).addClass('is-dragging');
+          $('body').addClass('yatoon-table-resizing');
+          e.preventDefault();
+
+          $(document).on('mousemove.yatoonResize touchmove.yatoonResize', function (moveEvent) {
+            var movePoint = moveEvent.originalEvent.touches ? moveEvent.originalEvent.touches[0] : moveEvent;
+            var nextWidth = Math.max(44, Math.round(startWidth + movePoint.pageX - startX));
+            setColumnWidth($table, colIndex, nextWidth);
+            savedWidths[colIndex] = nextWidth;
+            syncResizableTableWidth($table);
+          });
+
+          $(document).on('mouseup.yatoonResize touchend.yatoonResize touchcancel.yatoonResize', function () {
+            localStorage.setItem(storageKey, JSON.stringify(savedWidths));
+            $handle.removeClass('is-dragging');
+            $('body').removeClass('yatoon-table-resizing');
+            $(document).off('.yatoonResize');
+          });
+        });
+      });
+
+      $table.find('tbody td').each(function () {
+        var $cell = $(this);
+        var text = $.trim($cell.text());
+        if (text && !$cell.attr('title')) {
+          $cell.attr('title', text);
+        }
+      });
+      syncResizableTableWidth($table);
+    });
+  }
+
+  function setColumnWidth($table, colIndex, width) {
+    $table.find('tr').each(function () {
+      $(this).children('th,td').eq(colIndex).css({
+        width: width + 'px',
+        minWidth: width + 'px',
+        maxWidth: width + 'px'
+      });
+    });
+  }
+
+  function syncResizableTableWidth($table) {
+    var total = 0;
+    $table.find('thead th').each(function () {
+      total += Math.max(44, Math.round($(this).outerWidth()));
+    });
+    if (total > 0) {
+      $table.css('min-width', Math.max(total, 1120) + 'px');
+    }
+  }
+
+}(jQuery));

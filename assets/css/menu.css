@@ -24,6 +24,28 @@
   flex-direction: column;
   gap: 3px;
   margin-bottom: 10px;
+  position: relative;
+  padding-right: 32px;
+}
+.yatoon-ai-food-collapse {
+  position: absolute;
+  top: -4px;
+  right: -2px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+.yatoon-ai-food-collapse:hover,
+.yatoon-ai-food-collapse:focus {
+  background: #e2e8f0;
+  color: #0f172a;
+  outline: none;
 }
 .yatoon-ai-food-header strong {
   color: #111827;
@@ -33,6 +55,42 @@
 #yatoon-ai-food-status {
   color: #64748b;
   font-size: 13px;
+}
+.yatoon-ai-food-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 2px 0 10px;
+  padding: 9px 12px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #0f172a;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+.yatoon-ai-food-toggle:hover,
+.yatoon-ai-food-toggle:focus {
+  border-color: #2563eb;
+  background: #dbeafe;
+  outline: none;
+}
+.yatoon-ai-food-helper.is-collapsed {
+  padding: 12px 14px;
+}
+.yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-body {
+  display: none;
+}
+.yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-collapse {
+  display: none;
+}
+.yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-header {
+  margin-bottom: 6px;
+}
+.yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-toggle {
+  margin-bottom: 0;
 }
 .yatoon-ai-food-helper textarea {
   box-sizing: border-box;
@@ -56,6 +114,12 @@
   color: #92400e;
   font-size: 13px;
   line-height: 1.45;
+}
+.yatoon-ai-food-privacy-note {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.35;
 }
 .yatoon-ai-food-actions {
   display: flex;
@@ -93,6 +157,43 @@
   border: 1px solid #e2e8f0;
   color: #334155;
   line-height: 1.55;
+}
+
+/* AI assistant: collapsed button keeps merchant-controlled title styling. */
+.yatoon-ai-food-helper .yatoon-ai-food-header strong,
+.yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-toggle {
+  color: var(--yatoon-menu-ai-title-color, #111827) !important;
+  font-size: var(--yatoon-menu-ai-title-size, 14px) !important;
+}
+.yatoon-ai-food-helper.is-collapsed {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-header,
+.yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-body,
+.yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-collapse {
+  display: none !important;
+}
+.yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  margin: 0 0 18px !important;
+  padding: 12px 14px !important;
+  border-color: #dbe4ef !important;
+  background: var(--yatoon-menu-ai-toggle-bg, #f8fafc) !important;
+  text-align: left;
+  box-shadow: none !important;
+}
+.yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-toggle::after {
+  content: "+";
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: #64748b;
+  font-size: 18px;
+  line-height: 1;
 }
 .yatoon-ai-food-result p {
   margin: 0 0 8px;
@@ -3104,3 +3205,8 @@ body:not(.yatoon-cart-active) #yatoon-fab {
     font-size: 10.5px !important;
   }
 }
+
+/* AI assistant compact close button override */
+.yatoon-ai-food-collapse { position:absolute !important; top:-4px !important; right:-2px !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; width:28px !important; height:28px !important; min-width:28px !important; max-width:28px !important; min-height:28px !important; padding:0 !important; margin:0 !important; border:0 !important; border-radius:999px !important; background:transparent !important; background-color:transparent !important; color:#64748b !important; box-shadow:none !important; font-size:20px !important; line-height:1 !important; text-align:center !important; cursor:pointer !important; appearance:none !important; -webkit-appearance:none !important; }
+.yatoon-ai-food-collapse:hover, .yatoon-ai-food-collapse:focus { background:#e2e8f0 !important; background-color:#e2e8f0 !important; color:#0f172a !important; outline:none !important; }
+.yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-collapse { display:none !important; }

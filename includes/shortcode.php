@@ -55,7 +55,11 @@ function yatoon_menu_template_css($template) {
 }
 
 function yatoon_menu_frontend_assets() {
-    wp_enqueue_style('yatoon-menu', YATOON_MENU_URL . 'assets/css/menu.css', [], YATOON_MENU_VERSION);
+    $menu_css_file = YATOON_MENU_PATH . 'assets/css/menu.css';
+    $menu_js_file  = YATOON_MENU_PATH . 'assets/js/menu.js';
+    $menu_css_ver  = file_exists($menu_css_file) ? YATOON_MENU_VERSION . '.' . filemtime($menu_css_file) : YATOON_MENU_VERSION;
+    $menu_js_ver   = file_exists($menu_js_file) ? YATOON_MENU_VERSION . '.' . filemtime($menu_js_file) : YATOON_MENU_VERSION;
+    wp_enqueue_style('yatoon-menu', YATOON_MENU_URL . 'assets/css/menu.css', [], $menu_css_ver);
 
     $stripe_publishable_key = function_exists('yatoon_get_stripe_publishable_key') ? yatoon_get_stripe_publishable_key() : '';
     $script_dependencies    = ['jquery'];
@@ -64,7 +68,7 @@ function yatoon_menu_frontend_assets() {
         $script_dependencies[] = 'stripe-js';
     }
 
-    wp_enqueue_script('yatoon-menu', YATOON_MENU_URL . 'assets/js/menu.js', $script_dependencies, YATOON_MENU_VERSION, true);
+    wp_enqueue_script('yatoon-menu', YATOON_MENU_URL . 'assets/js/menu.js', $script_dependencies, $menu_js_ver, true);
     wp_enqueue_script('yatoon-cooking-prefs', YATOON_MENU_URL . 'assets/js/cooking-prefs-patch.js', ['yatoon-menu'], YATOON_MENU_VERSION, true);
 
     $fulfillment = [];
@@ -276,21 +280,38 @@ function yatoon_menu_shortcode() {
         <?php
         $yatoon_menu_ai_available = function_exists('yatoon_menu_ai_text_available') && yatoon_menu_ai_text_available();
         $yatoon_menu_ai_status    = function_exists('yatoon_menu_ai_status_message') ? yatoon_menu_ai_status_message() : __('AI requires WordPress 7.0 or newer.', 'yatoon-menu-online-ordering');
+        $yatoon_menu_ai_display_mode = get_option('yatoon_menu_ai_display_mode', 'collapsed');
+        $yatoon_menu_ai_frontend_title = trim((string) get_option('yatoon_menu_ai_frontend_title', __('AI Food Assistant', 'yatoon-menu-online-ordering')));
+        if ($yatoon_menu_ai_frontend_title === '') { $yatoon_menu_ai_frontend_title = __('AI Food Assistant', 'yatoon-menu-online-ordering'); }
+        $yatoon_menu_ai_font_size = min(24, max(11, absint(get_option('yatoon_menu_ai_frontend_font_size', 14))));
+        $yatoon_menu_ai_text_color = sanitize_hex_color(get_option('yatoon_menu_ai_frontend_text_color', '#111827')) ?: '#111827';
+        $yatoon_menu_ai_bg_color = sanitize_hex_color(get_option('yatoon_menu_ai_frontend_bg_color', '#f8fafc')) ?: '#f8fafc';
+        $yatoon_menu_ai_privacy_note = trim((string) get_option('yatoon_menu_ai_privacy_note', __('Privacy note: Please avoid sensitive, medical, or payment details.', 'yatoon-menu-online-ordering')));
+        $yatoon_menu_ai_style_attr = sprintf('--yatoon-menu-ai-title-size:%dpx;--yatoon-menu-ai-title-color:%s;--yatoon-menu-ai-toggle-bg:%s;', $yatoon_menu_ai_font_size, $yatoon_menu_ai_text_color, $yatoon_menu_ai_bg_color);
         ?>
-        <div class="yatoon-ai-food-helper" id="yatoon-ai-food-helper">
+        <div class="yatoon-ai-food-helper yatoon-ai-food-collapsible <?php echo $yatoon_menu_ai_display_mode === 'collapsed' ? 'is-collapsed' : 'is-expanded'; ?>" id="yatoon-ai-food-helper" style="<?php echo esc_attr($yatoon_menu_ai_style_attr); ?>">
           <div class="yatoon-ai-food-header">
-            <strong><?php esc_html_e('AI Food Assistant', 'yatoon-menu-online-ordering'); ?></strong>
+            <strong><?php echo esc_html($yatoon_menu_ai_frontend_title); ?></strong>
+            <button type="button" class="yatoon-ai-food-collapse" aria-label="<?php esc_attr_e('Collapse AI Assistant', 'yatoon-menu-online-ordering'); ?>">&times;</button>
             <span><?php esc_html_e('Tell us what you feel like eating, your budget, spice level, group size, or dietary notes. AI will suggest dishes from this menu.', 'yatoon-menu-online-ordering'); ?></span>
           </div>
+          <?php if ($yatoon_menu_ai_display_mode === 'collapsed') : ?>
+          <button type="button" class="yatoon-ai-food-toggle" aria-expanded="false"><?php echo esc_html($yatoon_menu_ai_frontend_title); ?></button>
+          <?php endif; ?>
+          <div class="yatoon-ai-food-body">
           <?php if (!$yatoon_menu_ai_available) : ?>
             <p class="yatoon-ai-food-notice"><?php echo esc_html($yatoon_menu_ai_status); ?></p>
           <?php endif; ?>
           <textarea id="yatoon-ai-food-need" rows="2" placeholder="<?php esc_attr_e('Example: something spicy under $15, good for sharing, no seafood', 'yatoon-menu-online-ordering'); ?>" <?php disabled(!$yatoon_menu_ai_available); ?>></textarea>
+          <?php if ($yatoon_menu_ai_privacy_note !== '') : ?>
+            <p class="yatoon-ai-food-privacy-note"><?php echo esc_html($yatoon_menu_ai_privacy_note); ?></p>
+          <?php endif; ?>
           <div class="yatoon-ai-food-actions">
             <button type="button" class="yatoon-ai-food-submit" id="yatoon-ai-food-submit" <?php disabled(!$yatoon_menu_ai_available); ?>><?php esc_html_e('Ask AI for Dish Recommendations', 'yatoon-menu-online-ordering'); ?></button>
             <span id="yatoon-ai-food-status" aria-live="polite"></span>
           </div>
           <div class="yatoon-ai-food-result" id="yatoon-ai-food-result" style="display:none;"></div>
+          </div>
         </div>
       <?php endif; ?>
 

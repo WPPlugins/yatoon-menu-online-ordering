@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Yatoon AI Restaurant Menu & Online Ordering
+ * Plugin Name: Yatoon Restaurant Menu & Online Ordering with AI Assistant
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
  * Description: AI-ready commission-free restaurant menu and online ordering for WordPress. Upgrade to Pro for Stripe, Apple Pay, Google Pay, PayPal, and SMS.
- * Version:     3.0.0
+ * Version:     3.0.6
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -26,7 +26,7 @@ if (defined('YATOON_MENU_PATH') || function_exists('yatoon_menu_create_tables'))
     return;
 }
 
-define('YATOON_MENU_VERSION', '3.0.0');
+define('YATOON_MENU_VERSION', '3.0.6');
 define('YATOON_MENU_PATH',    plugin_dir_path(__FILE__));
 define('YATOON_MENU_URL',     plugin_dir_url(__FILE__));
 define('YATOON_MENU_UPGRADE_URL', 'https://checkout.freemius.com/plugin/26363/plan/43705/');
@@ -40,28 +40,32 @@ if (!function_exists('yatoon_menu_fs')) {
             $sdk = YATOON_MENU_PATH . 'vendor/freemius/start.php';
             if (file_exists($sdk)) {
                 require_once $sdk;
-                $yatoon_menu_fs = fs_dynamic_init([
-                    'id'               => '26363',
-                    'slug'             => 'yatoon-menu-online-ordering',
-                    'type'             => 'plugin',
-                    'public_key'       => 'pk_9a9f64ad6dc21e41438984a0b0101',
-                    'is_premium'       => false,
-                    'premium_suffix'   => 'Pro',
-                    'has_addons'       => false,
-                    'has_paid_plans'   => true,
-                    'menu'             => [
-                        'slug'    => 'yatoon-menu',
-                        'support' => false,
-                    ],
-                    'is_live'          => true,
-                    'is_org_compliant' => true,
-                ]);
+                if (function_exists('fs_dynamic_init')) {
+                    $yatoon_menu_fs = fs_dynamic_init([
+                        'id'               => '26363',
+                        'slug'             => 'yatoon-menu-online-ordering',
+                        'type'             => 'plugin',
+                        'public_key'       => 'pk_9a9f64ad6dc21e41438984a0b0101',
+                        'is_premium'       => false,
+                        'premium_suffix'   => 'Pro',
+                        'has_addons'       => false,
+                        'has_paid_plans'   => true,
+                        'menu'             => [
+                            'slug'    => 'yatoon-menu',
+                            'support' => false,
+                        ],
+                        'is_live'          => true,
+                        'is_org_compliant' => true,
+                    ]);
+                }
             }
         }
-        return $yatoon_menu_fs;
+        return $yatoon_menu_fs ?? null;
     }
-    yatoon_menu_fs();
-    do_action('yatoon_menu_fs_loaded');
+    add_action('plugins_loaded', function () {
+        yatoon_menu_fs();
+        do_action('yatoon_menu_fs_loaded');
+    });
 }
 
 function yatoon_menu_upgrade_url() {

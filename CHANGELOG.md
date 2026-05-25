@@ -1,5 +1,14 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 3.0.6 - 2026-05-23
+
+### Added
+- Added AI provider priority and model choices for Google Gemini, OpenAI GPT, and Anthropic Claude.
+- Added an editable AI privacy note below the customer AI input.
+
+### Improved
+- Gemini Flash is the default first AI choice, with OpenAI and Claude available as preferred providers or fallbacks.
+
 ## 2.4.9 - 2026-05-21
 
 ### Changed

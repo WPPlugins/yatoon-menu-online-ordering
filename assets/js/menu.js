@@ -399,6 +399,26 @@
   }
 
   function initAIFoodAssistant() {
+    $(document).on('click', '.yatoon-ai-food-toggle', function (e) {
+      e.preventDefault();
+      var $helper = $(this).closest('.yatoon-ai-food-helper');
+      $helper.removeClass('is-collapsed').addClass('is-expanded');
+      $(this).attr('aria-expanded', 'true').hide();
+    });
+
+    $(document).on('click', '.yatoon-ai-food-collapse', function (e) {
+      e.preventDefault();
+      var $helper = $(this).closest('.yatoon-ai-food-helper');
+      $helper.removeClass('is-expanded').addClass('is-collapsed');
+      var $toggle = $helper.children('.yatoon-ai-food-toggle');
+      if (!$toggle.length) {
+        var label = $.trim($helper.find('.yatoon-ai-food-header strong').first().text()) || 'AI Food Assistant';
+        $toggle = $('<button type="button" class="yatoon-ai-food-toggle" aria-expanded="false"></button>').text(label);
+        $helper.children('.yatoon-ai-food-header').after($toggle);
+      }
+      $toggle.attr('aria-expanded', 'false').show();
+    });
+
     $(document).on('click', '#yatoon-ai-food-submit', function (e) {
       e.preventDefault();
       var ai = window.yatoonMenu.ai || {};
