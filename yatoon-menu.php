@@ -3,7 +3,7 @@
  * Plugin Name: Yatoon Restaurant Menu & Online Ordering with AI Assistant
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
  * Description: AI-ready commission-free restaurant menu and online ordering for WordPress. Upgrade to Pro for Stripe, Apple Pay, Google Pay, PayPal, and SMS.
- * Version:     3.0.6
+ * Version:     3.0.7
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -26,7 +26,7 @@ if (defined('YATOON_MENU_PATH') || function_exists('yatoon_menu_create_tables'))
     return;
 }
 
-define('YATOON_MENU_VERSION', '3.0.6');
+define('YATOON_MENU_VERSION', '3.0.7');
 define('YATOON_MENU_PATH',    plugin_dir_path(__FILE__));
 define('YATOON_MENU_URL',     plugin_dir_url(__FILE__));
 define('YATOON_MENU_UPGRADE_URL', 'https://checkout.freemius.com/plugin/26363/plan/43705/');

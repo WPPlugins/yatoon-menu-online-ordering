@@ -1,9 +1,9 @@
 === Yatoon Restaurant Menu & Online Ordering with AI Assistant ===
 Contributors: yatoon
-Tags: restaurant menu, online ordering, food ordering, pickup, delivery, ai
+Tags: restaurant menu, online ordering, food ordering, pickup, ai
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 3.0.6
+Stable tag: 3.0.7
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -76,6 +76,10 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+
+= 3.0.7 =
+* Fixed: Deferred Freemius SDK initialization until normal plugin loading to improve WordPress.org activation reliability.
 
 = 3.0.6 =
 * New: AI provider order and model choices can be configured for Google Gemini, OpenAI GPT, and Anthropic Claude.
