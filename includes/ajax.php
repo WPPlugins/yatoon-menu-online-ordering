@@ -375,9 +375,7 @@ function yatoon_ajax_submit_reservation() {
     $name = sanitize_text_field(wp_unslash($_POST['customer_name'] ?? ''));
     $phone = sanitize_text_field(wp_unslash($_POST['customer_phone'] ?? ''));
     $email = sanitize_email(wp_unslash($_POST['customer_email'] ?? ''));
-    $posted_party_size = filter_input(INPUT_POST, 'party_size', FILTER_SANITIZE_NUMBER_INT);
-    $party_size = $posted_party_size ? absint($posted_party_size) : 2;
-    $party = max(1, min((int) yatoon_setting('reservation_max_party', 12), $party_size));
+    $party = max(1, min((int) yatoon_setting('reservation_max_party', 12), (int) wp_unslash($_POST['party_size'] ?? 2)));
     $date = sanitize_text_field(wp_unslash($_POST['reservation_date'] ?? ''));
     $time = sanitize_text_field(wp_unslash($_POST['reservation_time'] ?? ''));
     $notes = sanitize_textarea_field(wp_unslash($_POST['notes'] ?? ''));

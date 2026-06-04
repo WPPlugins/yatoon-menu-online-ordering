@@ -362,19 +362,19 @@ function yatoon_menu_shortcode() {
     <?php echo yatoon_render_cart_markup($ordering, $pickup_text, $restaurant); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer only returns controlled markup with escaped dynamic values. ?>
 
     <?php if (count($grouped) > 1) : ?>
-    <div id="yatoon-cat-panel" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);align-items:flex-end;justify-content:center;">
-      <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:80vh;overflow-y:auto;font-family:'Nunito',sans-serif;">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 20px 16px;border-bottom:1px solid #f0f0f0;position:sticky;top:0;background:#fff;">
+    <div id="yatoon-cat-panel" class="yatoon-cat-panel" style="display:none;">
+      <div class="yatoon-cat-panel-sheet">
+        <div class="yatoon-cat-panel-head">
           <div>
-            <div style="font-size:18px;font-weight:700;color:#111;"><?php echo esc_html($restaurant); ?></div>
-            <?php if ($business) : ?><div style="font-size:13px;color:#888;margin-top:2px;"><?php echo esc_html($business); ?></div><?php endif; ?>
+            <div class="yatoon-cat-panel-title"><?php echo esc_html($restaurant); ?></div>
+            <?php if ($business) : ?><div class="yatoon-cat-panel-subtitle"><?php echo esc_html($business); ?></div><?php endif; ?>
           </div>
-          <button id="yatoon-cat-panel-close" type="button" aria-label="Close categories" style="background:none;border:none;font-size:22px;cursor:pointer;color:#aaa;padding:0;line-height:1;">&times;</button>
+          <button id="yatoon-cat-panel-close" class="yatoon-cat-panel-close" type="button" aria-label="Close categories">&times;</button>
         </div>
         <?php foreach ($grouped as $cat => $cat_items) : ?>
-        <button class="yatoon-cat-panel-item" data-target="<?php echo esc_attr('yatoon-sec-' . sanitize_title($cat)); ?>" data-label="<?php echo esc_attr($cat); ?>" type="button" style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 20px;font-size:16px;font-weight:600;color:#333;background:none;border:none;border-bottom:1px solid #f5f5f5;cursor:pointer;text-align:left;font-family:'Nunito',sans-serif;">
+        <button class="yatoon-cat-panel-item" data-target="<?php echo esc_attr('yatoon-sec-' . sanitize_title($cat)); ?>" data-label="<?php echo esc_attr($cat); ?>" type="button">
           <span><?php echo esc_html($cat); ?></span>
-          <span style="color:#ccc;font-size:14px;">&rsaquo;</span>
+          <span class="yatoon-cat-panel-chevron">&rsaquo;</span>
         </button>
         <?php endforeach; ?>
       </div>
@@ -475,7 +475,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
           <div id="yatoon-modal-modifiers"></div>
           <div id="yatoon-modal-special-wrap" style="display:none">
             <label class="yatoon-special-label">Special instructions <span class="yatoon-note">(optional)</span></label>
-            <textarea id="yatoon-modal-special" class="yatoon-special-instructions" placeholder="e.g. No cilantro, extra sauce on the side…" maxlength="200"></textarea>
+            <textarea id="yatoon-modal-special" class="yatoon-special-instructions" placeholder="e.g. No cilantro, extra sauce on the side..." maxlength="200"></textarea>
           </div>
           <div class="yatoon-modal-qty">
             <button id="yatoon-modal-minus" class="yatoon-qty-btn" type="button" aria-label="Decrease quantity">-</button>

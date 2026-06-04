@@ -1,15 +1,5 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
-## 3.0.8 - 2026-05-24
-
-### Fixed
-- Resolved Plugin Check findings for AI settings output escaping, provider-order sanitization, reservation party-size sanitization, translator comments, and readme tags.
-
-## 3.0.7 - 2026-05-24
-
-### Fixed
-- Deferred Freemius SDK initialization until normal plugin loading to improve WordPress.org activation reliability.
-
 ## 3.0.6 - 2026-05-23
 
 ### Added
