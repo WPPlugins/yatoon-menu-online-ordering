@@ -124,20 +124,62 @@
     $('#yatoon-feat-next').on('click', function () {
       $('#yatoon-featured-track').animate({ scrollLeft: '+=280' }, 200);
     });
-    $('#yatoon-cat-hamburger, #yatoon-cat-nav-icon').on('click', function () {
-      $('#yatoon-cat-panel').css('display', 'flex');
+    $('#yatoon-cat-hamburger, #yatoon-cat-nav-icon').on('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      openCategoryPanel($(this));
     });
-    $('#yatoon-cat-panel-close').on('click', function () {
-      $('#yatoon-cat-panel').hide();
+    $('#yatoon-cat-panel-close').on('click', function (e) {
+      e.preventDefault();
+      closeCategoryPanel();
     });
     $(document).on('click', '.yatoon-cat-panel-item', function () {
-      $('#yatoon-cat-panel').hide();
+      closeCategoryPanel();
       scrollToSection($(this).attr('data-target'));
       $('#yatoon-cat-current').text($(this).attr('data-label'));
     });
+    $(document).on('click touchstart', function (e) {
+      var $panel = $('#yatoon-cat-panel');
+      if (!$panel.is(':visible')) return;
+      if ($(e.target).closest('#yatoon-cat-panel, #yatoon-cat-hamburger, #yatoon-cat-nav-icon').length) return;
+      closeCategoryPanel();
+    });
 
     updateActiveCategory();
-    $(window).on('scroll resize', throttle(updateActiveCategory, 120));
+    $(window).on('scroll resize', throttle(function () {
+      updateActiveCategory();
+      closeCategoryPanel();
+    }, 120));
+  }
+
+  function openCategoryPanel($trigger) {
+    var $panel = $('#yatoon-cat-panel');
+    var isMobile = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+    $panel.removeClass('is-popover is-sheet');
+
+    if (isMobile) {
+      $panel.addClass('is-sheet').css('display', 'flex');
+      return;
+    }
+
+    var nav = document.getElementById('yatoon-cat-nav');
+    var rect = (nav || ($trigger && $trigger[0])).getBoundingClientRect();
+    var width = Math.min(380, Math.max(300, rect.width * 0.38));
+    var left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+    var top = Math.min(window.innerHeight - 16, rect.bottom + 8);
+
+    $panel
+      .addClass('is-popover')
+      .css({
+        display: 'flex',
+        '--yatoon-cat-panel-left': left + 'px',
+        '--yatoon-cat-panel-top': top + 'px',
+        '--yatoon-cat-panel-width': width + 'px'
+      });
+  }
+
+  function closeCategoryPanel() {
+    $('#yatoon-cat-panel').hide().removeClass('is-popover is-sheet');
   }
 
   function scrollToSection(id) {

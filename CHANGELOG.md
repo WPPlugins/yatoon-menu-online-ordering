@@ -1,5 +1,11 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 3.0.9 - 2026-06-13
+
+### Improved
+- Polished the customer-facing menu UI with softer search, cleaner AI assistant styling, pill-style category navigation, and more refined item cards.
+- Adjusted desktop and mobile spacing, image sizing, category active states, and add-button contrast for a more app-like ordering flow.
+
 ## 3.0.6 - 2026-05-23
 
 ### Added

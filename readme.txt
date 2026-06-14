@@ -3,7 +3,7 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, delivery, ai
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 3.0.8
+Stable tag: 3.0.9
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -76,6 +76,10 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+= 3.0.9 =
+* Improved: Polished the customer-facing menu UI with softer search, cleaner AI assistant styling, pill-style category navigation, and more refined item cards.
+* Improved: Adjusted desktop and mobile spacing, image sizing, category active states, and add-button contrast for a more app-like ordering flow.
 
 = 3.0.8 =
 * Improved: Refined the mobile app-style ordering interface and Freemius deployment package format.

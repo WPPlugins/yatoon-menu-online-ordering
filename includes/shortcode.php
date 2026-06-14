@@ -151,6 +151,16 @@ function yatoon_menu_frontend_assets() {
     }
     // auto3 = default plugin behaviour, no override needed
     $css .= yatoon_menu_template_css($template);
+    $css .= "
+    #yatoon-wrap .yatoon-cat-tab.active,
+    #yatoon-wrap .yatoon-cat-tab.active:hover,
+    #yatoon-wrap .yatoon-mobile-cat-pill.active,
+    #yatoon-wrap .yatoon-mobile-cat-pill.active:hover {
+        color: #ffffff !important;
+        background: #111827 !important;
+        border-color: #111827 !important;
+    }
+    ";
     wp_add_inline_style('yatoon-menu', $css);
 }
 
@@ -323,7 +333,7 @@ function yatoon_menu_shortcode() {
       <?php if (count($grouped) > 1) : ?>
       <nav class="yatoon-cat-nav" id="yatoon-cat-nav">
         <button class="yatoon-cat-hamburger" id="yatoon-cat-hamburger" type="button">
-          <span class="yatoon-cat-hamburger-icon" aria-hidden="true">Menu</span>
+          <span class="yatoon-cat-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
           <span class="yatoon-cat-hamburger-label" id="yatoon-cat-current">Full Menu</span>
           <span class="yatoon-cat-hamburger-arrow" aria-hidden="true">v</span>
         </button>
@@ -333,7 +343,7 @@ function yatoon_menu_shortcode() {
           <?php endforeach; ?>
         </div>
         <div class="yatoon-cat-nav-row" id="yatoon-cat-nav-row">
-          <button class="yatoon-cat-nav-icon" id="yatoon-cat-nav-icon" type="button" aria-label="Open menu categories">Menu</button>
+          <button class="yatoon-cat-nav-icon" id="yatoon-cat-nav-icon" type="button" aria-label="Open menu categories"><span class="yatoon-cat-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></button>
           <button class="yatoon-cat-arrow yatoon-cat-prev" id="yatoon-cat-prev" type="button" aria-label="Previous category">&lsaquo;</button>
           <div class="yatoon-cat-nav-inner" id="yatoon-cat-nav-inner">
             <?php foreach ($grouped as $cat => $cat_items) : ?>

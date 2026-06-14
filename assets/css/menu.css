@@ -12,6 +12,188 @@
   margin-bottom: 4px !important;
 }
 
+
+.yatoon-ai-food-helper {
+  border-color: rgba(15,23,42,.08) !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 14px 40px rgba(15,23,42,.055) !important;
+}
+.yatoon-ai-food-header strong {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+}
+.yatoon-ai-food-header span,
+#yatoon-ai-food-status {
+  color: #64748b !important;
+}
+.yatoon-ai-food-helper textarea {
+  min-height: 58px !important;
+  border-color: rgba(15,23,42,.10) !important;
+  border-radius: 14px !important;
+  color: #111827 !important;
+  box-shadow: inset 0 1px 0 rgba(15,23,42,.02) !important;
+}
+.yatoon-ai-food-submit,
+.yatoon-ai-pick-item {
+  border-color: rgba(37,99,235,.18) !important;
+  border-radius: 14px !important;
+  background: #eff6ff !important;
+  color: #172554 !important;
+}
+.yatoon-ai-food-submit {
+  min-height: 46px !important;
+  padding: 0 16px !important;
+}
+
+@media (min-width: 641px) {
+  #yatoon-wrap {
+    max-width: 1040px !important;
+    padding: 0 10px 32px !important;
+  }
+  #yatoon-wrap .yatoon-cat-nav {
+    top: 0 !important;
+    margin: 14px 0 24px !important;
+    border: 1px solid rgba(15,23,42,.08) !important;
+    border-radius: 18px !important;
+    background: rgba(255,255,255,.94) !important;
+    box-shadow: 0 14px 38px rgba(15,23,42,.06) !important;
+    backdrop-filter: blur(16px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+    overflow: hidden !important;
+  }
+  #yatoon-wrap .yatoon-cat-nav-row {
+    min-height: 54px !important;
+    align-items: center !important;
+    padding: 6px !important;
+    gap: 4px !important;
+  }
+  #yatoon-wrap .yatoon-cat-nav-icon,
+  #yatoon-wrap .yatoon-cat-arrow {
+    width: 42px !important;
+    height: 42px !important;
+    border: 0 !important;
+    border-radius: 13px !important;
+    background: transparent !important;
+    color: #64748b !important;
+  }
+  #yatoon-wrap .yatoon-cat-nav-icon:hover,
+  #yatoon-wrap .yatoon-cat-arrow:hover {
+    background: #f1f5f9 !important;
+    color: #111827 !important;
+  }
+  #yatoon-wrap .yatoon-cat-nav-inner {
+    gap: 6px !important;
+    padding: 0 4px !important;
+  }
+  #yatoon-wrap .yatoon-cat-tab {
+    min-height: 40px !important;
+    padding: 0 15px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    color: #64748b !important;
+    font-size: 13px !important;
+    font-weight: 850 !important;
+  }
+  #yatoon-wrap .yatoon-cat-tab:hover {
+    background: #f8fafc !important;
+    color: #111827 !important;
+  }
+  #yatoon-wrap .yatoon-cat-tab.active {
+    background: #111827 !important;
+    color: #fff !important;
+    box-shadow: 0 8px 18px rgba(15,23,42,.16) !important;
+  }
+  #yatoon-wrap .yatoon-section {
+    padding-top: 8px !important;
+    scroll-margin-top: 86px !important;
+  }
+  #yatoon-wrap .yatoon-section-title {
+    margin: 0 0 18px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    color: #111827 !important;
+    font-size: 26px !important;
+    font-weight: 900 !important;
+  }
+  #yatoon-wrap .yatoon-items-list {
+    gap: 14px !important;
+  }
+  #yatoon-wrap .yatoon-item {
+    min-height: 120px !important;
+    align-items: center !important;
+    gap: 18px !important;
+    padding: 16px 14px 16px 18px !important;
+    border: 1px solid rgba(15,23,42,.07) !important;
+    border-radius: 20px !important;
+    background: #fff !important;
+    box-shadow: 0 10px 26px rgba(15,23,42,.05) !important;
+  }
+  #yatoon-wrap .yatoon-item:hover {
+    border-color: rgba(15,23,42,.12) !important;
+    box-shadow: 0 18px 44px rgba(15,23,42,.09) !important;
+    transform: translateY(-1px) !important;
+  }
+  #yatoon-wrap .yatoon-item-name {
+    color: #111827 !important;
+    font-size: 17px !important;
+    font-weight: 900 !important;
+  }
+  #yatoon-wrap .yatoon-item-desc {
+    max-width: 720px !important;
+    color: #64748b !important;
+    font-size: 13px !important;
+  }
+  #yatoon-wrap .yatoon-item-price {
+    color: #0f172a !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+  }
+  #yatoon-wrap .yatoon-item-img-wrap,
+  #yatoon-wrap .yatoon-item-img,
+  #yatoon-wrap .yatoon-item-no-img {
+    width: 96px !important;
+    height: 96px !important;
+    flex: 0 0 96px !important;
+    border-radius: 18px !important;
+  }
+  #yatoon-wrap .yatoon-item-add-circle {
+    right: -7px !important;
+    bottom: -7px !important;
+    width: 34px !important;
+    height: 34px !important;
+    border: 2px solid #fff !important;
+    background: #111827 !important;
+    color: #fff !important;
+    font-size: 22px !important;
+    box-shadow: 0 10px 22px rgba(15,23,42,.22) !important;
+  }
+  #yatoon-wrap .yatoon-item-tag {
+    border-radius: 999px !important;
+    background: #fef3c7 !important;
+    color: #92400e !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .yatoon-ai-food-helper {
+    border-radius: 18px !important;
+    box-shadow: 0 10px 28px rgba(15,23,42,.055) !important;
+  }
+  .yatoon-ai-food-helper textarea {
+    min-height: 52px !important;
+  }
+  #yatoon-wrap .yatoon-section-title {
+    font-size: 22px !important;
+    font-weight: 900 !important;
+  }
+  #yatoon-wrap .yatoon-item {
+    box-shadow: 0 8px 22px rgba(15,23,42,.055) !important;
+  }
+}
+
 .yatoon-ai-food-helper {
   margin: 14px 0 18px;
   padding: 14px;
@@ -274,7 +456,7 @@
 #yatoon-wrap .yatoon-search-input::placeholder { color: #aaa !important; }
 #yatoon-wrap .yatoon-search-clear { background: none !important; border: none !important; font-size: 14px !important; color: #aaa !important; cursor: pointer !important; padding: 0 !important; flex-shrink: 0 !important; }
 
-/* ===== CATEGORY NAV — desktop: underline tabs ===== */
+/* ===== CATEGORY NAV �?desktop: underline tabs ===== */
 #yatoon-wrap .yatoon-cat-nav {
   position: sticky !important; top: 0 !important; z-index: 100 !important;
   background: #fff !important; border-bottom: 1px solid #ebebeb !important;
@@ -287,7 +469,7 @@
   display: flex !important; align-items: stretch !important; position: relative !important;
 }
 
-/* ☰ hamburger icon on desktop (left side, always visible) */
+/* �?hamburger icon on desktop (left side, always visible) */
 #yatoon-wrap .yatoon-cat-nav-icon {
   display: flex !important; align-items: center !important; justify-content: center !important;
   width: 48px !important; flex-shrink: 0 !important;
@@ -297,8 +479,34 @@
   font-size: 18px !important; padding: 0 !important;
 }
 #yatoon-wrap .yatoon-cat-nav-icon:hover { background: #fafafa !important; }
+#yatoon-wrap .yatoon-cat-menu-icon {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+#yatoon-wrap .yatoon-cat-menu-icon span {
+  display: block !important;
+  width: 18px !important;
+  height: 2px !important;
+  border-radius: 999px !important;
+  background: currentColor !important;
+}
+#yatoon-wrap .yatoon-cat-nav-icon {
+  width: 44px !important;
+  color: #64748b !important;
+}
+#yatoon-wrap .yatoon-cat-nav-icon:hover {
+  background: #f8fafc !important;
+  color: #111827 !important;
+}
+#yatoon-wrap .yatoon-cat-hamburger-icon {
+  font-size: 0 !important;
+}
 
-/* Arrow buttons — always shown on desktop */
+/* Arrow buttons �?always shown on desktop */
 #yatoon-wrap .yatoon-cat-arrow {
   display: flex !important; align-items: center !important; justify-content: center !important;
   width: 36px !important; flex-shrink: 0 !important;
@@ -455,8 +663,8 @@
   padding: 0 !important;
 }
 
-/* + button — bottom right of image, Uber Eats style */
-/* + button — Uber Eats style: white bg, gray border, dark + */
+/* + button �?bottom right of image, Uber Eats style */
+/* + button �?Uber Eats style: white bg, gray border, dark + */
 #yatoon-wrap .yatoon-item-add-circle {
   position: absolute !important;
   bottom: -8px !important; right: -8px !important;
@@ -572,7 +780,7 @@
 #yatoon-wrap .yatoon-search-results { padding-bottom: 24px !important; }
 #yatoon-wrap .yatoon-section-label { font-size: 11px !important; font-weight: 700 !important; color: #aaa !important; text-transform: uppercase !important; letter-spacing: .8px !important; padding: 12px 0 10px !important; margin: 0 !important; }
 
-/* ===== ITEM DETAIL MODAL — Uber Eats style ===== */
+/* ===== ITEM DETAIL MODAL �?Uber Eats style ===== */
 .yatoon-modal-overlay {
   display: none; position: fixed; inset: 0;
   background: rgba(0,0,0,.6); z-index: 9900;
@@ -591,7 +799,7 @@
 }
 @keyframes ytSlideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-/* X button — top right, circle */
+/* X button �?top right, circle */
 .yatoon-modal-close {
   position: absolute; top: 12px; right: 12px; left: auto; z-index: 10;
   background: #fff; border: none; border-radius: 50%;
@@ -600,13 +808,13 @@
   box-shadow: 0 2px 8px rgba(0,0,0,.2); color: #333;
   font-weight: 700; line-height: 1;
 }
-/* Checkout X — top RIGHT, doesn't cover title */
+/* Checkout X �?top RIGHT, doesn't cover title */
 #yatoon-checkout-close {
   position: absolute; top: 16px; right: 16px; left: auto;
   box-shadow: none; background: #f0f0f0;
 }
 
-/* Hero image — full width, tall */
+/* Hero image �?full width, tall */
 .yatoon-modal-img-wrap {
   width: 100%; overflow: hidden;
   border-radius: 16px 16px 0 0;
@@ -626,7 +834,7 @@
 .yatoon-modal-price { font-size: 18px; font-weight: 700; color: #111; margin: 0 0 14px; }
 .yatoon-modal-desc { font-size: 14px; color: #555; line-height: 1.6; margin: 0 0 28px; }
 
-/* Qty row — pill shape like Uber Eats */
+/* Qty row �?pill shape like Uber Eats */
 .yatoon-modal-qty {
   display: inline-flex; align-items: center; gap: 16px;
   background: #f5f5f5; border-radius: 999px;
@@ -643,7 +851,7 @@
 .yatoon-qty-btn:disabled { color: #ccc; cursor: default; }
 #yatoon-modal-qty { font-size: 18px; font-weight: 700; min-width: 20px; text-align: center; color: #111; }
 
-/* Footer — sticky bottom black button */
+/* Footer �?sticky bottom black button */
 .yatoon-modal-footer {
   position: sticky; bottom: 0;
   padding: 12px 16px 20px;
@@ -893,7 +1101,7 @@
 #yatoon-otp-status.success { color: #2d7a00 !important; font-weight: 700 !important; }
 #yatoon-otp-status.error   { color: #e53e3e !important; font-weight: 600 !important; }
 
-/* ===== FEATURED ITEMS — Uber Eats style ===== */
+/* ===== FEATURED ITEMS �?Uber Eats style ===== */
 #yatoon-wrap .yatoon-featured-wrap {
   margin: 0 0 20px !important;
   padding: 0 0 4px !important;
@@ -1052,7 +1260,7 @@
 .yatoon-verified-badge { margin-top:8px!important; padding:8px 12px!important; background:#f0fff4!important; border:1.5px solid #52c41a!important; border-radius:8px!important; font-size:13px!important; font-weight:700!important; color:#2d7a00!important; display:none; }
 
 /* ================================================================
-   YATOON AUTH — Account Modal, Login/Register, Favorites v2.0
+   YATOON AUTH �?Account Modal, Login/Register, Favorites v2.0
    ================================================================ */
 
 /* Account button (top-right, next to cart) */
@@ -1468,7 +1676,7 @@
   color: #ef4444;
 }
 .yatoon-modifier-group.yatoon-required-error > label:first-child::after {
-  content: ' — Please select an option';
+  content: ' �?Please select an option';
   font-size: 11px;
   font-weight: 400;
 }
@@ -1626,7 +1834,7 @@
 #yatoon-wrap .yatoon-tag-chef_special  { background: #E8DAEF !important; color: #512E5F !important; }
 #yatoon-wrap .yatoon-tag-limited       { background: #FDEBD0 !important; color: #784212 !important; }
 
-/* ── Coupon checkout field — pill badge style when applied ─────── */
+/* ── Coupon checkout field �?pill badge style when applied ─────── */
 #yatoon-coupon-status.applied {
   display: inline-flex !important;
   align-items: center !important;
@@ -3503,4 +3711,294 @@ body:not(.yatoon-cart-active) #yatoon-fab {
   .yatoon-fab-checkout span:last-child {
     font-weight: 900 !important;
   }
+}
+
+/* 3.0.9 visual refinement pass */
+#yatoon-wrap {
+  background: #f8fafc !important;
+}
+#yatoon-wrap .yatoon-search-box {
+  min-height: 50px !important;
+  border: 1px solid rgba(15,23,42,.07) !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 10px 30px rgba(15,23,42,.045) !important;
+}
+#yatoon-wrap .yatoon-search-box:focus-within {
+  border-color: rgba(37,99,235,.24) !important;
+  box-shadow: 0 12px 34px rgba(15,23,42,.07), 0 0 0 4px rgba(37,99,235,.08) !important;
+}
+#yatoon-wrap .yatoon-search-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+  stroke: #64748b !important;
+  fill: none !important;
+  stroke-width: 2.2 !important;
+}
+
+/* 3.0.9 final visual override */
+#yatoon-wrap {
+  background: #f8fafc !important;
+}
+#yatoon-wrap .yatoon-search-box {
+  min-height: 50px !important;
+  border: 1px solid rgba(15,23,42,.07) !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 10px 30px rgba(15,23,42,.045) !important;
+}
+#yatoon-wrap .yatoon-search-box:focus-within {
+  border-color: rgba(37,99,235,.24) !important;
+  box-shadow: 0 12px 34px rgba(15,23,42,.07), 0 0 0 4px rgba(37,99,235,.08) !important;
+}
+.yatoon-ai-food-helper {
+  border-color: rgba(15,23,42,.08) !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 14px 40px rgba(15,23,42,.055) !important;
+}
+.yatoon-ai-food-header strong {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+}
+.yatoon-ai-food-header span,
+#yatoon-ai-food-status {
+  color: #64748b !important;
+}
+.yatoon-ai-food-helper textarea {
+  min-height: 58px !important;
+  border-color: rgba(15,23,42,.10) !important;
+  border-radius: 14px !important;
+  color: #111827 !important;
+  box-shadow: inset 0 1px 0 rgba(15,23,42,.02) !important;
+}
+.yatoon-ai-food-submit,
+.yatoon-ai-pick-item {
+  border-color: rgba(37,99,235,.18) !important;
+  border-radius: 14px !important;
+  background: #eff6ff !important;
+  color: #172554 !important;
+}
+.yatoon-ai-food-submit {
+  min-height: 46px !important;
+  padding: 0 16px !important;
+}
+@media (min-width: 641px) {
+  #yatoon-wrap {
+    max-width: 1040px !important;
+    padding: 0 10px 32px !important;
+  }
+  #yatoon-wrap .yatoon-cat-nav {
+    top: 0 !important;
+    margin: 14px 0 24px !important;
+    border: 1px solid rgba(15,23,42,.08) !important;
+    border-radius: 18px !important;
+    background: rgba(255,255,255,.94) !important;
+    box-shadow: 0 14px 38px rgba(15,23,42,.06) !important;
+    backdrop-filter: blur(16px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+    overflow: hidden !important;
+  }
+  #yatoon-wrap .yatoon-cat-nav-row {
+    min-height: 54px !important;
+    align-items: center !important;
+    padding: 6px !important;
+    gap: 4px !important;
+  }
+  #yatoon-wrap .yatoon-cat-nav-icon,
+  #yatoon-wrap .yatoon-cat-arrow {
+    width: 42px !important;
+    height: 42px !important;
+    border: 0 !important;
+    border-radius: 13px !important;
+    background: transparent !important;
+    color: #64748b !important;
+  }
+  #yatoon-wrap .yatoon-cat-nav-icon:hover,
+  #yatoon-wrap .yatoon-cat-arrow:hover {
+    background: #f1f5f9 !important;
+    color: #111827 !important;
+  }
+  #yatoon-wrap .yatoon-cat-nav-inner {
+    gap: 6px !important;
+    padding: 0 4px !important;
+  }
+  #yatoon-wrap .yatoon-cat-tab {
+    min-height: 40px !important;
+    padding: 0 15px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    color: #64748b !important;
+    font-size: 13px !important;
+    font-weight: 850 !important;
+  }
+  #yatoon-wrap .yatoon-cat-tab:hover {
+    background: #f8fafc !important;
+    color: #111827 !important;
+  }
+  #yatoon-wrap .yatoon-cat-tab.active {
+    background: #111827 !important;
+    color: #fff !important;
+    box-shadow: 0 8px 18px rgba(15,23,42,.16) !important;
+  }
+  #yatoon-wrap .yatoon-section {
+    padding-top: 8px !important;
+    scroll-margin-top: 86px !important;
+  }
+  #yatoon-wrap .yatoon-section-title {
+    margin: 0 0 18px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    color: #111827 !important;
+    font-size: 26px !important;
+    font-weight: 900 !important;
+  }
+  #yatoon-wrap .yatoon-items-list {
+    gap: 14px !important;
+  }
+  #yatoon-wrap .yatoon-item {
+    min-height: 120px !important;
+    align-items: center !important;
+    gap: 18px !important;
+    padding: 16px 14px 16px 18px !important;
+    border: 1px solid rgba(15,23,42,.07) !important;
+    border-radius: 20px !important;
+    background: #fff !important;
+    box-shadow: 0 10px 26px rgba(15,23,42,.05) !important;
+  }
+  #yatoon-wrap .yatoon-item:hover {
+    border-color: rgba(15,23,42,.12) !important;
+    box-shadow: 0 18px 44px rgba(15,23,42,.09) !important;
+    transform: translateY(-1px) !important;
+  }
+  #yatoon-wrap .yatoon-item-name {
+    color: #111827 !important;
+    font-size: 17px !important;
+    font-weight: 900 !important;
+  }
+  #yatoon-wrap .yatoon-item-desc {
+    max-width: 720px !important;
+    color: #64748b !important;
+    font-size: 13px !important;
+  }
+  #yatoon-wrap .yatoon-item-price {
+    color: #0f172a !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+  }
+  #yatoon-wrap .yatoon-item-img-wrap,
+  #yatoon-wrap .yatoon-item-img,
+  #yatoon-wrap .yatoon-item-no-img {
+    width: 96px !important;
+    height: 96px !important;
+    flex: 0 0 96px !important;
+    border-radius: 18px !important;
+  }
+  #yatoon-wrap .yatoon-item-add-circle {
+    right: -7px !important;
+    bottom: -7px !important;
+    width: 34px !important;
+    height: 34px !important;
+    border: 2px solid #fff !important;
+    background: #111827 !important;
+    color: #fff !important;
+    font-size: 22px !important;
+    box-shadow: 0 10px 22px rgba(15,23,42,.22) !important;
+  }
+  #yatoon-wrap .yatoon-item-tag {
+    border-radius: 999px !important;
+    background: #fef3c7 !important;
+    color: #92400e !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+  }
+}
+@media (max-width: 640px) {
+  .yatoon-ai-food-helper {
+    border-radius: 18px !important;
+    box-shadow: 0 10px 28px rgba(15,23,42,.055) !important;
+  }
+  .yatoon-ai-food-helper textarea {
+    min-height: 52px !important;
+  }
+  #yatoon-wrap .yatoon-section-title {
+    font-size: 22px !important;
+    font-weight: 900 !important;
+  }
+  #yatoon-wrap .yatoon-item {
+    box-shadow: 0 8px 22px rgba(15,23,42,.055) !important;
+  }
+}
+
+/* 3.0.9 category popover fix */
+.yatoon-cat-panel {
+  inset: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  pointer-events: none !important;
+}
+.yatoon-cat-panel.is-popover {
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+}
+.yatoon-cat-panel.is-popover .yatoon-cat-panel-sheet {
+  position: fixed !important;
+  top: var(--yatoon-cat-panel-top, 96px) !important;
+  left: var(--yatoon-cat-panel-left, 16px) !important;
+  width: var(--yatoon-cat-panel-width, 340px) !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: min(68vh, 520px) !important;
+  border-radius: 18px !important;
+  pointer-events: auto !important;
+  box-shadow: 0 18px 48px rgba(15,23,42,.18) !important;
+}
+.yatoon-cat-panel.is-popover .yatoon-cat-panel-sheet::before {
+  display: none !important;
+}
+.yatoon-cat-panel.is-popover .yatoon-cat-panel-head {
+  padding: 14px 14px 12px !important;
+}
+.yatoon-cat-panel.is-popover .yatoon-cat-panel-title {
+  font-size: 14px !important;
+}
+.yatoon-cat-panel.is-popover .yatoon-cat-panel-subtitle {
+  display: none !important;
+}
+.yatoon-cat-panel.is-popover .yatoon-cat-panel-close {
+  width: 32px !important;
+  height: 32px !important;
+  font-size: 18px !important;
+}
+.yatoon-cat-panel.is-popover .yatoon-cat-panel-item {
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  font-size: 14px !important;
+}
+.yatoon-cat-panel.is-sheet {
+  align-items: flex-end !important;
+  justify-content: center !important;
+}
+.yatoon-cat-panel.is-sheet .yatoon-cat-panel-sheet {
+  pointer-events: auto !important;
+}
+#yatoon-wrap .yatoon-cat-tab.active,
+#yatoon-wrap .yatoon-cat-tab.active:visited,
+#yatoon-wrap .yatoon-cat-tab.active:hover,
+#yatoon-wrap .yatoon-mobile-cat-pill.active,
+#yatoon-wrap .yatoon-mobile-cat-pill.active:visited,
+#yatoon-wrap .yatoon-mobile-cat-pill.active:hover,
+#yatoon-wrap.yatoon-template-custom .yatoon-cat-tab.active,
+#yatoon-wrap.yatoon-template-apple .yatoon-cat-tab.active,
+#yatoon-wrap.yatoon-template-sushi .yatoon-cat-tab.active,
+#yatoon-wrap.yatoon-template-chinese .yatoon-cat-tab.active,
+#yatoon-wrap.yatoon-template-cafe .yatoon-cat-tab.active {
+  color: #ffffff !important;
+}
+#yatoon-wrap .yatoon-cat-tab.active,
+#yatoon-wrap .yatoon-mobile-cat-pill.active {
+  background: #111827 !important;
+  border-color: #111827 !important;
 }
