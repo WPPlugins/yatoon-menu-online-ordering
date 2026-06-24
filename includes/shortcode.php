@@ -13,45 +13,7 @@ function yatoon_menu_template_key() {
 }
 
 function yatoon_menu_template_css($template) {
-    if ($template === 'custom') {
-        return '';
-    }
-
-    $palettes = [
-        'apple' => ['bg' => '#f8fafc', 'surface' => '#ffffff', 'muted' => '#64748b', 'ink' => '#111827', 'accent' => '#111827', 'line' => '#e5e7eb', 'soft' => '#f1f5f9'],
-        'sushi' => ['bg' => '#f7fbf8', 'surface' => '#ffffff', 'muted' => '#4b635d', 'ink' => '#12352f', 'accent' => '#0f5132', 'line' => '#dbece4', 'soft' => '#eef8f1'],
-        'chinese' => ['bg' => '#fff8f1', 'surface' => '#ffffff', 'muted' => '#7c2d12', 'ink' => '#7f1d1d', 'accent' => '#991b1b', 'line' => '#fed7aa', 'soft' => '#fff1e6'],
-        'cafe' => ['bg' => '#fbfdf5', 'surface' => '#ffffff', 'muted' => '#4d7c0f', 'ink' => '#365314', 'accent' => '#365314', 'line' => '#d9f99d', 'soft' => '#f2f8df'],
-    ];
-
-    $p = $palettes[$template] ?? $palettes['apple'];
-
-    return "
-    #yatoon-wrap.yatoon-template-{$template} { background: {$p['bg']} !important; color: {$p['ink']} !important; }
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-app-topbar,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-search-wrap,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-cat-nav,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-item,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-feat-card { background: {$p['surface']} !important; border-color: {$p['line']} !important; }
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-app-kicker,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-item-desc,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-location-note { color: {$p['muted']} !important; }
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-cat-tab { color: {$p['muted']} !important; }
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-cat-tab.active,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-section-title,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-item-name,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-featured-title { color: {$p['ink']} !important; border-bottom-color: {$p['accent']} !important; }
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-item-price,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-feat-price { color: {$p['accent']} !important; }
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-app-chip.is-open,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-pickup-banner,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-ordering-status.is-open { background: {$p['soft']} !important; border-color: {$p['line']} !important; color: {$p['accent']} !important; }
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-item-add-circle,
-    #yatoon-wrap.yatoon-template-{$template} .yatoon-feat-add,
-    .yatoon-template-{$template}-ui .yatoon-modal-add-btn,
-    .yatoon-template-{$template}-ui .yatoon-checkout-btn,
-    .yatoon-template-{$template}-ui .yatoon-fab-checkout { background: {$p['accent']} !important; color: #fff !important; border-color: {$p['accent']} !important; }
-    ";
+    return '';
 }
 
 function yatoon_menu_frontend_assets() {
@@ -127,11 +89,12 @@ function yatoon_menu_frontend_assets() {
         'auth'              => yatoon_auth_payload(),
     ]);
 
-    $template = yatoon_menu_template_key();
+    $template       = yatoon_menu_template_key();
+    $active_tab_bg  = sanitize_hex_color(yatoon_setting('tab_active_bg', '#111111')) ?: '#111111';
     $css = "
     #yatoon-wrap .yatoon-cat-nav { background: " . sanitize_hex_color(yatoon_setting('nav_bg', '#ffffff')) . " !important; }
     #yatoon-wrap .yatoon-cat-tab { font-size: " . (int) yatoon_setting('tab_fontsize', 14) . "px !important; color: " . sanitize_hex_color(yatoon_setting('tab_color', '#666666')) . " !important; }
-    #yatoon-wrap .yatoon-cat-tab.active { color: " . sanitize_hex_color(yatoon_setting('tab_active_bg', '#111111')) . " !important; border-bottom-color: " . sanitize_hex_color(yatoon_setting('tab_active_bg', '#111111')) . " !important; }
+    #yatoon-wrap .yatoon-cat-tab.active { color: #ffffff !important; background: " . $active_tab_bg . " !important; border-color: " . $active_tab_bg . " !important; border-bottom-color: " . $active_tab_bg . " !important; }
     #yatoon-wrap .yatoon-section-title { color: " . sanitize_hex_color(yatoon_setting('heading_color', '#111111')) . " !important; border-bottom-color: " . sanitize_hex_color(yatoon_setting('heading_line', '#ebebeb')) . " !important; }
     #yatoon-wrap .yatoon-item-price { color: " . sanitize_hex_color(yatoon_setting('price_color', '#111111')) . " !important; }
     .yatoon-modal-add-btn, .yatoon-checkout-btn, .yatoon-fab-checkout { background: " . sanitize_hex_color(yatoon_setting('btn_bg', '#111111')) . " !important; color: " . sanitize_hex_color(yatoon_setting('btn_color', '#ffffff')) . " !important; border-radius: " . (int) yatoon_setting('btn_radius', 999) . "px !important; }
@@ -157,8 +120,8 @@ function yatoon_menu_frontend_assets() {
     #yatoon-wrap .yatoon-mobile-cat-pill.active,
     #yatoon-wrap .yatoon-mobile-cat-pill.active:hover {
         color: #ffffff !important;
-        background: #111827 !important;
-        border-color: #111827 !important;
+        background: " . $active_tab_bg . " !important;
+        border-color: " . $active_tab_bg . " !important;
     }
     ";
     wp_add_inline_style('yatoon-menu', $css);
@@ -281,7 +244,7 @@ function yatoon_menu_shortcode() {
           <span class="yatoon-search-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg>
           </span>
-          <input type="search" id="yatoon-search" name="yatoon_menu_search" class="yatoon-search-input" placeholder="<?php echo esc_attr($search_ph); ?>" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <input type="search" id="yatoon-search" name="yatoon_menu_filter_<?php echo esc_attr(wp_rand(1000, 9999)); ?>" class="yatoon-search-input" placeholder="<?php echo esc_attr($search_ph); ?>" autocomplete="new-password" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="search" data-lpignore="true" data-form-type="other" data-1p-ignore="true" readonly>
           <button class="yatoon-search-clear" id="yatoon-search-clear" style="display:none" type="button" aria-label="Clear search">&times;</button>
         </div>
       </div>

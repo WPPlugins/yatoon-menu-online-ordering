@@ -1,9 +1,9 @@
 === Yatoon Restaurant Menu & Online Ordering with AI Assistant ===
 Contributors: yatoon
-Tags: restaurant menu, online ordering, food ordering, pickup, delivery, ai
+Tags: restaurant menu, online ordering, food ordering, pickup, delivery
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 3.0.9
+Stable tag: 3.1.0
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -76,6 +76,13 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+
+= 3.1.0 =
+* Improved: Category navigation now keeps active labels readable while honoring the saved theme color.
+* Improved: Category menu opens as a lightweight in-page popover on desktop instead of a blurred full-screen overlay.
+* Improved: Template colors now apply only when saved from settings, preventing stale industry template colors from overriding manual theme choices.
+* Improved: Cleaned settings copy and menu layout controls for a tidier admin experience.
 
 = 3.0.9 =
 * Improved: Polished the customer-facing menu UI with softer search, cleaner AI assistant styling, pill-style category navigation, and more refined item cards.

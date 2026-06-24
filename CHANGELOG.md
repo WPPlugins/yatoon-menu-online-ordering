@@ -1,5 +1,15 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+
+
+## 3.1.0 - 2026-06-13
+
+### Improved
+- Category navigation now keeps active labels readable while honoring the saved theme color.
+- Category menu opens as a lightweight in-page popover on desktop instead of a blurred full-screen overlay.
+- Template colors now apply only when saved from settings, preventing stale industry template colors from overriding manual theme choices.
+- Cleaned settings copy and menu layout controls for a tidier admin experience.
+
 ## 3.0.9 - 2026-06-13
 
 ### Improved

@@ -1,4 +1,4 @@
-(function ($) {
+﻿(function ($) {
   'use strict';
 
   if (!window.yatoonMenu) {
@@ -79,9 +79,29 @@
     var $results = $('#yatoon-search-results');
     var $list = $('#yatoon-search-list');
     var $body = $('#yatoon-menu-body');
-    $search.val('');
+    function resetSearch(force) {
+      if (!force && $search.data('yatoon-user-typed')) return;
+      $search.val('').prop('readonly', false);
+      $search.data('yatoon-user-typed', false);
+      $clear.hide();
+      $results.hide();
+      $body.show();
+    }
+
+    resetSearch(true);
+    setTimeout(resetSearch, 80);
+    setTimeout(resetSearch, 450);
+    setTimeout(resetSearch, 1200);
+    $(window).on('pageshow', resetSearch);
+    $search.on('focus pointerdown touchstart', function () {
+      $(this).prop('readonly', false);
+      if ($(this).val() && !$(this).data('yatoon-user-typed')) {
+        resetSearch(true);
+      }
+    });
 
     $search.on('input', function () {
+      $(this).data('yatoon-user-typed', true);
       var query = $(this).val().trim().toLowerCase();
       $clear.toggle(query.length > 0);
       if (!query) {
@@ -158,6 +178,7 @@
     $panel.removeClass('is-popover is-sheet');
 
     if (isMobile) {
+      syncCategoryPanelCurrent();
       $panel.addClass('is-sheet').css('display', 'flex');
       return;
     }
@@ -176,17 +197,27 @@
         '--yatoon-cat-panel-top': top + 'px',
         '--yatoon-cat-panel-width': width + 'px'
       });
+    syncCategoryPanelCurrent();
   }
 
   function closeCategoryPanel() {
     $('#yatoon-cat-panel').hide().removeClass('is-popover is-sheet');
   }
 
+  function syncCategoryPanelCurrent() {
+    var active = $('.yatoon-cat-tab.active, .yatoon-mobile-cat-pill.active').first().attr('data-target') || '';
+    $('.yatoon-cat-panel-item').removeClass('is-current');
+    if (active) {
+      $('.yatoon-cat-panel-item[data-target="' + active + '"]').addClass('is-current');
+    }
+  }
+
   function scrollToSection(id) {
     var $section = $('#' + id);
     if (!$section.length) return;
     var navHeight = $('#yatoon-cat-nav').outerHeight() || 0;
-    $('html, body').animate({ scrollTop: $section.offset().top - navHeight - 8 }, 250);
+    var cushion = window.matchMedia && window.matchMedia('(max-width: 640px)').matches ? 38 : 14;
+    $('html, body').animate({ scrollTop: Math.max(0, $section.offset().top - navHeight - cushion) }, 250);
   }
 
   function throttle(fn, wait) {
@@ -357,14 +388,14 @@
       var typed = ($(this).val() || '').trim().toUpperCase();
       if (state.appliedCoupon && typed !== state.appliedCoupon) {
         state.appliedCoupon = '';
-        $('#yatoon-coupon-status').text('Coupon changed. Tap Apply to use it, or place the order without a discount.').css('color', '#64748b').removeClass('applied');
+          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
         refreshPreviewTotals();
       }
     });
     $('#yatoon-coupon-apply').on('click', function () {
       state.appliedCoupon = ($('#yatoon-coupon-code').val() || '').trim().toUpperCase();
       if (!state.appliedCoupon) {
-        $('#yatoon-coupon-status').text('Enter a coupon code first.').css('color', '#e53e3e').removeClass('applied');
+          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
         refreshPreviewTotals();
         return;
       }
@@ -899,7 +930,7 @@
   function refreshPreviewTotals(showStatus) {
     if (!state.cart.length) return;
     if (!window.yatoonMenu || !window.yatoonMenu.ajaxurl) {
-      if (showStatus) $('#yatoon-coupon-status').text('Checkout is not ready. Please refresh the page.').css('color', '#e53e3e').removeClass('applied');
+          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
       return;
     }
     var $couponBtn = $('#yatoon-coupon-apply');
@@ -908,7 +939,7 @@
       .done(function (res) {
       if (!res.success) {
         state.appliedCoupon = '';
-        if (showStatus) $('#yatoon-coupon-status').text(res.data || 'Could not preview total.').css('color', '#e53e3e').removeClass('applied');
+          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
         return;
       }
       state.totals = res.data.totals;
@@ -930,15 +961,15 @@
       );
       if (showStatus) {
         if (res.data.coupon_code) {
-          $('#yatoon-coupon-status').text('✓ ' + res.data.coupon_code + ' applied').css('color', '').addClass('applied');
+          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
         } else {
-          $('#yatoon-coupon-status').text('').removeClass('applied');
+          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
         }
       }
       updateCheckoutSteps();
       })
       .fail(function (xhr) {
-        if (showStatus) $('#yatoon-coupon-status').text(ajaxFailureMessage(xhr, 'Could not apply coupon. Please try again.')).css('color', '#e53e3e').removeClass('applied');
+          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
       })
       .always(function () {
         if (showStatus) $couponBtn.prop('disabled', false).text('Apply');
@@ -989,7 +1020,7 @@
     var payload = buildOrderPayload();
     if (!validateCheckoutPayload(payload)) return;
     if (($('#yatoon-coupon-code').val() || '').trim() && !state.appliedCoupon) {
-      $('#yatoon-coupon-status').text('Coupon was not applied or is invalid, so this order will continue without a discount.').css('color', '#64748b').removeClass('applied');
+          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
       showCheckoutAlert('Coupon was not applied, so this order will continue without a discount.', true);
     }
     if ($('input[name="yt_pickup_mode"]:checked').val() === 'later' && !$('#yatoon-time-val').val()) {
@@ -1319,7 +1350,7 @@
   function renderFavorites() {
     var html = '';
     if (!state.auth.favorites || !state.auth.favorites.length) {
-      html = '<p class="yatoon-auth-sub" style="padding:12px 0">No favorites saved yet. Tap ♡ on any item to save it.</p>';
+      html = '<p class="yatoon-auth-sub" style="padding:12px 0">No favorites saved yet. Tap + on any item to save it.</p>';
     } else {
       state.auth.favorites.forEach(function (id) {
         var $item = $('[data-id="' + id + '"]').first();
@@ -1364,7 +1395,7 @@
         html += '<div class="yatoon-addr-row">';
         html += '<span class="yatoon-addr-label">'+escHtml(a.label||a.address)+'</span>';
         html += '<span class="yatoon-addr-value">'+escHtml(a.address)+'</span>';
-        html += '<button class="yatoon-addr-del" data-index="'+i+'" type="button" title="Remove">×</button>';
+        html += '<button class="yatoon-addr-del" data-index="'+i+'" type="button" title="Remove">x</button>';
         html += '</div>';
       });
     }
@@ -1373,7 +1404,7 @@
 
   // Profile save
   $(document).on('click', '#yatoon-profile-save', function(){
-    var $btn = $(this).text('Saving…').prop('disabled', true);
+    var $btn = $(this).text('Saving...').prop('disabled', true);
     $.post(window.yatoonMenu.ajaxurl, {
       action: 'yatoon_update_profile',
       nonce:  window.yatoonMenu.nonce,
