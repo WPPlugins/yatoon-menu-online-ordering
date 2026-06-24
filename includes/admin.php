@@ -439,48 +439,208 @@ function yatoon_admin_page() {
           <p class="description">Kitchen screen: <code>[yatoon_kitchen]</code> | Order status page: <code>[yatoon_order_status]</code></p>
         </div>
 
-        <div class="yatoon-card yatoon-growth-card">
-          <h2>Growth Tools</h2>
+        <div class="yatoon-card">
+          <h2>Quick Launch</h2>
+          <p>Use the setup wizard to create required pages, connect ordering links, and verify launch readiness.</p>
+          <p>
+            <a class="button button-primary button-large" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-setup')); ?>">Create Pages & Finish Setup</a>
+            <a class="button button-large" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-add')); ?>">Add First Menu Item</a>
+          </p>
+        </div>
+
+        <div class="yatoon-card">
+          <h2>Restaurant Basics</h2>
           <table class="form-table">
-            <tr>
-              <th>Menu Layout</th>
-              <td>
-                <select name="menu_layout">
-                  <option value="single" <?php selected(yatoon_setting('menu_layout', 'single'), 'single'); ?>>Single column</option>
-                  <option value="auto2" <?php selected(yatoon_setting('menu_layout', 'single'), 'auto2'); ?>>Max 2 columns</option>
-                  <option value="auto3" <?php selected(yatoon_setting('menu_layout', 'single'), 'auto3'); ?>>Auto multi-column</option>
-                </select>
-                <p class="description">Choose how menu items are arranged on larger screens. Mobile always uses one column.</p>
-              </td>
-            </tr>
-            <tr><th>Image</th><td><input type="text" name="item_image" id="yatoon-image-url" class="large-text" value="<?php echo esc_attr($item->image_url ?? ''); ?>"><button type="button" id="yatoon-media-btn" class="button">Choose Image</button><br><img id="yatoon-preview" src="<?php echo esc_attr($item->image_url ?? ''); ?>" style="margin-top:8px;max-width:200px;border-radius:6px;<?php echo empty($item->image_url) ? 'display:none' : ''; ?>"></td></tr>
-            <tr><th>Sort Order</th><td><input type="number" name="item_order" class="small-text" value="<?php echo esc_attr($item->sort_order ?? 0); ?>"></td></tr>
-            <tr><th>Stock</th><td><input type="number" name="item_stock" class="small-text" value="<?php echo esc_attr($item->stock_qty ?? -1); ?>"><p class="description">Use <code>-1</code> for unlimited stock.</p></td></tr>
-            <tr><th>Max Per Order</th><td><input type="number" name="item_max_per_order" class="small-text" min="1" value="<?php echo esc_attr($item->max_per_order ?? 10); ?>"></td></tr>
-            <tr><th>Available From</th><td><input type="time" name="available_from" value="<?php echo esc_attr($availability['start'] ?? ''); ?>"> <input type="time" name="available_until" value="<?php echo esc_attr($availability['end'] ?? ''); ?>"><p class="description">Leave blank for all-day availability.</p></td></tr>
-            <tr><th>Modifiers</th><td><textarea name="item_modifiers" class="large-text code" rows="8"><?php echo esc_textarea($modifier_text); ?></textarea><p class="description">One option per line: <code>Group|Option|Price|Required(1/0)|Max choices</code></p><?php do_action('yatoon_after_modifier_field'); ?></td></tr>
-            <tr><th>Active</th><td><label><input type="checkbox" name="item_active" <?php checked($item->active ?? 1, 1); ?>> Show on menu</label></td></tr>
-            <tr><th>Featured</th><td><label><input type="checkbox" name="item_featured" <?php checked($item->featured ?? 0, 1); ?>> Show in featured carousel</label></td></tr>
-            <tr>
-              <th>Tags</th>
-              <td>
-                <?php
-                $all_tags   = ['popular', 'new', 'spicy', 'vegan', 'gluten-free', 'chef-special', 'limited'];
-                $tag_labels = ['popular' => '🔥 Popular', 'new' => '�?New', 'spicy' => '🌶 Spicy', 'vegan' => '🌿 Vegan', 'gluten-free' => '🌾 Gluten-Free', 'chef-special' => '👨‍�?Chef Special', 'limited' => '�?Limited'];
-                $item_tags  = isset($item->tags) ? (is_array($item->tags) ? $item->tags : array_filter(array_map('trim', explode(',', (string)$item->tags)))) : [];
-                foreach ($all_tags as $tag) :
-                ?>
-                <label style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 6px 0;cursor:pointer">
-                  <input type="checkbox" name="item_tags_cb[]" value="<?php echo esc_attr($tag); ?>" <?php checked(in_array($tag, $item_tags, true), true); ?>>
-                  <?php echo esc_html($tag_labels[$tag]); ?>
-                </label>
-                <?php endforeach; ?>
-                <input type="hidden" name="item_tags" id="yatoon-tags-hidden" value="<?php echo esc_attr(implode(',', $item_tags)); ?>">
-                <p class="description">Tags display as colored badges on menu items.</p>
-              </td>
-            </tr>
+            <tr><th>Name</th><td><input type="text" name="restaurant_name" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_name', 'Your Restaurant')); ?>"></td></tr>
+            <tr><th>Email</th><td><input type="email" name="restaurant_email" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_email', '')); ?>"></td></tr>
+            <tr><th>Phone</th><td><input type="text" name="restaurant_phone" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_phone', '')); ?>"></td></tr>
+            <tr><th>Address</th><td><textarea name="restaurant_address" class="large-text" rows="2"><?php echo esc_textarea(yatoon_setting('restaurant_address', '')); ?></textarea></td></tr>
+            <tr><th>Business Hours</th><td><input type="text" name="business_hours" class="regular-text" value="<?php echo esc_attr(yatoon_setting('business_hours', '')); ?>" placeholder="Mon-Sun | 11 AM - 9 PM"></td></tr>
           </table>
-          <p><button type="submit" name="yatoon_item_save" class="button button-primary button-large"><?php echo esc_html($edit ? 'Update Item' : 'Add Item'); ?></button></p>
+        </div>
+
+        <div class="yatoon-card">
+          <h2>Ordering</h2>
+          <table class="form-table">
+            <tr><th>Checkout</th><td><label><input type="checkbox" name="ordering_enabled" value="1" <?php checked(yatoon_setting('ordering_enabled', 0), 1); ?>> Enable online ordering</label><br><label><input type="checkbox" name="ordering_paused" value="1" <?php checked(yatoon_setting('ordering_paused', 0), 1); ?>> Temporarily pause ordering</label></td></tr>
+            <tr><th>Fulfillment</th><td><label><input type="checkbox" name="allow_pickup" value="1" <?php checked(yatoon_setting('allow_pickup', 1), 1); ?>> Pickup</label><br><label><input type="checkbox" name="allow_delivery" value="1" <?php checked(yatoon_setting('allow_delivery', 0), 1); ?>> Delivery</label><br><label><input type="checkbox" name="allow_dinein" value="1" <?php checked(yatoon_setting('allow_dinein', 0), 1); ?>> Dine-in / QR ordering</label></td></tr>
+            <tr><th>Fees</th><td>Tax <input type="number" step="0.01" min="0" name="tax_rate" class="small-text" value="<?php echo esc_attr(yatoon_setting('tax_rate', 0)); ?>"> % &nbsp; Service <input type="number" step="0.01" min="0" name="service_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('service_fee', 0)); ?>"> &nbsp; Delivery <input type="number" step="0.01" min="0" name="delivery_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('delivery_fee', 0)); ?>"></td></tr>
+          </table>
+        </div>
+
+        <div class="yatoon-card">
+          <h2>Notifications</h2>
+          <table class="form-table">
+            <tr><th>Email</th><td><label><input type="checkbox" name="email_enabled" value="1" <?php checked(yatoon_setting('email_enabled', 1), 1); ?>> Send customer and restaurant emails</label></td></tr>
+          </table>
+        </div>
+
+        <div class="yatoon-card yatoon-growth-card">
+          <h2>Appearance</h2>
+          <table class="form-table">
+            <tr><th>Menu Layout</th><td><select name="menu_layout"><option value="single" <?php selected(yatoon_setting('menu_layout', 'single'), 'single'); ?>>Single column</option><option value="auto2" <?php selected(yatoon_setting('menu_layout', 'single'), 'auto2'); ?>>Max 2 columns</option><option value="auto3" <?php selected(yatoon_setting('menu_layout', 'single'), 'auto3'); ?>>Auto multi-column</option></select><p class="description">Choose how menu items are arranged on larger screens. Mobile always uses one column.</p></td></tr>
+            <tr><th>Hero</th><td><label><input type="checkbox" name="hero_enabled" value="1" <?php checked(yatoon_setting('hero_enabled', 0), 1); ?>> Show hero section</label><br><input type="text" name="hero_title" class="regular-text" value="<?php echo esc_attr(yatoon_setting('hero_title', 'Order direct from us')); ?>" placeholder="Hero title"></td></tr>
+            <tr><th>Button Color</th><td><input type="color" name="btn_bg" value="<?php echo esc_attr(yatoon_setting('btn_bg', '#111111')); ?>"> <input type="color" name="btn_color" value="<?php echo esc_attr(yatoon_setting('btn_color', '#ffffff')); ?>"></td></tr>
+          </table>
+        </div>
+
+        <p><button type="submit" name="yatoon_settings_save" class="button button-primary button-large">Save Settings</button></p>
+      </form>
+    </div>
+    <?php
+}
+
+function yatoon_admin_item_tag_labels() {
+    return [
+        'popular'      => 'Popular',
+        'new'          => 'New',
+        'spicy'        => 'Spicy',
+        'vegan'        => 'Vegan',
+        'gluten-free'  => 'Gluten-Free',
+        'chef-special' => 'Chef Special',
+        'limited'      => 'Limited',
+    ];
+}
+
+function yatoon_admin_items_page() {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+
+    $message = '';
+    if (isset($_GET['yatoon_action'], $_GET['item_id']) && $_GET['yatoon_action'] === 'delete') {
+        $item_id = absint($_GET['item_id']);
+        if ($item_id && check_admin_referer('yatoon_delete_item_' . $item_id)) {
+            global $wpdb;
+            $table = esc_sql($wpdb->prefix . 'yatoon_menu_items');
+            $wpdb->delete($table, ['id' => $item_id], ['%d']); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            $message = '<div class="notice notice-success is-dismissible"><p>Menu item deleted.</p></div>';
+        }
+    }
+
+    $items = yatoon_get_all_items();
+    ?>
+    <div class="wrap yatoon-wrap">
+      <h1 class="wp-heading-inline">Menu Items</h1>
+      <a href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-add')); ?>" class="page-title-action">Add Item</a>
+      <?php echo wp_kses_post($message); ?>
+      <div class="yatoon-card">
+        <?php if (!$items) : ?>
+          <div class="yatoon-empty-state">
+            <h2>No menu items yet</h2>
+            <p>Add your first dish or keep the sample items created during activation.</p>
+            <p><a class="button button-primary button-large" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-add')); ?>">Add First Menu Item</a></p>
+          </div>
+        <?php else : ?>
+          <div class="yatoon-admin-table-scroll">
+            <table class="widefat striped yatoon-items-table yatoon-resizable-table">
+              <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Featured</th><th>Sort</th><th>Actions</th></tr></thead>
+              <tbody>
+              <?php foreach ($items as $item) : ?>
+                <tr>
+                  <td><?php if (!empty($item->image_url)) : ?><img src="<?php echo esc_url($item->image_url); ?>" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:8px"><?php else : ?><span class="yatoon-no-img">No image</span><?php endif; ?></td>
+                  <td><strong><?php echo esc_html($item->name); ?></strong><br><small><?php echo esc_html(wp_trim_words((string) $item->description, 12)); ?></small></td>
+                  <td><?php echo esc_html($item->category); ?></td>
+                  <td>$<?php echo esc_html(number_format((float) $item->price, 2)); ?></td>
+                  <td><?php echo (int) $item->stock_qty < 0 ? 'Unlimited' : esc_html((string) $item->stock_qty); ?></td>
+                  <td><span class="<?php echo (int) $item->active ? 'yatoon-badge-on' : 'yatoon-badge-off'; ?>"><?php echo (int) $item->active ? 'Active' : 'Hidden'; ?></span></td>
+                  <td><?php echo (int) $item->featured ? 'Yes' : 'No'; ?></td>
+                  <td><?php echo esc_html((string) $item->sort_order); ?></td>
+                  <td>
+                    <a class="button button-small" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-add&item_id=' . absint($item->id))); ?>">Edit</a>
+                    <a class="button button-small yatoon-del-btn" onclick="return confirm('Delete this menu item?');" href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=yatoon-menu-items&yatoon_action=delete&item_id=' . absint($item->id)), 'yatoon_delete_item_' . absint($item->id))); ?>">Delete</a>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php endif; ?>
+      </div>
+    </div>
+    <?php
+}
+
+function yatoon_admin_add_page() {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+
+    $item_id = absint($_GET['item_id'] ?? 0);
+    $item    = $item_id ? yatoon_get_menu_item($item_id) : null;
+    $edit    = (bool) $item;
+    $message = '';
+
+    if (isset($_POST['yatoon_item_save']) && check_admin_referer('yatoon_item_save')) {
+        global $wpdb;
+        $table = esc_sql($wpdb->prefix . 'yatoon_menu_items');
+        $availability = [
+            'start' => sanitize_text_field(wp_unslash($_POST['available_from'] ?? '')),
+            'end'   => sanitize_text_field(wp_unslash($_POST['available_until'] ?? '')),
+        ];
+        $tag_values = array_keys(yatoon_admin_item_tag_labels());
+        $posted_tags = array_map('sanitize_key', (array) ($_POST['item_tags_cb'] ?? []));
+        $posted_tags = array_values(array_intersect($tag_values, $posted_tags));
+        $modifiers = yatoon_admin_parse_modifiers_json($_POST['item_modifiers_json'] ?? '[]');
+
+        $data = [
+            'name'              => sanitize_text_field(wp_unslash($_POST['item_name'] ?? '')),
+            'description'       => sanitize_textarea_field(wp_unslash($_POST['item_description'] ?? '')),
+            'price'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['item_price'] ?? 0))),
+            'category'          => sanitize_text_field(wp_unslash($_POST['item_category'] ?? '')),
+            'image_url'         => esc_url_raw(wp_unslash($_POST['item_image'] ?? '')),
+            'sort_order'        => (int) sanitize_text_field(wp_unslash($_POST['item_order'] ?? 0)),
+            'active'            => isset($_POST['item_active']) ? 1 : 0,
+            'featured'          => isset($_POST['item_featured']) ? 1 : 0,
+            'modifiers_json'    => wp_json_encode($modifiers),
+            'availability_json' => wp_json_encode($availability),
+            'stock_qty'         => (int) sanitize_text_field(wp_unslash($_POST['item_stock'] ?? -1)),
+            'max_per_order'     => max(1, (int) sanitize_text_field(wp_unslash($_POST['item_max_per_order'] ?? 10))),
+            'tags'              => implode(',', $posted_tags),
+            'location_keys'     => sanitize_text_field(wp_unslash($_POST['item_location_keys'] ?? '')),
+        ];
+
+        $formats = ['%s','%s','%f','%s','%s','%d','%d','%d','%s','%s','%d','%d','%s','%s'];
+        if ($item_id && yatoon_get_menu_item($item_id)) {
+            $wpdb->update($table, $data, ['id' => $item_id], $formats, ['%d']); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            $message = '<div class="notice notice-success is-dismissible"><p>Menu item updated.</p></div>';
+        } else {
+            $wpdb->insert($table, $data, $formats); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            $item_id = (int) $wpdb->insert_id;
+            $message = '<div class="notice notice-success is-dismissible"><p>Menu item added.</p></div>';
+        }
+        $item = $item_id ? yatoon_get_menu_item($item_id) : null;
+        $edit = (bool) $item;
+    }
+
+    $availability = $item && is_array($item->availability) ? $item->availability : [];
+    $default_modifiers = [['name' => 'Size', 'required' => true, 'max' => 1, 'options' => [['name' => 'Regular', 'price' => 0], ['name' => 'Large', 'price' => 2]]]];
+    $modifiers = $item ? $item->modifiers : $default_modifiers;
+    $tag_labels = yatoon_admin_item_tag_labels();
+    $item_tags = $item && is_array($item->tags) ? $item->tags : [];
+    ?>
+    <div class="wrap yatoon-wrap">
+      <h1><?php echo esc_html($edit ? 'Edit Menu Item' : 'Add Menu Item'); ?></h1>
+      <?php echo wp_kses_post($message); ?>
+      <div class="yatoon-card">
+        <form method="post">
+          <?php wp_nonce_field('yatoon_item_save'); ?>
+          <table class="form-table">
+            <tr><th>Name</th><td><input type="text" name="item_name" class="regular-text" required value="<?php echo esc_attr($item->name ?? ''); ?>"></td></tr>
+            <tr><th>Description</th><td><textarea name="item_description" class="large-text" rows="3"><?php echo esc_textarea($item->description ?? ''); ?></textarea></td></tr>
+            <tr><th>Price</th><td><input type="number" step="0.01" min="0" name="item_price" class="small-text" required value="<?php echo esc_attr($item->price ?? '0'); ?>"></td></tr>
+            <tr><th>Category</th><td><input type="text" name="item_category" class="regular-text" value="<?php echo esc_attr($item->category ?? 'Entrees'); ?>"></td></tr>
+            <tr><th>Image</th><td><input type="text" name="item_image" id="yatoon-image-url" class="large-text" value="<?php echo esc_attr($item->image_url ?? ''); ?>"> <button type="button" id="yatoon-media-btn" class="button">Choose Image</button><br><img id="yatoon-preview" src="<?php echo esc_url($item->image_url ?? ''); ?>" style="margin-top:8px;max-width:200px;border-radius:8px;<?php echo empty($item->image_url) ? 'display:none' : ''; ?>" alt=""></td></tr>
+            <tr><th>Sort Order</th><td><input type="number" name="item_order" class="small-text" value="<?php echo esc_attr($item->sort_order ?? 0); ?>"></td></tr>
+            <tr><th>Stock</th><td><input type="number" name="item_stock" class="small-text" value="<?php echo esc_attr($item->stock_qty ?? -1); ?>"><p class="description">Use -1 for unlimited stock.</p></td></tr>
+            <tr><th>Max Per Order</th><td><input type="number" name="item_max_per_order" class="small-text" min="1" value="<?php echo esc_attr($item->max_per_order ?? 10); ?>"></td></tr>
+            <tr><th>Available From</th><td><input type="time" name="available_from" value="<?php echo esc_attr($availability['start'] ?? ''); ?>"> <input type="time" name="available_until" value="<?php echo esc_attr($availability['end'] ?? ''); ?>"></td></tr>
+            <tr><th style="vertical-align:top;padding-top:14px">Modifiers</th><td><input type="hidden" name="item_modifiers_json" id="yatoon-modifiers-json" value="<?php echo esc_attr(wp_json_encode($modifiers)); ?>"><div id="yatoon-modifier-builder" style="border:1px solid #ddd;border-radius:8px;overflow:hidden;margin-bottom:8px"></div><button type="button" id="yatoon-add-modifier-group" class="button">+ Add modifier group</button><p class="description" style="margin-top:8px">Define option groups like Size, Extras, Spicy Level. Options with a price add to the item total.</p><?php do_action('yatoon_after_modifier_field'); ?></td></tr>
+            <tr><th>Tags</th><td><?php foreach ($tag_labels as $tag => $label) : ?><label style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 6px 0"><input type="checkbox" name="item_tags_cb[]" value="<?php echo esc_attr($tag); ?>" <?php checked(in_array($tag, $item_tags, true), true); ?>> <?php echo esc_html($label); ?></label><?php endforeach; ?></td></tr>
+            <tr><th>Location Keys</th><td><input type="text" name="item_location_keys" class="regular-text" value="<?php echo esc_attr($item->location_keys ? implode(',', (array) $item->location_keys) : ''); ?>"><p class="description">Optional comma-separated location keys.</p></td></tr>
+            <tr><th>Visibility</th><td><label><input type="checkbox" name="item_active" <?php checked($item->active ?? 1, 1); ?>> Show on menu</label><br><label><input type="checkbox" name="item_featured" <?php checked($item->featured ?? 0, 1); ?>> Show in featured carousel</label></td></tr>
+          </table>
+          <p><button type="submit" name="yatoon_item_save" class="button button-primary button-large"><?php echo esc_html($edit ? 'Update Item' : 'Add Item'); ?></button> <a class="button button-large" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-items')); ?>">Back to Items</a></p>
         </form>
       </div>
     </div>
@@ -963,3 +1123,4 @@ function yatoon_admin_modifiers_to_text($modifiers) {
 }
 
 function yatoon_menu_handle_admin_post() {}
+

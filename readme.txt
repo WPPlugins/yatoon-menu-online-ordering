@@ -3,7 +3,7 @@ Contributors: yatoon
 Tags: restaurant menu, online ordering, food ordering, pickup, delivery
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 3.1.0
+Stable tag: 3.1.1
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -76,6 +76,12 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 * Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
+
+= 3.1.1 =
+* Fixed: Restored the Menu Items and Add Item admin pages.
+* Fixed: Removed misplaced item-editor fields from the Settings page.
+* Improved: Setup Wizard now highlights one-click page creation and shows direct next-step links after saving.
+* Improved: Cleaned damaged admin button labels and modifier editor text.
 
 
 = 3.1.0 =

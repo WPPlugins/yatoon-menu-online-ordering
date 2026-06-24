@@ -114,7 +114,23 @@ function yatoon_setup_wizard_save() {
     }
 
     update_option('yatoon_menu_setup_completed', 1);
-    return '<div class="notice notice-success is-dismissible"><p>Setup saved. Your launch checklist has been updated.</p></div>';
+
+    $links = [];
+    $ordering_page_id = (int) get_option('yatoon_menu_ordering_page_id', 0);
+    $kitchen_page_id  = (int) get_option('yatoon_menu_kitchen_page_id', 0);
+    $status_page_id   = (int) get_option('yatoon_menu_order_status_page_id', 0);
+    if ($ordering_page_id && get_post($ordering_page_id)) {
+        $links[] = '<a class="button button-primary" href="' . esc_url(get_permalink($ordering_page_id)) . '" target="_blank" rel="noopener noreferrer">View Ordering Page</a>';
+    }
+    if ($kitchen_page_id && get_post($kitchen_page_id)) {
+        $links[] = '<a class="button" href="' . esc_url(get_permalink($kitchen_page_id)) . '" target="_blank" rel="noopener noreferrer">Open Kitchen Display</a>';
+    }
+    if ($status_page_id && get_post($status_page_id)) {
+        $links[] = '<a class="button" href="' . esc_url(get_permalink($status_page_id)) . '" target="_blank" rel="noopener noreferrer">View Order Status Page</a>';
+    }
+    $links[] = '<a class="button" href="' . esc_url(admin_url('admin.php?page=yatoon-menu-add')) . '">Add Menu Item</a>';
+
+    return '<div class="notice notice-success is-dismissible"><p><strong>Setup saved.</strong> Required pages are ready and your launch checklist has been updated.</p><p>' . implode(' ', $links) . '</p></div>';
 }
 
 function yatoon_setup_status_item($done, $label, $detail = '') {
@@ -147,9 +163,9 @@ function yatoon_admin_setup_wizard_page() {
         <?php wp_nonce_field('yatoon_setup_wizard'); ?>
 
         <div class="yatoon-card">
-          <h2>1. Create Required Pages</h2>
+          <h2>1. One-click Page Setup</h2>
           <p><label><input type="checkbox" name="create_pages" value="1" checked> Create or connect Order Online, Kitchen Display, Order Status, and Reservations pages</label></p>
-          <p class="description">The pages use <code>[yatoon_menu]</code>, <code>[yatoon_kitchen]</code>, and <code>[yatoon_order_status]</code>.</p>
+          <p class="description">Recommended for new installs. Yatoon will publish the required pages with <code>[yatoon_menu]</code>, <code>[yatoon_kitchen]</code>, <code>[yatoon_order_status]</code>, and <code>[yatoon_reservations]</code>.</p>
         </div>
 
         <div class="yatoon-card">
@@ -214,7 +230,7 @@ function yatoon_admin_setup_wizard_page() {
           </ul>
         </div>
 
-        <p><button type="submit" name="yatoon_setup_save" class="button button-primary button-large">Save Setup</button></p>
+        <p><button type="submit" name="yatoon_setup_save" class="button button-primary button-large">Create Pages & Save Setup</button></p>
       </form>
     </div>
     <?php

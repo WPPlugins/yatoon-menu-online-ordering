@@ -69,7 +69,7 @@
     });
   });
 
-  /* ---- Tag checkboxes → hidden field sync ---- */
+  /* ---- Tag checkboxes 鈫?hidden field sync ---- */
   function syncTagsHidden() {
     var selected = [];
     $('input[name="item_tags_cb[]"]:checked').each(function () {
@@ -96,7 +96,7 @@
     '<td style="padding:6px 10px"><input type="number" class="yc-amount" step="0.01" min="0" style="width:100%" value="0"></td>' +
     '<td style="padding:6px 10px"><input type="number" class="yc-min" step="0.01" min="0" style="width:100%" value="0"></td>' +
     '<td style="padding:6px 10px"><input type="text" class="yc-label" style="width:100%" placeholder="Description"></td>' +
-    '<td style="padding:6px 10px;text-align:center"><button type="button" class="yatoon-del-coupon button" style="color:#d63638;border-color:#d63638;padding:2px 8px">✕</button></td>' +
+    '<td style="padding:6px 10px;text-align:center"><button type="button" class="yatoon-del-coupon button" style="color:#d63638;border-color:#d63638;padding:2px 8px">Remove</button></td>' +
     '</tr>';
 
   $('#yatoon-add-coupon').on('click', function () {
@@ -288,7 +288,107 @@
 
 }(jQuery));
 
-/* ── Spreadsheet-style resizable admin tables ─────────────────── */
+/* Modifier Visual Builder */
+(function ($) {
+  'use strict';
+
+  var $builder = $('#yatoon-modifier-builder');
+  var $hidden  = $('#yatoon-modifiers-json');
+  if (!$builder.length) return;
+
+  var groups = [];
+  try { groups = JSON.parse($hidden.val() || '[]'); } catch (e) { groups = []; }
+  if (!Array.isArray(groups)) groups = [];
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function renderBuilder() {
+    var html = '';
+    if (!groups.length) {
+      html = '<p style="padding:14px;color:#888;margin:0">No modifier groups yet. Click "+ Add modifier group" below.</p>';
+    }
+    groups.forEach(function (group, gi) {
+      html += '<div class="yatoon-mod-group" data-gi="'+gi+'" style="border-bottom:1px solid #eee;padding:14px 16px">';
+      html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">';
+      html += '<input type="text" class="regular-text yatoon-mod-group-name" data-gi="'+gi+'" placeholder="Group name (e.g. Size)" value="'+escHtml(group.name||'')+'" style="flex:1">';
+      html += '<label style="white-space:nowrap"><input type="checkbox" class="yatoon-mod-required" data-gi="'+gi+'"'+(group.required?' checked':'')+'>Required</label>';
+      html += '<label style="white-space:nowrap">Max&nbsp;<input type="number" min="1" max="20" class="small-text yatoon-mod-max" data-gi="'+gi+'" value="'+(group.max||1)+'" style="width:50px"></label>';
+      html += '<button type="button" class="button yatoon-mod-del-group" data-gi="'+gi+'" style="color:#d63638;border-color:#d63638" title="Delete group">Remove</button>';
+      html += '</div>';
+      html += '<div class="yatoon-mod-options" data-gi="'+gi+'" style="padding-left:8px">';
+      (group.options || []).forEach(function (opt, oi) {
+        html += '<div class="yatoon-mod-opt-row" style="display:flex;gap:8px;align-items:center;margin-bottom:6px" data-gi="'+gi+'" data-oi="'+oi+'">';
+        html += '<input type="text" class="regular-text yatoon-mod-opt-name" data-gi="'+gi+'" data-oi="'+oi+'" placeholder="Option name" value="'+escHtml(opt.name||'')+'" style="flex:1">';
+        html += '<span style="color:#666">+$</span><input type="number" step="0.01" min="0" class="small-text yatoon-mod-opt-price" data-gi="'+gi+'" data-oi="'+oi+'" value="'+escHtml(opt.price||0)+'" style="width:72px">';
+        html += '<button type="button" class="yatoon-mod-del-opt button-link" data-gi="'+gi+'" data-oi="'+oi+'" style="color:#d63638" title="Remove option">Remove</button>';
+        html += '</div>';
+      });
+      html += '</div>';
+      html += '<button type="button" class="button button-small yatoon-mod-add-opt" data-gi="'+gi+'">+ Add option</button>';
+      html += '</div>';
+    });
+    $builder.html(html);
+    syncJSON();
+  }
+
+  function syncJSON() {
+    $hidden.val(JSON.stringify(groups));
+  }
+
+  function getGroup(gi) { return groups[parseInt(gi,10)]; }
+  function getOpt(gi, oi) { var g = getGroup(gi); return g && g.options ? g.options[parseInt(oi,10)] : null; }
+
+  $(document).on('input', '.yatoon-mod-group-name', function () {
+    var gi = $(this).data('gi');
+    if (getGroup(gi)) { groups[gi].name = $(this).val(); syncJSON(); }
+  });
+  $(document).on('change', '.yatoon-mod-required', function () {
+    var gi = $(this).data('gi');
+    if (getGroup(gi)) { groups[gi].required = $(this).is(':checked'); syncJSON(); }
+  });
+  $(document).on('input', '.yatoon-mod-max', function () {
+    var gi = $(this).data('gi');
+    if (getGroup(gi)) { groups[gi].max = Math.max(1, parseInt($(this).val(),10)||1); syncJSON(); }
+  });
+  $(document).on('input', '.yatoon-mod-opt-name', function () {
+    var gi = $(this).data('gi'), oi = $(this).data('oi');
+    var opt = getOpt(gi, oi);
+    if (opt) { groups[gi].options[oi].name = $(this).val(); syncJSON(); }
+  });
+  $(document).on('input', '.yatoon-mod-opt-price', function () {
+    var gi = $(this).data('gi'), oi = $(this).data('oi');
+    var opt = getOpt(gi, oi);
+    if (opt) { groups[gi].options[oi].price = parseFloat($(this).val())||0; syncJSON(); }
+  });
+  $(document).on('click', '.yatoon-mod-del-opt', function () {
+    var gi = parseInt($(this).data('gi'),10), oi = parseInt($(this).data('oi'),10);
+    if (getGroup(gi)) { groups[gi].options.splice(oi, 1); renderBuilder(); }
+  });
+  $(document).on('click', '.yatoon-mod-del-group', function () {
+    var gi = parseInt($(this).data('gi'),10);
+    groups.splice(gi, 1);
+    renderBuilder();
+  });
+  $(document).on('click', '.yatoon-mod-add-opt', function () {
+    var gi = parseInt($(this).data('gi'),10);
+    if (getGroup(gi)) {
+      if (!groups[gi].options) groups[gi].options = [];
+      groups[gi].options.push({name:'', price:0});
+      renderBuilder();
+    }
+  });
+  $('#yatoon-add-modifier-group').on('click', function () {
+    groups.push({name:'', required:false, max:1, options:[{name:'', price:0}]});
+    renderBuilder();
+  });
+
+  renderBuilder();
+
+}(jQuery));
+
+/* Spreadsheet-style resizable admin tables */
 (function ($) {
   'use strict';
 
@@ -385,3 +485,4 @@
   }
 
 }(jQuery));
+

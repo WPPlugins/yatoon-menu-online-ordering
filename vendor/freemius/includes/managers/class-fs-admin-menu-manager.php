@@ -548,10 +548,6 @@
 		private function find_top_level_menu() {
 			global $menu;
 
-			if ( ! is_array( $menu ) ) {
-				return false;
-			}
-
 			$position   = - 1;
 			$found_menu = false;
 
