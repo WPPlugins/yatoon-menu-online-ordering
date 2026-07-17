@@ -1,5 +1,17 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 3.1.2 - 2026-07-16
+
+### Improved
+- Added local cart recovery so customers can refresh or return without losing an in-progress order.
+- Streamlined checkout by hiding coupons, tips, and notes behind a compact expandable control.
+- Added app-style toast feedback, stronger modal focus handling, ESC closing, and safer layer scroll locking.
+- Added configurable currency symbol, position, and decimals.
+
+### Fixed
+- Coupon entry no longer triggers front-end JavaScript errors when a code is edited or rejected.
+
+
 
 
 ## 3.1.0 - 2026-06-13

@@ -20,11 +20,29 @@
     },
     otpToken: '',
     phoneVerified: !!(window.yatoonMenu.auth && window.yatoonMenu.auth.phoneVerified),
-    otpSent: false
+    otpSent: false,
+    stripe: {
+      client: null,
+      elements: null,
+      expressElement: null,
+      paymentElement: null,
+      paymentIntent: '',
+      clientSecret: '',
+      loading: null
+    }
   };
 
+  var storageKey = 'yatoonMenuCart:' + (window.yatoonMenu.location_key || 'main');
+  var customerStorageKey = 'yatoonMenuCustomer';
+  var activeLayer = '';
+  var previousFocus = null;
+
   function money(value) {
-    return '$' + parseFloat(value || 0).toFixed(2);
+    var currency = window.yatoonMenu.currency || {};
+    var symbol = currency.symbol || '$';
+    var decimals = currency.decimals == null ? 2 : parseInt(currency.decimals, 10);
+    var amount = parseFloat(value || 0).toFixed(isNaN(decimals) ? 2 : decimals);
+    return currency.position === 'right' ? amount + symbol : symbol + amount;
   }
 
   function escHtml(value) {
@@ -46,6 +64,173 @@
     } catch (e) {
       return fallback;
     }
+  }
+
+  function safeStorage() {
+    try {
+      var key = '__yatoon_storage_test__';
+      window.localStorage.setItem(key, '1');
+      window.localStorage.removeItem(key);
+      return window.localStorage;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveCart() {
+    var storage = safeStorage();
+    if (!storage) return;
+    if (!state.cart.length) {
+      storage.removeItem(storageKey);
+      return;
+    }
+    storage.setItem(storageKey, JSON.stringify({
+      cart: state.cart,
+      coupon: state.appliedCoupon || '',
+      savedAt: Date.now()
+    }));
+  }
+
+  function restoreCart() {
+    var storage = safeStorage();
+    if (!storage) return;
+    var saved = parseJSON(storage.getItem(storageKey), null);
+    if (!saved || !Array.isArray(saved.cart)) return;
+    var maxAge = 12 * 60 * 60 * 1000;
+    if (saved.savedAt && Date.now() - saved.savedAt > maxAge) {
+      storage.removeItem(storageKey);
+      return;
+    }
+    state.cart = saved.cart.filter(function (item) {
+      return item && item.id && parseInt(item.qty || 0, 10) > 0;
+    }).map(function (item) {
+      item.qty = parseInt(item.qty || 1, 10);
+      item.unitPrice = parseFloat(item.unitPrice || item.basePrice || 0);
+      item.lineTotal = item.unitPrice * item.qty;
+      item.modifiers = Array.isArray(item.modifiers) ? item.modifiers : [];
+      item.key = item.key || cartItemKey(item);
+      return item;
+    });
+    state.appliedCoupon = saved.coupon || '';
+    if (state.appliedCoupon) $('#yatoon-coupon-code').val(state.appliedCoupon);
+    if (state.cart.length) showToast('Your saved order is ready.');
+  }
+
+  function saveCustomerDraft() {
+    var storage = safeStorage();
+    if (!storage) return;
+    storage.setItem(customerStorageKey, JSON.stringify({
+      name: fieldVal('#yatoon-cust-name'),
+      phone: fieldVal('#yatoon-cust-phone'),
+      email: fieldVal('#yatoon-cust-email'),
+      fulfillment: currentFulfillment(),
+      savedAt: Date.now()
+    }));
+  }
+
+  function restoreCustomerDraft() {
+    var storage = safeStorage();
+    if (!storage || state.auth.loggedIn) return;
+    var saved = parseJSON(storage.getItem(customerStorageKey), null);
+    if (!saved) return;
+    $('#yatoon-cust-name').val(saved.name || '');
+    $('#yatoon-cust-phone').val(saved.phone || '');
+    $('#yatoon-cust-email').val(saved.email || '');
+  }
+
+  function showToast(message) {
+    var $toast = $('#yatoon-toast');
+    if (!$toast.length) {
+      $toast = $('<div id="yatoon-toast" class="yatoon-toast" role="status" aria-live="polite"></div>').appendTo('body');
+    }
+    $toast.text(message).addClass('is-visible');
+    clearTimeout($toast.data('timer'));
+    $toast.data('timer', setTimeout(function () {
+      $toast.removeClass('is-visible');
+    }, 2400));
+  }
+
+  function lockBody(layer) {
+    activeLayer = layer || activeLayer;
+    previousFocus = document.activeElement;
+    $('body').addClass('yatoon-layer-open').css('overflow', 'hidden');
+  }
+
+  function unlockBody(layer) {
+    if (layer && activeLayer && activeLayer !== layer) return;
+    activeLayer = '';
+    $('body').removeClass('yatoon-layer-open').css('overflow', '');
+    if (previousFocus && previousFocus.focus) {
+      try { previousFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+    previousFocus = null;
+  }
+
+  function focusFirst($scope) {
+    var $focusable = $scope.find('button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])').filter(':visible').first();
+    if ($focusable.length) window.setTimeout(function () { $focusable.trigger('focus'); }, 40);
+  }
+
+  function trapFocus(e, $scope) {
+    if (e.key !== 'Tab' || !$scope.length) return;
+    var $focusable = $scope.find('button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])').filter(':visible');
+    if (!$focusable.length) return;
+    var first = $focusable[0];
+    var last = $focusable[$focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  function closeCheckout(returnToDrawer) {
+    $('#yatoon-checkout-overlay').removeClass('open').attr('aria-hidden', 'true');
+    unlockBody('checkout');
+    if (returnToDrawer) {
+      window.setTimeout(openDrawer, 30);
+    }
+  }
+
+  function toggleCheckoutMore(expand) {
+    var $section = $('#yatoon-checkout-more');
+    var $button = $('#yatoon-checkout-more-toggle');
+    var isOpen = expand == null ? !$section.hasClass('is-open') : !!expand;
+    $section.toggleClass('is-open', isOpen);
+    $button.attr('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  function initLayerControls() {
+    $(document).on('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if ($('#yatoon-confirm-overlay').hasClass('open')) {
+          $('#yatoon-confirm-cancel').trigger('click');
+          return;
+        }
+        if ($('#yatoon-modal-overlay').hasClass('open')) {
+          closeModal();
+          return;
+        }
+        if ($('#yatoon-checkout-overlay').hasClass('open')) {
+          closeCheckout(true);
+          return;
+        }
+        if ($('#yatoon-drawer').hasClass('open')) {
+          closeDrawer();
+          return;
+        }
+        if ($('#yatoon-auth-overlay').hasClass('open')) {
+          $('#yatoon-auth-overlay').removeClass('open');
+          unlockBody('auth');
+        }
+      }
+      if ($('#yatoon-modal-overlay').hasClass('open')) trapFocus(e, $('#yatoon-modal-sheet'));
+      if ($('#yatoon-checkout-overlay').hasClass('open')) trapFocus(e, $('#yatoon-checkout-overlay'));
+      if ($('#yatoon-drawer').hasClass('open')) trapFocus(e, $('#yatoon-drawer'));
+      if ($('#yatoon-auth-overlay').hasClass('open')) trapFocus(e, $('#yatoon-auth-overlay'));
+    });
   }
 
   function cartItemKey(item) {
@@ -272,6 +457,8 @@
     }
 
     buildFulfillmentOptions();
+    restoreCustomerDraft();
+    restoreCart();
     configureScheduleInput();
     updatePaymentFields();
     updateAuthState(state.auth);
@@ -333,25 +520,28 @@
         onConfirm: function () {
           state.cart = [];
           state.appliedCoupon = '';
+          saveCart();
+          resetStripePaymentElement();
           updateCartUI();
           refreshPreviewTotals();
+          showToast('Order cleared.');
         }
       });
     });
     $('#yatoon-checkout-btn').on('click', openCheckout);
     $('#yatoon-checkout-close').on('click', function () {
-      $('#yatoon-checkout-overlay').removeClass('open');
-      openDrawer();
+      closeCheckout(true);
     });
+    $('#yatoon-checkout-more-toggle').on('click', function () { toggleCheckoutMore(); });
     $(document).on('click touchend', '#yatoon-edit-cart-btn', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      $('#yatoon-checkout-overlay').removeClass('open');
-      window.setTimeout(openDrawer, 30);
+      closeCheckout(true);
     });
     $('#yatoon-new-order-btn').on('click', function () {
       state.cart = [];
       state.appliedCoupon = '';
+      saveCart();
       $('#yatoon-success-overlay').hide();
       updateCartUI();
       if (!state.auth.loggedIn) {
@@ -366,43 +556,85 @@
       state.cart[idx].qty += delta;
       state.cart[idx].lineTotal = state.cart[idx].unitPrice * state.cart[idx].qty;
       if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveCart();
+      resetStripePaymentElement();
       updateCartUI();
       refreshPreviewTotals();
     });
 
     $('input[name="yt_pickup_mode"]').on('change', function () {
       $('#yatoon-time-row').toggle($(this).val() === 'later');
+      resetStripePaymentElement();
       updateCheckoutSteps();
       refreshPreviewTotals();
     });
     $(document).on('change', 'input[name="yatoon_fulfillment"]', function () {
+      resetStripePaymentElement();
       updateFulfillmentFields();
       refreshPreviewTotals();
     });
     $(document).on('change', 'input[name="yatoon_tip"]', function () {
       $('#yatoon-custom-tip-row').toggle($(this).val() === 'custom');
+      resetStripePaymentElement();
+      refreshPreviewTotals();
+      if ($('input[name="yatoon_payment"]:checked').val() === 'card') initStripePaymentElement();
+    });
+    $('#yatoon-custom-tip').on('input', function () {
+      resetStripePaymentElement();
       refreshPreviewTotals();
     });
-    $('#yatoon-custom-tip').on('input', refreshPreviewTotals);
     $('#yatoon-coupon-code').on('input', function () {
       var typed = ($(this).val() || '').trim().toUpperCase();
       if (state.appliedCoupon && typed !== state.appliedCoupon) {
         state.appliedCoupon = '';
-          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
+        $('#yatoon-coupon-status').text('Coupon removed. Tap Apply to check a new code.').css('color', '#64748b').removeClass('applied');
+        saveCart();
+        resetStripePaymentElement();
         refreshPreviewTotals();
       }
     });
     $('#yatoon-coupon-apply').on('click', function () {
       state.appliedCoupon = ($('#yatoon-coupon-code').val() || '').trim().toUpperCase();
       if (!state.appliedCoupon) {
-          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
+        $('#yatoon-coupon-status').text('Enter a coupon code first.').css('color', '#64748b').removeClass('applied');
+        saveCart();
+        resetStripePaymentElement();
         refreshPreviewTotals();
         return;
       }
+      saveCart();
+      resetStripePaymentElement();
       refreshPreviewTotals(true);
     });
     $('#yatoon-place-btn').on('click', placeOrder);
-    $('#yatoon-cust-name, #yatoon-cust-phone, #yatoon-cust-email, #yatoon-cust-notes').on('focus input', updateCheckoutSteps);
+    $('input[name="yatoon_payment"]').on('change', function () {
+      var method = $(this).val();
+      if (method === 'paypal') {
+        $('#yatoon-place-btn').hide();
+        $('#yatoon-paypal-btn-wrap').show();
+        $('#yatoon-stripe-payment-wrap').hide();
+        $('#yatoon-tip-section').show();
+        initPayPalButton();
+      } else if (method === 'card') {
+        $('#yatoon-place-btn').show().text('Pay & Place Order');
+        $('#yatoon-paypal-btn-wrap').hide();
+        $('#yatoon-stripe-payment-wrap').show();
+        $('#yatoon-tip-section').show();
+        initStripePaymentElement();
+      } else {
+        $('#yatoon-place-btn').show().text((window.yatoonMenu.texts && window.yatoonMenu.texts.place) || 'Place Order');
+        $('#yatoon-paypal-btn-wrap').hide();
+        $('#yatoon-stripe-payment-wrap').hide();
+        $('#yatoon-tip-section').hide();
+        $('input[name="yatoon_tip"][value="0"]').prop('checked', true);
+        $('#yatoon-custom-tip-row').hide();
+      }
+      refreshPreviewTotals();
+    });
+    $('#yatoon-cust-name, #yatoon-cust-phone, #yatoon-cust-email, #yatoon-cust-notes').on('focus input', function () {
+      updateCheckoutSteps();
+      saveCustomerDraft();
+    });
 
     if (parseInt(window.yatoonMenu.otp_enabled, 10) === 1) {
       $('#yatoon-send-otp-btn').show();
@@ -472,6 +704,15 @@
   }
 
   function initAIFoodAssistant() {
+    var $aiNeed = $('#yatoon-ai-food-need');
+    function unlockAiNeed() {
+      $aiNeed.prop('readonly', false).removeAttr('readonly');
+    }
+    $aiNeed.val('');
+    setTimeout(function () { if (!$aiNeed.is(':focus')) $aiNeed.val(''); }, 250);
+    setTimeout(function () { if (!$aiNeed.is(':focus')) $aiNeed.val(''); }, 900);
+    $(document).on('pointerdown focus touchstart', '#yatoon-ai-food-need', unlockAiNeed);
+
     $(document).on('click', '.yatoon-ai-food-toggle', function (e) {
       e.preventDefault();
       var $helper = $(this).closest('.yatoon-ai-food-helper');
@@ -579,13 +820,14 @@
       max: item.max || 10
     };
     renderModal();
-    $('#yatoon-modal-overlay').addClass('open');
-    $('body').css('overflow', 'hidden');
+    $('#yatoon-modal-overlay').addClass('open').attr('aria-hidden', 'false');
+    lockBody('modal');
+    focusFirst($('#yatoon-modal-sheet'));
   }
 
   function closeModal() {
-    $('#yatoon-modal-overlay').removeClass('open');
-    $('body').css('overflow', '');
+    $('#yatoon-modal-overlay').removeClass('open').attr('aria-hidden', 'true');
+    unlockBody('modal');
   }
 
   function renderModal() {
@@ -702,9 +944,12 @@
     } else {
       state.cart.push(item);
     }
+    resetStripePaymentElement();
     closeModal();
+    saveCart();
     updateCartUI();
     refreshPreviewTotals();
+    showToast(item.qty + ' x ' + item.name + ' added.');
   }
 
   function updateCartUI() {
@@ -750,6 +995,7 @@
     renderOrderReview();
     markFavoriteButtons();
     updatePrepEstimateUI();
+    saveCart();
   }
 
   function cartSubtotal() {
@@ -774,14 +1020,15 @@
   }
 
   function openDrawer() {
-    $('#yatoon-checkout-overlay').removeClass('open');
+    $('#yatoon-checkout-overlay').removeClass('open').attr('aria-hidden', 'true');
     $('#yatoon-backdrop, #yatoon-drawer').addClass('open');
-    $('body').css('overflow', 'hidden');
+    lockBody('drawer');
+    focusFirst($('#yatoon-drawer'));
   }
 
   function closeDrawer() {
     $('#yatoon-backdrop, #yatoon-drawer').removeClass('open');
-    $('body').css('overflow', '');
+    unlockBody('drawer');
   }
 
   function showConfirm(options) {
@@ -818,7 +1065,9 @@
     renderOrderReview();
     refreshPreviewTotals();
     clearCheckoutAlert();
-    $('#yatoon-checkout-overlay').addClass('open');
+    $('#yatoon-checkout-overlay').addClass('open').attr('aria-hidden', 'false');
+    lockBody('checkout');
+    focusFirst($('#yatoon-checkout-overlay'));
     updateCheckoutSteps();
   }
 
@@ -928,9 +1177,12 @@
   }
 
   function refreshPreviewTotals(showStatus) {
-    if (!state.cart.length) return;
+    if (!state.cart.length) {
+      $('#yatoon-order-totals').empty();
+      return;
+    }
     if (!window.yatoonMenu || !window.yatoonMenu.ajaxurl) {
-          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
+      if (showStatus) $('#yatoon-coupon-status').text('Checkout is not ready. Please refresh the page.').css('color', '#e53e3e').removeClass('applied');
       return;
     }
     var $couponBtn = $('#yatoon-coupon-apply');
@@ -939,10 +1191,12 @@
       .done(function (res) {
       if (!res.success) {
         state.appliedCoupon = '';
-          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
+        saveCart();
+        if (showStatus) $('#yatoon-coupon-status').text(res.data || 'Coupon could not be applied.').css('color', '#e53e3e').removeClass('applied');
         return;
       }
       state.totals = res.data.totals;
+      saveCart();
       var deliveryInfo = '';
       if (res.data.delivery && res.data.delivery.zone) {
         deliveryInfo = '<div class="yatoon-review-row"><span>Delivery Zone</span><span>' + escHtml(res.data.delivery.zone + (res.data.delivery.eta ? ' (' + res.data.delivery.eta + ')' : '')) + '</span></div>';
@@ -963,13 +1217,16 @@
         if (res.data.coupon_code) {
           $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
         } else {
-          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
+          $('#yatoon-coupon-status').text('No discount matched that code.').css('color', '#64748b').removeClass('applied');
         }
+      }
+      if (!showStatus && state.appliedCoupon && res.data.coupon_code) {
+        $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
       }
       updateCheckoutSteps();
       })
       .fail(function (xhr) {
-          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
+        if (showStatus) $('#yatoon-coupon-status').text(ajaxFailureMessage(xhr, 'Could not check this coupon.')).css('color', '#e53e3e').removeClass('applied');
       })
       .always(function () {
         if (showStatus) $couponBtn.prop('disabled', false).text('Apply');
@@ -1012,15 +1269,263 @@
     } else {
       $('#yatoon-status-link').hide();
     }
-    $('#yatoon-checkout-overlay').removeClass('open');
+    $('#yatoon-checkout-overlay').removeClass('open').attr('aria-hidden', 'true');
+    unlockBody('checkout');
     $('#yatoon-success-overlay').show();
+    focusFirst($('#yatoon-success-overlay'));
+  }
+
+  function resetStripePaymentElement() {
+    if (state.stripe.paymentElement) {
+      try { state.stripe.paymentElement.unmount(); } catch (err) {}
+    }
+    if (state.stripe.expressElement) {
+      try { state.stripe.expressElement.unmount(); } catch (err) {}
+    }
+    state.stripe.elements = null;
+    state.stripe.expressElement = null;
+    state.stripe.paymentElement = null;
+    state.stripe.paymentIntent = '';
+    state.stripe.clientSecret = '';
+    $('#yatoon-stripe-payment-element').empty();
+    $('#yatoon-express-checkout-element').empty();
+    $('#yatoon-express-checkout-wrap').hide();
+  }
+
+  function storePendingStripePayment(method) {
+    return $.post(window.yatoonMenu.ajaxurl, $.extend({
+      action: 'yatoon_store_pending_payment',
+      payment_intent_id: state.stripe.paymentIntent,
+      payment_method: method || 'card'
+    }, buildOrderPayload()));
+  }
+
+  function initStripePaymentElement() {
+    if ($('input[name="yatoon_payment"]:checked').val() !== 'card') {
+      return $.Deferred().reject().promise();
+    }
+    if (!window.Stripe || !window.yatoonMenu.stripe_pub_key) {
+      $('#yatoon-stripe-status').text('Stripe is not configured yet.').css('color', '#e53e3e');
+      return $.Deferred().reject().promise();
+    }
+    if (state.stripe.elements && state.stripe.paymentElement) {
+      return $.Deferred().resolve().promise();
+    }
+    if (state.stripe.loading) return state.stripe.loading;
+
+    var deferred = $.Deferred();
+    state.stripe.loading = deferred.promise();
+    $('#yatoon-stripe-status').text('Loading secure payment...').css('color', '#64748b');
+    state.stripe.client = state.stripe.client || window.Stripe(window.yatoonMenu.stripe_pub_key);
+
+    $.post(window.yatoonMenu.ajaxurl, $.extend({ action: 'yatoon_stripe_intent' }, buildOrderPayload()))
+      .done(function (res) {
+        if (!res || !res.success) {
+          $('#yatoon-stripe-status').text((res && res.data) || 'Could not load secure payment.').css('color', '#e53e3e');
+          deferred.reject();
+          return;
+        }
+        resetStripePaymentElement();
+        state.stripe.clientSecret = res.data.client_secret;
+        state.stripe.paymentIntent = res.data.payment_intent;
+        state.stripe.elements = state.stripe.client.elements({
+          clientSecret: state.stripe.clientSecret,
+          appearance: {
+            theme: 'stripe',
+            variables: {
+              colorPrimary: '#111827',
+              borderRadius: '14px',
+              fontFamily: 'Nunito, system-ui, sans-serif'
+            }
+          }
+        });
+        state.stripe.paymentElement = state.stripe.elements.create('payment', {
+          layout: 'accordion',
+          wallets: {
+            applePay: 'auto',
+            googlePay: 'auto'
+          },
+          defaultValues: {
+            billingDetails: {
+              name: fieldVal('#yatoon-cust-name'),
+              email: fieldVal('#yatoon-cust-email'),
+              phone: fieldVal('#yatoon-cust-phone')
+            }
+          }
+        });
+        if ($('#yatoon-express-checkout-element').length && state.stripe.elements.create) {
+          state.stripe.expressElement = state.stripe.elements.create('expressCheckout', {
+            buttonTheme: {
+              applePay: 'black',
+              googlePay: 'black'
+            },
+            buttonType: {
+              applePay: 'plain',
+              googlePay: 'plain'
+            },
+            wallets: {
+              applePay: 'auto',
+              googlePay: 'auto'
+            }
+          });
+          state.stripe.expressElement.on('ready', function (event) {
+            if (event && event.availablePaymentMethods) {
+              $('#yatoon-express-checkout-wrap').show();
+            }
+          });
+          state.stripe.expressElement.on('confirm', function (event) {
+            var walletMethod = (event && event.expressPaymentType) || 'card';
+            $('#yatoon-stripe-status').text('Processing secure wallet payment...').css('color', '#64748b');
+            storePendingStripePayment(walletMethod).done(function (res) {
+              if (!res || !res.success) {
+                var prepMessage = (res && res.data) || 'Could not prepare your order for payment.';
+                $('#yatoon-stripe-status').text(prepMessage).css('color', '#e53e3e');
+                showCheckoutAlert(prepMessage);
+                return;
+              }
+              state.stripe.client.confirmPayment({
+                elements: state.stripe.elements,
+                confirmParams: {
+                  return_url: window.location.href
+                },
+                redirect: 'if_required'
+              }).then(function (result) {
+                if (result.error) {
+                  var paymentMessage = result.error.message || 'Payment was not completed.';
+                  $('#yatoon-stripe-status').text(paymentMessage).css('color', '#e53e3e');
+                  showCheckoutAlert(paymentMessage);
+                  return;
+                }
+                var intent = result.paymentIntent || {};
+                if (intent.status === 'succeeded') {
+                  finishPaidOrder(intent.id, walletMethod, $('#yatoon-place-btn'), 'Pay & Place Order');
+                } else {
+                  $('#yatoon-stripe-status').text('Payment status: ' + (intent.status || 'processing') + '. Please wait a moment.').css('color', '#64748b');
+                }
+              });
+            }).fail(function (xhr) {
+              var message = ajaxFailureMessage(xhr, 'Could not prepare your order for payment.');
+              $('#yatoon-stripe-status').text(message).css('color', '#e53e3e');
+              showCheckoutAlert(message);
+            });
+          });
+          state.stripe.expressElement.mount('#yatoon-express-checkout-element');
+        }
+        state.stripe.paymentElement.mount('#yatoon-stripe-payment-element');
+        $('#yatoon-stripe-status').text('').css('color', '');
+        deferred.resolve();
+      })
+      .fail(function (xhr) {
+        $('#yatoon-stripe-status').text(ajaxFailureMessage(xhr, 'Could not load secure payment.')).css('color', '#e53e3e');
+        deferred.reject();
+      })
+      .always(function () {
+        state.stripe.loading = null;
+      });
+
+    return deferred.promise();
+  }
+
+  function finishPaidOrder(paymentIntentId, method, $btn, placeText) {
+    $.post(window.yatoonMenu.ajaxurl, {
+      action: 'yatoon_stripe_confirm',
+      nonce: window.yatoonMenu.nonce,
+      payment_intent_id: paymentIntentId,
+      payment_method: method || 'card'
+    })
+      .done(function (res) {
+        if (!res || !res.success) {
+          var confirmMessage = (res && res.data) || 'Payment completed, but order confirmation failed. Please contact the restaurant.';
+          $('#yatoon-stripe-status').text(confirmMessage).css('color', '#e53e3e');
+          showCheckoutAlert(confirmMessage);
+          return;
+        }
+        showOrderSuccess(res.data, 'Payment received. Estimated pickup: ' + (res.data.pickup_time || 'ASAP'));
+        state.cart = [];
+        state.appliedCoupon = '';
+        resetStripePaymentElement();
+        updateCartUI();
+        if (state.auth.loggedIn) fetchAccountData();
+      })
+      .fail(function (xhr) {
+        var message = ajaxFailureMessage(xhr, 'Payment completed, but order confirmation failed. Please contact the restaurant.');
+        $('#yatoon-stripe-status').text(message).css('color', '#e53e3e');
+        showCheckoutAlert(message);
+      })
+      .always(function () {
+        $btn.prop('disabled', false).text(placeText);
+      });
+  }
+
+  function placeStripeOrder() {
+    var payload = buildOrderPayload();
+    if (!validateCheckoutPayload(payload)) return;
+    if ($('input[name="yt_pickup_mode"]:checked').val() === 'later' && !$('#yatoon-time-val').val()) {
+      $('#yatoon-coupon-status').text('Please choose a requested time.').css('color', '#e53e3e');
+      showCheckoutAlert('Please choose a requested time before placing the order.');
+      return;
+    }
+    if (parseInt(window.yatoonMenu.otp_enabled, 10) === 1 && !state.phoneVerified) {
+      $('#yatoon-otp-status').text('Please verify your phone number first.').css('color', '#e53e3e');
+      showCheckoutAlert('Please verify your phone number first.');
+      return;
+    }
+
+    var placeText = 'Pay & Place Order';
+    var $btn = $('#yatoon-place-btn').prop('disabled', true).text('Processing payment...');
+    initStripePaymentElement().done(function () {
+      storePendingStripePayment('card')
+        .done(function (res) {
+          if (!res || !res.success) {
+            var prepMessage = (res && res.data) || 'Could not prepare your order for payment.';
+            $('#yatoon-stripe-status').text(prepMessage).css('color', '#e53e3e');
+            showCheckoutAlert(prepMessage);
+            $btn.prop('disabled', false).text(placeText);
+            return;
+          }
+          state.stripe.client.confirmPayment({
+            elements: state.stripe.elements,
+            confirmParams: {
+              return_url: window.location.href
+            },
+            redirect: 'if_required'
+          }).then(function (result) {
+            if (result.error) {
+              var paymentMessage = result.error.message || 'Payment was not completed.';
+              $('#yatoon-stripe-status').text(paymentMessage).css('color', '#e53e3e');
+              showCheckoutAlert(paymentMessage);
+              $btn.prop('disabled', false).text(placeText);
+              return;
+            }
+            var intent = result.paymentIntent || {};
+            if (intent.status === 'succeeded') {
+              finishPaidOrder(intent.id, 'card', $btn, placeText);
+            } else {
+              $('#yatoon-stripe-status').text('Payment status: ' + (intent.status || 'processing') + '. Please wait a moment.').css('color', '#64748b');
+              $btn.prop('disabled', false).text(placeText);
+            }
+          });
+        })
+        .fail(function (xhr) {
+          var message = ajaxFailureMessage(xhr, 'Could not prepare your order for payment.');
+          $('#yatoon-stripe-status').text(message).css('color', '#e53e3e');
+          showCheckoutAlert(message);
+          $btn.prop('disabled', false).text(placeText);
+        });
+    }).fail(function () {
+      $btn.prop('disabled', false).text(placeText);
+    });
   }
 
   function placeOrder() {
+    if ($('input[name="yatoon_payment"]:checked').val() === 'card') {
+      placeStripeOrder();
+      return;
+    }
     var payload = buildOrderPayload();
     if (!validateCheckoutPayload(payload)) return;
     if (($('#yatoon-coupon-code').val() || '').trim() && !state.appliedCoupon) {
-          $('#yatoon-coupon-status').text(res.data.coupon_code + ' applied').css('color', '').addClass('applied');
+      $('#yatoon-coupon-status').text('Coupon was not applied. Continuing without a discount.').css('color', '#64748b').removeClass('applied');
       showCheckoutAlert('Coupon was not applied, so this order will continue without a discount.', true);
     }
     if ($('input[name="yt_pickup_mode"]:checked').val() === 'later' && !$('#yatoon-time-val').val()) {
@@ -1050,6 +1555,7 @@
       showOrderSuccess(res.data, 'Estimated pickup: ' + (res.data.pickup_time || 'ASAP'));
       state.cart = [];
       state.appliedCoupon = '';
+      saveCart();
       updateCartUI();
       if (state.auth.loggedIn) {
         fetchAccountData();
@@ -1126,13 +1632,14 @@
 
     $('#yatoon-account-btn').on('click', function () {
       $('#yatoon-auth-overlay').addClass('open');
-      $('body').css('overflow', 'hidden');
+      lockBody('auth');
       renderAuthPanels();
+      focusFirst($('#yatoon-auth-overlay'));
     });
     $('#yatoon-auth-close, #yatoon-auth-overlay').on('click', function (e) {
       if (e.target === this) {
         $('#yatoon-auth-overlay').removeClass('open');
-        $('body').css('overflow', '');
+        unlockBody('auth');
       }
     });
 
@@ -1492,12 +1999,65 @@
 
   initSpecialInstructions();
 
-  initSearch();
-  initCategoryNav();
-  initAIFoodAssistant();
-  initOrdering();
+    initSearch();
+    initCategoryNav();
+    initAIFoodAssistant();
+    initLayerControls();
+    initOrdering();
   initAuth();
   initFavorites();
   updateCartUI();
   refreshPreviewTotals();
+
+  /* ── PayPal Smart Button ──────────────────────────────────────── */
+  var paypalRendered = false;
+  function initPayPalButton() {
+    if (paypalRendered || !window.paypal || !window.yatoonPaypalEnabled) return;
+    var $wrap = $('#yatoon-paypal-btn-wrap');
+    if (!$wrap.length) return;
+    paypalRendered = true;
+
+    window.paypal.Buttons({
+      style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' },
+      createOrder: function (data, actions) {
+        var payload = buildOrderPayload();
+        if (!validateCheckoutPayload(payload)) {
+          return Promise.reject(new Error('Please fill in all required fields.'));
+        }
+        payload.action = 'yatoon_paypal_create_order';
+        payload.nonce  = window.yatoonMenu.nonce;
+
+        return fetch(window.yatoonMenu.ajaxurl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(payload)
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res.success) throw new Error(res.data || 'Could not create PayPal order.');
+          return res.data.paypal_order_id;
+        });
+      },
+      onApprove: function (data) {
+        var $btn = $wrap.find('.paypal-buttons');
+        $btn.css('opacity', '0.5');
+        var formData = { action: 'yatoon_paypal_capture_order', nonce: window.yatoonMenu.nonce, paypal_order_id: data.orderID };
+
+        return $.post(window.yatoonMenu.ajaxurl, formData, function (res) {
+          if (!res.success) {
+            showCheckoutAlert(res.data || 'PayPal capture failed. Please try again.');
+            $btn.css('opacity','1');
+            return;
+          }
+          showOrderSuccess(res.data, 'PayPal payment received. Restaurant notified.');
+          state.cart = [];
+          updateCartUI();
+        });
+      },
+      onError: function (err) {
+        showCheckoutAlert('PayPal error: ' + (err.message || 'Unknown error. Please try again.'));
+      }
+    }).render('#yatoon-paypal-btn-wrap');
+  }
+
 }(jQuery));

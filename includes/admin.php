@@ -346,6 +346,9 @@ function yatoon_admin_page() {
             'tax_rate'                 => max(0, (float) sanitize_text_field(wp_unslash($_POST['tax_rate'] ?? 0))),
             'service_fee'              => max(0, (float) sanitize_text_field(wp_unslash($_POST['service_fee'] ?? 0))),
             'delivery_fee'             => max(0, (float) sanitize_text_field(wp_unslash($_POST['delivery_fee'] ?? 0))),
+            'currency_symbol'          => sanitize_text_field(wp_unslash($_POST['currency_symbol'] ?? '$')),
+            'currency_position'        => in_array(sanitize_key(wp_unslash($_POST['currency_position'] ?? 'left')), ['left', 'right'], true) ? sanitize_key(wp_unslash($_POST['currency_position'] ?? 'left')) : 'left',
+            'currency_decimals'        => max(0, min(4, (int) sanitize_text_field(wp_unslash($_POST['currency_decimals'] ?? 2)))),
             'delivery_zones'           => sanitize_textarea_field(wp_unslash($_POST['delivery_zones'] ?? '')),
             'cloud_print_webhook'      => esc_url_raw(wp_unslash($_POST['cloud_print_webhook'] ?? '')),
             'cloud_print_token'        => sanitize_text_field(wp_unslash($_POST['cloud_print_token'] ?? '')),
@@ -465,6 +468,7 @@ function yatoon_admin_page() {
             <tr><th>Checkout</th><td><label><input type="checkbox" name="ordering_enabled" value="1" <?php checked(yatoon_setting('ordering_enabled', 0), 1); ?>> Enable online ordering</label><br><label><input type="checkbox" name="ordering_paused" value="1" <?php checked(yatoon_setting('ordering_paused', 0), 1); ?>> Temporarily pause ordering</label></td></tr>
             <tr><th>Fulfillment</th><td><label><input type="checkbox" name="allow_pickup" value="1" <?php checked(yatoon_setting('allow_pickup', 1), 1); ?>> Pickup</label><br><label><input type="checkbox" name="allow_delivery" value="1" <?php checked(yatoon_setting('allow_delivery', 0), 1); ?>> Delivery</label><br><label><input type="checkbox" name="allow_dinein" value="1" <?php checked(yatoon_setting('allow_dinein', 0), 1); ?>> Dine-in / QR ordering</label></td></tr>
             <tr><th>Fees</th><td>Tax <input type="number" step="0.01" min="0" name="tax_rate" class="small-text" value="<?php echo esc_attr(yatoon_setting('tax_rate', 0)); ?>"> % &nbsp; Service <input type="number" step="0.01" min="0" name="service_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('service_fee', 0)); ?>"> &nbsp; Delivery <input type="number" step="0.01" min="0" name="delivery_fee" class="small-text" value="<?php echo esc_attr(yatoon_setting('delivery_fee', 0)); ?>"></td></tr>
+            <tr><th>Currency</th><td><input type="text" name="currency_symbol" class="small-text" value="<?php echo esc_attr(yatoon_setting('currency_symbol', '$')); ?>" maxlength="8"> <select name="currency_position"><option value="left" <?php selected(yatoon_setting('currency_position', 'left'), 'left'); ?>>Symbol before amount</option><option value="right" <?php selected(yatoon_setting('currency_position', 'left'), 'right'); ?>>Symbol after amount</option></select> Decimals <input type="number" min="0" max="4" name="currency_decimals" class="small-text" value="<?php echo esc_attr(yatoon_setting('currency_decimals', 2)); ?>"></td></tr>
           </table>
         </div>
 

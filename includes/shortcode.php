@@ -54,6 +54,11 @@ function yatoon_menu_frontend_assets() {
         'tax_rate'          => (float) yatoon_setting('tax_rate', 0),
         'service_fee'       => (float) yatoon_setting('service_fee', 0),
         'delivery_fee'      => (float) yatoon_setting('delivery_fee', 0),
+        'currency'          => [
+            'symbol'   => yatoon_setting('currency_symbol', '$'),
+            'position' => yatoon_setting('currency_position', 'left'),
+            'decimals' => (int) yatoon_setting('currency_decimals', 2),
+        ],
         'prep_time_minutes' => (int) yatoon_setting('prep_time_minutes', 20),
         'prep_extra_unique_minutes' => (int) yatoon_setting('prep_extra_unique_minutes', 20),
         'prep_extra_same_minutes' => (int) yatoon_setting('prep_extra_same_minutes', 10),
@@ -205,7 +210,7 @@ function yatoon_menu_shortcode() {
         <?php if (!$paused) : ?>
         <div class="yatoon-trust-row" aria-label="Ordering benefits">
           <span>Direct restaurant ordering</span>
-          <span>No marketplace commission</span>
+          <span>Secure online payments</span>
           <span>Order updates available</span>
         </div>
         <?php endif; ?>
@@ -275,7 +280,7 @@ function yatoon_menu_shortcode() {
           <?php if (!$yatoon_menu_ai_available) : ?>
             <p class="yatoon-ai-food-notice"><?php echo esc_html($yatoon_menu_ai_status); ?></p>
           <?php endif; ?>
-          <textarea id="yatoon-ai-food-need" rows="2" placeholder="<?php esc_attr_e('Example: something spicy under $15, good for sharing, no seafood', 'yatoon-menu-online-ordering'); ?>" <?php disabled(!$yatoon_menu_ai_available); ?>></textarea>
+          <textarea id="yatoon-ai-food-need" name="yatoon_ai_food_need_prompt" rows="2" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="true" data-lpignore="true" data-form-type="other" data-1p-ignore="true" readonly placeholder="<?php esc_attr_e('Example: something spicy under $15, good for sharing, no seafood', 'yatoon-menu-online-ordering'); ?>" <?php disabled(!$yatoon_menu_ai_available); ?>></textarea>
           <?php if ($yatoon_menu_ai_privacy_note !== '') : ?>
             <p class="yatoon-ai-food-privacy-note"><?php echo esc_html($yatoon_menu_ai_privacy_note); ?></p>
           <?php endif; ?>
@@ -428,6 +433,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
     }
 
     $sms_enabled  = (bool) yatoon_setting('sms_enabled', 0);
+    $stripe_on    = function_exists('yatoon_get_stripe_publishable_key') && yatoon_get_stripe_publishable_key();
     $paypal_on    = function_exists('yatoon_paypal_enabled') && yatoon_paypal_enabled();
     $tip_percents = [
         (float) yatoon_setting('tip_option_1', 15),
@@ -437,8 +443,8 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
 
     ob_start();
     ?>
-    <div id="yatoon-modal-overlay" class="yatoon-modal-overlay">
-      <div id="yatoon-modal-sheet" class="yatoon-modal-sheet">
+    <div id="yatoon-modal-overlay" class="yatoon-modal-overlay" aria-hidden="true">
+      <div id="yatoon-modal-sheet" class="yatoon-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="yatoon-modal-name">
         <button id="yatoon-modal-close" class="yatoon-modal-close" type="button" aria-label="Close item">&times;</button>
         <div id="yatoon-modal-img-wrap" class="yatoon-modal-img-wrap no-img"></div>
         <div class="yatoon-modal-content">
@@ -526,10 +532,10 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
       </div>
     </div>
 
-    <div id="yatoon-checkout-overlay" class="yatoon-checkout-overlay">
-      <div class="yatoon-checkout-sheet">
+    <div id="yatoon-checkout-overlay" class="yatoon-checkout-overlay" aria-hidden="true">
+      <div class="yatoon-checkout-sheet" role="dialog" aria-modal="true" aria-labelledby="yatoon-checkout-title">
         <button id="yatoon-checkout-close" class="yatoon-modal-close" type="button" aria-label="Close checkout">&times;</button>
-        <h2>Checkout</h2>
+        <h2 id="yatoon-checkout-title">Checkout</h2>
         <div class="yatoon-checkout-steps" aria-hidden="true">
           <span class="is-active">Service</span>
           <span>Details</span>
@@ -587,11 +593,13 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
           <label for="yatoon-cust-email">Email *</label>
           <input id="yatoon-cust-email" type="email" placeholder="Email address" autocomplete="email" required>
         </div>
+        <button id="yatoon-checkout-more-toggle" class="yatoon-checkout-more-toggle" type="button" aria-expanded="false" aria-controls="yatoon-checkout-more">Coupons, tip, and notes</button>
+        <div id="yatoon-checkout-more" class="yatoon-checkout-more">
         <div class="yatoon-form-row">
           <label for="yatoon-cust-notes">Order notes</label>
           <textarea id="yatoon-cust-notes" rows="2" placeholder="Allergies, utensils, special requests"></textarea>
         </div>
-        <?php if ($paypal_on) : ?>
+        <?php if ($stripe_on || $paypal_on) : ?>
         <div class="yatoon-form-row" id="yatoon-tip-section" style="display:none">
           <label>Tip</label>
           <div class="yatoon-time-row" id="yatoon-tip-row">
@@ -623,13 +631,35 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
           </div>
           <div id="yatoon-coupon-status" style="font-size:12px;margin-top:6px;color:#888"></div>
         </div>
+        </div>
         <div class="yatoon-order-review" id="yatoon-order-totals"></div>
         <div class="yatoon-form-row" id="yatoon-payment-section">
           <label>Payment</label>
           <div class="yatoon-time-row">
             <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="cash" checked><span>Pay at pickup</span></label>
+            <?php if ($stripe_on) : ?>
+            <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="card"><span>Card / Apple Pay / Google Pay</span></label>
+            <?php endif; ?>
+            <?php if ($paypal_on) : ?>
+            <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="paypal"><span>PayPal</span></label>
+            <?php endif; ?>
           </div>
         </div>
+        <?php if ($stripe_on) : ?>
+        <div id="yatoon-stripe-payment-wrap" class="yatoon-stripe-payment-wrap" style="display:none">
+          <div class="yatoon-wallet-note">Apple Pay and Google Pay appear automatically when available on this device.</div>
+          <div id="yatoon-express-checkout-wrap" class="yatoon-express-checkout-wrap" style="display:none">
+            <div class="yatoon-express-label">Fast checkout</div>
+            <div id="yatoon-express-checkout-element"></div>
+            <div class="yatoon-express-divider"><span>or pay by card</span></div>
+          </div>
+          <div id="yatoon-stripe-payment-element"></div>
+          <div id="yatoon-stripe-status" class="yatoon-stripe-status"></div>
+        </div>
+        <?php endif; ?>
+        <?php if ($paypal_on) : ?>
+        <div id="yatoon-paypal-btn-wrap" style="display:none;margin-bottom:10px"></div>
+        <?php endif; ?>
         <button id="yatoon-place-btn" class="yatoon-checkout-btn" type="button"><?php echo esc_html(yatoon_setting('text_place_order', 'Place Order')); ?></button>
       </div>
     </div>

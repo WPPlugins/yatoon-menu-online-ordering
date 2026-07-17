@@ -1,9 +1,9 @@
-=== Yatoon Restaurant Menu & Online Ordering with AI Assistant ===
+﻿=== Yatoon Restaurant Menu & Online Ordering with AI Assistant ===
 Contributors: yatoon
-Tags: restaurant menu, online ordering, food ordering, pickup, delivery
+Tags: restaurant menu, online ordering, food ordering, pickup, delivery, ai
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 3.1.1
+Stable tag: 3.1.2
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -77,11 +77,12 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 
 == Changelog ==
 
-= 3.1.1 =
-* Fixed: Restored the Menu Items and Add Item admin pages.
-* Fixed: Removed misplaced item-editor fields from the Settings page.
-* Improved: Setup Wizard now highlights one-click page creation and shows direct next-step links after saving.
-* Improved: Cleaned damaged admin button labels and modifier editor text.
+= 3.1.2 =
+* Improved: Added local cart recovery so customers can refresh or return without losing an in-progress order.
+* Improved: Streamlined checkout with optional coupons, tips, and notes tucked behind a clean expandable control.
+* Improved: Added app-style toast feedback, stronger modal focus handling, ESC closing, and safer layer scroll locking.
+* Improved: Added configurable currency symbol, position, and decimals.
+* Fixed: Coupon entry no longer triggers front-end JavaScript errors when a code is edited or rejected.
 
 
 = 3.1.0 =
