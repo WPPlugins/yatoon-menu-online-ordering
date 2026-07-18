@@ -16,6 +16,8 @@ function yatoon_security_protected_settings() {
         'paypal_client_secret',
         'paypal_sandbox_client_id',
         'paypal_sandbox_secret',
+        'paypal_webhook_id',
+        'paypal_sandbox_webhook_id',
         'alipay_enabled',
         'wechat_enabled',
         'sms_enabled',
@@ -86,6 +88,25 @@ function yatoon_security_require_feature($feature, $label = '') {
 
 function yatoon_security_mask_secret($value) {
     return '';
+}
+
+/**
+ * Neutralize CSV/Excel/Sheets formula injection in customer-supplied text.
+ * If a field starts with =, +, -, @, tab, or CR, prefix it with a leading
+ * apostrophe so spreadsheet apps render it as text instead of evaluating it
+ * as a formula (e.g. a delivery address or order note like
+ * "=cmd|'/c calc'!A1" or "=HYPERLINK(...)" used against the admin who opens
+ * the exported CSV in Excel/Sheets).
+ */
+function yatoon_csv_safe($value) {
+    $value = (string) $value;
+    if ($value === '') {
+        return $value;
+    }
+    if (preg_match('/^[=+\-@\t\r]/', $value)) {
+        return "'" . $value;
+    }
+    return $value;
 }
 
 function yatoon_security_rate_limit($scope, $limit, $ttl) {

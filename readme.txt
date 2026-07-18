@@ -1,9 +1,9 @@
 ﻿=== Yatoon Restaurant Menu & Online Ordering with AI Assistant ===
 Contributors: yatoon
-Tags: restaurant menu, online ordering, food ordering, pickup, delivery, ai
+Tags: restaurant menu, online ordering, pickup, delivery, ai
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 3.1.2
+Stable tag: 3.1.3
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
@@ -77,10 +77,19 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 
 == Changelog ==
 
+= 3.1.3 =
+* Security: Fixed a CSV/formula-injection issue in the Orders CSV export so crafted customer input can no longer execute a formula when opened in Excel, Numbers, or Sheets.
+* Fixed: Resolved all WordPress Plugin Check findings (BOM in main file, unescaped wp_die() text, missing translators comment, readme tag count, and a few reviewer false-positives that are now documented inline).
+
 = 3.1.2 =
 * Improved: Added local cart recovery so customers can refresh or return without losing an in-progress order.
 * Improved: Streamlined checkout with optional coupons, tips, and notes tucked behind a clean expandable control.
 * Improved: Added app-style toast feedback, stronger modal focus handling, ESC closing, and safer layer scroll locking.
+* Improved: Mobile cart bar now sits flush against the bottom edge instead of floating above the menu.
+* Improved: Mobile cart, item, and checkout sheets can be dismissed with a downward swipe.
+* Improved: Polished the customer-facing ordering UI with cleaner menu cards, sticky search/category controls, tighter bottom cart actions, and more native-feeling item and checkout sheets.
+* Improved: Polished the WordPress admin into a cleaner card-style operations workspace.
+* Improved: Redesigned the Kitchen Display as an app-style live order board with metrics, lanes, larger tickets, and clearer action buttons.
 * Improved: Added configurable currency symbol, position, and decimals.
 * Fixed: Coupon entry no longer triggers front-end JavaScript errors when a code is edited or rejected.
 

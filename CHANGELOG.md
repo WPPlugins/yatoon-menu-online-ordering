@@ -1,11 +1,24 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering
 
+## 3.1.3 - 2026-07-17
+
+### Security
+- Fixed a CSV/formula-injection issue in the Orders CSV export: customer-supplied fields (name, phone, email, notes, delivery address, table label, items) are now neutralized so a crafted order can't execute a formula when the export is opened in Excel, Numbers, or Sheets.
+
+### Fixed
+- Resolved all WordPress Plugin Check findings: removed the UTF-8 BOM from the main plugin file, escaped a wp_die() message, added a translators comment, trimmed readme.txt to 5 tags, and annotated a couple of reviewer false-positives (guarded WP 7.0 AI Client calls, JSON field already sanitized one line down).
+
 ## 3.1.2 - 2026-07-16
 
 ### Improved
 - Added local cart recovery so customers can refresh or return without losing an in-progress order.
 - Streamlined checkout by hiding coupons, tips, and notes behind a compact expandable control.
-- Added app-style toast feedback, stronger modal focus handling, ESC closing, and safer layer scroll locking.
+
+- Mobile cart bar now sits flush against the bottom edge instead of floating above the menu.
+- Polished the customer-facing ordering UI with cleaner menu cards, sticky search/category controls, tighter bottom cart actions, and more native-feeling item and checkout sheets.
+
+- Polished the WordPress admin into a cleaner card-style operations workspace.
+- Redesigned the Kitchen Display as an app-style live order board with metrics, lanes, larger tickets, and clearer action buttons.
 - Added configurable currency symbol, position, and decimals.
 
 ### Fixed

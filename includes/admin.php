@@ -585,7 +585,7 @@ function yatoon_admin_add_page() {
         $tag_values = array_keys(yatoon_admin_item_tag_labels());
         $posted_tags = array_map('sanitize_key', (array) ($_POST['item_tags_cb'] ?? []));
         $posted_tags = array_values(array_intersect($tag_values, $posted_tags));
-        $modifiers = yatoon_admin_parse_modifiers_json($_POST['item_modifiers_json'] ?? '[]');
+        $modifiers = yatoon_admin_parse_modifiers_json($_POST['item_modifiers_json'] ?? '[]'); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- yatoon_admin_parse_modifiers_json() wp_unslash()es the raw JSON once, then sanitizes every field (name, price, etc.) individually; unslashing here too would double-unslash and corrupt escaped quotes inside the JSON.
 
         $data = [
             'name'              => sanitize_text_field(wp_unslash($_POST['item_name'] ?? '')),
@@ -981,13 +981,13 @@ function yatoon_admin_export_orders_csv() {
         fputcsv($output, [
             $prepared->order_number,
             get_date_from_gmt($prepared->created_at, 'Y-m-d H:i:s'),
-            $prepared->customer_name,
-            $prepared->customer_phone,
-            $prepared->customer_email,
+            yatoon_csv_safe($prepared->customer_name),
+            yatoon_csv_safe($prepared->customer_phone),
+            yatoon_csv_safe($prepared->customer_email),
             $prepared->status,
             $prepared->fulfillment_type,
-            $prepared->pickup_slot,
-            yatoon_render_items_text($prepared->items),
+            yatoon_csv_safe($prepared->pickup_slot),
+            yatoon_csv_safe(yatoon_render_items_text($prepared->items)),
             number_format((float) $prepared->subtotal, 2, '.', ''),
             number_format((float) $prepared->discount_total, 2, '.', ''),
             number_format((float) $prepared->tax_total, 2, '.', ''),
@@ -996,10 +996,10 @@ function yatoon_admin_export_orders_csv() {
             number_format((float) $prepared->total, 2, '.', ''),
             $prepared->payment_method,
             $prepared->payment_status,
-            $prepared->coupon_code,
-            $prepared->order_meta['delivery_address'] ?? '',
-            $prepared->order_meta['table_label'] ?? '',
-            $prepared->notes,
+            yatoon_csv_safe($prepared->coupon_code),
+            yatoon_csv_safe($prepared->order_meta['delivery_address'] ?? ''),
+            yatoon_csv_safe($prepared->order_meta['table_label'] ?? ''),
+            yatoon_csv_safe($prepared->notes),
         ]);
     }
 
@@ -1127,4 +1127,3 @@ function yatoon_admin_modifiers_to_text($modifiers) {
 }
 
 function yatoon_menu_handle_admin_post() {}
-

@@ -233,6 +233,69 @@
     });
   }
 
+  function initSheetDrag() {
+    var drag = null;
+
+    function canStart($sheet, event) {
+      if (!window.matchMedia || !window.matchMedia('(max-width: 768px)').matches) return false;
+      if ($(event.target).closest('input, textarea, select, button, a, .yatoon-cart-qty-wrap, #yatoon-stripe-payment-element, #yatoon-paypal-btn-wrap').length) return false;
+      if ($sheet.scrollTop() > 0) return false;
+      var rect = $sheet[0].getBoundingClientRect();
+      var y = event.originalEvent.touches ? event.originalEvent.touches[0].clientY : event.clientY;
+      return y - rect.top < 96;
+    }
+
+    function start($sheet, closeFn, event) {
+      if (!canStart($sheet, event)) return;
+      var point = event.originalEvent.touches ? event.originalEvent.touches[0] : event;
+      drag = {
+        sheet: $sheet,
+        closeFn: closeFn,
+        startY: point.clientY,
+        lastY: point.clientY,
+        startTime: Date.now(),
+        moved: false
+      };
+      $sheet.addClass('is-dragging');
+    }
+
+    function move(event) {
+      if (!drag) return;
+      var point = event.originalEvent.touches ? event.originalEvent.touches[0] : event;
+      var delta = Math.max(0, point.clientY - drag.startY);
+      drag.lastY = point.clientY;
+      if (delta > 4) drag.moved = true;
+      if (!drag.moved) return;
+      event.preventDefault();
+      drag.sheet.css('transform', 'translateY(' + delta + 'px)');
+    }
+
+    function end() {
+      if (!drag) return;
+      var delta = Math.max(0, drag.lastY - drag.startY);
+      var elapsed = Math.max(1, Date.now() - drag.startTime);
+      var velocity = delta / elapsed;
+      var shouldClose = delta > 92 || velocity > 0.55;
+      var sheet = drag.sheet;
+      var closeFn = drag.closeFn;
+      drag = null;
+      sheet.removeClass('is-dragging').css('transform', '');
+      if (shouldClose) closeFn();
+    }
+
+    $(document).on('touchstart pointerdown', '#yatoon-drawer', function (e) {
+      start($(this), closeDrawer, e);
+    });
+    $(document).on('touchstart pointerdown', '#yatoon-checkout-overlay .yatoon-checkout-sheet', function (e) {
+      start($(this), function () { closeCheckout(true); }, e);
+    });
+    $(document).on('touchstart pointerdown', '#yatoon-modal-sheet', function (e) {
+      start($(this), closeModal, e);
+    });
+    $(document).on('touchmove pointermove', move);
+    $(document).on('touchend touchcancel pointerup pointercancel', end);
+  }
+
   function cartItemKey(item) {
     return [
       item.id,
@@ -966,7 +1029,7 @@
     $('#yatoon-fab-count, #yatoon-cart-icon-count').text(count);
     $('#yatoon-fab-items').text(count + ' ' + (count === 1 ? 'item' : 'items'));
     $('#yatoon-cart-icon-items').text(count + ' ' + (count === 1 ? 'item' : 'items'));
-    $('#yatoon-fab-subtitle').text(state.cart.length ? 'Tap cart' : 'Cart empty');
+    $('#yatoon-fab-subtitle').text(state.cart.length ? 'Review order' : 'Cart empty');
     $('#yatoon-cart-icon-total').text(money(total));
     $('#yatoon-fab-total, #yatoon-drawer-total').text(money(total));
     $('#yatoon-checkout-btn').prop('disabled', count === 0);
@@ -2003,6 +2066,7 @@
     initCategoryNav();
     initAIFoodAssistant();
     initLayerControls();
+    initSheetDrag();
     initOrdering();
   initAuth();
   initFavorites();

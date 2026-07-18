@@ -16,6 +16,15 @@ function yatoon_menu_template_css($template) {
     return '';
 }
 
+function yatoon_frontend_money($amount) {
+    $symbol   = (string) yatoon_setting('currency_symbol', '$');
+    $position = yatoon_setting('currency_position', 'left');
+    $decimals = max(0, min(4, (int) yatoon_setting('currency_decimals', 2)));
+    $value    = number_format((float) $amount, $decimals);
+
+    return $position === 'right' ? $value . $symbol : $symbol . $value;
+}
+
 function yatoon_menu_frontend_assets() {
     $menu_css_file = YATOON_MENU_PATH . 'assets/css/menu.css';
     $menu_js_file  = YATOON_MENU_PATH . 'assets/js/menu.js';
@@ -397,7 +406,7 @@ function yatoon_render_menu_card($item, $ordering, $featured = false) {
           <?php if ($ordering && !$sold_out) : ?><button class="yatoon-feat-add" type="button">+</button><?php endif; ?>
         </div>
         <div class="yatoon-feat-name"><?php echo esc_html($item->name); ?></div>
-        <div class="yatoon-feat-price">$<?php echo esc_html(number_format((float) $item->price, 2)); ?></div>
+        <div class="yatoon-feat-price"><?php echo esc_html(yatoon_frontend_money((float) $item->price)); ?></div>
       <?php else : ?>
         <div class="yatoon-item-info">
           <div class="yatoon-item-name-row">
@@ -411,7 +420,7 @@ function yatoon_render_menu_card($item, $ordering, $featured = false) {
             <?php endif; ?>
           </div>
           <?php if ($item->description) : ?><div class="yatoon-item-desc"><?php echo esc_html(wp_trim_words($item->description, 18, '...')); ?></div><?php endif; ?>
-          <div class="yatoon-item-price">$<?php echo esc_html(number_format((float) $item->price, 2)); ?></div>
+          <div class="yatoon-item-price"><?php echo esc_html(yatoon_frontend_money((float) $item->price)); ?></div>
           <?php if ($sold_out) : ?><div class="yatoon-item-desc" style="color:#e53e3e">Sold out</div><?php endif; ?>
         </div>
         <div class="yatoon-item-img-wrap" style="position:relative">
@@ -798,15 +807,26 @@ function yatoon_kitchen_shortcode() {
 
     ob_start();
     ?>
-    <div id="yk-wrap" style="font-family:'Nunito',sans-serif;background:#f5f5f5;min-height:100vh;padding:16px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <h1 style="margin:0;font-size:24px;font-weight:800">Kitchen Display</h1>
-        <div style="display:flex;align-items:center;gap:10px"><label style="font-size:13px"><input type="checkbox" id="yk-auto-print"> Auto print new tickets</label><div style="font-size:13px;color:#888" id="yk-last-update">Updating...</div></div>
+    <div id="yk-wrap" class="yatoon-kds-wrap">
+      <div class="yatoon-kds-topbar">
+        <div>
+          <span class="yatoon-kds-kicker">Live Kitchen</span>
+          <h1>Kitchen Display</h1>
+        </div>
+        <div class="yatoon-kds-tools">
+          <label class="yatoon-kds-toggle"><input type="checkbox" id="yk-auto-print"><span></span> Auto print</label>
+          <div class="yatoon-kds-sync" id="yk-last-update">Updating...</div>
+        </div>
       </div>
-      <div id="yk-columns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
-        <div><h3 style="text-align:center;background:#f6ad55;color:#fff;padding:8px;border-radius:8px;margin:0 0 8px">New</h3><div id="yk-col-new"></div></div>
-        <div><h3 style="text-align:center;background:#63b3ed;color:#fff;padding:8px;border-radius:8px;margin:0 0 8px">Preparing</h3><div id="yk-col-preparing"></div></div>
-        <div><h3 style="text-align:center;background:#68d391;color:#fff;padding:8px;border-radius:8px;margin:0 0 8px">Ready</h3><div id="yk-col-ready"></div></div>
+      <div class="yatoon-kds-metrics" aria-live="polite">
+        <div><strong id="yk-count-new">0</strong><span>New</span></div>
+        <div><strong id="yk-count-preparing">0</strong><span>Preparing</span></div>
+        <div><strong id="yk-count-ready">0</strong><span>Ready</span></div>
+      </div>
+      <div id="yk-columns" class="yatoon-kds-columns">
+        <section class="yatoon-kds-lane yatoon-kds-lane-new"><h3><span>New</span><strong id="yk-head-new">0</strong></h3><div id="yk-col-new"></div></section>
+        <section class="yatoon-kds-lane yatoon-kds-lane-preparing"><h3><span>Preparing</span><strong id="yk-head-preparing">0</strong></h3><div id="yk-col-preparing"></div></section>
+        <section class="yatoon-kds-lane yatoon-kds-lane-ready"><h3><span>Ready</span><strong id="yk-head-ready">0</strong></h3><div id="yk-col-ready"></div></section>
       </div>
     </div>
     <?php
@@ -834,21 +854,34 @@ function yatoon_kitchen_shortcode() {
             .then(function(r){ return r.json(); })
             .then(function(res){
               if (!res.success) return;
+              var counts = {new: 0, preparing: 0, ready: 0};
               ['new','preparing','ready'].forEach(function(status){
                 var col = document.getElementById('yk-col-' + status);
                 if (!col) return;
                 col.innerHTML = '';
-                res.data.filter(function(order){ return order.status === status; }).forEach(function(order){
+                var orders = res.data.filter(function(order){ return order.status === status; });
+                counts[status] = orders.length;
+                if (!orders.length) {
+                  col.innerHTML = '<div class=\"yatoon-kds-empty\">No ' + esc(status === 'new' ? 'new' : status) + ' orders</div>';
+                }
+                orders.forEach(function(order){
                   maybePrint(order);
-                  var items = order.items.map(function(item){ return item.name + ' x' + item.qty; }).join(', ');
+                  var items = order.items.map(function(item){ return '<li><strong>' + esc(item.qty) + '</strong><span>' + esc(item.name) + '</span></li>'; }).join('');
                   var button = '';
-                  if (status === 'new') button = '<button class=\"yk-btn\" data-status=\"preparing\" data-id=\"' + order.id + '\">Start Preparing</button>';
-                  if (status === 'preparing') button = '<button class=\"yk-btn\" data-status=\"ready\" data-id=\"' + order.id + '\">Mark Ready</button>';
-                  if (status === 'ready') button = '<button class=\"yk-btn\" data-status=\"done\" data-id=\"' + order.id + '\">Complete</button>';
+                  if (status === 'new') button = '<button class=\"yk-btn yk-btn-primary\" data-status=\"preparing\" data-id=\"' + order.id + '\">Start Preparing</button>';
+                  if (status === 'preparing') button = '<button class=\"yk-btn yk-btn-ready\" data-status=\"ready\" data-id=\"' + order.id + '\">Mark Ready</button>';
+                  if (status === 'ready') button = '<button class=\"yk-btn yk-btn-done\" data-status=\"done\" data-id=\"' + order.id + '\">Complete</button>';
                   var location = order.table_label || order.delivery_zone || order.delivery_address || '';
-                  var locationHtml = location ? '<div style=\"font-size:13px;font-weight:700;margin-top:6px\">' + esc(location) + '</div>' : '';
-                  col.innerHTML += '<div style=\"background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)\"><div style=\"font-size:18px;font-weight:800\">#' + esc(order.order_number) + '</div><div style=\"font-size:14px;font-weight:600;margin:4px 0\">' + esc(order.customer_name) + '</div><div style=\"font-size:13px;color:#666\">' + esc(items) + '</div>' + locationHtml + '<div style=\"font-size:12px;color:#999;margin-top:6px\">' + esc(order.fulfillment_type) + ' | ' + esc(order.pickup_slot) + ' | $' + esc(order.total) + '</div>' + button + '</div>';
+                  var locationHtml = location ? '<div class=\"yatoon-kds-location\">' + esc(location) + '</div>' : '';
+                  col.innerHTML += '<article class=\"yatoon-kds-ticket yatoon-kds-ticket-' + esc(status) + '\"><div class=\"yatoon-kds-ticket-head\"><div><strong>#' + esc(order.order_number) + '</strong><span>' + esc(order.customer_name) + '</span></div><b>$' + esc(order.total) + '</b></div><ul class=\"yatoon-kds-items\">' + items + '</ul>' + locationHtml + '<div class=\"yatoon-kds-meta\"><span>' + esc(order.fulfillment_type) + '</span><span>' + esc(order.pickup_slot) + '</span></div>' + button + '</article>';
                 });
+              });
+              ['new','preparing','ready'].forEach(function(status){
+                var count = counts[status] || 0;
+                var metric = document.getElementById('yk-count-' + status);
+                var head = document.getElementById('yk-head-' + status);
+                if (metric) metric.textContent = count;
+                if (head) head.textContent = count;
               });
               var stamp = document.getElementById('yk-last-update');
               if (stamp) stamp.textContent = 'Updated: ' + new Date().toLocaleTimeString();
@@ -861,7 +894,7 @@ function yatoon_kitchen_shortcode() {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
             body: 'action=yatoon_update_order_status&nonce=' + encodeURIComponent(window.yatoonKitchenData.nonce) + '&order_id=' + encodeURIComponent(btn.getAttribute('data-id')) + '&status=' + encodeURIComponent(btn.getAttribute('data-status'))
-          }).then(function(){ fetchOrders(); });
+          }).then(function(){ btn.textContent = 'Updated'; fetchOrders(); });
         });
         fetchOrders();
         setInterval(fetchOrders, 8000);

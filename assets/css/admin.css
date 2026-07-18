@@ -972,6 +972,26 @@ input[type=color] {
   color: #64748b;
   font-size: 13px;
 }
+.yatoon-payment-checklist {
+  max-width: 760px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  background: #eff6ff;
+}
+.yatoon-payment-checklist strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #0f172a;
+}
+.yatoon-payment-checklist ol {
+  margin: 0 0 0 18px;
+  color: #334155;
+}
+.yatoon-payment-checklist li {
+  margin: 5px 0;
+}
 .yatoon-card[id] {
   scroll-margin-top: 48px;
 }
@@ -1028,5 +1048,148 @@ input[type=color] {
   }
   .yatoon-save-bar span {
     display: none;
+  }
+}
+
+/* 3.1.2 admin workspace polish */
+.yatoon-wrap {
+  max-width: 1180px !important;
+  color: #111827 !important;
+}
+.yatoon-wrap > h1,
+.yatoon-wrap .wp-heading-inline {
+  font-size: 28px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+  margin: 18px 0 18px !important;
+}
+.yatoon-card,
+.yatoon-order-card,
+.yatoon-upgrade-banner,
+.yatoon-product-hero,
+.yatoon-launch-card,
+.yatoon-ops-card {
+  border: 1px solid rgba(15,23,42,.08) !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: 0 14px 40px rgba(15,23,42,.055) !important;
+}
+.yatoon-card {
+  padding: 22px !important;
+  margin-bottom: 18px !important;
+}
+.yatoon-card h2,
+.yatoon-card h3 {
+  color: #111827 !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+}
+.yatoon-wrap .form-table th {
+  width: 170px !important;
+  color: #475569 !important;
+  font-weight: 850 !important;
+}
+.yatoon-wrap input[type=text],
+.yatoon-wrap input[type=email],
+.yatoon-wrap input[type=number],
+.yatoon-wrap input[type=url],
+.yatoon-wrap input[type=password],
+.yatoon-wrap select,
+.yatoon-wrap textarea {
+  border: 1px solid rgba(15,23,42,.12) !important;
+  border-radius: 10px !important;
+  min-height: 38px !important;
+  box-shadow: none !important;
+}
+.yatoon-wrap input:focus,
+.yatoon-wrap select:focus,
+.yatoon-wrap textarea:focus {
+  border-color: rgba(37,99,235,.42) !important;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.12) !important;
+}
+.yatoon-wrap .button,
+.yatoon-wrap .button-primary {
+  border-radius: 10px !important;
+  font-weight: 800 !important;
+}
+.yatoon-wrap .button-primary {
+  background: #111827 !important;
+  border-color: #111827 !important;
+}
+.yatoon-ops-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+  gap: 12px !important;
+  margin: 0 0 18px !important;
+}
+.yatoon-ops-card {
+  min-height: 98px !important;
+  padding: 16px !important;
+}
+.yatoon-ops-card strong {
+  display: block !important;
+  color: #111827 !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+}
+.yatoon-ops-card p {
+  color: #64748b !important;
+  margin: 6px 0 0 !important;
+}
+.yatoon-ops-card-hero {
+  background: #111827 !important;
+  color: #fff !important;
+}
+.yatoon-ops-card-hero strong,
+.yatoon-ops-card-hero p {
+  color: #fff !important;
+}
+.yatoon-order-card {
+  padding: 18px !important;
+  border-left: 5px solid #e5e7eb !important;
+}
+.yatoon-order-card:has(.yatoon-status-new) { border-left-color: #f59e0b !important; }
+.yatoon-order-card:has(.yatoon-status-preparing) { border-left-color: #3b82f6 !important; }
+.yatoon-order-card:has(.yatoon-status-ready) { border-left-color: #10b981 !important; }
+.yatoon-order-head {
+  align-items: flex-start !important;
+}
+.yatoon-order-number {
+  font-size: 18px !important;
+  font-weight: 900 !important;
+}
+.yatoon-order-meta {
+  color: #64748b !important;
+}
+.yatoon-order-body {
+  display: grid !important;
+  grid-template-columns: minmax(220px, .8fr) minmax(260px, 1.2fr) !important;
+  gap: 16px !important;
+}
+.yatoon-order-item-pill {
+  background: #f8fafc !important;
+  border: 1px solid rgba(15,23,42,.08) !important;
+  color: #111827 !important;
+  border-radius: 999px !important;
+  padding: 6px 10px !important;
+}
+.yatoon-order-actions .button {
+  min-height: 36px !important;
+}
+.yatoon-ready-btn,
+.yatoon-status-btn[data-status="preparing"] {
+  background: #111827 !important;
+  border-color: #111827 !important;
+  color: #fff !important;
+}
+@media (max-width: 782px) {
+  .yatoon-order-body {
+    grid-template-columns: 1fr !important;
+  }
+  .yatoon-wrap .form-table th,
+  .yatoon-wrap .form-table td {
+    display: block !important;
+    width: 100% !important;
+    padding: 8px 0 !important;
   }
 }
