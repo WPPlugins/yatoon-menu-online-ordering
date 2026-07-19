@@ -25,6 +25,11 @@ function yatoon_frontend_money($amount) {
     return $position === 'right' ? $value . $symbol : $symbol . $value;
 }
 
+function yatoon_frontend_text_setting($key, $default) {
+    $value = trim((string) yatoon_setting($key, $default));
+    return $value === '' ? $default : $value;
+}
+
 function yatoon_menu_frontend_assets() {
     $menu_css_file = YATOON_MENU_PATH . 'assets/css/menu.css';
     $menu_js_file  = YATOON_MENU_PATH . 'assets/js/menu.js';
@@ -37,6 +42,25 @@ function yatoon_menu_frontend_assets() {
     if ($stripe_publishable_key) {
         wp_enqueue_script('stripe-js', 'https://js.stripe.com/v3/', [], YATOON_MENU_VERSION, true);
         $script_dependencies[] = 'stripe-js';
+    }
+    if (function_exists('yatoon_square_enabled') && yatoon_square_enabled()) {
+        $square_sdk = yatoon_square_is_sandbox()
+            ? 'https://sandbox.web.squarecdn.com/v1/square.js'
+            : 'https://web.squarecdn.com/v1/square.js';
+        wp_enqueue_script('square-web-payments', $square_sdk, [], null, true);
+        $script_dependencies[] = 'square-web-payments';
+    }
+    $google_login_client_id = trim((string) yatoon_setting('google_login_client_id', ''));
+    $facebook_login_app_id  = trim((string) yatoon_setting('facebook_login_app_id', ''));
+    $apple_login_client_id  = trim((string) yatoon_setting('apple_login_client_id', ''));
+    $accounts_enabled       = (int) yatoon_setting('customer_accounts_enabled', 1) === 1 || (int) yatoon_setting('require_login_checkout', 0) === 1;
+    if ($google_login_client_id !== '') {
+        wp_enqueue_script('google-identity-services', 'https://accounts.google.com/gsi/client', [], null, true);
+        $script_dependencies[] = 'google-identity-services';
+    }
+    if ($apple_login_client_id !== '') {
+        wp_enqueue_script('apple-signin-js', 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js', [], null, true);
+        $script_dependencies[] = 'apple-signin-js';
     }
 
     wp_enqueue_script('yatoon-menu', YATOON_MENU_URL . 'assets/js/menu.js', $script_dependencies, $menu_js_ver, true);
@@ -60,6 +84,13 @@ function yatoon_menu_frontend_assets() {
         'pause_message'     => $closed_message !== '' ? $closed_message : yatoon_setting('ordering_pause_message', 'Online ordering is temporarily paused. Please try again later.'),
         'otp_enabled'       => (int) yatoon_setting('sms_enabled', 0),
         'stripe_pub_key'    => $stripe_publishable_key ?? '',
+        'square'            => [
+            'enabled'       => (bool) (function_exists('yatoon_square_enabled') && yatoon_square_enabled()),
+            'applicationId' => function_exists('yatoon_square_application_id') ? yatoon_square_application_id() : '',
+            'locationId'    => function_exists('yatoon_square_location_id') ? yatoon_square_location_id() : '',
+            'environment'   => function_exists('yatoon_square_is_sandbox') && yatoon_square_is_sandbox() ? 'sandbox' : 'production',
+            'countryCode'   => strtoupper((string) yatoon_setting('square_country_code', 'US')),
+        ],
         'tax_rate'          => (float) yatoon_setting('tax_rate', 0),
         'service_fee'       => (float) yatoon_setting('service_fee', 0),
         'delivery_fee'      => (float) yatoon_setting('delivery_fee', 0),
@@ -67,6 +98,7 @@ function yatoon_menu_frontend_assets() {
             'symbol'   => yatoon_setting('currency_symbol', '$'),
             'position' => yatoon_setting('currency_position', 'left'),
             'decimals' => (int) yatoon_setting('currency_decimals', 2),
+            'code'     => strtoupper((string) yatoon_setting('currency_code', 'USD')),
         ],
         'prep_time_minutes' => (int) yatoon_setting('prep_time_minutes', 20),
         'prep_extra_unique_minutes' => (int) yatoon_setting('prep_extra_unique_minutes', 20),
@@ -80,7 +112,12 @@ function yatoon_menu_frontend_assets() {
         'fulfillment'       => $fulfillment,
         'table_label'       => $table_label,
         'location_key'      => yatoon_current_location_key(),
-        'account_enabled'   => (int) yatoon_setting('customer_accounts_enabled', 1),
+        'account_enabled'   => $accounts_enabled ? 1 : 0,
+        'require_login_checkout' => (int) yatoon_setting('require_login_checkout', 0),
+        'google_client_id'  => $google_login_client_id,
+        'facebook_app_id'   => $facebook_login_app_id,
+        'apple_client_id'   => $apple_login_client_id,
+        'apple_redirect_uri'=> home_url('/'),
         'ai'                => [
             'helperEnabled' => get_option('yatoon_menu_ai_helper_enabled', '1') === '1',
             'available'     => function_exists('yatoon_menu_ai_text_available') ? yatoon_menu_ai_text_available() : false,
@@ -94,8 +131,8 @@ function yatoon_menu_frontend_assets() {
         'texts'             => [
             'add'         => yatoon_setting('text_add_btn', 'Add {qty} to order - ${total}'),
             'view'        => yatoon_setting('text_view_order', 'View Order'),
-            'checkout'    => yatoon_setting('text_checkout_btn', 'Proceed to Checkout'),
-            'place'       => yatoon_setting('text_place_order', 'Place Order'),
+            'checkout'    => yatoon_frontend_text_setting('text_checkout_btn', 'Proceed to Checkout'),
+            'place'       => yatoon_frontend_text_setting('text_place_order', 'Place Order'),
             'pickup'      => yatoon_setting('text_pickup_notice', 'Pickup is available for this order.'),
             'featured'    => yatoon_setting('text_featured_title', 'Featured Items'),
             'search'      => yatoon_setting('text_search_placeholder', 'Search menu...'),
@@ -142,12 +179,16 @@ function yatoon_menu_frontend_assets() {
 }
 
 function yatoon_menu_shortcode() {
+    if (isset($_GET['order']) && sanitize_text_field(wp_unslash($_GET['order'])) !== '') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public order tracker reads signed tracking parameters.
+        return yatoon_order_status_shortcode();
+    }
+
     $items        = yatoon_get_menu_items();
     $featured     = array_slice(yatoon_get_featured_items(), 0, 10);
     $ordering     = (bool) yatoon_setting('ordering_enabled', 0);
     $closed_msg   = yatoon_closed_message_for_today();
     $paused       = (bool) yatoon_setting('ordering_paused', 0) || $closed_msg !== '';
-    $accounts     = (bool) yatoon_setting('customer_accounts_enabled', 1);
+    $accounts     = (bool) yatoon_setting('customer_accounts_enabled', 1) || (int) yatoon_setting('require_login_checkout', 0) === 1;
     $restaurant   = yatoon_setting('restaurant_name', 'Your Restaurant');
     $business     = yatoon_setting('business_hours', '');
     $show_hours   = (bool) yatoon_setting('show_hours', 1);
@@ -369,7 +410,7 @@ function yatoon_menu_shortcode() {
     <?php endif; ?>
 
     <?php if ($accounts) : ?>
-      <?php echo yatoon_render_auth_markup(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer returns controlled markup with nonce-generated values. ?>
+      <?php echo yatoon_render_auth_markup((bool) yatoon_setting('show_account_floating_button', 0)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer returns controlled markup with nonce-generated values. ?>
     <?php endif; ?>
     <?php
 
@@ -443,6 +484,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
 
     $sms_enabled  = (bool) yatoon_setting('sms_enabled', 0);
     $stripe_on    = function_exists('yatoon_get_stripe_publishable_key') && yatoon_get_stripe_publishable_key();
+    $square_on    = function_exists('yatoon_square_enabled') && yatoon_square_enabled();
     $paypal_on    = function_exists('yatoon_paypal_enabled') && yatoon_paypal_enabled();
     $tip_percents = [
         (float) yatoon_setting('tip_option_1', 15),
@@ -524,7 +566,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
       <div id="yatoon-drawer-body" class="yatoon-drawer-body"></div>
       <div class="yatoon-drawer-foot">
         <div class="yatoon-drawer-total"><span>Total</span><span id="yatoon-drawer-total">$0.00</span></div>
-        <button id="yatoon-checkout-btn" class="yatoon-checkout-btn" type="button" disabled><?php echo esc_html(yatoon_setting('text_checkout_btn', 'Proceed to Checkout')); ?></button>
+        <button id="yatoon-checkout-btn" class="yatoon-checkout-btn" type="button" disabled><?php echo esc_html(yatoon_frontend_text_setting('text_checkout_btn', 'Proceed to Checkout')); ?></button>
       </div>
     </aside>
 
@@ -552,6 +594,20 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
         </div>
         <?php if ($pickup_text) : ?><div class="yatoon-pickup-notice"><?php echo esc_html($pickup_text); ?></div><?php endif; ?>
         <div id="yatoon-checkout-alert" class="yatoon-checkout-alert" role="alert" style="display:none"></div>
+        <?php if ($accounts) : ?>
+        <div id="yatoon-checkout-auth-prompt" class="yatoon-checkout-auth-prompt" style="display:none">
+          <div>
+            <strong><?php echo (int) yatoon_setting('require_login_checkout', 0) === 1 ? esc_html('Sign in required') : esc_html('Want faster checkout?'); ?></strong>
+            <p><?php echo (int) yatoon_setting('require_login_checkout', 0) === 1 ? esc_html('Please sign in or create an account before placing this order.') : esc_html('Sign in to save this order and reorder faster, or continue as guest.'); ?></p>
+          </div>
+          <div class="yatoon-checkout-auth-actions">
+            <button id="yatoon-checkout-signin-btn" class="yatoon-auth-mini-primary" type="button">Sign in</button>
+            <?php if ((int) yatoon_setting('require_login_checkout', 0) !== 1) : ?>
+            <button id="yatoon-checkout-guest-btn" class="yatoon-auth-mini-secondary" type="button">Continue as guest</button>
+            <?php endif; ?>
+          </div>
+        </div>
+        <?php endif; ?>
         <div id="yatoon-order-review" class="yatoon-order-review"></div>
         <button id="yatoon-edit-cart-btn" class="yatoon-edit-cart-btn" type="button">Edit cart</button>
         <div class="yatoon-form-row" id="yatoon-fulfillment-section">
@@ -608,7 +664,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
           <label for="yatoon-cust-notes">Order notes</label>
           <textarea id="yatoon-cust-notes" rows="2" placeholder="Allergies, utensils, special requests"></textarea>
         </div>
-        <?php if ($stripe_on || $paypal_on) : ?>
+        <?php if ($stripe_on || $square_on || $paypal_on) : ?>
         <div class="yatoon-form-row" id="yatoon-tip-section" style="display:none">
           <label>Tip</label>
           <div class="yatoon-time-row" id="yatoon-tip-row">
@@ -649,6 +705,9 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
             <?php if ($stripe_on) : ?>
             <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="card"><span>Card / Apple Pay / Google Pay</span></label>
             <?php endif; ?>
+            <?php if ($square_on) : ?>
+            <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="square"><span>Square / Apple Pay</span></label>
+            <?php endif; ?>
             <?php if ($paypal_on) : ?>
             <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="paypal"><span>PayPal</span></label>
             <?php endif; ?>
@@ -666,10 +725,19 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
           <div id="yatoon-stripe-status" class="yatoon-stripe-status"></div>
         </div>
         <?php endif; ?>
+        <?php if ($square_on) : ?>
+        <div id="yatoon-square-payment-wrap" class="yatoon-stripe-payment-wrap yatoon-square-payment-wrap" style="display:none">
+          <div class="yatoon-wallet-note">Secure payment by Square. Apple Pay appears when available on this device.</div>
+          <button id="yatoon-square-apple-pay" class="yatoon-square-apple-pay" type="button" style="display:none" aria-label="Pay with Apple Pay"></button>
+          <div id="yatoon-square-divider" class="yatoon-express-divider" style="display:none"><span>or pay by card</span></div>
+          <div id="yatoon-square-card"></div>
+          <div id="yatoon-square-status" class="yatoon-stripe-status" role="status" aria-live="polite"></div>
+        </div>
+        <?php endif; ?>
         <?php if ($paypal_on) : ?>
         <div id="yatoon-paypal-btn-wrap" style="display:none;margin-bottom:10px"></div>
         <?php endif; ?>
-        <button id="yatoon-place-btn" class="yatoon-checkout-btn" type="button"><?php echo esc_html(yatoon_setting('text_place_order', 'Place Order')); ?></button>
+        <button id="yatoon-place-btn" class="yatoon-checkout-btn" type="button"><?php echo esc_html(yatoon_frontend_text_setting('text_place_order', 'Place Order')); ?></button>
       </div>
     </div>
 
@@ -693,9 +761,10 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
     return ob_get_clean();
 }
 
-function yatoon_render_auth_markup() {
+function yatoon_render_auth_markup($show_button = true) {
     ob_start();
     ?>
+    <?php if ($show_button) : ?>
     <div class="yatoon-account-btn-wrap">
       <button id="yatoon-account-btn" class="yatoon-account-btn" type="button" aria-label="Account">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -704,6 +773,7 @@ function yatoon_render_auth_markup() {
         </svg>
       </button>
     </div>
+    <?php endif; ?>
     <div id="yatoon-auth-overlay" class="yatoon-auth-overlay">
       <div class="yatoon-auth-sheet">
         <button id="yatoon-auth-close" class="yatoon-auth-close" type="button" aria-label="Close account">&times;</button>
@@ -716,6 +786,20 @@ function yatoon_render_auth_markup() {
           <div class="yatoon-auth-panel active" data-panel="login">
             <h3 class="yatoon-auth-title">Welcome back</h3>
             <p class="yatoon-auth-sub">Sign in to save favorites and reorder faster.</p>
+            <?php if (trim((string) yatoon_setting('google_login_client_id', '')) !== '' || trim((string) yatoon_setting('facebook_login_app_id', '')) !== '' || trim((string) yatoon_setting('apple_login_client_id', '')) !== '') : ?>
+            <div class="yatoon-social-login-list">
+            <?php if (trim((string) yatoon_setting('google_login_client_id', '')) !== '') : ?>
+            <div id="yatoon-google-login" class="yatoon-google-login"></div>
+            <?php endif; ?>
+            <?php if (trim((string) yatoon_setting('facebook_login_app_id', '')) !== '') : ?>
+            <button id="yatoon-facebook-login" class="yatoon-social-login yatoon-facebook-login" type="button">Continue with Facebook</button>
+            <?php endif; ?>
+            <?php if (trim((string) yatoon_setting('apple_login_client_id', '')) !== '') : ?>
+            <button id="yatoon-apple-login" class="yatoon-social-login yatoon-apple-login" type="button">Continue with Apple</button>
+            <?php endif; ?>
+            </div>
+            <div class="yatoon-auth-divider"><span>or</span></div>
+            <?php endif; ?>
             <div class="yatoon-auth-field"><label>Email</label><input id="yatoon-login-email" type="email"></div>
             <div class="yatoon-auth-field"><label>Password</label><input id="yatoon-login-password" type="password"></div>
             <button id="yatoon-login-submit" class="yatoon-auth-submit" type="button">Sign in</button>
@@ -723,6 +807,20 @@ function yatoon_render_auth_markup() {
           <div class="yatoon-auth-panel" data-panel="register">
             <h3 class="yatoon-auth-title">Create your account</h3>
             <p class="yatoon-auth-sub">Save favorites, see order history, and check out faster.</p>
+            <?php if (trim((string) yatoon_setting('google_login_client_id', '')) !== '' || trim((string) yatoon_setting('facebook_login_app_id', '')) !== '' || trim((string) yatoon_setting('apple_login_client_id', '')) !== '') : ?>
+            <div class="yatoon-social-login-list">
+            <?php if (trim((string) yatoon_setting('google_login_client_id', '')) !== '') : ?>
+            <div id="yatoon-google-register" class="yatoon-google-login"></div>
+            <?php endif; ?>
+            <?php if (trim((string) yatoon_setting('facebook_login_app_id', '')) !== '') : ?>
+            <button id="yatoon-facebook-register" class="yatoon-social-login yatoon-facebook-login" type="button">Continue with Facebook</button>
+            <?php endif; ?>
+            <?php if (trim((string) yatoon_setting('apple_login_client_id', '')) !== '') : ?>
+            <button id="yatoon-apple-register" class="yatoon-social-login yatoon-apple-login" type="button">Continue with Apple</button>
+            <?php endif; ?>
+            </div>
+            <div class="yatoon-auth-divider"><span>or</span></div>
+            <?php endif; ?>
             <div class="yatoon-auth-field"><label>Name</label><input id="yatoon-register-name" type="text"></div>
             <div class="yatoon-auth-field"><label>Email</label><input id="yatoon-register-email" type="email"></div>
             <div class="yatoon-auth-2col">
@@ -796,8 +894,8 @@ function yatoon_render_auth_markup() {
 }
 
 function yatoon_kitchen_shortcode() {
-    if (!current_user_can('manage_options')) {
-        return '<p style="padding:20px;color:#e53e3e;font-weight:bold">Please log in as admin to view kitchen display.</p>';
+    if (!yatoon_menu_can_manage_kitchen()) {
+        return '<p style="padding:20px;color:#e53e3e;font-weight:bold">Please log in with kitchen access to view this display.</p>';
     }
 
     wp_localize_script('yatoon-menu', 'yatoonKitchenData', [

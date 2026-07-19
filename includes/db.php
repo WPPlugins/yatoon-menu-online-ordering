@@ -29,6 +29,7 @@ function yatoon_menu_create_tables() {
         PRIMARY KEY  (id)
     ) {$charset};";
 
+    // PRO: includes payment_intent_id for Stripe webhook recovery
     $sql_orders = "CREATE TABLE {$orders} (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
         order_number VARCHAR(20) NOT NULL,
@@ -48,6 +49,7 @@ function yatoon_menu_create_tables() {
         pickup_slot VARCHAR(120) DEFAULT '',
         payment_method VARCHAR(50) DEFAULT 'cash',
         payment_status VARCHAR(30) DEFAULT 'pending',
+        payment_intent_id VARCHAR(100) DEFAULT '',
         coupon_code VARCHAR(100) DEFAULT '',
         tracking_token VARCHAR(64) DEFAULT '',
         location_name VARCHAR(255) DEFAULT '',
@@ -59,6 +61,7 @@ function yatoon_menu_create_tables() {
         KEY order_number (order_number),
         KEY customer_id (customer_id),
         KEY status (status),
+        KEY payment_intent_id (payment_intent_id),
         KEY tracking_token (tracking_token)
     ) {$charset};";
 
@@ -152,17 +155,17 @@ function yatoon_menu_seed_defaults() {
         $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             $table,
             [
-                'name'            => $item['name'],
-                'description'     => $item['description'],
-                'price'           => $item['price'],
-                'category'        => $item['category'],
-                'sort_order'      => $item['sort_order'],
-                'active'          => 1,
-                'featured'        => 0,
-                'modifiers_json'  => wp_json_encode($item['modifiers']),
-                'availability_json' => wp_json_encode([]),
-                'stock_qty'       => -1,
-                'max_per_order'   => 10,
+                'name'             => $item['name'],
+                'description'      => $item['description'],
+                'price'            => $item['price'],
+                'category'         => $item['category'],
+                'sort_order'       => $item['sort_order'],
+                'active'           => 1,
+                'featured'         => 0,
+                'modifiers_json'   => wp_json_encode($item['modifiers']),
+                'availability_json'=> wp_json_encode([]),
+                'stock_qty'        => -1,
+                'max_per_order'    => 10,
             ],
             ['%s', '%s', '%f', '%s', '%d', '%d', '%d', '%s', '%s', '%d', '%d']
         );
@@ -176,28 +179,29 @@ function yatoon_menu_run_migrations() {
     $orders = $wpdb->prefix . 'yatoon_orders';
     $reservations = $wpdb->prefix . 'yatoon_reservations';
 
-    yatoon_maybe_add_column($items, 'featured', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `featured` TINYINT(1) DEFAULT 0 AFTER `active`');
-    yatoon_maybe_add_column($items, 'modifiers_json', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `modifiers_json` LONGTEXT NULL AFTER `featured`');
-    yatoon_maybe_add_column($items, 'availability_json', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `availability_json` LONGTEXT NULL AFTER `modifiers_json`');
-    yatoon_maybe_add_column($items, 'stock_qty', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `stock_qty` INT DEFAULT -1 AFTER `availability_json`');
-    yatoon_maybe_add_column($items, 'max_per_order', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `max_per_order` INT DEFAULT 10 AFTER `stock_qty`');
-    yatoon_maybe_add_column($items, 'tags',          'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `tags` VARCHAR(255) DEFAULT \'\' AFTER `max_per_order`');
-    yatoon_maybe_add_column($items, 'location_keys', 'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `location_keys` VARCHAR(255) DEFAULT \'\' AFTER `tags`');
+    yatoon_maybe_add_column($items, 'featured',           'ALTER TABLE `' . esc_sql($items)  . '` ADD COLUMN `featured` TINYINT(1) DEFAULT 0 AFTER `active`');
+    yatoon_maybe_add_column($items, 'modifiers_json',     'ALTER TABLE `' . esc_sql($items)  . '` ADD COLUMN `modifiers_json` LONGTEXT NULL AFTER `featured`');
+    yatoon_maybe_add_column($items, 'availability_json',  'ALTER TABLE `' . esc_sql($items)  . '` ADD COLUMN `availability_json` LONGTEXT NULL AFTER `modifiers_json`');
+    yatoon_maybe_add_column($items, 'stock_qty',          'ALTER TABLE `' . esc_sql($items)  . '` ADD COLUMN `stock_qty` INT DEFAULT -1 AFTER `availability_json`');
+    yatoon_maybe_add_column($items, 'max_per_order',      'ALTER TABLE `' . esc_sql($items)  . '` ADD COLUMN `max_per_order` INT DEFAULT 10 AFTER `stock_qty`');
+    yatoon_maybe_add_column($items, 'tags',               'ALTER TABLE `' . esc_sql($items)  . '` ADD COLUMN `tags` VARCHAR(255) DEFAULT \'\' AFTER `max_per_order`');
+    yatoon_maybe_add_column($items, 'location_keys',      'ALTER TABLE `' . esc_sql($items)  . '` ADD COLUMN `location_keys` VARCHAR(255) DEFAULT \'\' AFTER `tags`');
 
-    yatoon_maybe_add_column($orders, 'customer_id', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `customer_id` BIGINT UNSIGNED DEFAULT 0 AFTER `order_number`');
-    yatoon_maybe_add_column($orders, 'subtotal', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `subtotal` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `items_json`');
-    yatoon_maybe_add_column($orders, 'discount_total', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `discount_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `subtotal`');
-    yatoon_maybe_add_column($orders, 'tax_total', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `tax_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `discount_total`');
-    yatoon_maybe_add_column($orders, 'tip_total', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `tip_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `tax_total`');
-    yatoon_maybe_add_column($orders, 'service_total', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `service_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `tip_total`');
-    yatoon_maybe_add_column($orders, 'fulfillment_type', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `fulfillment_type` VARCHAR(20) DEFAULT \'pickup\' AFTER `notes`');
-    yatoon_maybe_add_column($orders, 'pickup_slot', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `pickup_slot` VARCHAR(120) DEFAULT \'\' AFTER `fulfillment_type`');
-    yatoon_maybe_add_column($orders, 'payment_method', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `payment_method` VARCHAR(50) DEFAULT \'cash\' AFTER `pickup_slot`');
-    yatoon_maybe_add_column($orders, 'payment_status', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `payment_status` VARCHAR(30) DEFAULT \'pending\' AFTER `payment_method`');
-    yatoon_maybe_add_column($orders, 'coupon_code', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `coupon_code` VARCHAR(100) DEFAULT \'\' AFTER `payment_status`');
-    yatoon_maybe_add_column($orders, 'tracking_token', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `tracking_token` VARCHAR(64) DEFAULT \'\' AFTER `coupon_code`');
-    yatoon_maybe_add_column($orders, 'location_name', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `location_name` VARCHAR(255) DEFAULT \'\' AFTER `coupon_code`');
-    yatoon_maybe_add_column($orders, 'order_meta', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `order_meta` LONGTEXT NULL AFTER `notified_ready`');
+    yatoon_maybe_add_column($orders, 'customer_id',       'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `customer_id` BIGINT UNSIGNED DEFAULT 0 AFTER `order_number`');
+    yatoon_maybe_add_column($orders, 'subtotal',          'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `subtotal` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `items_json`');
+    yatoon_maybe_add_column($orders, 'discount_total',    'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `discount_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `subtotal`');
+    yatoon_maybe_add_column($orders, 'tax_total',         'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `tax_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `discount_total`');
+    yatoon_maybe_add_column($orders, 'tip_total',         'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `tip_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `tax_total`');
+    yatoon_maybe_add_column($orders, 'service_total',     'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `service_total` DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `tip_total`');
+    yatoon_maybe_add_column($orders, 'fulfillment_type',  'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `fulfillment_type` VARCHAR(20) DEFAULT \'pickup\' AFTER `notes`');
+    yatoon_maybe_add_column($orders, 'pickup_slot',       'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `pickup_slot` VARCHAR(120) DEFAULT \'\' AFTER `fulfillment_type`');
+    yatoon_maybe_add_column($orders, 'payment_method',    'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `payment_method` VARCHAR(50) DEFAULT \'cash\' AFTER `pickup_slot`');
+    yatoon_maybe_add_column($orders, 'payment_status',    'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `payment_status` VARCHAR(30) DEFAULT \'pending\' AFTER `payment_method`');
+    yatoon_maybe_add_column($orders, 'payment_intent_id', 'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `payment_intent_id` VARCHAR(100) DEFAULT \'\' AFTER `payment_status`');
+    yatoon_maybe_add_column($orders, 'coupon_code',       'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `coupon_code` VARCHAR(100) DEFAULT \'\' AFTER `payment_intent_id`');
+    yatoon_maybe_add_column($orders, 'tracking_token',    'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `tracking_token` VARCHAR(64) DEFAULT \'\' AFTER `coupon_code`');
+    yatoon_maybe_add_column($orders, 'location_name',     'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `location_name` VARCHAR(255) DEFAULT \'\' AFTER `coupon_code`');
+    yatoon_maybe_add_column($orders, 'order_meta',        'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `order_meta` LONGTEXT NULL AFTER `notified_ready`');
 
     if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $reservations)) !== $reservations) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         yatoon_menu_create_tables();
@@ -223,9 +227,7 @@ function yatoon_maybe_add_column($table, $column, $sql) {
 }
 
 function yatoon_setting($key, $default = '') {
-    // Pro-only settings are read-only zero/empty in the free build so a downgrade
-    // from Pro to Free never exposes stored credentials or activates Pro code paths.
-    if (function_exists('yatoon_security_is_protected_setting') && yatoon_security_is_protected_setting($key)) {
+    if (function_exists('yatoon_security_is_protected_setting') && yatoon_security_is_protected_setting($key) && !yatoon_security_can_use_pro_features()) {
         return yatoon_security_default_for_locked_setting($key, $default);
     }
 
@@ -479,14 +481,14 @@ function yatoon_prepare_menu_item($item) {
         return null;
     }
 
-    $item->modifiers_json   = $item->modifiers_json ?: '[]';
+    $item->modifiers_json    = $item->modifiers_json ?: '[]';
     $item->availability_json = $item->availability_json ?: '{}';
-    $item->modifiers        = yatoon_decode_json($item->modifiers_json, []);
-    $item->availability     = yatoon_decode_json($item->availability_json, []);
-    $item->stock_qty        = isset($item->stock_qty) ? (int) $item->stock_qty : -1;
-    $item->max_per_order    = isset($item->max_per_order) ? (int) $item->max_per_order : 10;
-    $item->tags             = isset($item->tags) ? array_filter(array_map('trim', explode(',', $item->tags))) : [];
-    $item->location_keys    = isset($item->location_keys) ? array_filter(array_map('sanitize_key', array_map('trim', explode(',', $item->location_keys)))) : [];
+    $item->modifiers         = yatoon_decode_json($item->modifiers_json, []);
+    $item->availability      = yatoon_decode_json($item->availability_json, []);
+    $item->stock_qty         = isset($item->stock_qty) ? (int) $item->stock_qty : -1;
+    $item->max_per_order     = isset($item->max_per_order) ? (int) $item->max_per_order : 10;
+    $item->tags              = isset($item->tags) ? array_filter(array_map('trim', explode(',', $item->tags))) : [];
+    $item->location_keys     = isset($item->location_keys) ? array_filter(array_map('sanitize_key', array_map('trim', explode(',', $item->location_keys)))) : [];
 
     return $item;
 }
@@ -548,6 +550,17 @@ function yatoon_get_order_by_number($number) {
     $table = esc_sql($wpdb->prefix . 'yatoon_orders');
     // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
     $order = $wpdb->get_row($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE order_number=%s LIMIT 1', $number)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom order table; table name is derived from $wpdb->prefix.
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    return $order ? yatoon_prepare_order($order) : null;
+}
+
+// PRO only: look up order by Stripe payment_intent_id (for webhook dedup)
+function yatoon_get_order_by_payment_intent($payment_intent_id) {
+    global $wpdb;
+
+    $table = esc_sql($wpdb->prefix . 'yatoon_orders');
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
+    $order = $wpdb->get_row($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE payment_intent_id=%s LIMIT 1', $payment_intent_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom order table; table name is derived from $wpdb->prefix.
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
     return $order ? yatoon_prepare_order($order) : null;
 }
@@ -646,14 +659,14 @@ function yatoon_parse_coupon_rules() {
             continue;
         }
 
-        $code = strtoupper($parts[0]);
-        $type = strtolower($parts[1]) === 'percent' ? 'percent' : 'fixed';
+        $code       = strtoupper($parts[0]);
+        $type       = strtolower($parts[1]) === 'percent' ? 'percent' : 'fixed';
         $out[$code] = [
-            'code'       => $code,
-            'type'       => $type,
-            'amount'     => (float) $parts[2],
-            'minimum'    => isset($parts[3]) ? (float) $parts[3] : 0,
-            'label'      => isset($parts[4]) ? $parts[4] : $code,
+            'code'    => $code,
+            'type'    => $type,
+            'amount'  => (float) $parts[2],
+            'minimum' => isset($parts[3]) ? (float) $parts[3] : 0,
+            'label'   => isset($parts[4]) ? $parts[4] : $code,
         ];
     }
 

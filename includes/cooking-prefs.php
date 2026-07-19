@@ -53,7 +53,7 @@ function yatoon_cooking_prefs_admin_page() {
     $msg = '';
 
     if ( isset( $_POST['yatoon_prefs_save'] ) && check_admin_referer( 'yatoon_cooking_prefs' ) ) {
-        $raw_groups = isset( $_POST['pref_groups'] ) ? (array) wp_unslash( $_POST['pref_groups'] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized field-by-field below
+        $raw_groups = isset( $_POST['pref_groups'] ) ? (array) $_POST['pref_groups'] : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
         $prefs = [];
         foreach ( $raw_groups as $g ) {
             $gname = sanitize_text_field( wp_unslash( $g['name'] ?? '' ) );
@@ -184,9 +184,9 @@ function yatoon_render_pref_group_row( $gi, $group, $return = false ) {
     ?>
     <div class="yatoon-pref-group-card">
       <div class="yatoon-pref-group-head">
-        <input type="hidden" name="pref_groups[<?php echo esc_attr($gi); ?>][id]" value="<?php echo esc_attr( $id ); ?>">
-        <input type="text" class="emoji-field" name="pref_groups[<?php echo esc_attr($gi); ?>][emoji]" value="<?php echo esc_attr( $emoji ); ?>" placeholder="🌶️" title="Emoji">
-        <input type="text" name="pref_groups[<?php echo esc_attr($gi); ?>][name]" value="<?php echo esc_attr( $name ); ?>" placeholder="Group name, e.g. Spicy Level" class="regular-text">
+        <input type="hidden" name="pref_groups[<?php echo esc_attr($gi); ?>][id]" value="<?php echo $id; ?>">
+        <input type="text" class="emoji-field" name="pref_groups[<?php echo esc_attr($gi); ?>][emoji]" value="<?php echo $emoji; ?>" placeholder="🌶️" title="Emoji">
+        <input type="text" name="pref_groups[<?php echo esc_attr($gi); ?>][name]" value="<?php echo $name; ?>" placeholder="Group name, e.g. Spicy Level" class="regular-text">
         <label><input type="checkbox" name="pref_groups[<?php echo esc_attr($gi); ?>][required]" value="1" <?php checked($req); ?>> Required</label>
         <label>Max <input type="number" class="max-field" name="pref_groups[<?php echo esc_attr($gi); ?>][max]" value="<?php echo esc_attr($max); ?>" min="1" max="20"></label>
         <button type="button" class="yatoon-pref-group-del" title="Remove group">&times;</button>

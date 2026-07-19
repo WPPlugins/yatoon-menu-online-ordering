@@ -21,6 +21,12 @@ add_action('wp_ajax_yatoon_auth_register', 'yatoon_ajax_auth_register');
 add_action('wp_ajax_nopriv_yatoon_auth_register', 'yatoon_ajax_auth_register');
 add_action('wp_ajax_yatoon_auth_login', 'yatoon_ajax_auth_login');
 add_action('wp_ajax_nopriv_yatoon_auth_login', 'yatoon_ajax_auth_login');
+add_action('wp_ajax_yatoon_auth_google', 'yatoon_ajax_auth_google');
+add_action('wp_ajax_nopriv_yatoon_auth_google', 'yatoon_ajax_auth_google');
+add_action('wp_ajax_yatoon_auth_facebook', 'yatoon_ajax_auth_facebook');
+add_action('wp_ajax_nopriv_yatoon_auth_facebook', 'yatoon_ajax_auth_facebook');
+add_action('wp_ajax_yatoon_auth_apple', 'yatoon_ajax_auth_apple');
+add_action('wp_ajax_nopriv_yatoon_auth_apple', 'yatoon_ajax_auth_apple');
 add_action('wp_ajax_yatoon_auth_logout', 'yatoon_ajax_auth_logout');
 add_action('wp_ajax_nopriv_yatoon_auth_logout', 'yatoon_ajax_auth_logout');
 add_action('wp_ajax_yatoon_account_data', 'yatoon_ajax_account_data');
@@ -158,7 +164,7 @@ function yatoon_ajax_place_order() {
         'coupon_code'  => $payload['coupon_code'],
         'sms'          => (bool) ($payload['customer_phone'] && yatoon_setting('sms_enabled', 0)),
         'email'        => (bool) ($payload['customer_email'] && yatoon_setting('email_enabled', 1)),
-        'status_url'   => add_query_arg(['order' => rawurlencode($order_number), 'key' => rawurlencode($tracking_token)], get_permalink()),
+        'status_url'   => function_exists('yatoon_order_tracking_url') ? yatoon_order_tracking_url($order_number, $tracking_token) : add_query_arg(['order' => rawurlencode($order_number), 'key' => rawurlencode($tracking_token)], yatoon_ordering_page_url()),
         'tracking_key'  => $tracking_token,
     ]);
 }
@@ -258,6 +264,10 @@ function yatoon_collect_order_payload($require_customer = true) {
         return new WP_Error('cart_too_large', 'Please reduce the number of cart items before ordering.');
     }
 
+    if ($require_customer && (int) yatoon_setting('customer_accounts_enabled', 1) === 1 && (int) yatoon_setting('require_login_checkout', 0) === 1 && !is_user_logged_in()) {
+        return new WP_Error('login_required', 'Please sign in or create an account before placing this order.');
+    }
+
     if ($require_customer && $name === '') {
         return new WP_Error('missing_name', 'Please enter your name.');
     }
@@ -275,7 +285,7 @@ function yatoon_collect_order_payload($require_customer = true) {
     }
 
     if (in_array($fulfillment, ['delivery', 'dinein'], true) && !yatoon_security_feature_allowed('advanced_fulfillment')) {
-        return new WP_Error('pro_fulfillment', ucfirst($fulfillment) . ' ordering requires Yatoon Pro.');
+        return new WP_Error('pro_fulfillment', ucfirst($fulfillment) . ' ordering requires the paid edition.');
     }
 
     if (!in_array($fulfillment, yatoon_enabled_fulfillment_types(), true) && $fulfillment !== 'dinein') {
@@ -348,7 +358,7 @@ function yatoon_collect_order_payload($require_customer = true) {
         'notes'           => $notes,
         'fulfillment_type'=> $fulfillment,
         'pickup_slot'     => $normalized_slot,
-        'payment_method'  => in_array($payment_method, ['cash', 'card', 'manual'], true) ? $payment_method : 'cash',
+        'payment_method'  => in_array($payment_method, ['cash', 'card', 'square', 'paypal', 'manual'], true) ? $payment_method : 'cash',
         'payment_status'  => $payment_method === 'cash' ? 'pending' : 'authorized',
         'coupon_code'     => strtoupper($coupon_code),
         'items'           => $normalized,
@@ -424,7 +434,7 @@ function yatoon_ajax_submit_reservation() {
 function yatoon_reservation_slot_guest_count($date, $time, $location_key) {
     global $wpdb;
     $table = esc_sql($wpdb->prefix . 'yatoon_reservations');
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom reservation capacity check.
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom reservation capacity check.
     return (int) $wpdb->get_var(
         $wpdb->prepare(
             'SELECT COALESCE(SUM(party_size),0) FROM `' . $table . "` WHERE reservation_date=%s AND reservation_time=%s AND location_key=%s AND status IN ('pending','confirmed','seated')",
@@ -433,12 +443,12 @@ function yatoon_reservation_slot_guest_count($date, $time, $location_key) {
             $location_key
         )
     ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
 }
 
 function yatoon_ajax_update_reservation_status() {
     check_ajax_referer('yatoon_admin_nonce', 'nonce');
-    if (!current_user_can('manage_options')) {
+    if (!current_user_can('manage_options') && !current_user_can('yatoon_manage_reservations')) {
         wp_send_json_error('Unauthorized');
     }
     $id = absint($_POST['reservation_id'] ?? 0);
@@ -979,7 +989,7 @@ function yatoon_ajax_verify_otp() {
 function yatoon_ajax_update_order_status() {
     check_ajax_referer('yatoon_admin_nonce', 'nonce');
 
-    if (!current_user_can('manage_options')) {
+    if (!yatoon_menu_can_manage_kitchen() && !yatoon_menu_can_manage_orders()) {
         wp_send_json_error('Unauthorized');
     }
 
@@ -1032,7 +1042,7 @@ function yatoon_ajax_toggle_featured() {
     $id = isset($_POST['item_id']) ? (int) $_POST['item_id'] : 0;
     check_ajax_referer('yatoon_toggle_featured_' . $id, 'nonce');
 
-    if (!current_user_can('manage_options')) {
+    if (!current_user_can('manage_options') && !current_user_can('yatoon_manage_menu')) {
         wp_send_json_error('Unauthorized');
     }
 
@@ -1050,7 +1060,7 @@ function yatoon_ajax_toggle_featured() {
 function yatoon_ajax_kitchen_orders() {
     check_ajax_referer('yatoon_admin_nonce', 'nonce');
 
-    if (!current_user_can('manage_options')) {
+    if (!yatoon_menu_can_manage_kitchen()) {
         wp_send_json_error('Unauthorized');
     }
 
@@ -1182,7 +1192,7 @@ function yatoon_order_status_access_allowed($order, $contact, $key = '') {
 
 function yatoon_ajax_auth_session() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
-    if (!yatoon_setting('customer_accounts_enabled', 0)) {
+    if (!yatoon_setting('customer_accounts_enabled', 1)) {
         wp_send_json_success(['loggedIn' => false, 'isManager' => false, 'favorites' => [], 'orders' => []]);
     }
     wp_send_json_success(yatoon_auth_payload());
@@ -1190,8 +1200,8 @@ function yatoon_ajax_auth_session() {
 
 function yatoon_ajax_auth_register() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
-    if (!yatoon_setting('customer_accounts_enabled', 0)) {
-        wp_send_json_error('Customer accounts require Yatoon Pro.');
+    if (!yatoon_setting('customer_accounts_enabled', 1)) {
+        wp_send_json_error('Customer accounts are disabled.');
     }
 
     $name     = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
@@ -1243,8 +1253,8 @@ function yatoon_ajax_auth_register() {
 
 function yatoon_ajax_auth_login() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
-    if (!yatoon_setting('customer_accounts_enabled', 0)) {
-        wp_send_json_error('Customer accounts require Yatoon Pro.');
+    if (!yatoon_setting('customer_accounts_enabled', 1)) {
+        wp_send_json_error('Customer accounts are disabled.');
     }
 
     $email    = sanitize_email(wp_unslash($_POST['email'] ?? ''));
@@ -1272,6 +1282,324 @@ function yatoon_ajax_auth_login() {
     wp_send_json_success(yatoon_auth_payload($signed_in->ID));
 }
 
+function yatoon_ajax_auth_google() {
+    check_ajax_referer('yatoon_order_nonce', 'nonce');
+    if (!yatoon_setting('customer_accounts_enabled', 1)) {
+        wp_send_json_error('Customer accounts are disabled.');
+    }
+
+    $client_id = trim((string) yatoon_setting('google_login_client_id', ''));
+    if ($client_id === '') {
+        wp_send_json_error('Google sign-in is not configured yet.');
+    }
+
+    $credential = sanitize_text_field(wp_unslash($_POST['credential'] ?? ''));
+    if ($credential === '') {
+        wp_send_json_error('Google sign-in did not return a credential.');
+    }
+
+    if (!yatoon_rate_limit_ok('google_login_' . yatoon_get_request_ip(), 12, 15 * MINUTE_IN_SECONDS)) {
+        wp_send_json_error('Too many Google sign-in attempts. Please wait a few minutes and try again.');
+    }
+
+    $response = wp_remote_get(
+        add_query_arg(['id_token' => $credential], 'https://oauth2.googleapis.com/tokeninfo'),
+        ['timeout' => 8]
+    );
+    if (is_wp_error($response)) {
+        wp_send_json_error('Could not verify Google sign-in right now.');
+    }
+
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+    if (!is_array($body) || wp_remote_retrieve_response_code($response) !== 200) {
+        wp_send_json_error('Google sign-in could not be verified.');
+    }
+    if (($body['aud'] ?? '') !== $client_id) {
+        wp_send_json_error('Google sign-in is configured for a different client ID.');
+    }
+    if (($body['email_verified'] ?? '') !== 'true' && ($body['email_verified'] ?? false) !== true) {
+        wp_send_json_error('Google account email is not verified.');
+    }
+
+    $email = sanitize_email($body['email'] ?? '');
+    if (!$email) {
+        wp_send_json_error('Google did not provide an email address.');
+    }
+
+    $result = yatoon_auth_login_or_create_social_user($email, [
+        'name'       => sanitize_text_field($body['name'] ?? $email),
+        'first_name' => sanitize_text_field($body['given_name'] ?? ''),
+        'last_name'  => sanitize_text_field($body['family_name'] ?? ''),
+        'provider'   => 'google',
+        'sub'        => sanitize_text_field($body['sub'] ?? ''),
+    ]);
+    if (is_wp_error($result)) {
+        wp_send_json_error($result->get_error_message());
+    }
+    $user_id = (int) $result;
+
+    wp_set_current_user($user_id);
+    wp_set_auth_cookie($user_id, true);
+    wp_send_json_success(yatoon_auth_payload($user_id));
+}
+
+function yatoon_ajax_auth_facebook() {
+    check_ajax_referer('yatoon_order_nonce', 'nonce');
+    if (!yatoon_setting('customer_accounts_enabled', 1)) {
+        wp_send_json_error('Customer accounts are disabled.');
+    }
+
+    $app_id     = trim((string) yatoon_setting('facebook_login_app_id', ''));
+    $app_secret = trim((string) yatoon_setting('facebook_login_app_secret', ''));
+    if ($app_id === '' || $app_secret === '') {
+        wp_send_json_error('Facebook Login is not configured yet.');
+    }
+
+    $access_token = sanitize_text_field(wp_unslash($_POST['access_token'] ?? ''));
+    if ($access_token === '') {
+        wp_send_json_error('Facebook did not return an access token.');
+    }
+
+    if (!yatoon_rate_limit_ok('facebook_login_' . yatoon_get_request_ip(), 12, 15 * MINUTE_IN_SECONDS)) {
+        wp_send_json_error('Too many Facebook sign-in attempts. Please wait a few minutes and try again.');
+    }
+
+    $debug = wp_remote_get(add_query_arg([
+        'input_token'  => $access_token,
+        'access_token' => $app_id . '|' . $app_secret,
+    ], 'https://graph.facebook.com/debug_token'), ['timeout' => 8]);
+    if (is_wp_error($debug)) {
+        wp_send_json_error('Could not verify Facebook sign-in right now.');
+    }
+    $debug_body = json_decode(wp_remote_retrieve_body($debug), true);
+    $debug_data = is_array($debug_body) ? ($debug_body['data'] ?? []) : [];
+    if (wp_remote_retrieve_response_code($debug) !== 200 || empty($debug_data['is_valid']) || (string) ($debug_data['app_id'] ?? '') !== (string) $app_id) {
+        wp_send_json_error('Facebook sign-in could not be verified.');
+    }
+
+    $profile = wp_remote_get(add_query_arg([
+        'fields'       => 'id,name,email,first_name,last_name',
+        'access_token' => $access_token,
+    ], 'https://graph.facebook.com/me'), ['timeout' => 8]);
+    if (is_wp_error($profile)) {
+        wp_send_json_error('Could not load your Facebook profile.');
+    }
+    $profile_body = json_decode(wp_remote_retrieve_body($profile), true);
+    if (!is_array($profile_body) || wp_remote_retrieve_response_code($profile) !== 200) {
+        wp_send_json_error('Facebook profile could not be loaded.');
+    }
+    $email = sanitize_email($profile_body['email'] ?? '');
+    if (!$email) {
+        wp_send_json_error('Facebook did not provide an email address. Please use email sign-in.');
+    }
+
+    $result = yatoon_auth_login_or_create_social_user($email, [
+        'name'       => sanitize_text_field($profile_body['name'] ?? $email),
+        'first_name' => sanitize_text_field($profile_body['first_name'] ?? ''),
+        'last_name'  => sanitize_text_field($profile_body['last_name'] ?? ''),
+        'provider'   => 'facebook',
+        'sub'        => sanitize_text_field($profile_body['id'] ?? ''),
+    ]);
+    if (is_wp_error($result)) {
+        wp_send_json_error($result->get_error_message());
+    }
+    $user_id = (int) $result;
+
+    wp_set_current_user($user_id);
+    wp_set_auth_cookie($user_id, true);
+    wp_send_json_success(yatoon_auth_payload($user_id));
+}
+
+function yatoon_ajax_auth_apple() {
+    check_ajax_referer('yatoon_order_nonce', 'nonce');
+    if (!yatoon_setting('customer_accounts_enabled', 1)) {
+        wp_send_json_error('Customer accounts are disabled.');
+    }
+
+    $client_id = trim((string) yatoon_setting('apple_login_client_id', ''));
+    if ($client_id === '') {
+        wp_send_json_error('Apple Sign In is not configured yet.');
+    }
+
+    $id_token = sanitize_text_field(wp_unslash($_POST['id_token'] ?? ''));
+    $full_name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
+    if ($id_token === '') {
+        wp_send_json_error('Apple did not return an identity token.');
+    }
+
+    if (!yatoon_rate_limit_ok('apple_login_' . yatoon_get_request_ip(), 12, 15 * MINUTE_IN_SECONDS)) {
+        wp_send_json_error('Too many Apple sign-in attempts. Please wait a few minutes and try again.');
+    }
+
+    $claims = yatoon_verify_apple_identity_token($id_token, $client_id);
+    if (is_wp_error($claims)) {
+        wp_send_json_error($claims->get_error_message());
+    }
+
+    $email = sanitize_email($claims['email'] ?? '');
+    $sub = sanitize_text_field($claims['sub'] ?? '');
+    if (!$email) {
+        if ($sub) {
+            $users = get_users([
+                'meta_key'   => 'yatoon_apple_sub',
+                'meta_value' => $sub,
+                'number'     => 1,
+                'fields'     => 'all',
+            ]);
+            if (!empty($users)) {
+                $user_id = (int) $users[0]->ID;
+                wp_set_current_user($user_id);
+                wp_set_auth_cookie($user_id, true);
+                wp_send_json_success(yatoon_auth_payload($user_id));
+            }
+        }
+        wp_send_json_error('Apple did not provide an email address. Please use email sign-in.');
+    }
+
+    $result = yatoon_auth_login_or_create_social_user($email, [
+        'name'       => $full_name ?: $email,
+        'provider'   => 'apple',
+        'sub'        => $sub,
+    ]);
+    if (is_wp_error($result)) {
+        wp_send_json_error($result->get_error_message());
+    }
+    $user_id = (int) $result;
+
+    wp_set_current_user($user_id);
+    wp_set_auth_cookie($user_id, true);
+    wp_send_json_success(yatoon_auth_payload($user_id));
+}
+
+function yatoon_auth_login_or_create_social_user($email, $args = []) {
+    $email = sanitize_email($email);
+    if (!$email) {
+        return new WP_Error('missing_email', 'The sign-in provider did not provide an email address.');
+    }
+
+    $provider = sanitize_key($args['provider'] ?? 'social');
+    $sub      = sanitize_text_field($args['sub'] ?? '');
+    $user     = get_user_by('email', $email);
+
+    if (!$user) {
+        $base = sanitize_user(current(explode('@', $email)), true) ?: 'yatoonuser';
+        $username = $base;
+        $suffix = 1;
+        while (username_exists($username)) {
+            $username = $base . $suffix;
+            $suffix++;
+        }
+        $user_id = wp_create_user($username, wp_generate_password(24, true), $email);
+        if (is_wp_error($user_id)) {
+            return $user_id;
+        }
+        wp_update_user([
+            'ID'           => $user_id,
+            'display_name' => sanitize_text_field($args['name'] ?? $email),
+            'first_name'   => sanitize_text_field($args['first_name'] ?? ''),
+            'last_name'    => sanitize_text_field($args['last_name'] ?? ''),
+        ]);
+    } else {
+        $user_id = (int) $user->ID;
+    }
+
+    if ($provider && $sub && !get_user_meta($user_id, 'yatoon_' . $provider . '_sub', true)) {
+        update_user_meta($user_id, 'yatoon_' . $provider . '_sub', $sub);
+    }
+
+    return $user_id;
+}
+
+function yatoon_verify_apple_identity_token($jwt, $client_id) {
+    $parts = explode('.', (string) $jwt);
+    if (count($parts) !== 3) {
+        return new WP_Error('apple_bad_token', 'Apple identity token is invalid.');
+    }
+
+    $header = json_decode(yatoon_base64url_decode($parts[0]), true);
+    $claims = json_decode(yatoon_base64url_decode($parts[1]), true);
+    if (!is_array($header) || !is_array($claims) || empty($header['kid'])) {
+        return new WP_Error('apple_bad_token', 'Apple identity token is invalid.');
+    }
+    if (($claims['iss'] ?? '') !== 'https://appleid.apple.com' || ($claims['aud'] ?? '') !== $client_id || (int) ($claims['exp'] ?? 0) < time()) {
+        return new WP_Error('apple_bad_token', 'Apple identity token could not be verified.');
+    }
+
+    $keys_response = wp_remote_get('https://appleid.apple.com/auth/keys', ['timeout' => 8]);
+    if (is_wp_error($keys_response)) {
+        return new WP_Error('apple_keys_unavailable', 'Could not verify Apple Sign In right now.');
+    }
+    $keys_body = json_decode(wp_remote_retrieve_body($keys_response), true);
+    $keys = is_array($keys_body) ? ($keys_body['keys'] ?? []) : [];
+    $matched = null;
+    foreach ($keys as $key) {
+        if (($key['kid'] ?? '') === $header['kid']) {
+            $matched = $key;
+            break;
+        }
+    }
+    if (!$matched || empty($matched['n']) || empty($matched['e'])) {
+        return new WP_Error('apple_key_missing', 'Apple verification key was not found.');
+    }
+
+    $public_key = yatoon_jwk_to_pem($matched['n'], $matched['e']);
+    if (!$public_key) {
+        return new WP_Error('apple_key_invalid', 'Apple verification key is invalid.');
+    }
+    $signed = $parts[0] . '.' . $parts[1];
+    $signature = yatoon_base64url_decode($parts[2]);
+    $verified = openssl_verify($signed, $signature, $public_key, OPENSSL_ALGO_SHA256);
+    if ($verified !== 1) {
+        return new WP_Error('apple_signature_invalid', 'Apple identity token signature is invalid.');
+    }
+
+    return $claims;
+}
+
+function yatoon_base64url_decode($value) {
+    $value = strtr((string) $value, '-_', '+/');
+    $padding = strlen($value) % 4;
+    if ($padding) {
+        $value .= str_repeat('=', 4 - $padding);
+    }
+    return base64_decode($value);
+}
+
+function yatoon_asn1_length($length) {
+    if ($length < 128) {
+        return chr($length);
+    }
+    $bytes = '';
+    while ($length > 0) {
+        $bytes = chr($length & 0xff) . $bytes;
+        $length >>= 8;
+    }
+    return chr(0x80 | strlen($bytes)) . $bytes;
+}
+
+function yatoon_asn1_integer($value) {
+    if (ord($value[0]) > 0x7f) {
+        $value = "\x00" . $value;
+    }
+    return "\x02" . yatoon_asn1_length(strlen($value)) . $value;
+}
+
+function yatoon_jwk_to_pem($n, $e) {
+    $modulus = yatoon_base64url_decode($n);
+    $exponent = yatoon_base64url_decode($e);
+    if (!$modulus || !$exponent) {
+        return '';
+    }
+
+    $sequence = yatoon_asn1_integer($modulus) . yatoon_asn1_integer($exponent);
+    $rsa_public_key = "\x30" . yatoon_asn1_length(strlen($sequence)) . $sequence;
+    $bit_string = "\x03" . yatoon_asn1_length(strlen($rsa_public_key) + 1) . "\x00" . $rsa_public_key;
+    $algorithm = hex2bin('300d06092a864886f70d0101010500');
+    $subject_public_key = "\x30" . yatoon_asn1_length(strlen($algorithm . $bit_string)) . $algorithm . $bit_string;
+
+    return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($subject_public_key), 64, "\n") . "-----END PUBLIC KEY-----\n";
+}
+
 function yatoon_ajax_auth_logout() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
     wp_logout();
@@ -1280,8 +1608,8 @@ function yatoon_ajax_auth_logout() {
 
 function yatoon_ajax_account_data() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
-    if (!yatoon_setting('customer_accounts_enabled', 0)) {
-        wp_send_json_error('Customer accounts require Yatoon Pro.');
+    if (!yatoon_setting('customer_accounts_enabled', 1)) {
+        wp_send_json_error('Customer accounts are disabled.');
     }
 
     if (!is_user_logged_in()) {
@@ -1293,8 +1621,8 @@ function yatoon_ajax_account_data() {
 
 function yatoon_ajax_toggle_favorite() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
-    if (!yatoon_setting('customer_accounts_enabled', 0)) {
-        wp_send_json_error('Favorites require Yatoon Pro.');
+    if (!yatoon_setting('customer_accounts_enabled', 1)) {
+        wp_send_json_error('Customer accounts are disabled.');
     }
 
     if (!is_user_logged_in()) {
@@ -1381,8 +1709,8 @@ add_action('wp_ajax_yatoon_delete_address',  'yatoon_ajax_delete_address');
 
 function yatoon_ajax_save_address() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
-    if (!yatoon_setting('customer_accounts_enabled', 0)) {
-        wp_send_json_error('Saved addresses require Yatoon Pro.');
+    if (!yatoon_setting('customer_accounts_enabled', 1)) {
+        wp_send_json_error('Customer accounts are disabled.');
     }
     $user_id = get_current_user_id();
     if (!$user_id) { wp_send_json_error('Please sign in.'); }
@@ -1401,8 +1729,8 @@ function yatoon_ajax_save_address() {
 
 function yatoon_ajax_delete_address() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
-    if (!yatoon_setting('customer_accounts_enabled', 0)) {
-        wp_send_json_error('Saved addresses require Yatoon Pro.');
+    if (!yatoon_setting('customer_accounts_enabled', 1)) {
+        wp_send_json_error('Customer accounts are disabled.');
     }
     $user_id = get_current_user_id();
     if (!$user_id) { wp_send_json_error('Please sign in.'); }

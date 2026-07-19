@@ -87,6 +87,11 @@ function yatoon_setup_wizard_save() {
         $settings['stripe_pub_key']       = sanitize_text_field(wp_unslash($_POST['stripe_pub_key'] ?? ''));
         $settings['stripe_secret_key']    = sanitize_text_field(wp_unslash($_POST['stripe_secret_key'] ?? ''));
         $settings['stripe_webhook_secret']= sanitize_text_field(wp_unslash($_POST['stripe_webhook_secret'] ?? ''));
+        $settings['square_enabled']       = isset($_POST['square_enabled']) ? 1 : 0;
+        $settings['square_test_mode']     = isset($_POST['square_test_mode']) ? 1 : 0;
+        $settings['square_sandbox_application_id'] = sanitize_text_field(wp_unslash($_POST['square_sandbox_application_id'] ?? ''));
+        $settings['square_sandbox_location_id']    = sanitize_text_field(wp_unslash($_POST['square_sandbox_location_id'] ?? ''));
+        $settings['square_sandbox_access_token']   = sanitize_text_field(wp_unslash($_POST['square_sandbox_access_token'] ?? ''));
         $settings['alipay_enabled']       = isset($_POST['alipay_enabled']) ? 1 : 0;
         $settings['wechat_enabled']       = isset($_POST['wechat_enabled']) ? 1 : 0;
         $settings['sms_enabled']          = isset($_POST['sms_enabled']) ? 1 : 0;
@@ -96,7 +101,7 @@ function yatoon_setup_wizard_save() {
     }
 
     foreach ($settings as $key => $value) {
-        if (function_exists('yatoon_security_is_protected_setting') && yatoon_security_is_protected_setting($key)) {
+        if (function_exists('yatoon_security_is_protected_setting') && yatoon_security_is_protected_setting($key) && !yatoon_security_can_use_pro_features()) {
             continue;
         }
         update_option('yatoon_menu_' . $key, $value);
@@ -209,6 +214,7 @@ function yatoon_admin_setup_wizard_page() {
             <tr><th>Stripe Test Keys</th><td><input type="text" name="stripe_test_pub" class="large-text" value="<?php echo esc_attr(yatoon_setting('stripe_test_pub', '')); ?>" placeholder="pk_test_..."><br><input type="password" name="stripe_test_secret" class="large-text" value="<?php echo esc_attr(yatoon_setting('stripe_test_secret', '')); ?>" placeholder="sk_test_..."></td></tr>
             <tr><th>Stripe Live Keys</th><td><input type="text" name="stripe_pub_key" class="large-text" value="<?php echo esc_attr(yatoon_setting('stripe_pub_key', '')); ?>" placeholder="pk_live_..."><br><input type="password" name="stripe_secret_key" class="large-text" value="<?php echo esc_attr(yatoon_setting('stripe_secret_key', '')); ?>" placeholder="sk_live_..."></td></tr>
             <tr><th>Webhook</th><td><input type="text" class="large-text code" readonly value="<?php echo esc_attr($webhook_url); ?>"><p class="description">Add this endpoint in Stripe and paste the signing secret below.</p><input type="password" name="stripe_webhook_secret" class="large-text" value="<?php echo esc_attr(yatoon_setting('stripe_webhook_secret', '')); ?>" placeholder="whsec_..."></td></tr>
+            <tr><th>Square Sandbox</th><td><label><input type="checkbox" name="square_enabled" value="1" <?php checked(yatoon_setting('square_enabled', 0), 1); ?>> Enable Square</label> <label style="margin-left:16px"><input type="checkbox" name="square_test_mode" value="1" <?php checked(yatoon_setting('square_test_mode', 1), 1); ?>> Sandbox mode</label><br><input type="text" name="square_sandbox_application_id" class="large-text" value="<?php echo esc_attr(yatoon_setting('square_sandbox_application_id', '')); ?>" placeholder="Sandbox Application ID"><br><input type="text" name="square_sandbox_location_id" class="large-text" value="<?php echo esc_attr(yatoon_setting('square_sandbox_location_id', '')); ?>" placeholder="Sandbox Location ID"><br><input type="password" name="square_sandbox_access_token" class="large-text" value="<?php echo esc_attr(yatoon_setting('square_sandbox_access_token', '')); ?>" placeholder="Sandbox Access Token"><p class="description">Test Square first, then add production credentials in Settings → Payments.</p></td></tr>
             <tr><th>Wallets</th><td><label><input type="checkbox" name="alipay_enabled" value="1" <?php checked(yatoon_setting('alipay_enabled', 0), 1); ?>> Alipay</label> <label style="margin-left:16px"><input type="checkbox" name="wechat_enabled" value="1" <?php checked(yatoon_setting('wechat_enabled', 0), 1); ?>> WeChat Pay</label></td></tr>
             <tr><th>Twilio SMS</th><td><label><input type="checkbox" name="sms_enabled" value="1" <?php checked(yatoon_setting('sms_enabled', 0), 1); ?>> Enable OTP and status SMS</label><br><input type="text" name="twilio_sid" class="large-text" value="<?php echo esc_attr(yatoon_setting('twilio_sid', '')); ?>" placeholder="Account SID"><br><input type="password" name="twilio_token" class="large-text" value="<?php echo esc_attr(yatoon_setting('twilio_token', '')); ?>" placeholder="Auth Token"><br><input type="text" name="twilio_from" class="regular-text" value="<?php echo esc_attr(yatoon_setting('twilio_from', '')); ?>" placeholder="+12025551234"></td></tr>
           </table>

@@ -28,6 +28,12 @@ function yatoon_fill_template( $tpl, $vars ) {
 
 function yatoon_order_tracking_url( $order_number, $tracking_token = '' ) {
     $status_url = yatoon_setting( 'order_status_page_url', '' );
+    if ( ! $status_url && function_exists( 'yatoon_ordering_page_url' ) ) {
+        // Falls back to the ordering page itself (which renders the tracking
+        // view when ?order= is present) rather than returning an empty link
+        // when the Setup Wizard's dedicated status page was never created.
+        $status_url = yatoon_ordering_page_url();
+    }
     if ( ! $status_url ) {
         return '';
     }

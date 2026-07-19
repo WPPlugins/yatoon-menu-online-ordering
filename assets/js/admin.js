@@ -107,6 +107,7 @@
     $(this).closest('tr').fadeOut(200, function () { $(this).remove(); });
   });
 
+  /* Serialize coupon rows 鈫?hidden field before form submit */
   $('form').on('submit', function () {
     var lines = [];
     $('#yatoon-coupon-rows .yatoon-coupon-row').each(function () {
@@ -123,7 +124,7 @@
     syncTagsHidden();
   });
 
-  /* ---- Columns picker highlight ---- */
+
   $(document).on('change', 'input[name="grid_columns"]', function () {
     $('.yatoon-col-option').removeClass('selected');
     $(this).closest('.yatoon-col-option').addClass('selected');
@@ -317,6 +318,7 @@
       html += '<label style="white-space:nowrap">Max&nbsp;<input type="number" min="1" max="20" class="small-text yatoon-mod-max" data-gi="'+gi+'" value="'+(group.max||1)+'" style="width:50px"></label>';
       html += '<button type="button" class="button yatoon-mod-del-group" data-gi="'+gi+'" style="color:#d63638;border-color:#d63638" title="Delete group">Remove</button>';
       html += '</div>';
+      // options
       html += '<div class="yatoon-mod-options" data-gi="'+gi+'" style="padding-left:8px">';
       (group.options || []).forEach(function (opt, oi) {
         html += '<div class="yatoon-mod-opt-row" style="display:flex;gap:8px;align-items:center;margin-bottom:6px" data-gi="'+gi+'" data-oi="'+oi+'">';

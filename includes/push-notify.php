@@ -51,12 +51,11 @@ function yatoon_register_new_orders_route() {
 }
 
 /**
- * Only logged-in admins (or kitchen staff with manage_options) may poll.
+ * Logged-in restaurant operations staff may poll.
  * For the Kitchen Display shortcode we verify via a short-lived token instead.
  */
 function yatoon_rest_new_orders_permission( WP_REST_Request $request ) {
-    // Admin users always allowed.
-    if ( current_user_can( 'manage_options' ) ) {
+    if ( current_user_can( 'manage_options' ) || current_user_can( 'yatoon_manage_kitchen' ) || current_user_can( 'yatoon_manage_orders' ) ) {
         return true;
     }
 
@@ -80,19 +79,23 @@ function yatoon_rest_new_orders( WP_REST_Request $request ) {
         // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- REST polling query targets a fixed plugin table derived from $wpdb->prefix.
         $rows     = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->prepare(
-                'SELECT id, order_number, customer_name, total, fulfillment_type, created_at FROM `' . $safe_table . "` WHERE created_at > %s AND status = 'new' ORDER BY created_at DESC LIMIT 10",
+                'SELECT id, order_number, customer_name, total, fulfillment_type, created_at
+                 FROM `' . $safe_table . "`
+                 WHERE created_at > %s AND status = 'new'
+                 ORDER BY created_at DESC LIMIT 10",
                 $since_dt
             )
         ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
         // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
     } else {
+        // First poll: just return whether there are any 'new' orders right now.
         // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- REST polling query targets a fixed plugin table derived from $wpdb->prefix.
         $rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-            $wpdb->prepare(
-                'SELECT id, order_number, customer_name, total, fulfillment_type, created_at FROM `' . $safe_table . '` WHERE status = %s ORDER BY created_at DESC LIMIT 5',
-                'new'
-            )
-        ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
+            'SELECT id, order_number, customer_name, total, fulfillment_type, created_at
+             FROM `' . $safe_table . "`
+             WHERE status = 'new'
+             ORDER BY created_at DESC LIMIT 5" // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        );
         // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
     }
 

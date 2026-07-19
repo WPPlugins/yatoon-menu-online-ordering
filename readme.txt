@@ -1,25 +1,27 @@
-﻿=== Yatoon Restaurant Menu & Online Ordering with AI Assistant ===
+=== Yatoon Restaurant Menu & Online Ordering ===
 Contributors: yatoon
-Tags: restaurant menu, online ordering, pickup, delivery, ai
+Tags: restaurant menu, online ordering, pickup, food ordering, ai
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 3.1.3
+Stable tag: 3.2.1
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI-ready commission-free restaurant menu and online ordering for WordPress.
+Commission-free restaurant menu and pickup ordering for WordPress with customer accounts, coupons, kitchen display, reservations, and an AI food assistant.
 
 Live demo: https://yatoon.com/menuorderingdemo/
 
 == Description ==
 
-Yatoon Restaurant Menu & Online Ordering helps restaurants turn a WordPress website into a clean mobile ordering experience without marketplace commissions.
+Yatoon Restaurant Menu & Online Ordering turns a WordPress restaurant website into a polished online ordering system without marketplace commissions.
 
-It is built for small restaurants that want to own the customer relationship: publish a photo menu, accept pickup orders, print kitchen tickets, send confirmations, and start direct online ordering without marketplace commissions.
+Restaurants can publish a photo menu, accept pickup orders, manage kitchen tickets, send email confirmations, offer coupons, collect tips, support scheduled orders, and let customers create accounts for faster reorders. WooCommerce is not required.
 
-Unlike generic form or ecommerce plugins, Yatoon is organized around the daily restaurant workflow: menu, order, kitchen, customer status, and launch readiness.
+This free edition is designed for independent restaurants that want a clean direct-ordering workflow and a simple dashboard their team can actually use during service.
+
+Advanced payment gateways, SMS, delivery/dine-in, reports, QR tables, CSV export, loyalty, follow-up campaigns, and cloud print integrations are reserved for the paid edition. Customer accounts and checkout sign-in controls are included in the free edition.
 
 Try the live ordering demo at https://yatoon.com/menuorderingdemo/.
 
@@ -38,17 +40,19 @@ Yatoon 3.0 works with the WordPress 7.0 AI Client when an AI provider is connect
 * Setup Wizard with launch checklist and automatic page creation
 * Responsive menu with photos, categories, featured items, and search
 * Modifiers, cooking preferences, and special instructions
-* Pay-at-restaurant ordering for pickup
+* Pickup ordering
 * Closed dates / holiday controls for blocking orders on special days
 * Coupons, tips, tax, service fee, scheduled orders, and slot capacity
 * Kitchen Display shortcode and customer Order Status shortcode
 * Printable kitchen tickets
 * Table reservations with time slots, party size, location, and admin confirmation
 * Reservation capacity controls and customizable reservation emails
-* Single-location menu setup
+* Multi-location menu visibility and front-end location switching
 * Browser-based auto-print helper for kitchen tickets
+* Customer accounts with order history, favorites, profile, and address book
 * Email notifications and browser sound alerts for new orders
-* Item tags and hero promotional banner
+* Restaurant Manager, Counter Staff, and Kitchen Staff roles with least-privilege access
+* Google Business profile prompts
 
 = Shortcodes =
 
@@ -56,29 +60,44 @@ Yatoon 3.0 works with the WordPress 7.0 AI Client when an AI provider is connect
 * [yatoon_kitchen] - kitchen display
 * [yatoon_order_status] - customer order tracking
 
-= Upgrade to Pro =
-
-Yatoon Restaurant Menu Pro adds Stripe card payments, Apple Pay, Google Pay, Alipay, WeChat Pay, PayPal, Stripe webhook recovery, Twilio SMS, delivery/dine-in/QR table workflows, customer accounts, loyalty, reports, CSV exports, and cloud print integrations.
-
 == Installation ==
 
-1. Upload and activate the plugin ZIP.
+1. Upload and activate the ZIP.
 2. Open Yatoon Restaurant Menu > Setup Wizard.
-3. Create the required pages and configure restaurant settings.
-4. Add or edit menu items.
-5. Test a complete order before going live.
-6. Preview the customer experience at https://yatoon.com/menuorderingdemo/.
+3. Configure pages, restaurant settings, menu items, email notifications, and customer accounts.
+4. Test a complete pay-at-pickup order before going live.
+5. Compare the customer flow with the live demo at https://yatoon.com/menuorderingdemo/.
 
 == External Services ==
 
-The Free version does not call payment, SMS, QR, cloud print, or reporting services. Freemius SDK is bundled for upgrade/account services.
+Yatoon connects to the following third-party services only after you enable them and enter credentials.
 
-* Freemius: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
+* Google Sign-In: https://developers.google.com/identity Privacy: https://policies.google.com/privacy
+* Facebook Login: https://developers.facebook.com/docs/facebook-login/ Privacy: https://www.facebook.com/privacy/policy/
+* Apple Sign In: https://developer.apple.com/sign-in-with-apple/ Privacy: https://www.apple.com/legal/privacy/
+* Optional AI provider configured through WordPress AI Client / Connectors: terms and privacy depend on the provider selected by the site owner.
 
 == Changelog ==
 
+= 3.2.1 =
+* Added: Customer accounts, checkout sign-in controls, and optional Google/Facebook/Apple login are included in the free edition.
+* Fixed: Mobile category navigation, checkout button text fallback, auth error messages, and add-to-order login prompting.
+
+= 3.2.0 =
+* Added: Direct Square Web Payments SDK and Payments API checkout with card and Apple Pay support; WooCommerce is not required.
+* Security: Added server-side cart recalculation, captured-amount verification, payment idempotency, buyer verification, and signed Square webhook validation.
+* Added: Restaurant Manager, Counter Staff, and Kitchen Staff roles so employees no longer need administrator access.
+* Improved: Added ISO currency code configuration and removed Stripe's hard-coded USD currency.
+* Fixed: Normalized the front-end CSS and JavaScript files to valid UTF-8.
+* Fixed: "Track order" no longer opens a blank page showing "0" (was building the link with get_permalink() inside an AJAX request, which has no post context); tracking links now go through one shared, gateway-agnostic helper.
+* Fixed: Checkout Service/Details/Pay progress pills had off-center text and are now marked non-interactive, since they're a status indicator rather than a button.
+* Fixed: Page-scroll locking for the drawer/checkout/item-modal/account panel now uses a stack instead of a single flag, so an inner panel closing can no longer leave scrolling permanently stuck.
+* Improved: Login/create-account and checkout fields scroll into view once the mobile keyboard opens instead of staying hidden behind it.
+
 = 3.1.3 =
 * Security: Fixed a CSV/formula-injection issue in the Orders CSV export so crafted customer input can no longer execute a formula when opened in Excel, Numbers, or Sheets.
+* Security: The PayPal webhook now verifies PayPal's transmission signature (via a Webhook ID set in Settings) before acting on it, instead of trusting any request sent to the public webhook URL.
+* Fixed: Added the missing Stripe (live/test keys, webhook secret), PayPal (live/sandbox client ID+secret, webhook ID), and Twilio SMS (SID, token, from-number) fields to Settings, which previously had no way to be entered.
 * Fixed: Resolved all WordPress Plugin Check findings (BOM in main file, unescaped wp_die() text, missing translators comment, readme tag count, and a few reviewer false-positives that are now documented inline).
 
 = 3.1.2 =
@@ -105,12 +124,12 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 * Improved: Adjusted desktop and mobile spacing, image sizing, category active states, and add-button contrast for a more app-like ordering flow.
 
 = 3.0.8 =
-* Improved: Refined the mobile app-style ordering interface and Freemius deployment package format.
-* Fixed: Standardized ZIP path separators for deployment uploads.
+* Improved: Refined the mobile app-style ordering interface and deployment package format.
+* Fixed: Standardized the premium ZIP folder name and ZIP path separators for deployment uploads.
 
 = 3.0.7 =
 * Improved: Refined the mobile ordering interface with app-style sticky header, search, category pills, item cards, and bottom cart bar.
-* Improved: Reworked item, cart, checkout, and category panels into native-feeling bottom sheets with safe-area spacing.
+* Improved: Reworked item, cart, checkout, payment, and category panels into native-feeling bottom sheets with safe-area spacing.
 * Fixed: Cleaned front-end placeholder text and category panel markup for a more standard plugin package.
 
 = 3.0.6 =
@@ -130,14 +149,15 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 * Improved: WordPress 6.9 and older remain compatible; ordering works normally without AI generation.
 
 = 2.4.9 =
-* Synced versioning with the Pro express-wallet checkout polish release.
+* Added Stripe Express Checkout support so Apple Pay and Google Pay can appear above the card form when eligible.
+* Added clearer wallet checkout layout with an express checkout divider.
 
 = 2.4.8 =
-* Replaced the browser clear-cart confirmation with an app-style confirmation sheet.
-* Improved cart cleanup behavior so totals and coupon state refresh immediately after clearing.
+* Replaced browser clear-cart and PayPal error dialogs with app-style in-page feedback.
+* Improved cart cleanup behavior so totals, coupon state, and payment elements refresh immediately after clearing.
 
 = 2.4.7 =
-* Added clearer checkout error recovery with a visible alert above order details.
+* Added clearer checkout and payment error recovery with a visible alert above order details.
 * Improved the order confirmation sheet with an order-number summary card.
 * Added a test-order readiness step so merchants know to place one order before launch.
 
@@ -148,12 +168,16 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 
 = 2.4.5 =
 * Improved the order success screen with pickup, total, and order tracking details.
-* Corrected the Stripe webhook URL shown in setup guidance.
-* Synced versioning with the Pro checkout polish release.
+* Added Stripe and PayPal tracking links to successful paid orders when an order status page is configured.
+* Fixed the Stripe webhook URL shown in admin/setup guidance.
+* Shortened the admin launch guidance and added a real-payment test checklist.
+* Enabled online tip options for Stripe card, Apple Pay, and Google Pay checkout.
 
 = 2.4.4 =
-* Synced the Free package version with the Pro payment release.
-* Clarified that Apple Pay and Google Pay are Pro online-payment capabilities powered by Stripe.
+* Added front-end Stripe Payment Element checkout for card payments.
+* Added customer-facing Card / Apple Pay / Google Pay payment selection when Stripe is configured.
+* Completed paid-order confirmation from Stripe PaymentIntent to Yatoon order records.
+* Added clearer wallet messaging for Apple Pay and Google Pay availability.
 
 = 2.4.3 =
 * Added mobile app-style polish for product sheets, checkout sheets, bottom cart bar, category pills, and menu item cards.
@@ -179,18 +203,19 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 * Bumped front-end asset versions so the cart bar visibility fix is not blocked by cached 2.4.0 CSS or JavaScript.
 
 = 2.4.0 =
-* Hardened the Free edition so Pro-only settings remain locked and cannot activate saved premium credentials after a downgrade.
-* Added upgrade gates for reports, CSV export, QR tables, delivery/dine-in, customer accounts, loyalty, SMS, payment, follow-up, and cloud print capabilities.
-* Added request rate limiting for ordering, cart previews, reservations, OTP, and account auth endpoints.
-* Updated Free readme positioning to clearly separate Free and Pro capabilities.
-* Fixed checkout UX issues: add-to-cart no longer triggers customer-name alerts, SMS phone verification stays hidden in Free, email is required, and mobile sticky navigation avoids overlap.
-* Kept phone number collection for restaurant follow-up while keeping SMS verification and tip prompts out of the Free pickup flow.
+* Added entitlement checks for paid-edition capabilities.
+* Locked payment gateways, SMS, customer accounts, loyalty, follow-up campaigns, delivery/dine-in, reports, QR tables, CSV export, and cloud print behind active Pro licensing.
+* Added request rate limiting for ordering, cart previews, reservations, OTP, account auth, and payment endpoints.
+* Hardened free/pro downgrade behavior so stored premium credentials and settings cannot activate in the wrong edition.
+* Fixed checkout UX issues: add-to-cart no longer triggers customer-name alerts, SMS phone verification only appears when SMS is enabled, email is required, and mobile sticky navigation avoids overlap.
+* Kept phone number collection for restaurant follow-up while hiding SMS verification unless enabled; online tips now use percentage presets and custom tips only for online payment.
 * Improved checkout clarity by hiding single-option pickup/payment rows, adding an Edit Cart action in checkout, making readiness todos clickable, and switching option choices to radio-dot styling.
 * Added the live ordering demo link to the plugin metadata and readme.
 * Added industry storefront templates for Apple Minimal, Sushi Bar, Chinese Takeout, and Cafe & Bakery menu experiences.
 
 = 2.3.8 =
 * Fixed QR table orders so scanned table labels are saved, treated as dine-in orders, and shown clearly in Orders and printed tickets.
+* Preserved QR table metadata for PayPal-paid orders.
 
 = 2.3.7 =
 * Refined favorite heart styling to remove the circular background and use a lighter icon-only treatment.
@@ -203,7 +228,7 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 
 = 2.3.4 =
 * Added a productized admin launch dashboard with readiness progress, clear setup actions, and stronger restaurant-focused positioning.
-* Added subtle front-end trust badges for direct restaurant ordering and customer order updates.
+* Added subtle front-end trust badges for direct restaurant ordering, secure payments, and customer order updates.
 
 = 2.3.3 =
 * Prevented browser username autofill from appearing in the menu search box.
@@ -220,7 +245,8 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 * Added Apple-inspired front-end polish with cleaner menu cards, softer shadows, rounded controls, and mobile cart improvements.
 * Added an operations dashboard with order, sales, payment, delivery, print, and Google Business health cards.
 * Added loyalty points, birthday coupon planning, follow-up email campaigns, abandoned-cart campaign settings, and Google Business profile prompts.
-* Updated Pro messaging to include PayPal alongside Stripe, wallets, Alipay, WeChat Pay, and Twilio SMS.
+* Fixed paid-order slot capacity cache handling for Stripe and PayPal order finalization.
+* Updated documentation to list PayPal as a Pro payment method.
 
 = 2.1.0 =
 * Added visual row editors for locations, delivery zones, closed dates, reservation slots, and QR tables.
@@ -249,18 +275,19 @@ The Free version does not call payment, SMS, QR, cloud print, or reporting servi
 
 = 1.8.0 =
 * Added Setup Wizard with launch checklist and automatic page creation.
-* Added visible Kitchen Alerts settings for browser sound and kitchen polling token.
-* Updated onboarding for version 1.8.0.
+* Added full Pro payment setup UI for Stripe test/live keys, webhook signing secret, Alipay, and WeChat Pay.
+* Added Twilio SMS setup inside the wizard and Settings.
+* Removed Free-only upgrade messaging from the Pro package.
 * Fixed Plugin Check database query findings for custom plugin tables.
 
 = 1.7.0 =
 * Improved mobile app-style ordering UI.
 * Added safer order tracking with secure tracking keys and contact verification fallback.
-* Added scheduled-order validation, pause ordering controls, and time-slot capacity checks.
+* Added SMS OTP verification, scheduled-order validation, pause ordering controls, and time-slot capacity checks.
 
 = 1.6.2 =
-* Added item tag badges, hero promotional banner, and visual coupon manager.
+* Added item tag badges, hero promotional banner, visual coupon manager, and Twilio settings.
 * Fixed cart quantity buttons for items with modifiers.
 
 = 1.5.0 =
-* Initial public release.
+* Initial Pro release with Stripe and Twilio support.

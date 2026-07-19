@@ -471,7 +471,7 @@
 #yatoon-wrap .yatoon-search-input::placeholder { color: #aaa !important; }
 #yatoon-wrap .yatoon-search-clear { background: none !important; border: none !important; font-size: 14px !important; color: #aaa !important; cursor: pointer !important; padding: 0 !important; flex-shrink: 0 !important; }
 
-/* ===== CATEGORY NAV �?desktop: underline tabs ===== */
+/* ===== CATEGORY NAV — desktop: underline tabs ===== */
 #yatoon-wrap .yatoon-cat-nav {
   position: sticky !important; top: 0 !important; z-index: 100 !important;
   background: #fff !important; border-bottom: 1px solid #ebebeb !important;
@@ -484,7 +484,7 @@
   display: flex !important; align-items: stretch !important; position: relative !important;
 }
 
-/* �?hamburger icon on desktop (left side, always visible) */
+/* Hamburger icon on desktop (left side, always visible) */
 #yatoon-wrap .yatoon-cat-nav-icon {
   display: flex !important; align-items: center !important; justify-content: center !important;
   width: 48px !important; flex-shrink: 0 !important;
@@ -521,7 +521,7 @@
   font-size: 0 !important;
 }
 
-/* Arrow buttons �?always shown on desktop */
+/* Arrow buttons — always shown on desktop */
 #yatoon-wrap .yatoon-cat-arrow {
   display: flex !important; align-items: center !important; justify-content: center !important;
   width: 36px !important; flex-shrink: 0 !important;
@@ -678,8 +678,8 @@
   padding: 0 !important;
 }
 
-/* + button �?bottom right of image, Uber Eats style */
-/* + button �?Uber Eats style: white bg, gray border, dark + */
+/* + button — bottom right of image, Uber Eats style */
+/* + button — Uber Eats style: white bg, gray border, dark + */
 #yatoon-wrap .yatoon-item-add-circle {
   position: absolute !important;
   bottom: -8px !important; right: -8px !important;
@@ -795,7 +795,7 @@
 #yatoon-wrap .yatoon-search-results { padding-bottom: 24px !important; }
 #yatoon-wrap .yatoon-section-label { font-size: 11px !important; font-weight: 700 !important; color: #aaa !important; text-transform: uppercase !important; letter-spacing: .8px !important; padding: 12px 0 10px !important; margin: 0 !important; }
 
-/* ===== ITEM DETAIL MODAL �?Uber Eats style ===== */
+/* ===== ITEM DETAIL MODAL — Uber Eats style ===== */
 .yatoon-modal-overlay {
   display: none; position: fixed; inset: 0;
   background: rgba(0,0,0,.6); z-index: 9900;
@@ -814,7 +814,7 @@
 }
 @keyframes ytSlideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-/* X button �?top right, circle */
+/* X button — top right, circle */
 .yatoon-modal-close {
   position: absolute; top: 12px; right: 12px; left: auto; z-index: 10;
   background: #fff; border: none; border-radius: 50%;
@@ -823,13 +823,13 @@
   box-shadow: 0 2px 8px rgba(0,0,0,.2); color: #333;
   font-weight: 700; line-height: 1;
 }
-/* Checkout X �?top RIGHT, doesn't cover title */
+/* Checkout X — top RIGHT, doesn't cover title */
 #yatoon-checkout-close {
   position: absolute; top: 16px; right: 16px; left: auto;
   box-shadow: none; background: #f0f0f0;
 }
 
-/* Hero image �?full width, tall */
+/* Hero image — full width, tall */
 .yatoon-modal-img-wrap {
   width: 100%; overflow: hidden;
   border-radius: 16px 16px 0 0;
@@ -849,7 +849,7 @@
 .yatoon-modal-price { font-size: 18px; font-weight: 700; color: #111; margin: 0 0 14px; }
 .yatoon-modal-desc { font-size: 14px; color: #555; line-height: 1.6; margin: 0 0 28px; }
 
-/* Qty row �?pill shape like Uber Eats */
+/* Qty row — pill shape like Uber Eats */
 .yatoon-modal-qty {
   display: inline-flex; align-items: center; gap: 16px;
   background: #f5f5f5; border-radius: 999px;
@@ -866,7 +866,7 @@
 .yatoon-qty-btn:disabled { color: #ccc; cursor: default; }
 #yatoon-modal-qty { font-size: 18px; font-weight: 700; min-width: 20px; text-align: center; color: #111; }
 
-/* Footer �?sticky bottom black button */
+/* Footer — sticky bottom black button */
 .yatoon-modal-footer {
   position: sticky; bottom: 0;
   padding: 12px 16px 20px;
@@ -1116,7 +1116,7 @@
 #yatoon-otp-status.success { color: #2d7a00 !important; font-weight: 700 !important; }
 #yatoon-otp-status.error   { color: #e53e3e !important; font-weight: 600 !important; }
 
-/* ===== FEATURED ITEMS �?Uber Eats style ===== */
+/* ===== FEATURED ITEMS — Uber Eats style ===== */
 #yatoon-wrap .yatoon-featured-wrap {
   margin: 0 0 20px !important;
   padding: 0 0 4px !important;
@@ -1275,7 +1275,7 @@
 .yatoon-verified-badge { margin-top:8px!important; padding:8px 12px!important; background:#f0fff4!important; border:1.5px solid #52c41a!important; border-radius:8px!important; font-size:13px!important; font-weight:700!important; color:#2d7a00!important; display:none; }
 
 /* ================================================================
-   YATOON AUTH �?Account Modal, Login/Register, Favorites v2.0
+   YATOON AUTH — Account Modal, Login/Register, Favorites v2.0
    ================================================================ */
 
 /* Account button (top-right, next to cart) */
@@ -1455,6 +1455,55 @@
 .yatoon-auth-submit:hover { background: #2a2a2a !important; }
 .yatoon-auth-submit:disabled { background: #ccc !important; cursor: default !important; }
 
+.yatoon-google-login {
+  width: 100% !important;
+  min-height: 44px !important;
+  margin: 0 0 12px !important;
+}
+.yatoon-google-login > div {
+  width: 100% !important;
+}
+.yatoon-google-login iframe {
+  width: 100% !important;
+}
+.yatoon-google-login.is-loading {
+  opacity: .72 !important;
+  pointer-events: none !important;
+}
+.yatoon-social-login-list {
+  display: grid !important;
+  gap: 10px !important;
+  margin-bottom: 12px !important;
+}
+.yatoon-social-login {
+  width: 100% !important;
+  min-height: 44px !important;
+  border: 1px solid #dadce0 !important;
+  border-radius: 999px !important;
+  padding: 0 16px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-family: 'Nunito', sans-serif !important;
+}
+.yatoon-facebook-login {
+  background: #1877f2 !important;
+  border-color: #1877f2 !important;
+  color: #fff !important;
+}
+.yatoon-apple-login {
+  background: #000 !important;
+  border-color: #000 !important;
+  color: #fff !important;
+}
+.yatoon-social-login.is-loading {
+  opacity: .72 !important;
+  pointer-events: none !important;
+}
+
 .yatoon-auth-divider {
   display: flex !important; align-items: center !important;
   gap: 12px !important; margin: 20px 0 !important;
@@ -1473,6 +1522,7 @@
   font-size: 14px !important; font-weight: 600 !important;
   margin-bottom: 14px !important; display: none !important;
 }
+.yatoon-auth-msg.is-visible { display: block !important; }
 .yatoon-auth-msg.error   { background: #fff5f5 !important; color: #e53e3e !important; border: 1px solid #fed7d7 !important; }
 .yatoon-auth-msg.success { background: #f0fff4 !important; color: #276749 !important; border: 1px solid #c6f6d5 !important; }
 
@@ -1691,7 +1741,7 @@
   color: #ef4444;
 }
 .yatoon-modifier-group.yatoon-required-error > label:first-child::after {
-  content: ' �?Please select an option';
+  content: ' — Please select an option';
   font-size: 11px;
   font-weight: 400;
 }
@@ -1849,7 +1899,7 @@
 #yatoon-wrap .yatoon-tag-chef_special  { background: #E8DAEF !important; color: #512E5F !important; }
 #yatoon-wrap .yatoon-tag-limited       { background: #FDEBD0 !important; color: #784212 !important; }
 
-/* ── Coupon checkout field �?pill badge style when applied ─────── */
+/* ── Coupon checkout field — pill badge style when applied ─────── */
 #yatoon-coupon-status.applied {
   display: inline-flex !important;
   align-items: center !important;
@@ -5015,7 +5065,13 @@ body.yatoon-layer-open {
 .yatoon-modal-add-btn,
 .yatoon-checkout-btn,
 #yatoon-place-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   min-height: 56px !important;
+  line-height: 1.2 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
   border-radius: 18px !important;
   background: #111827 !important;
   color: #fff !important;
@@ -5037,16 +5093,28 @@ body.yatoon-layer-open {
 
 .yatoon-checkout-steps span {
   min-height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   border-radius: 999px !important;
   background: #e8f6ef !important;
   color: #047857 !important;
   font-size: 14px !important;
   font-weight: 950 !important;
+  /* These are a progress indicator, not buttons -- no click handler is bound
+     to them. Make that unambiguous instead of inheriting default pointer/
+     hover affordances that invite tapping. */
+  cursor: default !important;
+  pointer-events: none !important;
 }
 
 .yatoon-checkout-steps span.is-active {
   background: #111827 !important;
   color: #fff !important;
+}
+
+.yatoon-checkout-steps span {
+  user-select: none !important;
 }
 
 .yatoon-edit-cart-btn,
@@ -5205,4 +5273,216 @@ body.yatoon-layer-open {
   .yatoon-fab-copy small {
     display: none !important;
   }
+}
+.yatoon-square-payment-wrap {
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #fff;
+  margin-bottom: 14px;
+}
+
+.yatoon-square-apple-pay {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: #000;
+  cursor: pointer;
+  -webkit-appearance: -apple-pay-button;
+  -apple-pay-button-type: plain;
+  -apple-pay-button-style: black;
+}
+
+.yatoon-square-apple-pay:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+#yatoon-square-card {
+  min-height: 90px;
+}
+
+/* 3.2.1 interaction fixes */
+#yatoon-wrap .yatoon-mobile-cat-strip {
+  overscroll-behavior-x: contain !important;
+  scroll-behavior: smooth !important;
+}
+
+.yatoon-checkout-steps span {
+  cursor: default !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+.yatoon-modal-add-btn,
+.yatoon-checkout-btn,
+#yatoon-place-btn,
+.yatoon-auth-submit,
+.yatoon-status-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 48px !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+}
+
+#yatoon-place-btn {
+  width: 100% !important;
+}
+
+@media (max-width: 640px) {
+  #yatoon-wrap .yatoon-cat-nav {
+    display: grid !important;
+    grid-template-columns: 48px minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 12px 10px !important;
+    background: #fff !important;
+    overflow: hidden !important;
+  }
+
+  #yatoon-wrap .yatoon-cat-hamburger {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    padding: 0 !important;
+    border: 1px solid rgba(15,23,42,.08) !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    box-shadow: 0 4px 14px rgba(15,23,42,.045) !important;
+    color: #111827 !important;
+  }
+
+  #yatoon-wrap .yatoon-cat-hamburger-label,
+  #yatoon-wrap .yatoon-cat-hamburger-arrow {
+    display: none !important;
+  }
+
+  #yatoon-wrap .yatoon-mobile-cat-strip {
+    min-width: 0 !important;
+    padding: 0 !important;
+  }
+
+  #yatoon-wrap .yatoon-search-wrap,
+  #yatoon-wrap .yatoon-cat-nav {
+    position: static !important;
+    top: auto !important;
+  }
+
+  #yatoon-wrap .yatoon-cat-nav {
+    z-index: auto !important;
+    margin-top: 0 !important;
+  }
+
+  #yatoon-wrap .yatoon-section {
+    padding-top: 18px !important;
+    scroll-margin-top: 18px !important;
+  }
+
+  #yatoon-wrap .yatoon-section-title {
+    display: none !important;
+  }
+
+  #yatoon-wrap .yatoon-items-list {
+    gap: 14px !important;
+  }
+
+  .yatoon-checkout-steps {
+    display: none !important;
+  }
+
+  .yatoon-auth-overlay {
+    align-items: flex-start !important;
+    padding-top: max(12px, env(safe-area-inset-top)) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .yatoon-auth-sheet {
+    margin-top: 0 !important;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top))) !important;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+    scroll-padding-bottom: 160px !important;
+  }
+
+  body.yatoon-auth-input-focused .yatoon-auth-overlay,
+  body.yatoon-keyboard-open .yatoon-auth-overlay {
+    align-items: flex-start !important;
+  }
+
+  body.yatoon-auth-input-focused .yatoon-auth-sheet,
+  body.yatoon-keyboard-open .yatoon-auth-sheet {
+    margin-top: max(8px, env(safe-area-inset-top)) !important;
+    margin-bottom: var(--yatoon-keyboard-space, 0px) !important;
+    max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(var(--yatoon-keyboard-space, 0px), 320px)) !important;
+    min-height: 0 !important;
+    border-radius: 22px !important;
+    padding-bottom: 18px !important;
+  }
+
+  .yatoon-auth-2col {
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+  }
+}
+
+/* 3.2.2 checkout account gate */
+.yatoon-checkout-auth-prompt {
+  display: none !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  margin: 0 0 14px !important;
+  padding: 14px !important;
+  border: 1px solid #dbeafe !important;
+  border-radius: 16px !important;
+  background: #eff6ff !important;
+  color: #0f172a !important;
+}
+.yatoon-checkout-auth-prompt.is-visible {
+  display: flex !important;
+}
+.yatoon-checkout-auth-prompt strong {
+  display: block !important;
+  margin-bottom: 3px !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+}
+.yatoon-checkout-auth-prompt p {
+  margin: 0 !important;
+  color: #475569 !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+.yatoon-checkout-auth-actions {
+  display: flex !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+.yatoon-auth-mini-primary,
+.yatoon-auth-mini-secondary {
+  min-height: 40px !important;
+  border-radius: 999px !important;
+  padding: 0 16px !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  cursor: pointer !important;
+}
+.yatoon-auth-mini-primary {
+  border: 0 !important;
+  background: #111827 !important;
+  color: #fff !important;
+}
+.yatoon-auth-mini-secondary {
+  border: 1px solid #cbd5e1 !important;
+  background: #fff !important;
+  color: #111827 !important;
+}
+#yatoon-place-btn:disabled {
+  opacity: .62 !important;
+  cursor: not-allowed !important;
 }

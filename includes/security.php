@@ -10,6 +10,16 @@ function yatoon_security_protected_settings() {
         'stripe_test_pub',
         'stripe_test_secret',
         'stripe_webhook_secret',
+        'square_enabled',
+        'square_test_mode',
+        'square_application_id',
+        'square_location_id',
+        'square_access_token',
+        'square_sandbox_application_id',
+        'square_sandbox_location_id',
+        'square_sandbox_access_token',
+        'square_webhook_signature_key',
+        'square_country_code',
         'paypal_enabled',
         'paypal_test_mode',
         'paypal_client_id',
@@ -24,7 +34,6 @@ function yatoon_security_protected_settings() {
         'twilio_sid',
         'twilio_token',
         'twilio_from',
-        'customer_accounts_enabled',
         'loyalty_enabled',
         'loyalty_points_per_dollar',
         'loyalty_reward_threshold',
@@ -53,12 +62,13 @@ function yatoon_security_default_for_locked_setting($key, $default = '') {
     $bools = [
         'stripe_enabled',
         'stripe_test_mode',
+        'square_enabled',
+        'square_test_mode',
         'paypal_enabled',
         'paypal_test_mode',
         'alipay_enabled',
         'wechat_enabled',
         'sms_enabled',
-        'customer_accounts_enabled',
         'loyalty_enabled',
         'followup_email_enabled',
         'abandoned_cart_enabled',
@@ -74,20 +84,31 @@ function yatoon_security_default_for_locked_setting($key, $default = '') {
 }
 
 function yatoon_security_can_use_pro_features() {
-    return false;
+    return function_exists('yatoon_menu_is_pro') && yatoon_menu_is_pro();
 }
 
 function yatoon_security_feature_allowed($feature) {
-    return false;
+    return yatoon_security_can_use_pro_features();
 }
 
 function yatoon_security_require_feature($feature, $label = '') {
+    if (yatoon_security_feature_allowed($feature)) {
+        return true;
+    }
+
     $label = $label ?: 'This Pro feature';
-    wp_send_json_error($label . ' requires Yatoon Pro.');
+    wp_send_json_error($label . ' requires the paid edition.');
 }
 
 function yatoon_security_mask_secret($value) {
-    return '';
+    $value = (string) $value;
+    if ($value === '') {
+        return '';
+    }
+    if (strlen($value) <= 8) {
+        return str_repeat('*', strlen($value));
+    }
+    return substr($value, 0, 4) . str_repeat('*', max(4, strlen($value) - 8)) . substr($value, -4);
 }
 
 /**
@@ -122,3 +143,21 @@ function yatoon_security_rate_limit($scope, $limit, $ttl) {
     set_transient($key, $hits + 1, max(1, (int) $ttl));
     return true;
 }
+
+function yatoon_security_admin_notice() {
+    if (defined('YATOON_MENU_EDITION') && YATOON_MENU_EDITION === 'free') {
+        return;
+    }
+
+    if (!current_user_can('manage_options') || !function_exists('yatoon_menu_is_pro') || yatoon_menu_is_pro()) {
+        return;
+    }
+
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || strpos((string) $screen->id, 'yatoon-menu') === false) {
+        return;
+    }
+
+    echo '<div class="notice notice-warning"><p><strong>Yatoon:</strong> Paid-edition capabilities are locked in this free version. Basic pickup ordering and customer accounts remain available.</p></div>';
+}
+add_action('admin_notices', 'yatoon_security_admin_notice');
