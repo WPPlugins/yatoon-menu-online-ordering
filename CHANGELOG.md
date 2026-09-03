@@ -1,5 +1,24 @@
 # Changelog - Yatoon Restaurant Menu & Online Ordering Pro
 
+## 3.3.0 - 2026-09-03
+
+### Redesigned
+- Rebuilt the guest-facing menu around a compact, brand-aware restaurant header, clearer service information, a richer featured-food rail, easier menu scanning, and polished item, cart, checkout, account, and confirmation surfaces.
+- Added a cohesive responsive design system with merchant-colour tokens, warm neutral surfaces, clear focus states, larger touch targets, reduced-motion support, and improved mobile category navigation.
+
+### Improved
+- Removed the optional account interruption after the first item is added. Sign-in remains available through normal account entry points, while required-login restaurants keep their checkout gate.
+- Checkout errors now appear in the visible checkout alert, mark the affected field, move focus to it, and scroll it into view.
+- Mobile category headings remain visible so guests keep their place while scrolling a long menu.
+- Added dimensions to menu images and priority loading to the first featured dish to reduce layout shift and improve perceived loading speed.
+- Added accessible expanded/hidden state synchronization to category controls and the cart drawer.
+- Merchant-selected accent and hero colours now receive an automatically readable foreground colour.
+- Public menu inputs now opt out of browser/password-manager autofill and clear accidental admin sentinel values.
+
+### Fixed
+- Featured Items now falls back to a useful heading when the saved custom label is blank.
+- Corrected the readme stable tag so it matches the packaged plugin version.
+
 ## 3.2.0 - 2026-07-18
 
 ### Added

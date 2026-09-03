@@ -819,7 +819,7 @@ function yatoon_admin_reports_page() {
     }
 
     if (!yatoon_security_feature_allowed('reports')) {
-        echo '<div class="wrap yatoon-wrap"><h1>Reports</h1><div class="yatoon-card"><h2>Paid edition required</h2><p>Sales reports and CSV exports require the paid edition.</p></div></div>';
+        echo '<div class="wrap yatoon-wrap"><h1>Reports</h1><div class="yatoon-card"><h2>Pro license required</h2><p>Sales reports and CSV exports require an active Yatoon Pro license.</p></div></div>';
         return;
     }
 
@@ -929,7 +929,7 @@ function yatoon_admin_qr_tables_page() {
     }
 
     if (!yatoon_security_feature_allowed('qr_tables')) {
-        echo '<div class="wrap yatoon-wrap"><h1>QR Tables</h1><div class="yatoon-card"><h2>Paid edition required</h2><p>QR table ordering requires the paid edition.</p></div></div>';
+        echo '<div class="wrap yatoon-wrap"><h1>QR Tables</h1><div class="yatoon-card"><h2>Pro license required</h2><p>QR table ordering requires an active Yatoon Pro license.</p></div></div>';
         return;
     }
 
@@ -1071,7 +1071,7 @@ function yatoon_admin_export_orders_csv() {
         wp_die(esc_html__('Unauthorized', 'yatoon-menu-online-ordering'));
     }
     if (!yatoon_security_feature_allowed('reports')) {
-        wp_die(esc_html__('CSV export requires the paid edition.', 'yatoon-menu-online-ordering'));
+        wp_die(esc_html__('CSV export requires an active Yatoon Pro license.', 'yatoon-menu-online-ordering'));
     }
 
     check_admin_referer('yatoon_export_orders_csv');

@@ -285,7 +285,7 @@ function yatoon_collect_order_payload($require_customer = true) {
     }
 
     if (in_array($fulfillment, ['delivery', 'dinein'], true) && !yatoon_security_feature_allowed('advanced_fulfillment')) {
-        return new WP_Error('pro_fulfillment', ucfirst($fulfillment) . ' ordering requires the paid edition.');
+        return new WP_Error('pro_fulfillment', ucfirst($fulfillment) . ' ordering requires an active Yatoon Pro license.');
     }
 
     if (!in_array($fulfillment, yatoon_enabled_fulfillment_types(), true) && $fulfillment !== 'dinein') {

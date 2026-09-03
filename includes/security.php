@@ -97,7 +97,7 @@ function yatoon_security_require_feature($feature, $label = '') {
     }
 
     $label = $label ?: 'This Pro feature';
-    wp_send_json_error($label . ' requires the paid edition.');
+    wp_send_json_error($label . ' requires an active Yatoon Pro license.');
 }
 
 function yatoon_security_mask_secret($value) {
@@ -145,10 +145,6 @@ function yatoon_security_rate_limit($scope, $limit, $ttl) {
 }
 
 function yatoon_security_admin_notice() {
-    if (defined('YATOON_MENU_EDITION') && YATOON_MENU_EDITION === 'free') {
-        return;
-    }
-
     if (!current_user_can('manage_options') || !function_exists('yatoon_menu_is_pro') || yatoon_menu_is_pro()) {
         return;
     }
@@ -158,6 +154,6 @@ function yatoon_security_admin_notice() {
         return;
     }
 
-    echo '<div class="notice notice-warning"><p><strong>Yatoon:</strong> Paid-edition capabilities are locked in this free version. Basic pickup ordering and customer accounts remain available.</p></div>';
+    echo '<div class="notice notice-warning"><p><strong>Yatoon Pro:</strong> Premium capabilities are locked until a valid Freemius license is activated. Basic pickup ordering remains available.</p></div>';
 }
 add_action('admin_notices', 'yatoon_security_admin_notice');

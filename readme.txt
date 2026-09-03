@@ -1,27 +1,27 @@
-=== Yatoon Restaurant Menu & Online Ordering ===
-Contributors: yatoon
-Tags: restaurant menu, online ordering, pickup, food ordering, ai
+=== Yatoon Restaurant Menu & Online Ordering Pro with AI Assistant ===
+Contributors: yatoon, freemius
+Tags: restaurant menu, online ordering, pickup, stripe, ai
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 3.2.1
+Stable tag: 3.3.0
 Requires PHP: 7.4
 Demo: https://yatoon.com/menuorderingdemo/
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Commission-free restaurant menu and pickup ordering for WordPress with customer accounts, coupons, kitchen display, reservations, and an AI food assistant.
+AI-ready premium commission-free restaurant ordering for WordPress with Square, Stripe, PayPal, wallets, and SMS.
 
 Live demo: https://yatoon.com/menuorderingdemo/
 
 == Description ==
 
-Yatoon Restaurant Menu & Online Ordering turns a WordPress restaurant website into a polished online ordering system without marketplace commissions.
+Yatoon Restaurant Menu & Online Ordering Pro turns a WordPress restaurant website into a polished online ordering system without marketplace commissions.
 
-Restaurants can publish a photo menu, accept pickup orders, manage kitchen tickets, send email confirmations, offer coupons, collect tips, support scheduled orders, and let customers create accounts for faster reorders. WooCommerce is not required.
+It includes every Free feature plus direct Square, Stripe cards, Apple Pay, Google Pay, PayPal, Alipay, WeChat Pay, signed webhook recovery, and Twilio SMS verification/status updates. Restaurants can publish a photo menu, accept paid pickup or delivery orders, print kitchen tickets, send confirmations, and use loyalty, coupons, and follow-up tools to bring customers back. WooCommerce is not required.
 
-This free edition is designed for independent restaurants that want a clean direct-ordering workflow and a simple dashboard their team can actually use during service.
+Yatoon Pro is designed for independent restaurants that want direct ordering, direct payments, and a simple dashboard their team can actually use during service.
 
-Advanced payment gateways, SMS, delivery/dine-in, reports, QR tables, CSV export, loyalty, follow-up campaigns, and cloud print integrations are reserved for the paid edition. Customer accounts and checkout sign-in controls are included in the free edition.
+Premium capabilities are protected by Freemius licensing. Payment gateways, SMS, customer accounts, advanced fulfillment, reports, QR tables, CSV export, loyalty, follow-up campaigns, and cloud print features require an active Pro license.
 
 Try the live ordering demo at https://yatoon.com/menuorderingdemo/.
 
@@ -40,19 +40,23 @@ Yatoon 3.0 works with the WordPress 7.0 AI Client when an AI provider is connect
 * Setup Wizard with launch checklist and automatic page creation
 * Responsive menu with photos, categories, featured items, and search
 * Modifiers, cooking preferences, and special instructions
-* Pickup ordering
+* Pickup, delivery, and dine-in / QR ordering
+* Delivery zones with minimum order, zone fees, and ETA labels
 * Closed dates / holiday controls for blocking orders on special days
 * Coupons, tips, tax, service fee, scheduled orders, and slot capacity
 * Kitchen Display shortcode and customer Order Status shortcode
-* Printable kitchen tickets
+* QR table tools, 30-day sales reports, CSV exports, and printable kitchen tickets
 * Table reservations with time slots, party size, location, and admin confirmation
 * Reservation capacity controls and customizable reservation emails
 * Multi-location menu visibility and front-end location switching
 * Browser-based auto-print helper for kitchen tickets
+* Optional cloud print webhook for thermal print bridges
 * Customer accounts with order history, favorites, profile, and address book
-* Email notifications and browser sound alerts for new orders
+* Email notifications, Twilio SMS, and browser sound alerts for new orders
+* Direct Square and Stripe cards, Apple Pay, Google Pay, Alipay, WeChat Pay, and PayPal - no WooCommerce required
+* Signed Square, Stripe, and PayPal webhook recovery for safer paid orders
 * Restaurant Manager, Counter Staff, and Kitchen Staff roles with least-privilege access
-* Google Business profile prompts
+* Loyalty points, birthday coupon planning, follow-up emails, and Google Business profile prompts
 
 = Shortcodes =
 
@@ -62,26 +66,37 @@ Yatoon 3.0 works with the WordPress 7.0 AI Client when an AI provider is connect
 
 == Installation ==
 
-1. Upload and activate the ZIP.
-2. Open Yatoon Restaurant Menu > Setup Wizard.
-3. Configure pages, restaurant settings, menu items, email notifications, and customer accounts.
-4. Test a complete pay-at-pickup order before going live.
-5. Compare the customer flow with the live demo at https://yatoon.com/menuorderingdemo/.
+1. Deactivate Yatoon Restaurant Menu Free if it is active.
+2. Upload and activate the Pro ZIP.
+3. Open Yatoon Restaurant Menu > Account and activate your Pro license.
+4. Open Yatoon Restaurant Menu > Setup Wizard.
+5. Configure pages, restaurant settings, Square, Stripe or PayPal, and Twilio.
+6. Test a complete paid and pay-at-restaurant order before going live.
+7. Compare the customer flow with the live demo at https://yatoon.com/menuorderingdemo/.
 
 == External Services ==
 
-Yatoon connects to the following third-party services only after you enable them and enter credentials.
+Pro connects to the following third-party services only after you enable them and enter credentials. QR table cards use goQR.me's public QR image endpoint in the WordPress admin when you open the QR Tables page. If you configure Cloud Print Webhook, new-order ticket JSON is sent to the URL you enter.
 
-* Google Sign-In: https://developers.google.com/identity Privacy: https://policies.google.com/privacy
-* Facebook Login: https://developers.facebook.com/docs/facebook-login/ Privacy: https://www.facebook.com/privacy/policy/
-* Apple Sign In: https://developer.apple.com/sign-in-with-apple/ Privacy: https://www.apple.com/legal/privacy/
-* Optional AI provider configured through WordPress AI Client / Connectors: terms and privacy depend on the provider selected by the site owner.
+* Stripe: https://stripe.com/ Privacy: https://stripe.com/privacy
+* Square: https://squareup.com/ Privacy: https://squareup.com/us/en/legal/general/privacy
+* PayPal: https://paypal.com/ Privacy: https://www.paypal.com/us/legalhub/privacy-full
+* Twilio: https://twilio.com/ Privacy: https://www.twilio.com/en-us/legal/privacy
+* goQR.me QR Server: https://goqr.me/api/ Terms: https://goqr.me/api/doc/ Privacy: https://goqr.me/privacy/
+* Optional merchant-configured print webhook: terms and privacy depend on the webhook provider you enter.
+* Freemius SDK: https://freemius.com/ Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
 
 == Changelog ==
 
-= 3.2.1 =
-* Added: Customer accounts, checkout sign-in controls, and optional Google/Facebook/Apple login are included in the free edition.
-* Fixed: Mobile category navigation, checkout button text fallback, auth error messages, and add-to-order login prompting.
+= 3.3.0 =
+* Redesigned: New brand-aware customer ordering interface with stronger restaurant identity, richer featured dishes, clearer service information, more readable menu cards, and polished mobile sheets.
+* Improved: Adding an item no longer interrupts guests with an optional sign-in prompt; account discovery remains available without blocking menu browsing.
+* Improved: Checkout validation now highlights and scrolls to the exact field that needs attention, with a visible error message.
+* Improved: Category headings remain visible on mobile and category panels expose their expanded state to assistive technology.
+* Improved: Added merchant-colour contrast protection, keyboard focus states, reduced-motion support, larger touch targets, image dimensions, and priority loading for the first featured image.
+* Fixed: Featured Items now uses a reliable fallback title when a saved label is blank.
+* Fixed: Cart drawer and category panel now keep aria-hidden and aria-expanded states synchronized.
+* Fixed: Public menu inputs now opt out of browser/password-manager autofill and clear accidental admin sentinel values.
 
 = 3.2.0 =
 * Added: Direct Square Web Payments SDK and Payments API checkout with card and Apple Pay support; WooCommerce is not required.
@@ -124,7 +139,7 @@ Yatoon connects to the following third-party services only after you enable them
 * Improved: Adjusted desktop and mobile spacing, image sizing, category active states, and add-button contrast for a more app-like ordering flow.
 
 = 3.0.8 =
-* Improved: Refined the mobile app-style ordering interface and deployment package format.
+* Improved: Refined the mobile app-style ordering interface and Freemius deployment package format.
 * Fixed: Standardized the premium ZIP folder name and ZIP path separators for deployment uploads.
 
 = 3.0.7 =
@@ -203,7 +218,7 @@ Yatoon connects to the following third-party services only after you enable them
 * Bumped front-end asset versions so the cart bar visibility fix is not blocked by cached 2.4.0 CSS or JavaScript.
 
 = 2.4.0 =
-* Added entitlement checks for paid-edition capabilities.
+* Added Freemius-backed entitlement checks for Pro-only capabilities.
 * Locked payment gateways, SMS, customer accounts, loyalty, follow-up campaigns, delivery/dine-in, reports, QR tables, CSV export, and cloud print behind active Pro licensing.
 * Added request rate limiting for ordering, cart previews, reservations, OTP, account auth, and payment endpoints.
 * Hardened free/pro downgrade behavior so stored premium credentials and settings cannot activate in the wrong edition.

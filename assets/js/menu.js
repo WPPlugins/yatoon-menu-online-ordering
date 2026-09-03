@@ -18,8 +18,6 @@
       service: '0.00',
       total: '0.00'
     },
-    checkoutGuestAccepted: false,
-    addGuestAccepted: false,
     otpToken: '',
     phoneVerified: !!(window.yatoonMenu.auth && window.yatoonMenu.auth.phoneVerified),
     otpSent: false,
@@ -45,6 +43,44 @@
   var customerStorageKey = 'yatoonMenuCustomer';
   var layerStack = [];
   var previousFocus = null;
+
+  // Browsers and password managers can mistake the WordPress admin account
+  // for a customer field and inject values such as "admin" into the public
+  // menu. Keep guest inputs opt-out of autofill and clear only those injected
+  // sentinel values before the customer starts typing.
+  function protectGuestInputs() {
+    var $fields = $('#yatoon-wrap').find('input, textarea');
+    if (!$fields.length) return;
+    $fields.each(function () {
+      var $field = $(this);
+      var type = String($field.attr('type') || 'text').toLowerCase();
+      if (type !== 'radio' && type !== 'checkbox' && type !== 'hidden') {
+        $field.attr({
+          autocomplete: 'off',
+          'data-lpignore': 'true',
+          'data-1p-ignore': 'true'
+        });
+      }
+    });
+    $fields.on('focus input change keydown', function (event) {
+      if (event.type !== 'focus' || String($(this).val() || '').trim() === '') {
+        $(this).data('yatoon-user-edited', true);
+      }
+    });
+    var clearInjectedAdminValue = function () {
+      $fields.each(function () {
+        var $field = $(this);
+        if ($field.data('yatoon-user-edited') || $field.is(':focus')) return;
+        var value = String($field.val() || '').trim();
+        if (/^(admin|administrator|wp-admin)$/i.test(value)) {
+          $field.val('').removeAttr('value').attr('aria-autocomplete', 'none');
+        }
+      });
+    };
+    clearInjectedAdminValue();
+    setTimeout(clearInjectedAdminValue, 120);
+    setTimeout(clearInjectedAdminValue, 650);
+  }
 
   function money(value) {
     var currency = window.yatoonMenu.currency || {};
@@ -507,7 +543,8 @@
 
     if (isMobile) {
       syncCategoryPanelCurrent();
-      $panel.addClass('is-sheet').css('display', 'flex');
+      $panel.addClass('is-sheet').css('display', 'flex').attr('aria-hidden', 'false');
+      $('#yatoon-cat-hamburger, #yatoon-cat-nav-icon').attr('aria-expanded', 'true');
       return;
     }
 
@@ -519,6 +556,7 @@
 
     $panel
       .addClass('is-popover')
+      .attr('aria-hidden', 'false')
       .css({
         display: 'flex',
         '--yatoon-cat-panel-left': left + 'px',
@@ -526,10 +564,12 @@
         '--yatoon-cat-panel-width': width + 'px'
       });
     syncCategoryPanelCurrent();
+    $('#yatoon-cat-hamburger, #yatoon-cat-nav-icon').attr('aria-expanded', 'true');
   }
 
   function closeCategoryPanel() {
-    $('#yatoon-cat-panel').hide().removeClass('is-popover is-sheet');
+    $('#yatoon-cat-panel').hide().removeClass('is-popover is-sheet').attr('aria-hidden', 'true');
+    $('#yatoon-cat-hamburger, #yatoon-cat-nav-icon').attr('aria-expanded', 'false');
   }
 
   function syncCategoryPanelCurrent() {
@@ -689,11 +729,6 @@
       e.preventDefault();
       openAuthModal();
     });
-    $(document).on('click', '#yatoon-checkout-guest-btn', function (e) {
-      e.preventDefault();
-      state.checkoutGuestAccepted = true;
-      updateCheckoutAuthPrompt();
-    });
     $('#yatoon-checkout-more-toggle').on('click', function () { toggleCheckoutMore(); });
     $(document).on('click touchend', '#yatoon-edit-cart-btn', function (e) {
       e.preventDefault();
@@ -805,6 +840,10 @@
     $('#yatoon-cust-name, #yatoon-cust-phone, #yatoon-cust-email, #yatoon-cust-notes').on('focus input', function () {
       updateCheckoutSteps();
       saveCustomerDraft();
+    });
+    $('.yatoon-checkout-sheet').on('input change', 'input, textarea, select', function () {
+      $(this).removeAttr('aria-invalid').closest('.yatoon-form-row').removeClass('is-invalid');
+      if (!$('.yatoon-checkout-sheet [aria-invalid="true"]').length) clearCheckoutAlert();
     });
 
     if (parseInt(window.yatoonMenu.otp_enabled, 10) === 1) {
@@ -1094,7 +1133,7 @@
         .replace('{total}', total.toFixed(2)));
   }
 
-  function addModalItemToCart(skipAuthPrompt) {
+  function addModalItemToCart() {
     if (!state.modalItem || !validateModalSelection()) return;
     if (accountRequiredForCheckout() && !state.auth.loggedIn) {
       closeModal();
@@ -1103,24 +1142,8 @@
       showToast('Please sign in to start your order.');
       return;
     }
-    if (!skipAuthPrompt && customerAccountsEnabled() && !state.auth.loggedIn && !state.addGuestAccepted) {
-      showConfirm({
-        title: 'Sign in for faster ordering?',
-        message: 'Sign in to save favorites and reorder faster, or continue as guest.',
-        confirmText: 'Sign in',
-        cancelText: 'Continue as guest',
-        onConfirm: function () {
-          closeModal();
-          openAuthModal();
-        },
-        onCancel: function () {
-          state.addGuestAccepted = true;
-          state.checkoutGuestAccepted = true;
-          addModalItemToCart(true);
-        }
-      });
-      return;
-    }
+    // Keep the high-intent menu flow uninterrupted. Optional account prompts
+    // belong at account entry points, never between choosing and adding food.
     var modifiers = collectModalModifiers();
     var unitPrice = modalUnitPrice();
     var item = {
@@ -1217,13 +1240,15 @@
 
   function openDrawer() {
     $('#yatoon-checkout-overlay').removeClass('open').attr('aria-hidden', 'true');
-    $('#yatoon-backdrop, #yatoon-drawer').addClass('open');
+    $('#yatoon-backdrop').addClass('open');
+    $('#yatoon-drawer').addClass('open').attr('aria-hidden', 'false');
     lockBody('drawer');
     focusFirst($('#yatoon-drawer'));
   }
 
   function closeDrawer() {
-    $('#yatoon-backdrop, #yatoon-drawer').removeClass('open');
+    $('#yatoon-backdrop').removeClass('open');
+    $('#yatoon-drawer').removeClass('open').attr('aria-hidden', 'true');
     unlockBody('drawer');
   }
 
@@ -1266,7 +1291,6 @@
     clearCheckoutAlert();
     $('#yatoon-checkout-overlay').addClass('open').attr('aria-hidden', 'false');
     lockBody('checkout');
-    state.checkoutGuestAccepted = false;
     updateCheckoutAuthPrompt();
     focusFirst($('#yatoon-checkout-overlay'));
     updateCheckoutSteps();
@@ -1283,8 +1307,7 @@
   function updateCheckoutAuthPrompt() {
     var $prompt = $('#yatoon-checkout-auth-prompt');
     if (!$prompt.length) return;
-    var accountsAvailable = customerAccountsEnabled();
-    var shouldShow = accountsAvailable && !state.auth.loggedIn && (!state.checkoutGuestAccepted || accountRequiredForCheckout());
+    var shouldShow = accountRequiredForCheckout() && !state.auth.loggedIn;
     $prompt.toggleClass('is-visible', shouldShow);
     $('#yatoon-place-btn').prop('disabled', shouldShow && accountRequiredForCheckout());
   }
@@ -1366,6 +1389,18 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '');
   }
 
+  function showFieldError(selector, message) {
+    var $field = $(selector);
+    $('.yatoon-checkout-sheet [aria-invalid="true"]').removeAttr('aria-invalid');
+    $('.yatoon-checkout-sheet .is-invalid').removeClass('is-invalid');
+    $field.attr('aria-invalid', 'true').closest('.yatoon-form-row').addClass('is-invalid');
+    showCheckoutAlert(message);
+    $field.trigger('focus');
+    if ($field[0] && typeof $field[0].scrollIntoView === 'function') {
+      $field[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
   function validateCheckoutPayload(payload) {
     if (!state.cart.length) {
       $('#yatoon-coupon-status').text('Your cart is empty.').css('color', '#e53e3e');
@@ -1379,18 +1414,15 @@
       return false;
     }
     if (!payload.customer_name) {
-      $('#yatoon-cust-name').focus();
-      $('#yatoon-coupon-status').text('Please enter your name.').css('color', '#e53e3e');
+      showFieldError('#yatoon-cust-name', 'Please enter your name.');
       return false;
     }
     if (!isValidEmail(payload.customer_email)) {
-      $('#yatoon-cust-email').focus();
-      $('#yatoon-coupon-status').text('Please enter a valid email address.').css('color', '#e53e3e');
+      showFieldError('#yatoon-cust-email', 'Please enter a valid email address.');
       return false;
     }
     if (!payload.customer_phone) {
-      $('#yatoon-cust-phone').focus();
-      $('#yatoon-coupon-status').text('Please enter your phone number.').css('color', '#e53e3e');
+      showFieldError('#yatoon-cust-phone', 'Please enter your phone number.');
       return false;
     }
     if (parseInt(window.yatoonMenu.otp_enabled, 10) === 1 && !payload.customer_phone) {
@@ -2391,7 +2423,6 @@
       renderOrderHistory();
       renderFavorites();
       renderAddresses();
-      state.checkoutGuestAccepted = false;
       updateCheckoutAuthPrompt();
     } else {
       $('#yatoon-account-dash').removeClass('active');
@@ -2614,6 +2645,7 @@
     layerStack = [];
     $('body').removeClass('yatoon-layer-open').css('overflow', '');
 
+    safeInit('guest input protection', protectGuestInputs);
     safeInit('keyboard', initKeyboardAvoidance);
     safeInit('auth', initAuth);
     safeInit('favorites', initFavorites);
