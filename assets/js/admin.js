@@ -308,23 +308,25 @@
   function renderBuilder() {
     var html = '';
     if (!groups.length) {
-      html = '<p style="padding:14px;color:#888;margin:0">No modifier groups yet. Click "+ Add modifier group" below.</p>';
+      html = '<p class="yatoon-mod-empty">No modifier groups yet. Click "+ Add modifier group" below.</p>';
     }
     groups.forEach(function (group, gi) {
-      html += '<div class="yatoon-mod-group" data-gi="'+gi+'" style="border-bottom:1px solid #eee;padding:14px 16px">';
-      html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">';
-      html += '<input type="text" class="regular-text yatoon-mod-group-name" data-gi="'+gi+'" placeholder="Group name (e.g. Size)" value="'+escHtml(group.name||'')+'" style="flex:1">';
-      html += '<label style="white-space:nowrap"><input type="checkbox" class="yatoon-mod-required" data-gi="'+gi+'"'+(group.required?' checked':'')+'>Required</label>';
-      html += '<label style="white-space:nowrap">Max&nbsp;<input type="number" min="1" max="20" class="small-text yatoon-mod-max" data-gi="'+gi+'" value="'+(group.max||1)+'" style="width:50px"></label>';
-      html += '<button type="button" class="button yatoon-mod-del-group" data-gi="'+gi+'" style="color:#d63638;border-color:#d63638" title="Delete group">Remove</button>';
-      html += '</div>';
-      // options
-      html += '<div class="yatoon-mod-options" data-gi="'+gi+'" style="padding-left:8px">';
+      html += '<div class="yatoon-mod-group" data-gi="'+gi+'">';
+      html += '<div class="yatoon-mod-head">';
+      html += '<label class="yatoon-mod-group-label" for="yatoon-mod-group-'+gi+'">Option group</label>';
+      html += '<input type="text" id="yatoon-mod-group-'+gi+'" class="yatoon-mod-group-name" data-gi="'+gi+'" placeholder="Group name (e.g. Size)" aria-label="Group name" value="'+escHtml(group.name||'')+'">';
+      html += '<div class="yatoon-mod-controls">';
+      html += '<label class="yatoon-mod-check"><input type="checkbox" class="yatoon-mod-required" data-gi="'+gi+'"'+(group.required?' checked':'')+'> Required</label>';
+      html += '<label class="yatoon-mod-maxwrap">Choose up to <input type="number" min="1" max="20" class="yatoon-mod-max" data-gi="'+gi+'" value="'+(group.max||1)+'"></label>';
+      html += '<button type="button" class="button yatoon-mod-del-group" data-gi="'+gi+'" title="Delete group">Remove group</button>';
+      html += '</div></div>';
+      html += '<div class="yatoon-mod-options" data-gi="'+gi+'">';
+      html += '<div class="yatoon-mod-opt-labels" aria-hidden="true"><span>Option name</span><span>Extra price</span><span></span></div>';
       (group.options || []).forEach(function (opt, oi) {
-        html += '<div class="yatoon-mod-opt-row" style="display:flex;gap:8px;align-items:center;margin-bottom:6px" data-gi="'+gi+'" data-oi="'+oi+'">';
-        html += '<input type="text" class="regular-text yatoon-mod-opt-name" data-gi="'+gi+'" data-oi="'+oi+'" placeholder="Option name" value="'+escHtml(opt.name||'')+'" style="flex:1">';
-        html += '<span style="color:#666">+$</span><input type="number" step="0.01" min="0" class="small-text yatoon-mod-opt-price" data-gi="'+gi+'" data-oi="'+oi+'" value="'+escHtml(opt.price||0)+'" style="width:72px">';
-        html += '<button type="button" class="yatoon-mod-del-opt button-link" data-gi="'+gi+'" data-oi="'+oi+'" style="color:#d63638" title="Remove option">Remove</button>';
+        html += '<div class="yatoon-mod-opt-row" data-gi="'+gi+'" data-oi="'+oi+'">';
+        html += '<input type="text" class="yatoon-mod-opt-name" data-gi="'+gi+'" data-oi="'+oi+'" placeholder="Option name" aria-label="Option name" value="'+escHtml(opt.name||'')+'">';
+        html += '<span class="yatoon-mod-money"><i>+'+escHtml((window.yatoonAdmin&&yatoonAdmin.currencySymbol)||'')+'</i><input type="number" step="0.01" min="0" class="yatoon-mod-opt-price" data-gi="'+gi+'" data-oi="'+oi+'" aria-label="Extra price" value="'+escHtml(opt.price||0)+'"></span>';
+        html += '<button type="button" class="button yatoon-mod-del-opt" data-gi="'+gi+'" data-oi="'+oi+'" title="Remove option" aria-label="Remove option">Remove</button>';
         html += '</div>';
       });
       html += '</div>';
@@ -386,6 +388,20 @@
     renderBuilder();
   });
 
+  $(document).on('click', '.yatoon-pref-insert, .yatoon-pref-insert-all', function () {
+    var preferences;
+    try { preferences = JSON.parse($(this).attr('data-preferences') || '[]'); } catch (e) { return; }
+    if (!Array.isArray(preferences)) { return; }
+    var added = 0;
+    preferences.forEach(function (pref) {
+      if (!pref || !pref.name || groups.some(function (group) { return group.name === pref.name; })) { return; }
+      groups.push({ name: String(pref.name), required: !!pref.required, max: Math.max(1, parseInt(pref.max, 10) || 1), options: (Array.isArray(pref.options) ? pref.options : []).map(function (opt) { return {name: String(opt.name || ''), price: Math.max(0, parseFloat(opt.price) || 0)}; }) });
+      added++;
+    });
+    if (added) { renderBuilder(); }
+    $('#yatoon-modifier-message').text(added ? added + ' preference group' + (added === 1 ? '' : 's') + ' added.' : 'These preference groups are already added.');
+  });
+
   renderBuilder();
 
 }(jQuery));
@@ -402,6 +418,10 @@
   });
 
   function enhanceResizableTables() {
+    // Phones and small tablets use the stacked card layout instead of resizable columns.
+    if (window.matchMedia && window.matchMedia('(max-width: 782px)').matches) {
+      return;
+    }
     $('.yatoon-wrap table.wp-list-table, .yatoon-wrap table.widefat, .yatoon-wrap table.yatoon-items-table').not('.form-table').each(function (tableIndex) {
       var $table = $(this);
       if ($table.data('yatoonResizableReady') || !$table.find('thead th').length) {
@@ -428,7 +448,8 @@
           return;
         }
         var saved = parseInt(savedWidths[colIndex], 10);
-        var current = saved || Math.max(56, Math.round($th.outerWidth()));
+        var defaultWidths = { image: 56, name: 150, category: 76, price: 52, stock: 62, status: 66, featured: 66, sort: 44, actions: 150 };
+        var current = saved || defaultWidths[$.trim($th.text()).toLowerCase()] || Math.max(56, Math.round($th.outerWidth()));
         setColumnWidth($table, colIndex, current);
         $('<span class="yatoon-col-resizer" aria-hidden="true"></span>').appendTo($th).on('mousedown touchstart', function (e) {
           var point = e.originalEvent.touches ? e.originalEvent.touches[0] : e;
@@ -488,3 +509,119 @@
 
 }(jQuery));
 
+
+
+/* Settings page: expand / collapse all groups */
+jQuery(function ($) {
+  $(document).on('click', '.yatoon-set-toggle-all', function () {
+    var open = String($(this).data('open')) === '1';
+    $('.yatoon-set-group').prop('open', open);
+  });
+});
+
+/* Pro settings: collapsible sections + quick nav */
+jQuery(function ($) {
+  var $form = $('.yatoon-wrap form').not('.yatoon-setup-form').has('input[name="restaurant_name"]').first();
+  if (!$form.length) { return; }
+  var KEY = 'yatoonProCards';
+  var saved = {};
+  try { saved = JSON.parse(window.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  function persist() { try { window.localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
+  var defaults = { 'Restaurant Basics': 1 };
+  var $cards = $form.children('.yatoon-card').filter(function () { return $(this).children('h2').length && $(this).find('.form-table').length; });
+  if (!$cards.length) { return; }
+  var $nav = $('<nav class="yatoon-sec-nav" aria-label="Settings sections"></nav>');
+
+  $cards.each(function (i) {
+    var $c = $(this), $h = $c.children('h2').first(), title = $.trim($h.text());
+    if (!$c.attr('id')) { $c.attr('id', 'yatoon-sec-' + i); }
+    var $body = $('<div class="yatoon-card-body"></div>').append($c.children().not($h));
+    $c.append($body).addClass('yatoon-collapsible');
+    var open = saved.hasOwnProperty(title) ? !!saved[title] : !!defaults[title];
+    function set(o, store) {
+      $c.toggleClass('is-open', o);
+      $h.attr('aria-expanded', o ? 'true' : 'false');
+      if (store) { saved[title] = o ? 1 : 0; persist(); }
+    }
+    $h.attr({ role: 'button', tabindex: 0 }).addClass('yatoon-card-toggle');
+    set(open, false);
+    $h.on('click keydown', function (e) {
+      if (e.type === 'keydown' && e.which !== 13 && e.which !== 32) { return; }
+      e.preventDefault();
+      set(!$c.hasClass('is-open'), true);
+    });
+    $c.data('yatoonSet', set);
+    $('<a href="#' + $c.attr('id') + '"></a>').text(title.replace(/&amp;/g, '&')).on('click', function (e) {
+      e.preventDefault();
+      set(true, true);
+      $c[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).appendTo($nav);
+  });
+  $form.prepend($nav);
+
+  /* Payments rows: each provider is its own accordion item */
+  $('#yatoon-settings-payments .form-table > tbody > tr, #yatoon-settings-payments .form-table > tr').each(function () {
+    var $tr = $(this), $th = $tr.children('th').first();
+    if (!$th.length) { return; }
+    $tr.addClass('yatoon-acc-row');
+    $th.attr({ role: 'button', tabindex: 0, 'aria-expanded': 'false' });
+    function toggle(o) { $tr.toggleClass('is-open', o); $th.attr('aria-expanded', o ? 'true' : 'false'); }
+    $th.on('click keydown', function (e) {
+      if (e.type === 'keydown' && e.which !== 13 && e.which !== 32) { return; }
+      e.preventDefault();
+      toggle(!$tr.hasClass('is-open'));
+    });
+    $tr.data('yatoonToggle', toggle);
+    /* keep a provider open when it is switched on */
+    if ($tr.find('input[type=checkbox]:checked').first().is('[name$="_enabled"]')) { toggle(true); }
+  });
+
+  function reveal() {
+    var h = window.location.hash;
+    if (!h || h.length < 2) { return; }
+    var $t;
+    try { $t = $(h); } catch (e) { return; }
+    if (!$t.length) { return; }
+    var $card = $t.closest('.yatoon-collapsible');
+    if ($card.length && $card.data('yatoonSet')) { $card.data('yatoonSet')(true, false); }
+    var $row = $t.closest('.yatoon-acc-row');
+    if ($row.length && $row.data('yatoonToggle')) { $row.data('yatoonToggle')(true); }
+    window.setTimeout(function () { $t[0].scrollIntoView({ block: 'start' }); }, 30);
+  }
+  $(window).on('hashchange', reveal);
+  reveal();
+
+  /* open any section that holds a native validation error */
+  $form[0].addEventListener('invalid', function (e) {
+    var $c = $(e.target).closest('.yatoon-collapsible');
+    if ($c.length && !$c.hasClass('is-open') && $c.data('yatoonSet')) { $c.data('yatoonSet')(true, false); }
+    var $r = $(e.target).closest('.yatoon-acc-row');
+    if ($r.length && !$r.hasClass('is-open') && $r.data('yatoonToggle')) { $r.data('yatoonToggle')(true); }
+  }, true);
+});
+
+/* Currency: picking an ISO code fills in its usual symbol */
+jQuery(function ($) {
+  var map = (window.yatoonAdmin && yatoonAdmin.currencyMap) || {};
+  var $code = $('input[name="currency_code"]'), $sym = $('input[name="currency_symbol"]');
+  if (!$code.length || !$sym.length) { return; }
+  var known = {}; $.each(map, function (k, v) { known[v] = 1; });
+  $code.on('input change', function () {
+    var c = $.trim($(this).val()).toUpperCase();
+    if (c.length !== 3 || !map[c]) { return; }
+    var cur = $.trim($sym.val());
+    if (cur === '' || known[cur] || cur === $sym.data('auto')) { $sym.val(map[c]).data('auto', map[c]); }
+  });
+});
+
+/* Open the Free settings section linked from the item currency shortcut. */
+jQuery(function ($) {
+  function revealFreeSettings() {
+    var id = window.location.hash.slice(1);
+    if (!/^yatoon-settings-[a-z-]+$/.test(id)) { return; }
+    var target = document.getElementById(id);
+    if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView({block:'start'}); }
+  }
+  revealFreeSettings();
+  $(window).on('hashchange', revealFreeSettings);
+});

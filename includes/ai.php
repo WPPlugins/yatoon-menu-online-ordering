@@ -287,7 +287,7 @@ function yatoon_menu_ai_admin_page() {
         <p style="max-width:760px;font-size:15px;"><?php esc_html_e('Help customers choose dishes from your real menu by taste, budget, group size, spice preference, dietary notes, or cravings.', 'yatoon-menu-online-ordering'); ?></p>
         <span style="display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border-radius:999px;font-weight:700;background:<?php echo $ai_available ? '#ecfdf5' : '#fffbeb'; ?>;color:<?php echo $ai_available ? '#166534' : '#92400e'; ?>;"><span style="width:8px;height:8px;border-radius:999px;background:<?php echo $ai_available ? '#22c55e' : '#f59e0b'; ?>;"></span><?php echo esc_html($ai_status); ?></span>
       </div>
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:16px;">
+      <div class="yatoon-ai-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:16px;">
         <div style="background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:18px;">
           <h2><?php esc_html_e('AI Feature Switches', 'yatoon-menu-online-ordering'); ?></h2>
           <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">

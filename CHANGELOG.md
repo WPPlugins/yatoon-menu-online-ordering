@@ -1,3 +1,40 @@
+# 3.3.2
+
+= 3.3.2 =
+* Added category management and category selection when adding or editing menu items, including safe reassignment when removing a category.
+* Expanded the Setup Wizard so restaurants can add their first dishes and create an ordering page during setup.
+* Added a major-currency picker that applies the correct code, symbol and decimal precision throughout menu pricing.
+* Improved responsive admin layouts, modifier controls and menu search behavior.
+* Hardened checkout retries, payment reconciliation and kitchen notification updates.
+
+= 3.3.1 =
+* Added a visitor-IP header setting for sites behind Cloudflare or a proxy and a refresh path for expired page nonces on cached pages.
+* Added coupon usage limits and expiry dates (CODE|type|amount|minimum|label|max uses|expires), and fixed Free coupons not being read from the settings field.
+* Order status changes no longer resend customer notifications on repeat or backward moves; the order lookup shows one generic not-found message.
+* Customer password sign-in refuses administrator accounts.
+* Added currency-aware favourites and a delete-data-on-uninstall option.
+* Added the yatoon_checkout_challenge filter so a CAPTCHA plugin can protect checkout.
+* Fixed payment-to-order/session binding, currency verification and duplicate webhook handling.
+* Added durable pending orders, 15-minute inventory holds, payment reconciliation and visible paid-order exceptions.
+* Fixed PayPal completed-capture recovery, including lost responses and already-captured orders.
+* Fixed login session nonce refresh, kitchen notification permissions and end-to-end item instructions.
+* Fixed required modifiers, aggregate item limits, branch validation, closed-date scheduling and server OTP checks.
+* Added idempotent notification jobs with retries for email, cloud print and SMS.
+* Derived monetary precision from supported currencies; PayPal uses the configured currency.
+* Unified Alipay and WeChat Pay through Stripe Payment Element and signed recovery.
+* Made database/role upgrades versioned and separated the Free and Pro distributions.
+* Added email verification/password recovery and stricter postal-code delivery zones.
+* Added built-in order spam protection: a hidden honeypot field plus optional Cloudflare Turnstile or hCaptcha for pay-at-pickup orders (orders are never blocked if the provider is unreachable).
+* Redesigned the admin Orders, Reservations, Menu Items and settings pages as touch-friendly tiles that work on phones, with colour-coded order status, tap-to-call phone numbers and larger buttons.
+* Made the kitchen display stack into a single column on small screens and polished the checkout button.
+* Polished the phone experience: compact cart drawer and checkout bar, clearer Required/Optional labels and larger tap targets for item options, a cleaner order-status page with a progress tracker, and a labelled reservation form with clearer success and error messages.
+* Frontend scripts and styles now load only on pages that contain a Yatoon shortcode (filterable with yatoon_menu_load_assets), and the closed cart drawer no longer casts a shadow on desktop.
+* Reservations can be confirmed, seated, cancelled or reopened with state-aware buttons; order cards now show each item's selected options.
+* Menu item editor: easier option-group builder with Required/Optional and limits, and a compact item list on phones.
+* Fixed the Cooking Preferences screen missing its admin styles and scripts.
+* Currency: choosing an ISO code (for example GBP) now fills in its usual symbol (£), and the symbol is shown next to the item price, option prices and Cooking Preferences prices instead of a fixed $.
+* Settings are now grouped into collapsible sections with a sticky Save bar, and the setup wizard is a simple two-step checklist.
+
 # Changelog - Yatoon Restaurant Menu & Online Ordering Pro
 
 ## 3.3.0 - 2026-09-03

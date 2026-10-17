@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Plugin Name: Yatoon Restaurant Menu & Online Ordering Pro with AI Assistant Pro
+ * Plugin Name: Yatoon Restaurant Menu & Online Ordering with AI Assistant
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
- * Description: Premium AI-ready commission-free restaurant ordering with Square, Stripe, Apple Pay, Google Pay, PayPal, Alipay, WeChat Pay, and Twilio SMS.
- * Version:     3.3.0
+ * Description: Restaurant photo menus, pickup ordering, customer accounts, kitchen display, reservations and an optional AI food assistant.
+ * Version:     3.3.2
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 // Prevent conflict if free version is also active
 if ( defined( 'YATOON_MENU_PATH' ) || function_exists( 'yatoon_menu_create_tables' ) ) {
     add_action( 'admin_notices', function () {
-        echo '<div class="notice notice-error"><p><strong>Yatoon Restaurant Menu Pro:</strong> Another Yatoon Restaurant Menu plugin version is already active. Please deactivate it before activating Pro.</p></div>';
+        echo '<div class="notice notice-error"><p><strong>Yatoon Restaurant Menu:</strong> Another Yatoon Restaurant Menu edition is already active. Please deactivate it before activating this one.</p></div>';
     } );
     add_action( 'admin_init', function () {
         if ( function_exists( 'deactivate_plugins' ) ) {
@@ -25,10 +25,10 @@ if ( defined( 'YATOON_MENU_PATH' ) || function_exists( 'yatoon_menu_create_table
     } );
     return;
 }
-define( 'YATOON_MENU_VERSION', '3.3.0' );
+define( 'YATOON_MENU_VERSION', '3.3.2' );
 define( 'YATOON_MENU_PATH', plugin_dir_path( __FILE__ ) );
 define( 'YATOON_MENU_URL', plugin_dir_url( __FILE__ ) );
-define( 'YATOON_MENU_EDITION', 'premium' );
+define( 'YATOON_MENU_EDITION', 'free' );
 // Freemius integration.
 if ( !function_exists( 'yatoon_menu_fs' ) ) {
     function yatoon_menu_fs() {
@@ -61,6 +61,76 @@ if ( !function_exists( 'yatoon_menu_fs' ) ) {
     yatoon_menu_fs();
     do_action( 'yatoon_menu_fs_loaded' );
 }
+// Data cleanup on plugin deletion, registered through the Freemius after_uninstall hook.
+// Self-contained on purpose: during uninstall the rest of the plugin is not loaded.
+if ( !function_exists( 'yatoon_menu_uninstall_cleanup' ) ) {
+    function yatoon_menu_uninstall_site() {
+        global $wpdb;
+        if ( !get_option( 'yatoon_menu_delete_data_on_uninstall', 0 ) ) {
+            return;
+        }
+        foreach ( array(
+            'yatoon_menu_items',
+            'yatoon_orders',
+            'yatoon_reservations',
+            'yatoon_notification_jobs',
+            'yatoon_payment_attempts'
+        ) as $suffix ) {
+            $table = $wpdb->prefix . $suffix;
+            $wpdb->query( 'DROP TABLE IF EXISTS `' . esc_sql( $table ) . '`' );
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.NotPrepared -- Fixed plugin tables derived from $wpdb->prefix.
+        }
+        $patterns = array(
+            'yatoon\_menu\_%',
+            'yatoon\_lock\_%',
+            'yatoon\_cooking\_prefs%',
+            '\_transient\_yatoon\_%',
+            '\_transient\_timeout\_yatoon\_%'
+        );
+        foreach ( $patterns as $pattern ) {
+            $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $pattern ) );
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", 'yatoon\_%' ) );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        foreach ( array('yatoon_run_notification_jobs', 'yatoon_expire_payment', 'yatoon_send_followup_email') as $hook ) {
+            wp_unschedule_hook( $hook );
+        }
+        foreach ( array('yatoon_manager', 'yatoon_counter_staff', 'yatoon_kitchen_staff') as $role ) {
+            remove_role( $role );
+        }
+        $administrator = get_role( 'administrator' );
+        if ( $administrator ) {
+            foreach ( array(
+                'yatoon_manage_orders',
+                'yatoon_manage_kitchen',
+                'yatoon_manage_menu',
+                'yatoon_manage_reservations',
+                'yatoon_view_reports'
+            ) as $capability ) {
+                $administrator->remove_cap( $capability );
+            }
+        }
+    }
+
+    function yatoon_menu_uninstall_cleanup() {
+        if ( is_multisite() ) {
+            foreach ( get_sites( array(
+                'fields' => 'ids',
+            ) ) as $yatoon_blog_id ) {
+                switch_to_blog( $yatoon_blog_id );
+                yatoon_menu_uninstall_site();
+                restore_current_blog();
+            }
+        } else {
+            yatoon_menu_uninstall_site();
+        }
+    }
+
+}
+if ( function_exists( 'yatoon_menu_fs' ) && is_object( yatoon_menu_fs() ) ) {
+    yatoon_menu_fs()->add_action( 'after_uninstall', 'yatoon_menu_uninstall_cleanup' );
+}
 // Upgrade URL helper.
 if ( !function_exists( 'yatoon_menu_upgrade_url' ) ) {
     function yatoon_menu_upgrade_url() {
@@ -75,13 +145,7 @@ if ( !function_exists( 'yatoon_menu_upgrade_url' ) ) {
 
 }
 // Pro license check helpers.
-function yatoon_menu_is_pro() {
-    global $yatoon_menu_fs;
-    if ( isset( $yatoon_menu_fs ) && is_object( $yatoon_menu_fs ) ) {
-        return $yatoon_menu_fs->can_use_premium_code();
-    }
-    return false;
-}
+function yatoon_menu_is_pro() { return false; }
 
 function yatoon_menu_pro_feature_enabled(  $setting_key, $default = 0  ) {
     return yatoon_menu_is_pro() && (bool) yatoon_setting( $setting_key, $default );
@@ -98,17 +162,13 @@ function yatoon_menu_require_premium_feature(  $feature_name = 'This feature'  )
 require_once YATOON_MENU_PATH . 'includes/db.php';
 require_once YATOON_MENU_PATH . 'includes/security.php';
 require_once YATOON_MENU_PATH . 'includes/roles.php';
-require_once YATOON_MENU_PATH . 'includes/paid-orders.php';
+require_once YATOON_MENU_PATH . 'includes/checkout-core.php';
 require_once YATOON_MENU_PATH . 'includes/setup-wizard.php';
 require_once YATOON_MENU_PATH . 'includes/admin.php';
 require_once YATOON_MENU_PATH . 'includes/ai.php';
 require_once YATOON_MENU_PATH . 'includes/shortcode.php';
 require_once YATOON_MENU_PATH . 'includes/ajax.php';
 require_once YATOON_MENU_PATH . 'includes/notifications.php';
-require_once YATOON_MENU_PATH . 'includes/stripe.php';
-require_once YATOON_MENU_PATH . 'includes/square.php';
-require_once YATOON_MENU_PATH . 'includes/alipay.php';
-require_once YATOON_MENU_PATH . 'includes/paypal.php';
 require_once YATOON_MENU_PATH . 'includes/cooking-prefs.php';
 require_once YATOON_MENU_PATH . 'includes/push-notify.php';
 // Activation.
@@ -118,6 +178,7 @@ function yatoon_menu_activate() {
     yatoon_menu_seed_defaults();
     yatoon_menu_enable_free_customer_accounts();
     yatoon_menu_register_roles();
+    yatoon_menu_run_migrations();
     if ( function_exists( 'yatoon_square_add_apple_pay_rewrite' ) ) {
         yatoon_square_add_apple_pay_rewrite();
         flush_rewrite_rules();

@@ -15,6 +15,7 @@ function yatoon_menu_capabilities() {
     ];
 }
 function yatoon_menu_register_roles() {
+    if (get_option('yatoon_menu_roles_version', '') === YATOON_MENU_VERSION) { return; }
     $administrator = get_role('administrator');
     if ($administrator) {
         foreach (yatoon_menu_capabilities() as $capability) {
@@ -40,6 +41,7 @@ function yatoon_menu_register_roles() {
         'read'                  => true,
         'yatoon_manage_kitchen' => true,
     ]);
+    update_option('yatoon_menu_roles_version', YATOON_MENU_VERSION, false);
 }
 add_action('init', 'yatoon_menu_register_roles');
 

@@ -144,16 +144,5 @@ function yatoon_security_rate_limit($scope, $limit, $ttl) {
     return true;
 }
 
-function yatoon_security_admin_notice() {
-    if (!current_user_can('manage_options') || !function_exists('yatoon_menu_is_pro') || yatoon_menu_is_pro()) {
-        return;
-    }
 
-    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
-    if (!$screen || strpos((string) $screen->id, 'yatoon-menu') === false) {
-        return;
-    }
 
-    echo '<div class="notice notice-warning"><p><strong>Yatoon Pro:</strong> Premium capabilities are locked until a valid Freemius license is activated. Basic pickup ordering remains available.</p></div>';
-}
-add_action('admin_notices', 'yatoon_security_admin_notice');

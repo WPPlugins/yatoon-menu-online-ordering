@@ -53,24 +53,24 @@ function yatoon_cooking_prefs_admin_page() {
     $msg = '';
 
     if ( isset( $_POST['yatoon_prefs_save'] ) && check_admin_referer( 'yatoon_cooking_prefs' ) ) {
-        $raw_groups = isset( $_POST['pref_groups'] ) ? (array) $_POST['pref_groups'] : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $raw_groups = isset( $_POST['pref_groups'] ) ? (array) wp_unslash($_POST['pref_groups']) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
         $prefs = [];
         foreach ( $raw_groups as $g ) {
-            $gname = sanitize_text_field( wp_unslash( $g['name'] ?? '' ) );
+            $gname = sanitize_text_field( $g['name'] ?? '' );
             if ( $gname === '' ) continue;
             $opts = [];
             foreach ( (array)( $g['options'] ?? [] ) as $o ) {
-                $oname = sanitize_text_field( wp_unslash( $o['name'] ?? '' ) );
+                $oname = sanitize_text_field( $o['name'] ?? '' );
                 if ( $oname === '' ) continue;
-                $opts[] = [ 'name' => $oname, 'price' => round( (float) sanitize_text_field( wp_unslash( $o['price'] ?? '0' ) ), 2 ) ];
+                $opts[] = [ 'name' => $oname, 'price' => round( (float) sanitize_text_field( $o['price'] ?? '0' ), 2 ) ];
             }
             if ( empty( $opts ) ) continue;
             $prefs[] = [
                 'id'       => sanitize_key( $g['id'] ?? '' ) ?: sanitize_key( $gname ),
                 'name'     => $gname,
-                'emoji'    => sanitize_text_field( wp_unslash( $g['emoji'] ?? '' ) ),
+                'emoji'    => sanitize_text_field( $g['emoji'] ?? '' ),
                 'required' => ! empty( $g['required'] ),
-                'max'      => max( 1, (int) sanitize_text_field( wp_unslash( $g['max'] ?? '1' ) ) ),
+                'max'      => max( 1, (int) sanitize_text_field( $g['max'] ?? '1' ) ),
                 'options'  => $opts,
             ];
         }
@@ -146,7 +146,7 @@ function yatoon_cooking_prefs_admin_page() {
       function optRow(gi, oi){
         return '<div class="yatoon-pref-opt-row">'
           + '<input type="text" class="opt-name regular-text" name="pref_groups['+gi+'][options]['+oi+'][name]" value="" placeholder="Option name">'
-          + '<span style="font-size:12px;color:#666">$</span>'
+          + '<span style="font-size:12px;color:#666">'+<?php echo wp_json_encode( (string) yatoon_setting( 'currency_symbol', '$' ) ); ?>+'</span>'
           + '<input type="number" class="opt-price" step="0.01" min="0" name="pref_groups['+gi+'][options]['+oi+'][price]" value="0" placeholder="0.00">'
           + '<button type="button" class="yatoon-pref-opt-del" title="Remove">&times;</button>'
           + '</div>';
@@ -175,18 +175,18 @@ function yatoon_cooking_prefs_admin_page() {
 
 function yatoon_render_pref_group_row( $gi, $group, $return = false ) {
     ob_start();
-    $name = esc_attr( $group['name'] ?? '' );
-    $emoji = esc_attr( $group['emoji'] ?? '' );
-    $id = esc_attr( $group['id'] ?? '' );
+    $name = (string)( $group['name'] ?? '' );
+    $emoji = (string)( $group['emoji'] ?? '' );
+    $id = (string)( $group['id'] ?? '' );
     $req = ! empty( $group['required'] );
     $max = (int)( $group['max'] ?? 1 );
     $opts = (array)( $group['options'] ?? [] );
     ?>
     <div class="yatoon-pref-group-card">
       <div class="yatoon-pref-group-head">
-        <input type="hidden" name="pref_groups[<?php echo esc_attr($gi); ?>][id]" value="<?php echo $id; ?>">
-        <input type="text" class="emoji-field" name="pref_groups[<?php echo esc_attr($gi); ?>][emoji]" value="<?php echo $emoji; ?>" placeholder="🌶️" title="Emoji">
-        <input type="text" name="pref_groups[<?php echo esc_attr($gi); ?>][name]" value="<?php echo $name; ?>" placeholder="Group name, e.g. Spicy Level" class="regular-text">
+        <input type="hidden" name="pref_groups[<?php echo esc_attr($gi); ?>][id]" value="<?php echo esc_attr($id); ?>">
+        <input type="text" class="emoji-field" name="pref_groups[<?php echo esc_attr($gi); ?>][emoji]" value="<?php echo esc_attr($emoji); ?>" placeholder="🌶️" title="Emoji">
+        <input type="text" name="pref_groups[<?php echo esc_attr($gi); ?>][name]" value="<?php echo esc_attr($name); ?>" placeholder="Group name, e.g. Spicy Level" class="regular-text">
         <label><input type="checkbox" name="pref_groups[<?php echo esc_attr($gi); ?>][required]" value="1" <?php checked($req); ?>> Required</label>
         <label>Max <input type="number" class="max-field" name="pref_groups[<?php echo esc_attr($gi); ?>][max]" value="<?php echo esc_attr($max); ?>" min="1" max="20"></label>
         <button type="button" class="yatoon-pref-group-del" title="Remove group">&times;</button>
@@ -195,7 +195,7 @@ function yatoon_render_pref_group_row( $gi, $group, $return = false ) {
         <?php foreach ( $opts as $oi => $opt ) : ?>
         <div class="yatoon-pref-opt-row">
           <input type="text" class="opt-name regular-text" name="pref_groups[<?php echo esc_attr($gi); ?>][options][<?php echo (int)$oi; ?>][name]" value="<?php echo esc_attr( $opt['name'] ?? '' ); ?>" placeholder="Option name">
-          <span style="font-size:12px;color:#666">$</span>
+          <span style="font-size:12px;color:#666"><?php echo esc_html( yatoon_setting( 'currency_symbol', '$' ) ); ?></span>
           <input type="number" class="opt-price" step="0.01" min="0" name="pref_groups[<?php echo esc_attr($gi); ?>][options][<?php echo (int)$oi; ?>][price]" value="<?php echo esc_attr( number_format( (float)($opt['price'] ?? 0), 2 ) ); ?>">
           <button type="button" class="yatoon-pref-opt-del" title="Remove">&times;</button>
         </div>
@@ -215,8 +215,6 @@ add_action( 'yatoon_after_modifier_field', 'yatoon_render_cooking_pref_quickinse
 function yatoon_render_cooking_pref_quickinsert() {
     $prefs = yatoon_get_cooking_prefs();
     if ( empty( $prefs ) ) return;
-    $all = [];
-    foreach ( $prefs as $g ) $all[] = yatoon_pref_group_to_modifier_lines( $g );
     ?>
     <div id="yatoon-pref-quickinsert" style="margin-top:10px">
       <p style="margin:0 0 6px;font-weight:600;font-size:13px">
@@ -225,26 +223,13 @@ function yatoon_render_cooking_pref_quickinsert() {
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:6px">
         <?php foreach ( $prefs as $g ) : ?>
-          <button type="button" class="button yatoon-pref-insert" data-lines="<?php echo esc_attr( yatoon_pref_group_to_modifier_lines( $g ) ); ?>" style="font-size:13px">
+          <button type="button" class="button yatoon-pref-insert" data-preferences="<?php echo esc_attr( wp_json_encode( [ $g ] ) ); ?>" style="font-size:13px">
             <?php echo esc_html( ( $g['emoji'] ?? '' ) . ' ' . ( $g['name'] ?? '' ) ); ?>
           </button>
         <?php endforeach; ?>
-        <button type="button" class="button yatoon-pref-insert-all" style="font-size:13px;background:#0073aa;color:#fff;border-color:#0073aa">+ All</button>
+        <button type="button" class="button yatoon-pref-insert-all" data-preferences="<?php echo esc_attr( wp_json_encode( array_values( $prefs ) ) ); ?>" style="font-size:13px;background:#0073aa;color:#fff;border-color:#0073aa">+ All</button>
       </div>
     </div>
-    <script>
-    (function($){
-      var allLines = <?php echo wp_json_encode( implode( "\n", $all ) ); ?>;
-      $('.yatoon-pref-insert').on('click', function(){
-        var $ta = $('textarea[name="item_modifiers"]'), cur = $ta.val().trim(), add = $(this).data('lines');
-        $ta.val(cur ? cur+'\n'+add : add); $ta[0].scrollTop=$ta[0].scrollHeight;
-      });
-      $('.yatoon-pref-insert-all').on('click', function(){
-        var $ta = $('textarea[name="item_modifiers"]'), cur = $ta.val().trim();
-        $ta.val(cur ? cur+'\n'+allLines : allLines); $ta[0].scrollTop=$ta[0].scrollHeight;
-      });
-    }(jQuery));
-    </script>
     <?php
 }
 
@@ -258,7 +243,7 @@ function yatoon_pref_group_to_modifier_lines( $group ) {
 
 // ── Front-end: localize pref group names to JS ────────────────────────────────
 
-add_action( 'wp_enqueue_scripts', 'yatoon_cooking_prefs_localize', 20 );
+add_action( 'yatoon_menu_assets_enqueued', 'yatoon_cooking_prefs_localize' );
 function yatoon_cooking_prefs_localize() {
     if ( ! wp_script_is( 'yatoon-menu', 'enqueued' ) ) return;
     $prefs = yatoon_get_cooking_prefs();
@@ -278,10 +263,9 @@ function yatoon_cooking_prefs_localize() {
 
 // ── Chip CSS ──────────────────────────────────────────────────────────────────
 
-add_action( 'wp_head', 'yatoon_cooking_prefs_css', 30 );
+add_action( 'yatoon_menu_assets_enqueued', 'yatoon_cooking_prefs_css' );
 function yatoon_cooking_prefs_css() {
-    if ( ! is_singular() ) return;
-    echo '<style id="yatoon-pref-css">
+    $css = '
 .yatoon-pref-strip{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .yatoon-pref-chip{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:1.5px solid #e0e0e0;border-radius:999px;font-size:13.5px;font-weight:500;color:#333;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,color .15s;user-select:none;white-space:nowrap}
 .yatoon-pref-chip:hover{border-color:#111;background:#f5f5f5}
@@ -296,5 +280,6 @@ function yatoon_cooking_prefs_css() {
 .yatoon-special-label{font-size:13px;font-weight:600;color:#111;margin:12px 0 5px;display:block}
 .yatoon-special-instructions{width:100%;padding:8px 10px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:13px;resize:vertical;min-height:60px;font-family:inherit;box-sizing:border-box}
 .yatoon-special-instructions:focus{border-color:#111;outline:none}
-</style>';
+';
+    wp_add_inline_style( 'yatoon-menu', $css );
 }

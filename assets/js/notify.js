@@ -13,7 +13,9 @@
   'use strict';
 
   var cfg        = window.yatoonNotify || {};
-  var lastSeen   = parseInt(localStorage.getItem('yatoon_notify_last_seen') || '0', 10);
+  var lastSeen = 0, seenIds = {}, activeIds = {}, polling = false;
+  try { lastSeen = parseInt(localStorage.getItem('yatoon_notify_last_seen') || '0',10); seenIds = JSON.parse(localStorage.getItem('yatoon_notify_seen_ids') || '{}') || {}; } catch (e) {}
+  function saveSeenTime() { try { localStorage.setItem('yatoon_notify_last_seen', lastSeen); } catch (e) {} }
   var audioCtx   = null;
   var timer      = null;
   var $badge     = null;
@@ -66,7 +68,7 @@
     var title = cfg.i18n.newOrder + ' #' + order.order_number;
     var body  = cfg.i18n.from + ' ' + order.customer_name +
                 ' · ' + fulfillment +
-                ' · $' + parseFloat(order.total).toFixed(2);
+                ' · ' + (order.total_label || (String(order.total) + ' ' + (order.currency || '')));
 
     var n = new Notification(title, {
       body:               body,
@@ -124,8 +126,11 @@
   /* ────────────────────────────────────────────────
      Poll the REST endpoint
   ─────────────────────────────────────────────────*/
-  function poll() {
-    var params = { since: lastSeen };
+  function poll(afterId) {
+    if (polling) return;
+    polling = true;
+    if (!afterId) activeIds = {};
+    var params = { since: lastSeen, include_waiting: true, after_id: afterId || 0 };
     if (!cfg.isAdmin && cfg.token) {
       params.token = cfg.token;
     }
@@ -134,9 +139,11 @@
       url:     cfg.restUrl,
       headers: { 'X-WP-Nonce': cfg.nonce },
       data:    params,
+      complete: function () { polling = false; },
       success: function (res) {
         var orders  = res.orders || [];
-        var newOnes = orders.filter(function (o) { return !pendingIds[o.id]; });
+        orders.forEach(function (o) { activeIds[o.id] = true; });
+        var newOnes = orders.filter(function (o) { return !pendingIds[o.id] && !seenIds[o.id]; });
 
         if (newOnes.length) {
           beep();
@@ -151,8 +158,10 @@
 
         if (res.server_time) {
           lastSeen = res.server_time;
-          localStorage.setItem('yatoon_notify_last_seen', lastSeen);
+          saveSeenTime();
         }
+        if (res.next_id) { setTimeout(function () { poll(res.next_id); }, 0); }
+        else { Object.keys(pendingIds).forEach(function (id) { if (!activeIds[id]) delete pendingIds[id]; }); updateBadge(Object.keys(pendingIds).length); }
       },
     });
   }
@@ -212,10 +221,13 @@
     ].join(''));
 
     $btn.on('click', function () {
+      Object.keys(pendingIds).forEach(function (id) { seenIds[id] = true; });
+      var keys = Object.keys(seenIds).slice(-1000), limited = {}; keys.forEach(function (id) { limited[id] = true; }); seenIds = limited;
+      try { localStorage.setItem('yatoon_notify_seen_ids', JSON.stringify(seenIds)); } catch (e) {}
       pendingIds = {};
       updateBadge(0);
       lastSeen = Math.floor(Date.now() / 1000);
-      localStorage.setItem('yatoon_notify_last_seen', lastSeen);
+      saveSeenTime();
       if (flashTimer) { clearInterval(flashTimer); document.title = origTitle; }
     });
 

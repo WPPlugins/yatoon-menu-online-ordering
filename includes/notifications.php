@@ -88,11 +88,11 @@ function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text,
         '{customer_name}'      => $name,
         '{order_number}'       => $order_number,
         '{items}'              => $items_text,
-        '{subtotal}'           => '$' . number_format( (float)( $totals['subtotal'] ?? 0 ), 2 ),
-        '{discount}'           => '$' . number_format( (float)( $totals['discount'] ?? 0 ), 2 ),
-        '{tax}'                => '$' . number_format( (float)( $totals['tax'] ?? 0 ), 2 ),
-        '{tip}'                => '$' . number_format( (float)( $totals['tip'] ?? 0 ), 2 ),
-        '{total}'              => '$' . number_format( (float)( $totals['total'] ?? 0 ), 2 ),
+        '{subtotal}'           => yatoon_money_label($totals['subtotal'] ?? 0,$totals['currency'] ?? ''),
+        '{discount}'           => yatoon_money_label($totals['discount'] ?? 0,$totals['currency'] ?? ''),
+        '{tax}'                => yatoon_money_label($totals['tax'] ?? 0,$totals['currency'] ?? ''),
+        '{tip}'                => yatoon_money_label($totals['tip'] ?? 0,$totals['currency'] ?? ''),
+        '{total}'              => yatoon_money_label($totals['total'] ?? 0,$totals['currency'] ?? ''),
         '{pickup_time}'        => $pickup_time,
         '{fulfillment_label}'  => $fulfillment_label,
         '{delivery_line}'      => $delivery_line,
@@ -158,14 +158,7 @@ function yatoon_send_status_email( $order, $status ) {
     $sent = $to ? wp_mail( $to, $messages[ $status ]['subject'], $body ) : false;
 
     // Pro: also SMS
-    if ( yatoon_setting( 'sms_enabled', 0 ) && ! empty( $order->customer_phone ) ) {
-        $sms_map = [
-            'preparing' => "Hi {$name}! Your order #{$num} at {$rest} is being prepared.",
-            'ready'     => "Hi {$name}! Your order #{$num} at {$rest} is ready.",
-            'done'      => "Thanks {$name}! Your order #{$num} at {$rest} is complete. Enjoy!",
-        ];
-        yatoon_send_sms( $order->customer_phone, $sms_map[ $status ] ?? '' );
-    }
+
 
     return $sent;
 }
@@ -177,12 +170,13 @@ function yatoon_send_restaurant_notification( $order, $items_text ) {
     if ( ! $email ) return false;
 
     $restaurant = yatoon_setting( 'restaurant_name', 'Restaurant' );
-    $subject    = sprintf( 'New %s Order #%s', ucfirst( $order['fulfillment_type'] ), $order['order_number'] );
+    $subject    = ($order['status'] === 'payment_attention' ? '[PAYMENT NEEDS REVIEW] ' : '') . sprintf( 'New %s Order #%s', ucfirst( $order['fulfillment_type'] ), $order['order_number'] );
 
     $lines = [
         "New order for {$restaurant}",
         '',
         'Order #:      ' . $order['order_number'],
+        'Review:       ' . ($order['order_meta']['payment_problem'] ?? 'None'),
         'Customer:     ' . $order['customer_name'],
         'Phone:        ' . ( $order['customer_phone'] ?: '(not provided)' ),
         'Email:        ' . ( $order['customer_email'] ?: '(not provided)' ),
@@ -200,12 +194,12 @@ function yatoon_send_restaurant_notification( $order, $items_text ) {
         'Items:',
         $items_text,
         '',
-        sprintf( 'Subtotal: $%0.2f', (float) $order['subtotal'] ),
-        sprintf( 'Discount: -$%0.2f', (float) $order['discount_total'] ),
-        sprintf( 'Tax:      $%0.2f', (float) $order['tax_total'] ),
-        sprintf( 'Tip:      $%0.2f', (float) $order['tip_total'] ),
-        sprintf( 'Fees:     $%0.2f', (float) $order['service_total'] ),
-        sprintf( 'Total:    $%0.2f', (float) $order['total'] ),
+        'Subtotal: ' . yatoon_money_label($order['subtotal'], $order['order_meta']['currency'] ?? ''),
+        'Discount: ' . yatoon_money_label($order['discount_total'], $order['order_meta']['currency'] ?? ''),
+        'Tax: ' . yatoon_money_label($order['tax_total'], $order['order_meta']['currency'] ?? ''),
+        'Tip: ' . yatoon_money_label($order['tip_total'], $order['order_meta']['currency'] ?? ''),
+        'Fees: ' . yatoon_money_label($order['service_total'], $order['order_meta']['currency'] ?? ''),
+        'Total: ' . yatoon_money_label($order['total'], $order['order_meta']['currency'] ?? ''),
         '',
         'Notes: ' . ( $order['notes'] ?: '(none)' ),
         '',
@@ -265,78 +259,15 @@ function yatoon_send_reservation_email( $reservation, $type = 'request' ) {
     return wp_mail( $to, yatoon_fill_template( $subject, $vars ), $message );
 }
 
-function yatoon_send_cloud_print_order( $order, $items_text ) {
-    $webhook = yatoon_setting( 'cloud_print_webhook', '' );
-    if ( ! $webhook ) {
-        return false;
-    }
 
-    $payload = [
-        'token'        => yatoon_setting( 'cloud_print_token', '' ),
-        'order_number' => $order['order_number'] ?? '',
-        'created_at'   => current_time( 'mysql' ),
-        'customer'     => [
-            'name'  => $order['customer_name'] ?? '',
-            'phone' => $order['customer_phone'] ?? '',
-            'email' => $order['customer_email'] ?? '',
-        ],
-        'fulfillment'  => $order['fulfillment_type'] ?? '',
-        'pickup_slot'  => $order['pickup_slot'] ?? '',
-        'items_text'   => $items_text,
-        'total'        => (float) ( $order['total'] ?? 0 ),
-        'notes'        => $order['notes'] ?? '',
-        'location'     => $order['location_name'] ?? '',
-    ];
-
-    $response = wp_remote_post( $webhook, [
-        'timeout' => 8,
-        'headers' => [ 'Content-Type' => 'application/json' ],
-        'body'    => wp_json_encode( $payload ),
-    ] );
-
-    return ! is_wp_error( $response );
-}
 
 // ── SMS stub (Pro overrides this) ─────────────────────────────────────────────
 
-function yatoon_send_sms( $to, $message ) {
-    $callable = apply_filters( 'yatoon_send_sms_callable', null );
-    if ( is_callable( $callable ) ) {
-        return (bool) call_user_func( $callable, $to, $message );
-    }
 
-    return false;
-}
 
 // ── Pro: Real Twilio SMS (overrides the free stub above) ──────────────────────
 // Re-define only if Pro license is active to avoid fatal on downgrade.
 if ( ! function_exists( 'yatoon_send_sms_twilio' ) ) {
-    function yatoon_send_sms_twilio( $to, $message ) {
-        $sid   = yatoon_setting( 'twilio_sid' );
-        $token = yatoon_setting( 'twilio_token' );
-        $from  = yatoon_setting( 'twilio_from' );
-        if ( ! $sid || ! $token || ! $from ) return false;
-
-        $to = preg_replace( '/[^\d+]/', '', $to );
-        if ( strpos( $to, '+' ) !== 0 ) $to = '+1' . $to;
-
-        $response = wp_remote_post(
-            "https://api.twilio.com/2010-04-01/Accounts/{$sid}/Messages.json",
-            [
-                'timeout' => 15,
-                'headers' => [ 'Authorization' => 'Basic ' . base64_encode( "{$sid}:{$token}" ), 'Content-Type' => 'application/x-www-form-urlencoded' ],
-                'body'    => http_build_query( [ 'From' => $from, 'To' => $to, 'Body' => $message ] ),
-            ]
-        );
-        if ( is_wp_error( $response ) ) { return false; }
-        if ( (int) wp_remote_retrieve_response_code( $response ) !== 201 ) { return false; }
-        return true;
-    }
+    
 }
 
-add_filter( 'yatoon_send_sms_callable', function() {
-    return function( $to, $message ) {
-        if ( ! function_exists( 'yatoon_menu_is_pro' ) || ! yatoon_menu_is_pro() ) return false;
-        return yatoon_send_sms_twilio( $to, $message );
-    };
-} );

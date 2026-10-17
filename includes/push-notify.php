@@ -39,6 +39,8 @@ function yatoon_register_new_orders_route() {
             'callback'            => 'yatoon_rest_new_orders',
             'permission_callback' => 'yatoon_rest_new_orders_permission',
             'args'                => [
+                'include_waiting' => ['type'=>'boolean','default'=>false],
+                'after_id' => ['type'=>'integer','sanitize_callback'=>'absint','default'=>0],
                 'since' => [
                     'required'          => false,
                     'type'              => 'integer',
@@ -54,18 +56,8 @@ function yatoon_register_new_orders_route() {
  * Logged-in restaurant operations staff may poll.
  * For the Kitchen Display shortcode we verify via a short-lived token instead.
  */
-function yatoon_rest_new_orders_permission( WP_REST_Request $request ) {
-    if ( current_user_can( 'manage_options' ) || current_user_can( 'yatoon_manage_kitchen' ) || current_user_can( 'yatoon_manage_orders' ) ) {
-        return true;
-    }
-
-    // Kitchen token auth: ?token=<value> where value was set in Settings → Notifications.
-    $token = sanitize_text_field( $request->get_param( 'token' ) );
-    if ( $token && hash_equals( (string) yatoon_setting( 'kitchen_notify_token', '' ), $token ) ) {
-        return true;
-    }
-
-    return new WP_Error( 'rest_forbidden', 'Forbidden.', [ 'status' => 403 ] );
+function yatoon_rest_new_orders_permission(WP_REST_Request $request) {
+    return (yatoon_menu_can_manage_kitchen() || yatoon_menu_can_manage_orders()) ? true : new WP_Error('rest_forbidden', 'Forbidden.', ['status'=>403]);
 }
 
 function yatoon_rest_new_orders( WP_REST_Request $request ) {
@@ -74,12 +66,15 @@ function yatoon_rest_new_orders( WP_REST_Request $request ) {
     $since = (int) $request->get_param( 'since' );
     $safe_table = esc_sql( $wpdb->prefix . 'yatoon_orders' );
 
-    if ( $since > 0 ) {
+    $include_waiting = (bool) $request->get_param('include_waiting');
+    if ($include_waiting) {
+        $rows = $wpdb->get_results($wpdb->prepare("SELECT id, order_number, customer_name, total, fulfillment_type, created_at, order_meta FROM `{$safe_table}` WHERE status='new' AND id>%d ORDER BY id ASC LIMIT 100", absint($request->get_param('after_id'))));
+    } elseif ( $since > 0 ) {
         $since_dt = gmdate( 'Y-m-d H:i:s', $since );
         // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- REST polling query targets a fixed plugin table derived from $wpdb->prefix.
         $rows     = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->prepare(
-                'SELECT id, order_number, customer_name, total, fulfillment_type, created_at
+                'SELECT id, order_number, customer_name, total, fulfillment_type, created_at, order_meta
                  FROM `' . $safe_table . "`
                  WHERE created_at > %s AND status = 'new'
                  ORDER BY created_at DESC LIMIT 10",
@@ -91,7 +86,7 @@ function yatoon_rest_new_orders( WP_REST_Request $request ) {
         // First poll: just return whether there are any 'new' orders right now.
         // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- REST polling query targets a fixed plugin table derived from $wpdb->prefix.
         $rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-            'SELECT id, order_number, customer_name, total, fulfillment_type, created_at
+            'SELECT id, order_number, customer_name, total, fulfillment_type, created_at, order_meta
              FROM `' . $safe_table . "`
              WHERE status = 'new'
              ORDER BY created_at DESC LIMIT 5" // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -99,7 +94,14 @@ function yatoon_rest_new_orders( WP_REST_Request $request ) {
         // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
     }
 
+    foreach ((array)$rows as $row) {
+        $row->currency = yatoon_order_currency($row);
+        $row->total_label = yatoon_money_label($row->total, $row->currency);
+        unset($row->order_meta);
+    }
+    $next_id = $include_waiting && count($rows) === 100 ? (int)$rows[count($rows)-1]->id : 0;
     return rest_ensure_response( [
+        'next_id' => $next_id,
         'orders'      => $rows,
         'server_time' => time(),
     ] );
@@ -126,6 +128,7 @@ add_action( 'wp_enqueue_scripts', 'yatoon_enqueue_notify_frontend' );
 function yatoon_enqueue_notify_frontend() {
     // Only on pages that have the kitchen shortcode.
     global $post;
+    if (!yatoon_menu_can_manage_kitchen() && !yatoon_menu_can_manage_orders()) { return; }
     if ( ! is_a( $post, 'WP_Post' ) ) {
         return;
     }
@@ -144,7 +147,7 @@ function yatoon_enqueue_notify_script( $is_admin ) {
     $handle  = 'yatoon-notify';
     $src     = YATOON_MENU_URL . 'assets/js/notify.js';
     $deps    = $is_admin ? [ 'jquery' ] : [ 'jquery', 'yatoon-menu' ];
-    $version = YATOON_MENU_VERSION;
+    $version = YATOON_MENU_VERSION . '.' . (file_exists(YATOON_MENU_PATH . 'assets/js/notify.js') ? filemtime(YATOON_MENU_PATH . 'assets/js/notify.js') : 0);
 
     // Inline the script if the file doesn't exist yet (dev mode), or register it.
     if ( file_exists( YATOON_MENU_PATH . 'assets/js/notify.js' ) ) {
@@ -156,12 +159,13 @@ function yatoon_enqueue_notify_script( $is_admin ) {
         wp_add_inline_script( $handle, yatoon_notify_inline_js() );
     }
 
-    $token = yatoon_setting( 'kitchen_notify_token', '' );
+    if (!yatoon_menu_can_manage_kitchen() && !yatoon_menu_can_manage_orders()) { return; }
+    $token = '';
 
     wp_localize_script( $handle, 'yatoonNotify', [
         'restUrl'      => esc_url_raw( rest_url( 'yatoon/v1/new-orders' ) ),
         'nonce'        => wp_create_nonce( 'wp_rest' ),
-        'token'        => $token,
+        'token'        => '',
         'isAdmin'      => $is_admin,
         'intervalMs'   => 30000,   // poll every 30 s
         'soundEnabled' => (bool) yatoon_setting( 'notify_sound_enabled', 1 ),
@@ -417,12 +421,6 @@ function yatoon_notify_settings_fields( $fields ) {
         'type'    => 'url',
         'default' => '',
         'desc'    => __( 'Optional MP3/OGG URL. Leave blank to use the built-in beep.', 'yatoon-menu-online-ordering' ),
-    ];
-    $fields['kitchen_notify_token'] = [
-        'label'   => __( 'Kitchen Notification Token', 'yatoon-menu-online-ordering' ),
-        'type'    => 'text',
-        'default' => wp_generate_password( 24, false ),
-        'desc'    => __( 'Shared secret for the kitchen display to poll new orders without being logged in.', 'yatoon-menu-online-ordering' ),
     ];
     return $fields;
 }
