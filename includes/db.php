@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- The plugin stores orders, reservations and jobs in its own tables; they must be read and written live, so object caching would serve stale data.
 defined('ABSPATH') || exit;
 
 function yatoon_menu_create_tables() {
@@ -13,6 +14,7 @@ function yatoon_menu_create_tables() {
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
         name VARCHAR(255) NOT NULL,
         description TEXT NULL,
+        translations_json LONGTEXT NULL,
         price DECIMAL(10,2) NOT NULL DEFAULT 0,
         category VARCHAR(100) DEFAULT '',
         image_url TEXT NULL,
@@ -78,6 +80,9 @@ function yatoon_menu_create_tables() {
         location_name VARCHAR(255) DEFAULT '',
         notes TEXT NULL,
         status VARCHAR(30) DEFAULT 'pending',
+        table_label VARCHAR(120) DEFAULT '',
+        seated_at DATETIME NULL,
+        updated_at DATETIME NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY  (id),
         KEY reservation_number (reservation_number),
@@ -107,9 +112,9 @@ function yatoon_menu_seed_defaults() {
     global $wpdb;
 
     $table = esc_sql($wpdb->prefix . 'yatoon_menu_items');
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- One-time seed count against a fixed plugin table derived from $wpdb->prefix.
+    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- One-time seed count against a fixed plugin table derived from $wpdb->prefix.
     $count = (int) $wpdb->get_var('SELECT COUNT(*) FROM `' . $table . '`'); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom menu table seed count; table name is derived from $wpdb->prefix.
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
     if ($count > 0) {
         return;
@@ -186,13 +191,15 @@ function yatoon_menu_seed_defaults() {
 
 function yatoon_menu_run_migrations() {
     if (get_option('yatoon_menu_schema_version', '') === YATOON_MENU_VERSION
-        && (!function_exists('yatoon_payment_install_schema') || get_option('yatoon_menu_payment_schema_version','') === YATOON_MENU_VERSION)) { return; }
+        && (!function_exists('yatoon_payment_install_schema') || get_option('yatoon_menu_payment_schema_version','') === YATOON_MENU_VERSION)
+        && get_option('yatoon_menu_translation_schema_version', '') === YATOON_MENU_VERSION) { return; }
     global $wpdb;
 
     $items  = $wpdb->prefix . 'yatoon_menu_items';
     $orders = $wpdb->prefix . 'yatoon_orders';
     $reservations = $wpdb->prefix . 'yatoon_reservations';
 
+    yatoon_maybe_add_column($items, 'translations_json',  'ALTER TABLE `' . esc_sql($items) . '` ADD COLUMN `translations_json` LONGTEXT NULL AFTER `description`');
     yatoon_maybe_add_column($items, 'featured',           'ALTER TABLE `' . esc_sql($items)  . '` ADD COLUMN `featured` TINYINT(1) DEFAULT 0 AFTER `active`');
     yatoon_maybe_add_column($items, 'modifiers_json',     'ALTER TABLE `' . esc_sql($items)  . '` ADD COLUMN `modifiers_json` LONGTEXT NULL AFTER `featured`');
     yatoon_maybe_add_column($items, 'availability_json',  'ALTER TABLE `' . esc_sql($items)  . '` ADD COLUMN `availability_json` LONGTEXT NULL AFTER `modifiers_json`');
@@ -216,6 +223,9 @@ function yatoon_menu_run_migrations() {
     yatoon_maybe_add_column($orders, 'tracking_token',    'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `tracking_token` VARCHAR(64) DEFAULT \'\' AFTER `coupon_code`');
     yatoon_maybe_add_column($orders, 'location_name',     'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `location_name` VARCHAR(255) DEFAULT \'\' AFTER `coupon_code`');
     yatoon_maybe_add_column($orders, 'order_meta',        'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `order_meta` LONGTEXT NULL AFTER `notified_ready`');
+    yatoon_maybe_add_column($reservations, 'table_label', 'ALTER TABLE `' . esc_sql($reservations) . '` ADD COLUMN `table_label` VARCHAR(120) DEFAULT \'\' AFTER `status`');
+    yatoon_maybe_add_column($reservations, 'seated_at',   'ALTER TABLE `' . esc_sql($reservations) . '` ADD COLUMN `seated_at` DATETIME NULL AFTER `table_label`');
+    yatoon_maybe_add_column($reservations, 'updated_at',  'ALTER TABLE `' . esc_sql($reservations) . '` ADD COLUMN `updated_at` DATETIME NULL AFTER `seated_at`');
 
     if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $reservations)) !== $reservations) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         yatoon_menu_create_tables();
@@ -232,6 +242,7 @@ function yatoon_menu_run_migrations() {
         update_option('yatoon_menu_payment_schema_version',YATOON_MENU_VERSION,false);
     }
     update_option('yatoon_menu_schema_version', YATOON_MENU_VERSION, false);
+    update_option('yatoon_menu_translation_schema_version', YATOON_MENU_VERSION, false);
 }
 add_action('init', 'yatoon_menu_run_migrations', 5);
 
@@ -244,12 +255,12 @@ function yatoon_maybe_add_column($table, $column, $sql) {
     }
 
     $safe_table = esc_sql($table);
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Migration SQL uses fixed plugin schema definitions and a plugin table name derived from $wpdb->prefix.
+    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Migration SQL uses fixed plugin schema definitions and a plugin table name derived from $wpdb->prefix.
     $exists = $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM `' . $safe_table . '` LIKE %s', $column)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Schema migration check; table name is derived from $wpdb->prefix.
     if (!$exists) {
         $wpdb->query($sql); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Migration SQL is assembled from fixed plugin schema definitions.
     }
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
 }
 
 function yatoon_setting($key, $default = '') {
@@ -352,9 +363,9 @@ function yatoon_get_menu_items($include_hidden = false) {
     }
     $sql .= ' ORDER BY sort_order ASC, id ASC';
 
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom plugin table query assembled from fixed clauses.
+    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom plugin table query assembled from fixed clauses.
     $items = $wpdb->get_results($sql); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom menu table query; SQL contains only a fixed plugin table name and fixed clauses.
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
+    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
     $prepared = array_map('yatoon_prepare_menu_item', $items);
     if (!$include_hidden) {
         $location_key = yatoon_current_location_key();
@@ -374,9 +385,9 @@ function yatoon_get_menu_item($id) {
     global $wpdb;
 
     $table = esc_sql($wpdb->prefix . 'yatoon_menu_items');
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
+    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
     $item  = $wpdb->get_row($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE id=%d', $id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom menu table; table name is derived from $wpdb->prefix.
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
     return $item ? yatoon_prepare_menu_item($item) : null;
 }
 
@@ -388,7 +399,10 @@ function yatoon_prepare_menu_item($item) {
     $item->price = yatoon_money_round($item->price);
     $item->modifiers_json    = $item->modifiers_json ?: '[]';
     $item->availability_json = $item->availability_json ?: '{}';
+    $item->translations_json = isset($item->translations_json) ? $item->translations_json : '{}';
+    $item->translations = yatoon_decode_json($item->translations_json, []);
     $item->modifiers         = yatoon_decode_json($item->modifiers_json, []);
+    if(function_exists('yatoon_modifier_ids')){$item->modifiers=yatoon_modifier_ids($item->modifiers,$item->id??0);}
     foreach ($item->modifiers as &$group) { foreach ($group['options'] as &$option) { $option['price'] = yatoon_money_round($option['price'] ?? 0); } unset($option); } unset($group);
     $item->availability      = yatoon_decode_json($item->availability_json, []);
     $item->stock_qty         = isset($item->stock_qty) ? (int) $item->stock_qty : -1;
@@ -410,11 +424,11 @@ function yatoon_get_orders($limit = 50) {
     global $wpdb;
 
     $table  = esc_sql($wpdb->prefix . 'yatoon_orders');
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
+    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
     $orders = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom order table.
         $wpdb->prepare('SELECT * FROM `' . $table . '` ORDER BY created_at DESC LIMIT %d', $limit)
     ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
     return array_map('yatoon_prepare_order', $orders);
 }
@@ -423,27 +437,27 @@ function yatoon_get_order($id) {
     global $wpdb;
 
     $table = esc_sql($wpdb->prefix . 'yatoon_orders');
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
+    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
     $order = $wpdb->get_row($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE id=%d', $id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom order table; table name is derived from $wpdb->prefix.
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
     return $order ? yatoon_prepare_order($order) : null;
 }
 
 function yatoon_get_reservations($limit = 100) {
     global $wpdb;
     $table = esc_sql($wpdb->prefix . 'yatoon_reservations');
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom reservation table.
+    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Custom reservation table.
     $rows = $wpdb->get_results($wpdb->prepare('SELECT * FROM `' . $table . '` ORDER BY reservation_date DESC, reservation_time DESC LIMIT %d', $limit)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
     return $rows ?: [];
 }
 
 function yatoon_get_reservation($id) {
     global $wpdb;
     $table = esc_sql($wpdb->prefix . 'yatoon_reservations');
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom reservation table.
+    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Custom reservation table.
     return $wpdb->get_row($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE id=%d', $id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 }
 
 function yatoon_generate_reservation_number() {
@@ -454,9 +468,9 @@ function yatoon_get_order_by_number($number) {
     global $wpdb;
 
     $table = esc_sql($wpdb->prefix . 'yatoon_orders');
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
+    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
     $order = $wpdb->get_row($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE order_number=%s LIMIT 1', $number)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom order table; table name is derived from $wpdb->prefix.
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
     return $order ? yatoon_prepare_order($order) : null;
 }
 
@@ -465,9 +479,9 @@ function yatoon_get_order_by_payment_intent($payment_intent_id) {
     global $wpdb;
 
     $table = esc_sql($wpdb->prefix . 'yatoon_orders');
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
+    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
     $order = $wpdb->get_row($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE payment_intent_id=%s LIMIT 1', $payment_intent_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom order table; table name is derived from $wpdb->prefix.
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
     return $order ? yatoon_prepare_order($order) : null;
 }
 
@@ -476,7 +490,7 @@ function yatoon_get_orders_for_customer($user_id, $email = '') {
 
     $table = esc_sql($wpdb->prefix . 'yatoon_orders');
 
-    // phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
+    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table name is derived from $wpdb->prefix.
     if ($user_id > 0) {
         $orders = $wpdb->get_results($wpdb->prepare('SELECT * FROM `' . $table . '` WHERE customer_id=%d ORDER BY created_at DESC LIMIT 25', $user_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom order table; table name is derived from $wpdb->prefix.
     } elseif ($email) {
@@ -484,7 +498,7 @@ function yatoon_get_orders_for_customer($user_id, $email = '') {
     } else {
         $orders = [];
     }
-    // phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
     return array_map('yatoon_prepare_order', $orders);
 }

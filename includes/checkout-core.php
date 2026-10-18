@@ -1,21 +1,22 @@
 <?php
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- The plugin stores orders, reservations and jobs in its own tables; they must be read and written live, so object caching would serve stale data.
 defined('ABSPATH') || exit;
 
 
 /** Store-wide currency choices; the ISO code is the authoritative money setting. */
 function yatoon_currency_catalog() {
     $named = [
-        'USD'=>['US Dollar','$'], 'EUR'=>['Euro','€'], 'GBP'=>['British Pound','£'],
-        'CAD'=>['Canadian Dollar','$'], 'AUD'=>['Australian Dollar','$'], 'NZD'=>['New Zealand Dollar','$'],
-        'JPY'=>['Japanese Yen','¥'], 'CNY'=>['Chinese Yuan','¥'], 'HKD'=>['Hong Kong Dollar','$'],
-        'SGD'=>['Singapore Dollar','$'], 'CHF'=>['Swiss Franc','CHF'], 'INR'=>['Indian Rupee','₹'],
-        'KRW'=>['South Korean Won','₩'], 'TWD'=>['New Taiwan Dollar','NT$'], 'AED'=>['UAE Dirham','AED'],
-        'SAR'=>['Saudi Riyal','SAR'], 'THB'=>['Thai Baht','฿'], 'MYR'=>['Malaysian Ringgit','RM'],
-        'PHP'=>['Philippine Peso','₱'], 'VND'=>['Vietnamese Dong','₫'], 'IDR'=>['Indonesian Rupiah','Rp'],
-        'BRL'=>['Brazilian Real','R$'], 'MXN'=>['Mexican Peso','$'], 'ZAR'=>['South African Rand','R'],
-        'SEK'=>['Swedish Krona','kr'], 'NOK'=>['Norwegian Krone','kr'], 'DKK'=>['Danish Krone','kr'],
-        'PLN'=>['Polish Zloty','zł'], 'CZK'=>['Czech Koruna','Kč'], 'HUF'=>['Hungarian Forint','Ft'],
-        'TRY'=>['Turkish Lira','₺'], 'ILS'=>['Israeli Shekel','₪'],
+        'USD'=>['US Dollar','$'], 'EUR'=>[__( 'Euro', 'yatoon-menu-online-ordering' ),'€'], 'GBP'=>[__( 'British Pound', 'yatoon-menu-online-ordering' ),'£'],
+        'CAD'=>[__( 'Canadian Dollar', 'yatoon-menu-online-ordering' ),'$'], 'AUD'=>[__( 'Australian Dollar', 'yatoon-menu-online-ordering' ),'$'], 'NZD'=>[__( 'New Zealand Dollar', 'yatoon-menu-online-ordering' ),'$'],
+        'JPY'=>[__( 'Japanese Yen', 'yatoon-menu-online-ordering' ),'¥'], 'CNY'=>[__( 'Chinese Yuan', 'yatoon-menu-online-ordering' ),'¥'], 'HKD'=>[__( 'Hong Kong Dollar', 'yatoon-menu-online-ordering' ),'$'],
+        'SGD'=>[__( 'Singapore Dollar', 'yatoon-menu-online-ordering' ),'$'], 'CHF'=>[__( 'Swiss Franc', 'yatoon-menu-online-ordering' ),'CHF'], 'INR'=>[__( 'Indian Rupee', 'yatoon-menu-online-ordering' ),'₹'],
+        'KRW'=>[__( 'South Korean Won', 'yatoon-menu-online-ordering' ),'₩'], 'TWD'=>[__( 'New Taiwan Dollar', 'yatoon-menu-online-ordering' ),'NT$'], 'AED'=>['UAE Dirham','AED'],
+        'SAR'=>[__( 'Saudi Riyal', 'yatoon-menu-online-ordering' ),'SAR'], 'THB'=>[__( 'Thai Baht', 'yatoon-menu-online-ordering' ),'฿'], 'MYR'=>[__( 'Malaysian Ringgit', 'yatoon-menu-online-ordering' ),'RM'],
+        'PHP'=>[__( 'Philippine Peso', 'yatoon-menu-online-ordering' ),'₱'], 'VND'=>[__( 'Vietnamese Dong', 'yatoon-menu-online-ordering' ),'₫'], 'IDR'=>[__( 'Indonesian Rupiah', 'yatoon-menu-online-ordering' ),__( 'Rp', 'yatoon-menu-online-ordering' )],
+        'BRL'=>[__( 'Brazilian Real', 'yatoon-menu-online-ordering' ),'R$'], 'MXN'=>[__( 'Mexican Peso', 'yatoon-menu-online-ordering' ),'$'], 'ZAR'=>[__( 'South African Rand', 'yatoon-menu-online-ordering' ),'R'],
+        'SEK'=>[__( 'Swedish Krona', 'yatoon-menu-online-ordering' ),'kr'], 'NOK'=>[__( 'Norwegian Krone', 'yatoon-menu-online-ordering' ),'kr'], 'DKK'=>[__( 'Danish Krone', 'yatoon-menu-online-ordering' ),'kr'],
+        'PLN'=>[__( 'Polish Zloty', 'yatoon-menu-online-ordering' ),'zł'], 'CZK'=>[__( 'Czech Koruna', 'yatoon-menu-online-ordering' ),'Kč'], 'HUF'=>[__( 'Hungarian Forint', 'yatoon-menu-online-ordering' ),__( 'Ft', 'yatoon-menu-online-ordering' )],
+        'TRY'=>[__( 'Turkish Lira', 'yatoon-menu-online-ordering' ),'₺'], 'ILS'=>[__( 'Israeli Shekel', 'yatoon-menu-online-ordering' ),'₪'],
     ];
     $codes = explode(' ', 'USD EUR GBP CAD AUD NZD CHF CNY HKD SGD JPY KRW TWD INR IDR MYR PHP THB VND AED SAR QAR ILS NOK SEK DKK PLN CZK HUF RON BGN TRY ZAR BRL MXN ARS CLP COP PEN CRC UYU BDT PKR LKR NPR EGP MAD KES TZS UGX BIF DJF GNF KMF MGA PYG RWF VUV XAF XOF XPF');
     $out = [];
@@ -28,12 +29,12 @@ function yatoon_currency_catalog() {
 function yatoon_currency_selection($code) {
     $code = strtoupper(sanitize_text_field((string) $code));
     $catalog = yatoon_currency_catalog();
-    return isset($catalog[$code]) ? array_merge(['code'=>$code], $catalog[$code]) : new WP_Error('invalid_currency', 'Please choose a supported currency from the list.');
+    return isset($catalog[$code]) ? array_merge(['code'=>$code], $catalog[$code]) : new WP_Error('invalid_currency', __( 'Please choose a supported currency from the list.', 'yatoon-menu-online-ordering' ));
 }
 
 function yatoon_checkout_session() {
     $cookie = 'yatoon_checkout_session';
-    $value = isset($_COOKIE[$cookie]) ? (string) wp_unslash($_COOKIE[$cookie]) : '';
+    $value = isset($_COOKIE[$cookie]) ? sanitize_text_field(wp_unslash($_COOKIE[$cookie])) : '';
     if (!preg_match('/^[a-f0-9]{64}$/', $value)) {
         $value = bin2hex(random_bytes(32));
         if (!headers_sent()) {
@@ -102,7 +103,7 @@ function yatoon_acquire_lock($scope, $seconds = 120) {
         }
         usleep(50000);
     }
-    return new WP_Error('checkout_busy', 'Checkout is busy. Please try again in a moment.');
+    return new WP_Error('checkout_busy', __( 'Checkout is busy. Please try again in a moment.', 'yatoon-menu-online-ordering' ));
 }
 
 function yatoon_release_lock($lock) {
@@ -114,13 +115,13 @@ function yatoon_release_lock($lock) {
 
 function yatoon_closed_message_on_date($date) {
     $closures = yatoon_parse_closed_dates();
-    return array_key_exists($date, $closures) ? ($closures[$date] ?: yatoon_setting('closed_message', 'Online ordering is closed on this date.')) : '';
+    return array_key_exists($date, $closures) ? ($closures[$date] ?: yatoon_setting('closed_message', __( 'Online ordering is closed on this date.', 'yatoon-menu-online-ordering' ))) : '';
 }
 
 function yatoon_time_in_ordering_window($time) {
     $start = yatoon_setting('ordering_start_time', '');
     $end = yatoon_setting('ordering_end_time', '');
-    return !$start || !$end || ($start <= $end ? ($time >= $start && $time <= $end) : ($time >= $start || $time <= $end));
+    return !$start || !$end || $start === $end || ($start <= $end ? ($time >= $start && $time <= $end) : ($time >= $start || $time <= $end));
 }
 
 function yatoon_slot_canonical($slot) {
@@ -169,41 +170,53 @@ function yatoon_run_notification_jobs() {
     $table = $wpdb->prefix . 'yatoon_notification_jobs';
     $now = gmdate('Y-m-d H:i:s');
     $stale = gmdate('Y-m-d H:i:s', time() - 600);
+    // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from $wpdb->prefix; all values are bound with placeholders.
     $jobs = $wpdb->get_results($wpdb->prepare("SELECT * FROM $table WHERE (state='pending' AND next_attempt<=%s) OR (state='processing' AND next_attempt<%s) ORDER BY next_attempt LIMIT 20", $now, $stale));
     foreach ($jobs as $job) {
         $lock = yatoon_acquire_lock('notification|' . $job->job_key, 600);
         if (is_wp_error($lock)) { continue; }
         try {
+            // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from $wpdb->prefix; all values are bound with placeholders.
             $claimed = $wpdb->query($wpdb->prepare("UPDATE $table SET state='processing',next_attempt=%s WHERE job_key=%s AND (state='pending' OR (state='processing' AND next_attempt<%s))", $now, $job->job_key, $stale));
             if ($claimed !== 1) { continue; }
-            $order = yatoon_get_order((int) $job->order_id);
-            $ok = !$order || yatoon_deliver_order_notification($order, $job->channel);
+            if (0 === strpos($job->channel, 'reservation_')) {
+                $reservation = yatoon_get_reservation((int) $job->order_id);
+                $applicable = yatoon_reservation_notification_applicable($reservation, $job->channel);
+                $ok = !$applicable || yatoon_deliver_reservation_notification($reservation, $job->channel);
+            } else {
+                $order = yatoon_get_order((int) $job->order_id);
+                $order && ($order->yatoon_notification_job=$job);
+                $applicable=yatoon_notification_applicable($order,$job->channel);
+                $ok = !$applicable || yatoon_deliver_order_notification($order, $job->channel);
+            }
             $attempts = (int) $job->attempts + 1;
             $wpdb->update($table, [
-                'state' => $ok ? 'sent' : ($attempts >= 5 ? 'failed' : 'pending'),
+                'state' => !$applicable?'skipped':($ok ? 'sent' : ($attempts >= 5 ? 'failed' : 'pending')),
                 'attempts' => $attempts,
                 'next_attempt' => gmdate('Y-m-d H:i:s', time() + min(3600, 60 * pow(2, $attempts))),
-                'last_error' => $ok ? '' : 'Delivery did not complete; check the configured service.',
+                'last_error' => $ok ? '' : __( 'Delivery did not complete; check the configured service.', 'yatoon-menu-online-ordering' ),
             ], ['job_key' => $job->job_key]);
         } finally { yatoon_release_lock($lock); }
     }
+    // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from $wpdb->prefix; all values are bound with placeholders.
     $next = $wpdb->get_var("SELECT MIN(next_attempt) FROM $table WHERE state IN ('pending','processing')");
     if ($next && !wp_next_scheduled('yatoon_run_notification_jobs')) {
         wp_schedule_single_event(max(time() + 30, strtotime($next . ' UTC')), 'yatoon_run_notification_jobs');
     }
 }
 
-function yatoon_deliver_order_notification($order, $channel) {
+function yatoon_deliver_order_notification_base($order, $channel) {
+    if(strpos($channel,'status_')===0||$channel==='eta_update'){return yatoon_deliver_workflow_email($order,$channel);}
     if ($order->status === 'cancelled') { return true; }
     $items = yatoon_render_items_text($order->items,yatoon_order_currency($order));
     if ($channel === 'customer_email') {
         if (!yatoon_setting('email_enabled', 1) || !$order->customer_email) { return true; }
         if ($order->status === 'payment_attention') {
-            return wp_mail($order->customer_email, 'Payment received — please contact the restaurant', 'Your payment for order #' . $order->order_number . ' was received, but this order needs restaurant review. Please do not pay again. ' . yatoon_order_tracking_url($order->order_number, $order->tracking_token));
+            return wp_mail($order->customer_email, __( 'Payment received — please contact the restaurant', 'yatoon-menu-online-ordering' ), __( 'Your payment for order #', 'yatoon-menu-online-ordering' ) . $order->order_number . ' was received, but this order needs restaurant review. Please do not pay again. ' . yatoon_order_tracking_url($order->order_number, $order->tracking_token));
         }
         return yatoon_send_confirmation_email($order->customer_email, $order->customer_name, $order->order_number, $items,
             ['subtotal'=>$order->subtotal,'discount'=>$order->discount_total,'tax'=>$order->tax_total,'tip'=>$order->tip_total,'service'=>$order->service_total,'total'=>$order->total,'currency'=>yatoon_order_currency($order)],
-            yatoon_setting('restaurant_name', 'Restaurant'), yatoon_fulfillment_label($order->fulfillment_type), $order->pickup_slot, $order->order_meta['delivery_address'] ?? '');
+            yatoon_setting('restaurant_name', __( 'Restaurant', 'yatoon-menu-online-ordering' )), yatoon_fulfillment_label($order->fulfillment_type), $order->pickup_slot, $order->order_meta['delivery_address'] ?? '');
     }
     if ($channel === 'restaurant_email') {
         if (!yatoon_setting('restaurant_email', '')) { return true; }
@@ -218,7 +231,7 @@ function yatoon_currency_supported($code) {
 
 add_action('admin_notices','yatoon_order_delivery_notice');
 function yatoon_order_delivery_notice() {
-    if (!yatoon_menu_can_manage_orders() || strpos(sanitize_key($_GET['page'] ?? ''),'yatoon-menu') !== 0) { return; }
+    if (!yatoon_menu_can_manage_orders() || strpos(sanitize_key(wp_unslash($_GET['page'] ?? '')),'yatoon-menu') !== 0) { return; } // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin page detection.
     global $wpdb;
     $attention = (int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_orders WHERE status='payment_attention'");
     $failed = (int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_notification_jobs WHERE state='failed'");

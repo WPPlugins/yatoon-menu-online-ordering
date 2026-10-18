@@ -58,24 +58,28 @@ function yatoon_setup_wizard_save() {
     if ($name === '' || strlen($name) > 255 || !is_email($email) || is_wp_error($currency)) {
         return '<div class="notice notice-error"><p>Please enter a restaurant name, valid email and a currency from the list. Your settings were not changed.</p></div>';
     }
+    if (isset($_POST['restaurant_country']) && !yatoon_sanitize_phone_country(sanitize_text_field(wp_unslash($_POST['restaurant_country'])))) {
+        return '<div class="notice notice-error"><p>' . esc_html__('Choose your restaurant country to set the default phone code.', 'yatoon-menu-online-ordering') . '</p></div>';
+    }
     $start = sanitize_text_field(wp_unslash($_POST['ordering_start_time'] ?? ''));
     $end = sanitize_text_field(wp_unslash($_POST['ordering_end_time'] ?? ''));
     if (($start !== '' || $end !== '') && (!preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/', $start) || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/', $end))) {
         return '<div class="notice notice-error"><p>Choose both a valid opening time and a closing time.</p></div>';
     }
-    $dishes = isset($_POST['setup_skip_menu']) ? [] : yatoon_setup_parse_dishes($_POST['setup_dishes'] ?? [], $currency);
+    $dishes = isset($_POST['setup_skip_menu']) ? [] : yatoon_setup_parse_dishes(map_deep(wp_unslash($_POST['setup_dishes'] ?? []), 'sanitize_textarea_field'), $currency); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by the setup handler before this runs.
     if (is_wp_error($dishes)) { return '<div class="notice notice-error"><p>' . esc_html($dishes->get_error_message()) . ' Your settings were not changed.</p></div>'; }
     if (isset($_POST['setup_menu_step']) && !isset($_POST['setup_skip_menu']) && !$dishes && !yatoon_get_menu_items(true)) { return '<div class="notice notice-error"><p>Add your first dish or choose to add dishes later. Your settings were not changed.</p></div>'; }
     $added = yatoon_setup_save_dishes($dishes, sanitize_text_field(wp_unslash($_POST['setup_dish_batch'] ?? '')));
     if (is_wp_error($added)) { return '<div class="notice notice-error"><p>' . esc_html($added->get_error_message()) . '</p></div>'; }
     $settings = [
         'restaurant_name'=>$name,'restaurant_email'=>$email,
+        'restaurant_country'=>yatoon_sanitize_phone_country(sanitize_text_field(wp_unslash($_POST['restaurant_country'] ?? yatoon_setting('restaurant_country',yatoon_setting('phone_country',''))))),
         'restaurant_phone'=>sanitize_text_field(wp_unslash($_POST['restaurant_phone'] ?? '')),
         'restaurant_address'=>sanitize_textarea_field(wp_unslash($_POST['restaurant_address'] ?? '')),
         'currency_code'=>$currency['code'],'currency_symbol'=>$currency['symbol'],'currency_decimals'=>$currency['decimals'],
         'ordering_enabled'=>isset($_POST['ordering_enabled']) ? 1 : 0,
         'email_enabled'=>isset($_POST['email_enabled']) ? 1 : 0,
-        'allow_pickup'=>1,'prep_time_minutes'=>max(5,min(480,(int)($_POST['prep_time_minutes'] ?? 20))),
+        'allow_pickup'=>1,'prep_time_minutes'=>max(5,min(480,intval(wp_unslash($_POST['prep_time_minutes'] ?? 20)))),
         'ordering_start_time'=>$start,'ordering_end_time'=>$end,
     ];
     foreach ($settings as $key=>$value) { update_option('yatoon_menu_'.$key, $value); }
@@ -121,15 +125,16 @@ function yatoon_admin_setup_wizard_page() {
     $menu_id = (int) get_option('yatoon_menu_ordering_page_id', 0);
     $page_ready = yatoon_setup_page_ready($menu_id, 'yatoon_menu');
     $setup_keep_draft = strpos($message, 'notice-error') !== false;
-    $setup_draft_rows = $setup_keep_draft && is_array($_POST['setup_dishes'] ?? null) ? array_values(array_filter(array_slice($_POST['setup_dishes'],0,20),'is_array')) : [];
+    $setup_draft_rows = $setup_keep_draft && is_array($_POST['setup_dishes'] ?? null) ? array_values(array_filter(array_slice(map_deep(wp_unslash($_POST['setup_dishes']), 'sanitize_textarea_field'),0,20),'is_array')) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only refills the form after a handler that verified the nonce.
     if (!$setup_draft_rows) { $setup_draft_rows = [[]]; }
-    $setup_batch = $setup_keep_draft ? sanitize_text_field(wp_unslash($_POST['setup_dish_batch'] ?? '')) : '';
+    $setup_batch = $setup_keep_draft ? sanitize_text_field(wp_unslash($_POST['setup_dish_batch'] ?? '')) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only refills the form after a handler that verified the nonce.
     if (!preg_match('/^[A-Za-z0-9_-]{20,64}$/',$setup_batch)) { $setup_batch = wp_generate_password(32,false,false); }
     ?>
     <div class="wrap yatoon-wrap yatoon-setup-wizard">
       <h1>Set up your restaurant</h1><p>Choose your currency, add your restaurant details and create a page customers can order from.</p>
       <?php echo wp_kses_post($message); ?>
       <ol class="yatoon-setup-progress" aria-label="Setup steps"><li>Restaurant</li><li>Ordering</li><li>Your dishes</li><li>Your pages</li><li>Review &amp; finish</li></ol>
+      <?php if($page_ready): ?><div class="yatoon-card yatoon-setup-handoff"><h2><?php esc_html_e('Your ordering page & launch steps','yatoon-menu-online-ordering'); ?></h2><p><a class="button button-primary" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url(get_permalink($menu_id)); ?>"><?php esc_html_e('Open ordering page','yatoon-menu-online-ordering'); ?></a> <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-checks')); ?>"><?php esc_html_e('Run launch checks','yatoon-menu-online-ordering'); ?></a></p><ol class="yatoon-share-steps"><li><?php esc_html_e('Review three dishes, their categories, prices and options on your phone.','yatoon-menu-online-ordering'); ?></li><li><?php esc_html_e('Place an order using pickup payment or your payment provider sandbox. A live order affects live stock and notifications.','yatoon-menu-online-ordering'); ?></li><li><?php esc_html_e('Check Orders, accept it in Kitchen Display, verify notes and tracking, then record staff verification under Launch checks.','yatoon-menu-online-ordering'); ?></li><li><?php esc_html_e('Confirm email receipt and printer output separately before sharing the page.','yatoon-menu-online-ordering'); ?></li></ol><div data-yatoon-share-url="<?php echo esc_attr(get_permalink($menu_id)); ?>"></div></div><?php endif; ?>
       <form method="post" class="yatoon-setup-form">
       <?php wp_nonce_field('yatoon_setup_wizard'); ?>
       <section class="yatoon-card" data-setup-step="1"><h2>1. Your restaurant</h2><table class="form-table">
@@ -137,6 +142,7 @@ function yatoon_admin_setup_wizard_page() {
         <tr><th><label for="setup-email">Order email</label></th><td><input id="setup-email" type="email" name="restaurant_email" class="regular-text" required value="<?php echo esc_attr(yatoon_setting('restaurant_email', get_option('admin_email',''))); ?>"><p class="description">The inbox where your team receives new orders.</p></td></tr>
         <tr><th><label for="setup-phone">Phone</label></th><td><input id="setup-phone" type="text" inputmode="tel" autocomplete="tel" name="restaurant_phone" class="regular-text" value="<?php echo esc_attr(yatoon_setting('restaurant_phone','')); ?>"></td></tr>
         <tr><th><label for="setup-address">Address</label></th><td><textarea id="setup-address" name="restaurant_address" class="large-text" rows="2"><?php echo esc_textarea(yatoon_setting('restaurant_address','')); ?></textarea></td></tr>
+        <tr><th><label for="setup-country"><?php esc_html_e('Country / region','yatoon-menu-online-ordering'); ?></label></th><td><?php yatoon_render_restaurant_country('setup-country',true); ?></td></tr>
         <tr><th>Currency</th><td><?php yatoon_render_currency_picker(); ?></td></tr>
       </table></section>
       <section class="yatoon-card" data-setup-step="2"><h2>2. Start with pickup ordering</h2><p>Customers can pay at the restaurant. You can add online payments and other options later.</p>

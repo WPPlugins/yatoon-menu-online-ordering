@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- The plugin stores orders, reservations and jobs in its own tables; they must be read and written live, so object caching would serve stale data.
 /**
  * Yatoon Menu – Real-time New Order Notifications
  *
@@ -57,7 +58,7 @@ function yatoon_register_new_orders_route() {
  * For the Kitchen Display shortcode we verify via a short-lived token instead.
  */
 function yatoon_rest_new_orders_permission(WP_REST_Request $request) {
-    return (yatoon_menu_can_manage_kitchen() || yatoon_menu_can_manage_orders()) ? true : new WP_Error('rest_forbidden', 'Forbidden.', ['status'=>403]);
+    return (yatoon_menu_can_manage_kitchen() || yatoon_menu_can_manage_orders()) ? true : new WP_Error('rest_forbidden', __( 'Forbidden.', 'yatoon-menu-online-ordering' ), ['status'=>403]);
 }
 
 function yatoon_rest_new_orders( WP_REST_Request $request ) {
@@ -68,6 +69,7 @@ function yatoon_rest_new_orders( WP_REST_Request $request ) {
 
     $include_waiting = (bool) $request->get_param('include_waiting');
     if ($include_waiting) {
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from $wpdb->prefix; all values are bound with placeholders.
         $rows = $wpdb->get_results($wpdb->prepare("SELECT id, order_number, customer_name, total, fulfillment_type, created_at, order_meta FROM `{$safe_table}` WHERE status='new' AND id>%d ORDER BY id ASC LIMIT 100", absint($request->get_param('after_id'))));
     } elseif ( $since > 0 ) {
         $since_dt = gmdate( 'Y-m-d H:i:s', $since );
@@ -145,12 +147,12 @@ function yatoon_enqueue_notify_frontend() {
  */
 function yatoon_enqueue_notify_script( $is_admin ) {
     $handle  = 'yatoon-notify';
-    $src     = YATOON_MENU_URL . 'assets/js/notify.js';
-    $deps    = $is_admin ? [ 'jquery' ] : [ 'jquery', 'yatoon-menu' ];
-    $version = YATOON_MENU_VERSION . '.' . (file_exists(YATOON_MENU_PATH . 'assets/js/notify.js') ? filemtime(YATOON_MENU_PATH . 'assets/js/notify.js') : 0);
+    $src     = YATOON_MENU_URL . 'assets/js/staff-alerts.js';
+    $deps    = $is_admin ? [ 'jquery','wp-i18n' ] : [ 'jquery', 'yatoon-menu','wp-i18n' ];
+    $version = YATOON_MENU_VERSION . '.' . (file_exists(YATOON_MENU_PATH . 'assets/js/staff-alerts.js') ? filemtime(YATOON_MENU_PATH . 'assets/js/staff-alerts.js') : 0);
 
     // Inline the script if the file doesn't exist yet (dev mode), or register it.
-    if ( file_exists( YATOON_MENU_PATH . 'assets/js/notify.js' ) ) {
+    if ( file_exists( YATOON_MENU_PATH . 'assets/js/staff-alerts.js' ) ) {
         wp_enqueue_script( $handle, $src, $deps, $version, true );
     } else {
         // Inline fallback so the system works even before notify.js is created.
@@ -162,7 +164,10 @@ function yatoon_enqueue_notify_script( $is_admin ) {
     if (!yatoon_menu_can_manage_kitchen() && !yatoon_menu_can_manage_orders()) { return; }
     $token = '';
 
+    wp_set_script_translations($handle,'yatoon-menu-online-ordering',YATOON_MENU_PATH.'languages');
+    wp_enqueue_style('yatoon-workflow',YATOON_MENU_URL.'assets/css/workflow.css',[],filemtime(YATOON_MENU_PATH.'assets/css/workflow.css'));
     wp_localize_script( $handle, 'yatoonNotify', [
+        'ajaxUrl'=>admin_url('admin-ajax.php'),'ordersUrl'=>admin_url('admin.php?page=yatoon-menu-orders'),
         'restUrl'      => esc_url_raw( rest_url( 'yatoon/v1/new-orders' ) ),
         'nonce'        => wp_create_nonce( 'wp_rest' ),
         'token'        => '',
@@ -197,7 +202,7 @@ function yatoon_notify_sound_url() {
 
 /**
  * The entire notification JS as a string — used as inline fallback when
- * assets/js/notify.js hasn't been built yet, and also serves as the canonical
+ * assets/js/staff-alerts.js hasn't been built yet, and also serves as the canonical
  * source that should be copied to that path on deployment.
  */
 function yatoon_notify_inline_js() {

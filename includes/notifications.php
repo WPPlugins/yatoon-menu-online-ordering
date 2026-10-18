@@ -60,28 +60,17 @@ function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text,
     $phone     = yatoon_setting( 'restaurant_phone', '' );
     $footer    = yatoon_setting( 'email_footer', '' );
 
-    $default_subject = 'Your Order #{order_number} is Confirmed!';
-    $default_body    = "Hi {customer_name},\n\nThank you for your order!\n\n"
-        . "Order #: {order_number}\n"
-        . "Items:\n{items}\n\n"
-        . "Subtotal: {subtotal}\n"
-        . "Discount: {discount}\n"
-        . "Tax:      {tax}\n"
-        . "Tip:      {tip}\n"
-        . "Total:    {total}\n\n"
-        . "Service:  {fulfillment_label}\n"
-        . "When:     {pickup_time}\n"
-        . "{delivery_line}"
-        . "\n{restaurant_name}\n{restaurant_address}\n{restaurant_phone}\n\n"
-        . "{status_line}"
-        . "We'll notify you by email when your order status changes.\n\nThank you!";
+    $default_subject = __('Your Order #{order_number} is Confirmed!', 'yatoon-menu-online-ordering');
+    $default_body = __( "Hi {customer_name},\n\nThank you for your order!\n\nOrder #: {order_number}\nItems:\n{items}\n\nSubtotal: {subtotal}\nDiscount: {discount}\nTax: {tax}\nTip: {tip}\nTotal: {total}\n\nService: {fulfillment_label}\nWhen: {pickup_time}\n{delivery_line}\n{restaurant_name}\n{restaurant_address}\n{restaurant_phone}\n\n{status_line}We will notify you by email when your order status changes.\n\nThank you!", 'yatoon-menu-online-ordering' );
 
     $delivery_line = $delivery_address
-        ? "Delivery to: {$delivery_address}\n"
+        /* translators: %s: delivery address. */
+        ? sprintf(__( 'Delivery to: %s', 'yatoon-menu-online-ordering' ), $delivery_address) . "\n"
         : '';
     $tracking_url = yatoon_order_tracking_url( $order_number );
     $status_line = $tracking_url
-        ? "Track your order: {$tracking_url}\n\n"
+        /* translators: %s: order tracking URL. */
+        ? sprintf(__( 'Track your order: %s', 'yatoon-menu-online-ordering' ), $tracking_url) . "\n\n"
         : '';
 
     $vars = [
@@ -102,8 +91,8 @@ function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text,
         '{restaurant_phone}'   => $phone   ?: '(phone not set)',
     ];
 
-    $subject_tpl = yatoon_setting( 'email_subject', $default_subject );
-    $body_tpl    = yatoon_setting( 'email_body',    $default_body );
+    $subject_tpl = yatoon_setting( 'email_subject', '' ) ?: $default_subject;
+    $body_tpl = yatoon_setting( 'email_body', '' ) ?: $default_body;
 
     $subject = yatoon_fill_template( $subject_tpl, $vars );
     $body    = yatoon_fill_template( $body_tpl,    $vars );
@@ -123,9 +112,9 @@ function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text,
  */
 function yatoon_send_status_email( $order, $status ) {
     $to   = $order->customer_email ?? '';
-    $name = $order->customer_name  ?? 'Customer';
+    $name = $order->customer_name  ?? __( 'Customer', 'yatoon-menu-online-ordering' );
     $num  = $order->order_number   ?? '';
-    $rest = yatoon_setting( 'restaurant_name', 'Restaurant' );
+    $rest = yatoon_setting( 'restaurant_name', __( 'Restaurant', 'yatoon-menu-online-ordering' ) );
 
     if ( ! $num ) return false;
 
@@ -169,41 +158,41 @@ function yatoon_send_restaurant_notification( $order, $items_text ) {
     $email = yatoon_setting( 'restaurant_email', '' );
     if ( ! $email ) return false;
 
-    $restaurant = yatoon_setting( 'restaurant_name', 'Restaurant' );
-    $subject    = ($order['status'] === 'payment_attention' ? '[PAYMENT NEEDS REVIEW] ' : '') . sprintf( 'New %s Order #%s', ucfirst( $order['fulfillment_type'] ), $order['order_number'] );
+    $restaurant = yatoon_setting( 'restaurant_name', __( 'Restaurant', 'yatoon-menu-online-ordering' ) );
+    $subject    = ($order['status'] === 'payment_attention' ? '[PAYMENT NEEDS REVIEW] ' : '') . sprintf( /* translators: 1: order type such as Pickup or Delivery, 2: order number. */ __( 'New %1$s Order #%2$s', 'yatoon-menu-online-ordering' ), ucfirst( $order['fulfillment_type'] ), $order['order_number'] );
 
     $lines = [
         "New order for {$restaurant}",
         '',
-        'Order #:      ' . $order['order_number'],
-        'Review:       ' . ($order['order_meta']['payment_problem'] ?? 'None'),
-        'Customer:     ' . $order['customer_name'],
-        'Phone:        ' . ( $order['customer_phone'] ?: '(not provided)' ),
-        'Email:        ' . ( $order['customer_email'] ?: '(not provided)' ),
-        'Fulfillment:  ' . ucfirst( $order['fulfillment_type'] ),
-        'When:         ' . ( $order['pickup_slot'] ?: 'ASAP' ),
-        'Payment:      ' . ucfirst( $order['payment_method'] ) . ' / ' . ucfirst( $order['payment_status'] ),
+        __( 'Order #:      ', 'yatoon-menu-online-ordering' ) . $order['order_number'],
+        __( 'Review:       ', 'yatoon-menu-online-ordering' ) . ($order['order_meta']['payment_problem'] ?? __( 'None', 'yatoon-menu-online-ordering' )),
+        __( 'Customer:     ', 'yatoon-menu-online-ordering' ) . $order['customer_name'],
+        __( 'Phone:        ', 'yatoon-menu-online-ordering' ) . ( $order['customer_phone'] ?: '(not provided)' ),
+        __( 'Email:        ', 'yatoon-menu-online-ordering' ) . ( $order['customer_email'] ?: '(not provided)' ),
+        __( 'Fulfillment:  ', 'yatoon-menu-online-ordering' ) . ucfirst( $order['fulfillment_type'] ),
+        __( 'When:         ', 'yatoon-menu-online-ordering' ) . ( $order['pickup_slot'] ?: 'ASAP' ),
+        __( 'Payment:      ', 'yatoon-menu-online-ordering' ) . ucfirst( $order['payment_method'] ) . ' / ' . ucfirst( $order['payment_status'] ),
     ];
 
     if ( ! empty( $order['delivery_address'] ) ) {
-        $lines[] = 'Deliver to:   ' . $order['delivery_address'];
+        $lines[] = __( 'Deliver to:   ', 'yatoon-menu-online-ordering' ) . $order['delivery_address'];
     }
 
     $lines = array_merge( $lines, [
         '',
-        'Items:',
+        __( 'Items:', 'yatoon-menu-online-ordering' ),
         $items_text,
         '',
-        'Subtotal: ' . yatoon_money_label($order['subtotal'], $order['order_meta']['currency'] ?? ''),
-        'Discount: ' . yatoon_money_label($order['discount_total'], $order['order_meta']['currency'] ?? ''),
-        'Tax: ' . yatoon_money_label($order['tax_total'], $order['order_meta']['currency'] ?? ''),
-        'Tip: ' . yatoon_money_label($order['tip_total'], $order['order_meta']['currency'] ?? ''),
-        'Fees: ' . yatoon_money_label($order['service_total'], $order['order_meta']['currency'] ?? ''),
-        'Total: ' . yatoon_money_label($order['total'], $order['order_meta']['currency'] ?? ''),
+        __( 'Subtotal: ', 'yatoon-menu-online-ordering' ) . yatoon_money_label($order['subtotal'], $order['order_meta']['currency'] ?? ''),
+        __( 'Discount: ', 'yatoon-menu-online-ordering' ) . yatoon_money_label($order['discount_total'], $order['order_meta']['currency'] ?? ''),
+        __( 'Tax: ', 'yatoon-menu-online-ordering' ) . yatoon_money_label($order['tax_total'], $order['order_meta']['currency'] ?? ''),
+        __( 'Tip: ', 'yatoon-menu-online-ordering' ) . yatoon_money_label($order['tip_total'], $order['order_meta']['currency'] ?? ''),
+        __( 'Fees: ', 'yatoon-menu-online-ordering' ) . yatoon_money_label($order['service_total'], $order['order_meta']['currency'] ?? ''),
+        __( 'Total: ', 'yatoon-menu-online-ordering' ) . yatoon_money_label($order['total'], $order['order_meta']['currency'] ?? ''),
         '',
-        'Notes: ' . ( $order['notes'] ?: '(none)' ),
+        __( 'Notes: ', 'yatoon-menu-online-ordering' ) . ( $order['notes'] ?: '(none)' ),
         '',
-        'Manage: ' . admin_url( 'admin.php?page=yatoon-menu-orders' ),
+        __( 'Manage: ', 'yatoon-menu-online-ordering' ) . admin_url( 'admin.php?page=yatoon-menu-orders' ),
     ] );
 
     return wp_mail( $email, $subject, implode( "\n", $lines ) );
@@ -219,7 +208,7 @@ function yatoon_reservation_vars( $reservation ) {
         '{reservation_date}'   => $reservation->reservation_date ?? '',
         '{reservation_time}'   => $reservation->reservation_time ?? '',
         '{location_name}'      => $reservation->location_name ?? '',
-        '{restaurant_name}'    => yatoon_setting( 'restaurant_name', 'Restaurant' ),
+        '{restaurant_name}'    => yatoon_setting( 'restaurant_name', __( 'Restaurant', 'yatoon-menu-online-ordering' ) ),
         '{restaurant_phone}'   => yatoon_setting( 'restaurant_phone', '' ),
     ];
 }

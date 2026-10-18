@@ -1,3 +1,4 @@
+function yatoonAdminLabel(text){return jQuery('<span>').text(wp.i18n.__(text,'yatoon-menu-online-ordering')).html();}
 (function ($) {
   'use strict';
 
@@ -6,7 +7,7 @@
   $('#yatoon-media-btn').on('click', function (e) {
     e.preventDefault();
     if (mediaFrame) { mediaFrame.open(); return; }
-    mediaFrame = wp.media({ title: 'Choose Item Image', button: { text: 'Use this image' }, multiple: false });
+    mediaFrame = wp.media({ title: wp.i18n.__("Choose Item Image",'yatoon-menu-online-ordering'), button: { text: wp.i18n.__("Use this image",'yatoon-menu-online-ordering') }, multiple: false });
     mediaFrame.on('select', function () {
       var attachment = mediaFrame.state().get('selection').first().toJSON();
       $('#yatoon-image-url').val(attachment.url);
@@ -15,21 +16,55 @@
     mediaFrame.open();
   });
 
+  /* ---- Restaurant logo media picker ---- */
+  var restaurantLogoFrame;
+  $(document).on('click', '.yatoon-restaurant-logo-select', function (e) {
+    e.preventDefault();
+    if (restaurantLogoFrame) { restaurantLogoFrame.open(); return; }
+    restaurantLogoFrame = wp.media({
+      title: wp.i18n.__("Choose restaurant logo",'yatoon-menu-online-ordering'),
+      button: { text: wp.i18n.__("Use this logo",'yatoon-menu-online-ordering') },
+      multiple: false,
+      library: { type: 'image' }
+    });
+    restaurantLogoFrame.on('select', function () {
+      var attachment = restaurantLogoFrame.state().get('selection').first().toJSON();
+      $('#restaurant_logo_id').val(attachment.id);
+      $('.yatoon-logo-preview').attr('src', attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url).prop('hidden', false);
+      $('.yatoon-restaurant-logo-remove').prop('hidden', false);
+    });
+    restaurantLogoFrame.open();
+  });
+  $(document).on('click', '.yatoon-restaurant-logo-remove', function (e) {
+    e.preventDefault();
+    $('#restaurant_logo_id').val('0');
+    $('.yatoon-logo-preview').attr('src', '').prop('hidden', true);
+    $(this).prop('hidden', true);
+  });
+
   /* ---- Order status buttons ---- */
   $(document).on('click', '.yatoon-status-btn, .yatoon-ready-btn', function () {
     var $btn   = $(this);
     var id     = $btn.data('id');
     var status = $btn.data('status') || 'ready';
     var label  = $btn.text();
-    $btn.text('Updating...').prop('disabled', true);
+    $btn.text(wp.i18n.__("Updating...",'yatoon-menu-online-ordering')).prop('disabled', true);
     $.post(yatoonAdmin.ajaxurl, {
       action:   'yatoon_update_order_status',
       nonce:    yatoonAdmin.nonce,
       order_id: id,
       status:   status,
+      from:     $btn.data('from') || '',
     }, function (res) {
       if (res.success) { location.reload(); }
-      else { alert('Error: ' + (res.data || 'Unknown error')); $btn.text(label).prop('disabled', false); }
+      else {
+        alert(res.data || wp.i18n.__("The order could not be updated.",'yatoon-menu-online-ordering'));
+        // Another terminal may have moved it already: always show the current state.
+        location.reload();
+      }
+    }).fail(function () {
+      alert(wp.i18n.__("Could not reach the server. Check your connection and try again.",'yatoon-menu-online-ordering'));
+      $btn.text(label).prop('disabled', false);
     });
   });
 
@@ -49,7 +84,7 @@
         $btn.css('opacity', featured ? '1' : '0.3')
             .toggleClass('is-featured', featured);
       } else {
-        alert('Error: ' + (res.data || 'Unknown error'));
+        alert(wp.i18n.__("Error: ",'yatoon-menu-online-ordering') + (res.data || wp.i18n.__("Unknown error",'yatoon-menu-online-ordering')));
       }
       $btn.prop('disabled', false);
     });
@@ -57,7 +92,7 @@
 
   /* ---- Delete order ---- */
   $(document).on('click', '.yatoon-delete-order-btn', function () {
-    if (!confirm('Delete this order?')) return;
+    if (!confirm(wp.i18n.__("Delete this order?",'yatoon-menu-online-ordering'))) return;
     var $btn = $(this);
     var id   = $btn.data('id');
     $.post(yatoonAdmin.ajaxurl, {
@@ -91,12 +126,12 @@
 
   /* ---- Coupon Manager ---- */
   var couponRowTpl = '<tr class="yatoon-coupon-row" style="border-bottom:1px solid #f0f0f0">' +
-    '<td style="padding:6px 10px"><input type="text" class="yc-code" style="width:100%;font-family:monospace;font-weight:600;text-transform:uppercase" placeholder="CODE"></td>' +
-    '<td style="padding:6px 10px"><select class="yc-type" style="width:100%"><option value="percent">% Off</option><option value="fixed">$ Fixed</option></select></td>' +
+    '<td style="padding:6px 10px"><input type="text" class="yc-code" style="width:100%;font-family:monospace;font-weight:600;text-transform:uppercase" placeholder="' + yatoonAdminLabel("CODE") + '"></td>' +
+    '<td style="padding:6px 10px"><select class="yc-type" style="width:100%"><option value="percent">' + yatoonAdminLabel("% Off") + '</option><option value="fixed">' + yatoonAdminLabel("$ Fixed") + '</option></select></td>' +
     '<td style="padding:6px 10px"><input type="number" class="yc-amount" step="0.01" min="0" style="width:100%" value="0"></td>' +
     '<td style="padding:6px 10px"><input type="number" class="yc-min" step="0.01" min="0" style="width:100%" value="0"></td>' +
-    '<td style="padding:6px 10px"><input type="text" class="yc-label" style="width:100%" placeholder="Description"></td>' +
-    '<td style="padding:6px 10px;text-align:center"><button type="button" class="yatoon-del-coupon button" style="color:#d63638;border-color:#d63638;padding:2px 8px">Remove</button></td>' +
+    '<td style="padding:6px 10px"><input type="text" class="yc-label" style="width:100%" placeholder="' + yatoonAdminLabel("Description") + '"></td>' +
+    '<td style="padding:6px 10px;text-align:center"><button type="button" class="yatoon-del-coupon button" style="color:#d63638;border-color:#d63638;padding:2px 8px">' + yatoonAdminLabel("Remove") + '</button></td>' +
     '</tr>';
 
   $('#yatoon-add-coupon').on('click', function () {
@@ -193,19 +228,19 @@
   /* ---- Visual rule editors ---- */
   var ruleSchemas = {
     locations: [
-      ['key', 'Key', 'text'], ['name', 'Name', 'text'], ['hours', 'Hours', 'text'], ['address', 'Address', 'text']
+      ['key', wp.i18n.__("Key",'yatoon-menu-online-ordering'), 'text'], ['name', wp.i18n.__("Name",'yatoon-menu-online-ordering'), 'text'], ['hours', wp.i18n.__("Hours",'yatoon-menu-online-ordering'), 'text'], ['address', wp.i18n.__("Address",'yatoon-menu-online-ordering'), 'text']
     ],
     delivery_zones: [
-      ['name', 'Zone', 'text'], ['matches', 'ZIP / Keywords', 'text'], ['minimum', 'Min', 'number'], ['fee', 'Fee', 'number'], ['eta', 'ETA', 'text']
+      ['name', wp.i18n.__("Zone",'yatoon-menu-online-ordering'), 'text'], ['matches', wp.i18n.__("ZIP / Keywords",'yatoon-menu-online-ordering'), 'text'], ['minimum', wp.i18n.__("Min",'yatoon-menu-online-ordering'), 'number'], ['fee', wp.i18n.__("Fee",'yatoon-menu-online-ordering'), 'number'], ['eta', wp.i18n.__("ETA",'yatoon-menu-online-ordering'), 'text']
     ],
     closed_dates: [
-      ['date', 'Date', 'date'], ['message', 'Message', 'text']
+      ['date', wp.i18n.__("Date",'yatoon-menu-online-ordering'), 'date'], ['message', wp.i18n.__("Message",'yatoon-menu-online-ordering'), 'text']
     ],
     reservation_slots: [
-      ['time', 'Time', 'time']
+      ['time', wp.i18n.__("Time",'yatoon-menu-online-ordering'), 'time']
     ],
     qr_tables: [
-      ['label', 'Table / Spot', 'text']
+      ['label', wp.i18n.__("Table / Spot",'yatoon-menu-online-ordering'), 'text']
     ]
   };
 
@@ -231,7 +266,7 @@
     rows.forEach(function (line) {
       html += ruleRowHtml(schema, kind, line);
     });
-    html += '</div><button type="button" class="button yatoon-rule-add">Add Row</button> <button type="button" class="button-link yatoon-rule-toggle">Show raw rules</button></div>';
+    html += '</div><button type="button" class="button yatoon-rule-add">' + yatoonAdminLabel("Add Row") + '</button> <button type="button" class="button-link yatoon-rule-toggle">' + yatoonAdminLabel("Show raw rules") + '</button></div>';
     $editor.html(html);
     syncRuleEditor($editor);
   }
@@ -244,7 +279,7 @@
       var step = type === 'number' ? ' step="0.01" min="0"' : '';
       html += '<input type="' + type + '" class="yatoon-rule-field" data-index="' + index + '"' + step + ' value="' + escAttr(parts[index] || '') + '">';
     });
-    html += '<button type="button" class="button yatoon-rule-remove">Remove</button></div>';
+    html += '<button type="button" class="button yatoon-rule-remove">' + yatoonAdminLabel("Remove") + '</button></div>';
     return html;
   }
 
@@ -284,7 +319,7 @@
     var $editor = $(this).closest('.yatoon-rule-editor');
     var $target = $('#' + $editor.data('target'));
     $target.toggleClass('yatoon-raw-rules-collapsed');
-    $(this).text($target.hasClass('yatoon-raw-rules-collapsed') ? 'Show raw rules' : 'Hide raw rules');
+    $(this).text($target.hasClass('yatoon-raw-rules-collapsed') ? wp.i18n.__("Show raw rules",'yatoon-menu-online-ordering') : wp.i18n.__("Hide raw rules",'yatoon-menu-online-ordering'));
   });
 
 }(jQuery));
@@ -308,36 +343,40 @@
   function renderBuilder() {
     var html = '';
     if (!groups.length) {
-      html = '<p class="yatoon-mod-empty">No modifier groups yet. Click "+ Add modifier group" below.</p>';
+      html = '<p class="yatoon-mod-empty">' + yatoonAdminLabel("No modifier groups yet. Click \"+ Add modifier group\" below.") + '</p>';
     }
     groups.forEach(function (group, gi) {
       html += '<div class="yatoon-mod-group" data-gi="'+gi+'">';
       html += '<div class="yatoon-mod-head">';
-      html += '<label class="yatoon-mod-group-label" for="yatoon-mod-group-'+gi+'">Option group</label>';
+      html += '<label class="yatoon-mod-group-label" for="yatoon-mod-group-'+gi+'">' + yatoonAdminLabel("Option group") + '</label>';
       html += '<input type="text" id="yatoon-mod-group-'+gi+'" class="yatoon-mod-group-name" data-gi="'+gi+'" placeholder="Group name (e.g. Size)" aria-label="Group name" value="'+escHtml(group.name||'')+'">';
       html += '<div class="yatoon-mod-controls">';
-      html += '<label class="yatoon-mod-check"><input type="checkbox" class="yatoon-mod-required" data-gi="'+gi+'"'+(group.required?' checked':'')+'> Required</label>';
-      html += '<label class="yatoon-mod-maxwrap">Choose up to <input type="number" min="1" max="20" class="yatoon-mod-max" data-gi="'+gi+'" value="'+(group.max||1)+'"></label>';
-      html += '<button type="button" class="button yatoon-mod-del-group" data-gi="'+gi+'" title="Delete group">Remove group</button>';
+      html += '<label class="yatoon-mod-check"><input type="checkbox" class="yatoon-mod-required" data-gi="'+gi+'"'+(group.required?' checked':'')+'>' + yatoonAdminLabel(" Required") + '</label>';
+      html += '<label class="yatoon-mod-maxwrap">' + yatoonAdminLabel("Choose up to ") + '<input type="number" min="1" max="20" class="yatoon-mod-max" data-gi="'+gi+'" value="'+(group.max||1)+'"></label>';
+      html += '<button type="button" class="button yatoon-mod-del-group" data-gi="'+gi+'" title="' + yatoonAdminLabel("Delete group") + '">' + yatoonAdminLabel("Remove group") + '</button>';
       html += '</div></div>';
       html += '<div class="yatoon-mod-options" data-gi="'+gi+'">';
-      html += '<div class="yatoon-mod-opt-labels" aria-hidden="true"><span>Option name</span><span>Extra price</span><span></span></div>';
+      html += '<div class="yatoon-mod-opt-labels" aria-hidden="true"><span>' + yatoonAdminLabel("Option name") + '</span><span>' + yatoonAdminLabel("Extra price") + '</span><span></span></div>';
       (group.options || []).forEach(function (opt, oi) {
         html += '<div class="yatoon-mod-opt-row" data-gi="'+gi+'" data-oi="'+oi+'">';
         html += '<input type="text" class="yatoon-mod-opt-name" data-gi="'+gi+'" data-oi="'+oi+'" placeholder="Option name" aria-label="Option name" value="'+escHtml(opt.name||'')+'">';
         html += '<span class="yatoon-mod-money"><i>+'+escHtml((window.yatoonAdmin&&yatoonAdmin.currencySymbol)||'')+'</i><input type="number" step="0.01" min="0" class="yatoon-mod-opt-price" data-gi="'+gi+'" data-oi="'+oi+'" aria-label="Extra price" value="'+escHtml(opt.price||0)+'"></span>';
-        html += '<button type="button" class="button yatoon-mod-del-opt" data-gi="'+gi+'" data-oi="'+oi+'" title="Remove option" aria-label="Remove option">Remove</button>';
+        html += '<button type="button" class="button yatoon-mod-del-opt" data-gi="'+gi+'" data-oi="'+oi+'" title="' + yatoonAdminLabel("Remove option") + '" aria-label="' + yatoonAdminLabel("Remove option") + '">' + yatoonAdminLabel("Remove") + '</button>';
         html += '</div>';
       });
       html += '</div>';
-      html += '<button type="button" class="button button-small yatoon-mod-add-opt" data-gi="'+gi+'">+ Add option</button>';
+      html += '<button type="button" class="button button-small yatoon-mod-add-opt" data-gi="'+gi+'">' + yatoonAdminLabel("+ Add option") + '</button>';
       html += '</div>';
     });
     $builder.html(html);
     syncJSON();
   }
 
+  $(document).on('yatoon:load-modifiers',function(event,next){groups=Array.isArray(next)?next:[];renderBuilder();});
+
   function syncJSON() {
+    function makeId(prefix){return prefix+'-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));}
+    groups.forEach(function(g){if(!g.id)g.id=makeId('g');(g.options||[]).forEach(function(o){if(!o.id)o.id=makeId('o');});});
     $hidden.val(JSON.stringify(groups));
   }
 
@@ -530,7 +569,7 @@ jQuery(function ($) {
   var defaults = { 'Restaurant Basics': 1 };
   var $cards = $form.children('.yatoon-card').filter(function () { return $(this).children('h2').length && $(this).find('.form-table').length; });
   if (!$cards.length) { return; }
-  var $nav = $('<nav class="yatoon-sec-nav" aria-label="Settings sections"></nav>');
+  var $nav = $('<nav class="yatoon-sec-nav" aria-label="' + yatoonAdminLabel("Settings sections") + '"></nav>');
 
   $cards.each(function (i) {
     var $c = $(this), $h = $c.children('h2').first(), title = $.trim($h.text());

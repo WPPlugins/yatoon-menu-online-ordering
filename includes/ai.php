@@ -6,27 +6,43 @@ add_action('wp_ajax_nopriv_yatoon_menu_ai_recommendations', 'yatoon_menu_ai_reco
 add_action('admin_post_yatoon_menu_save_ai_settings', 'yatoon_menu_save_ai_settings');
 
 function yatoon_menu_ai_text_available() {
-    if (!function_exists('wp_ai_client_prompt')) {
-        return false;
+    static $available = null; // Resolved once per request; the menu, script config and status message all ask.
+    if (null !== $available) {
+        return $available;
     }
+    $available = yatoon_menu_ai_text_probe();
+    return $available;
+}
 
+function yatoon_menu_ai_prompt_builder($prompt, $system_instruction = '', $models = null) {
+    if (!function_exists('wp_ai_client_prompt')) {
+        return new WP_Error('yatoon_menu_ai_unavailable', __('AI requires WordPress 7.0 or newer.', 'yatoon-menu-online-ordering'));
+    }
+    $client = 'wp_ai_client_prompt';
+    $builder = $client($prompt);
+    if (is_wp_error($builder) || !is_object($builder)) { return new WP_Error('yatoon_menu_ai_unavailable', __('AI is not available.', 'yatoon-menu-online-ordering')); }
+    // WordPress proxies these documented methods through __call().
+    if (!is_callable(array($builder, 'using_model_preference')) || !is_callable(array($builder, 'using_max_tokens'))) {
+        return new WP_Error('yatoon_menu_ai_unsupported', __('Update the WordPress AI Client to configure this assistant.', 'yatoon-menu-online-ordering'));
+    }
+    $builder = $builder->using_model_preference(...($models ?? yatoon_menu_ai_model_preferences()));
+    $builder = $builder->using_max_tokens(700);
+    if ($system_instruction !== '' && is_callable(array($builder, 'using_system_instruction'))) {
+        $builder = $builder->using_system_instruction($system_instruction);
+    }
+    // Temperature is deliberately left to the provider: some reasoning models do not support it.
+    return $builder;
+}
+
+function yatoon_menu_ai_text_probe() {
     try {
-        // Called indirectly through a variable so that static "Requires at least"
-        // compatibility scanners (which look for a literal call to the function name)
-        // don't flag this WordPress-7.0-only API -- it is only ever reached after the
-        // function_exists() check above confirms it's actually available.
-        $ai_client_fn = 'wp_ai_client_prompt';
-        $builder = $ai_client_fn('test');
-        if (method_exists($builder, 'using_temperature')) {
-            $builder = $builder->using_temperature(0.2);
-        }
-        if (method_exists($builder, 'is_supported_for_text_generation')) {
-            return (bool) $builder->is_supported_for_text_generation();
-        }
+        $builder = yatoon_menu_ai_prompt_builder(__( 'Suggest a dish from the supplied restaurant menu.', 'yatoon-menu-online-ordering' ));
+        if (is_wp_error($builder) || !is_callable(array($builder, 'is_supported_for_text_generation'))) { return false; }
+        $supported = $builder->is_supported_for_text_generation();
+        return !is_wp_error($supported) && $supported === true;
     } catch (Throwable $e) {
         return false;
     }
-    return true;
 }
 
 function yatoon_menu_ai_status_message() {
@@ -50,35 +66,30 @@ function yatoon_menu_ai_model_choices() {
     return [
         'google'    => [
             'label'   => __('Google Gemini', 'yatoon-menu-online-ordering'),
-            'default' => 'gemini-1.5-flash',
+            'default' => 'gemini-3.8-flash',
             'models'  => [
-                'gemini-1.5-flash'      => 'Gemini 1.5 Flash',
-                'gemini-1.5-flash-8b'   => 'Gemini 1.5 Flash-8B',
-                'gemini-2.0-flash'      => 'Gemini 2.0 Flash',
-                'gemini-2.0-flash-lite' => 'Gemini 2.0 Flash Lite',
-                'gemini-2.5-flash'      => 'Gemini 2.5 Flash',
-                'gemini-2.5-flash-lite' => 'Gemini 2.5 Flash Lite',
+                'gemini-3.8-flash'      => 'Gemini 3.8 Flash (recommended)',
+                'gemini-4-argon'        => __( 'Gemini 4 Argon (flagship)', 'yatoon-menu-online-ordering' ),
+                'gemini-3.6-flash'      => __( 'Gemini 3.6 Flash', 'yatoon-menu-online-ordering' ),
+                'gemini-3.5-flash-lite' => __( 'Gemini 3.5 Flash-Lite (low cost)', 'yatoon-menu-online-ordering' ),
             ],
         ],
         'openai'    => [
             'label'   => __('OpenAI GPT', 'yatoon-menu-online-ordering'),
-            'default' => 'gpt-4o-mini',
+            'default' => 'gpt-6-luna',
             'models'  => [
-                'gpt-4o-mini' => 'GPT-4o mini',
-                'gpt-4.1-mini' => 'GPT-4.1 mini',
-                'gpt-4.1-nano' => 'GPT-4.1 nano',
-                'gpt-5-mini'   => 'GPT-5 mini',
-                'gpt-5-nano'   => 'GPT-5 nano',
+                'gpt-6-luna'   => 'GPT-6 Luna (recommended, low cost)',
+                'gpt-6.1-sol'  => 'GPT-6.1 Sol (balanced)',
+                'gpt-6-astra'  => 'GPT-6 Astra (flagship)',
             ],
         ],
         'anthropic' => [
             'label'   => __('Anthropic Claude', 'yatoon-menu-online-ordering'),
-            'default' => 'claude-3-5-haiku-20241022',
+            'default' => 'claude-haiku-4-5-20251001',
             'models'  => [
-                'claude-3-5-haiku-20241022'  => 'Claude 3.5 Haiku',
-                'claude-3-haiku-20240307'    => 'Claude 3 Haiku',
-                'claude-3-5-sonnet-20241022' => 'Claude 3.5 Sonnet',
-                'claude-3-7-sonnet-20250219' => 'Claude 3.7 Sonnet',
+                'claude-haiku-4-5-20251001' => __( 'Claude Haiku 4.5 (recommended)', 'yatoon-menu-online-ordering' ),
+                'claude-sonnet-5-5'           => __( 'Claude Sonnet 5.5 (balanced)', 'yatoon-menu-online-ordering' ),
+                'claude-opus-5'             => __( 'Claude Opus 5 (flagship)', 'yatoon-menu-online-ordering' ),
             ],
         ],
     ];
@@ -117,29 +128,23 @@ function yatoon_menu_ai_model_preferences() {
 }
 
 function yatoon_menu_ai_generate_text($prompt, $system_instruction = '') {
-    if (!yatoon_menu_ai_text_available() || !function_exists('wp_ai_client_prompt')) {
+    if (!yatoon_menu_ai_text_available()) {
         return new WP_Error('yatoon_menu_ai_unavailable', yatoon_menu_ai_status_message());
     }
-    try {
-        $ai_client_fn = 'wp_ai_client_prompt';
-        $builder = $ai_client_fn($prompt);
-        if ($system_instruction && method_exists($builder, 'using_system_instruction')) {
-            $builder = $builder->using_system_instruction($system_instruction);
+    // Try only the configured models, in the saved order. A failed provider must not block the next one.
+    foreach (yatoon_menu_ai_model_preferences() as $model) {
+        try {
+            $builder = yatoon_menu_ai_prompt_builder($prompt, $system_instruction, array($model));
+            if (is_wp_error($builder)) { continue; }
+            $supported = $builder->is_supported_for_text_generation();
+            if (is_wp_error($supported) || $supported !== true) { continue; }
+            $result = $builder->generate_text();
+            if (!is_wp_error($result) && is_string($result) && trim($result) !== '') { return $result; }
+        } catch (Throwable $e) {
+            continue;
         }
-        if (method_exists($builder, 'using_temperature')) {
-            $builder = $builder->using_temperature(0.3);
-        }
-        if (method_exists($builder, 'using_max_tokens')) {
-            $builder = $builder->using_max_tokens(700);
-        }
-        $model_preferences = yatoon_menu_ai_model_preferences();
-        if (method_exists($builder, 'using_model_preference') && !empty($model_preferences)) {
-            $builder = call_user_func_array([$builder, 'using_model_preference'], $model_preferences);
-        }
-        return $builder->generate_text();
-    } catch (Throwable $e) {
-        return new WP_Error('yatoon_menu_ai_error', __('AI could not generate a response right now.', 'yatoon-menu-online-ordering'));
     }
+    return new WP_Error('yatoon_menu_ai_error', __('AI could not generate a response right now. Please try again later.', 'yatoon-menu-online-ordering'));
 }
 
 function yatoon_menu_ai_items_for_prompt() {
@@ -158,6 +163,8 @@ function yatoon_menu_ai_items_for_prompt() {
             'category'    => sanitize_text_field($item->category),
             'description' => wp_strip_all_tags((string) $item->description),
             'price'       => (float) $item->price,
+            'confirmed_allergens' => array_keys(yatoon_menu_dish_allergens($item->id)),
+            'allergen_information' => yatoon_menu_dish_allergens($item->id) ? 'confirmed_contains_list_not_a_safety_guarantee' : 'not_supplied_not_allergen_free',
             'tags'        => array_values(array_map('sanitize_text_field', (array) $item->tags)),
         ];
         if (count($available) >= 80) {
@@ -208,10 +215,11 @@ function yatoon_menu_ai_recommendations() {
     $restaurant = sanitize_text_field(yatoon_setting('restaurant_name', get_bloginfo('name')));
     $prompt = "A customer is choosing food from {$restaurant}.\n\n";
     $prompt .= "Customer request:\n{$need}\n\n";
-    $prompt .= "Available menu items:\n" . wp_json_encode($items) . "\n\n";
-    $prompt .= "Recommend up to 4 matching menu items. Use exact item names from the available menu so the ordering page can make them clickable. Use the customer's language when possible. Be concise, friendly, and practical. Format as clean plain text with numbered recommendations. Do not use Markdown, asterisks, headings, or tables. Mention why each item matches, and note spice, portion, budget, vegetarian, or allergy considerations only when supported by menu data. Do not invent ingredients, dietary claims, discounts, prep times, or availability. If the customer mentions allergies, pregnancy, medical needs, or severe dietary restrictions, add a short note to contact the restaurant before ordering.";
+    $prompt .= __( 'Available menu items:
+', 'yatoon-menu-online-ordering' ) . wp_json_encode($items) . "\n\n";
+    $prompt .= __( 'Recommend up to 4 matching menu items. Use exact item names from the available menu so the ordering page can make them clickable. Use the customer\'s language when possible. Be concise, friendly, and practical. Format as clean plain text with numbered recommendations. Do not use Markdown, asterisks, headings, or tables. Mention why each item matches, and note spice, portion, budget, vegetarian, or allergy considerations only when supported by menu data. Do not invent ingredients, dietary claims, discounts, prep times, or availability. If the customer mentions allergies, pregnancy, medical needs, or severe dietary restrictions, add a short note to contact the restaurant before ordering.', 'yatoon-menu-online-ordering' );
 
-    $text = yatoon_menu_ai_generate_text($prompt, 'You are a careful restaurant menu assistant. Recommend only from the provided menu items and avoid unsupported dietary or allergy claims.');
+    $text = yatoon_menu_ai_generate_text($prompt, __( 'You are a careful restaurant menu assistant. Recommend only from the provided menu items and avoid unsupported dietary or allergy claims.', 'yatoon-menu-online-ordering' ));
     if (is_wp_error($text)) {
         wp_send_json_error(['message' => $text->get_error_message(), 'status' => yatoon_menu_ai_status_message()]);
     }
@@ -302,7 +310,7 @@ function yatoon_menu_ai_admin_page() {
               <tr><th scope="row"><?php esc_html_e('AI Providers & Models', 'yatoon-menu-online-ordering'); ?></th><td><div style="display:grid;gap:10px;max-width:620px;"><?php for ($i = 0; $i < 3; $i++) : $current_provider = $provider_order[$i] ?? array_keys($model_choices)[$i]; ?><div style="display:grid;grid-template-columns:70px minmax(150px,1fr) minmax(170px,1fr);gap:10px;align-items:center;"><strong><?php
                 /* translators: %d: priority position number (1, 2, or 3) for the AI provider fallback order. */
                 echo esc_html(sprintf(__('Priority %d', 'yatoon-menu-online-ordering'), $i + 1));
-                ?></strong><select name="yatoon_menu_ai_provider_order[]"><?php foreach ($model_choices as $provider_key => $config) : ?><option value="<?php echo esc_attr($provider_key); ?>" <?php selected($current_provider, $provider_key); ?>><?php echo esc_html($config['label']); ?></option><?php endforeach; ?></select></div><?php endfor; ?><?php foreach ($model_choices as $provider_key => $config) : ?><p style="margin:0 0 4px;"><label><strong><?php echo esc_html($config['label']); ?></strong> <select name="<?php echo esc_attr('yatoon_menu_ai_model_' . $provider_key); ?>"><?php $saved_model = get_option('yatoon_menu_ai_model_' . $provider_key, $config['default']); foreach ($config['models'] as $model_key => $model_label) : ?><option value="<?php echo esc_attr($model_key); ?>" <?php selected($saved_model, $model_key); ?>><?php echo esc_html($model_label); ?></option><?php endforeach; ?></select></label></p><?php endforeach; ?></div><p class="description"><?php esc_html_e('Choose which connected AI company Yatoon tries first, then choose the model for each company. If the first provider is unavailable, WordPress AI Client can fall back to the next one.', 'yatoon-menu-online-ordering'); ?></p></td></tr>
+                ?></strong><select name="yatoon_menu_ai_provider_order[]"><?php foreach ($model_choices as $provider_key => $config) : ?><option value="<?php echo esc_attr($provider_key); ?>" <?php selected($current_provider, $provider_key); ?>><?php echo esc_html($config['label']); ?></option><?php endforeach; ?></select></div><?php endfor; ?><?php foreach ($model_choices as $provider_key => $config) : ?><p style="margin:0 0 4px;"><label><strong><?php echo esc_html($config['label']); ?></strong> <select name="<?php echo esc_attr('yatoon_menu_ai_model_' . $provider_key); ?>"><?php $saved_model = get_option('yatoon_menu_ai_model_' . $provider_key, $config['default']); foreach ($config['models'] as $model_key => $model_label) : ?><option value="<?php echo esc_attr($model_key); ?>" <?php selected($saved_model, $model_key); ?>><?php echo esc_html($model_label); ?></option><?php endforeach; ?></select></label></p><?php endforeach; ?></div><p class="description"><?php esc_html_e('Choose which connected AI provider Yatoon tries first and select a current model for each provider. Available models depend on the connected provider, account, and region; provider usage charges may apply. WordPress AI Client can fall back to the next provider if the first is unavailable.', 'yatoon-menu-online-ordering'); ?></p></td></tr>
             </table>
             <?php submit_button(__('Save AI Settings', 'yatoon-menu-online-ordering')); ?>
           </form>
@@ -311,7 +319,7 @@ function yatoon_menu_ai_admin_page() {
           <h2><?php esc_html_e('Setup Checklist', 'yatoon-menu-online-ordering'); ?></h2>
           <p><strong><?php esc_html_e('1. WordPress 7.0 AI Client', 'yatoon-menu-online-ordering'); ?></strong><br><?php esc_html_e('WordPress 6.9 and older remain supported; ordering works normally without AI generation.', 'yatoon-menu-online-ordering'); ?></p>
           <p><strong><?php esc_html_e('2. Connect an AI provider', 'yatoon-menu-online-ordering'); ?></strong><br><?php esc_html_e('Use WordPress Settings > Connectors. Yatoon does not store AI API keys or charge for AI usage.', 'yatoon-menu-online-ordering'); ?></p>
-          <p><strong><?php esc_html_e('3. Provider priority', 'yatoon-menu-online-ordering'); ?></strong><br><?php esc_html_e('Choose the AI company order and model on this page. Gemini is the default first choice, with OpenAI and Claude available as fallbacks or preferred providers.', 'yatoon-menu-online-ordering'); ?></p>
+          <p><strong><?php esc_html_e('3. Provider priority', 'yatoon-menu-online-ordering'); ?></strong><br><?php esc_html_e('Choose a connected provider and current model. Gemini is first by default; OpenAI and Claude can be moved higher or used as fallbacks. Model availability and usage charges depend on the provider and account.', 'yatoon-menu-online-ordering'); ?></p>
           <p><a class="button button-primary" href="<?php echo esc_url($connector_url); ?>"><?php esc_html_e('Open Connectors', 'yatoon-menu-online-ordering'); ?></a></p>
         </div>
       </div>

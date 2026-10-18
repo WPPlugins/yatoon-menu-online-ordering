@@ -1,0 +1,21 @@
+/* Theme tokens cover only Yatoon components; checkout surfaces stay light. */
+#yatoon-wrap#yatoon-wrap{background:var(--yt-theme-canvas)!important;--yt-line:var(--yt-theme-gold);--yatoon-accent:var(--yt-theme-accent);--yatoon-accent-contrast:var(--yt-theme-on-accent)}
+#yatoon-wrap#yatoon-wrap .yatoon-app-topbar{background:var(--yt-theme-header)!important;border-color:var(--yt-theme-gold)!important}
+#yatoon-wrap#yatoon-wrap .yatoon-app-title strong,#yatoon-wrap#yatoon-wrap .yatoon-app-kicker{color:var(--yt-theme-on-header)!important}
+#yatoon-wrap#yatoon-wrap .yatoon-cat-nav{background:var(--yt-theme-canvas)!important;border-color:var(--yt-theme-gold)!important}
+#yatoon-wrap#yatoon-wrap .yatoon-cat-tab,#yatoon-wrap#yatoon-wrap .yatoon-mobile-cat-pill{background:#fff!important;color:#475467!important;border:1px solid var(--yt-theme-gold)!important}
+#yatoon-wrap#yatoon-wrap .yatoon-cat-tab.active,#yatoon-wrap#yatoon-wrap .yatoon-cat-tab.active:hover,#yatoon-wrap#yatoon-wrap .yatoon-mobile-cat-pill.active,#yatoon-wrap#yatoon-wrap .yatoon-mobile-cat-pill.active:hover,#yatoon-wrap#yatoon-wrap .yatoon-cat-panel-item.is-current{background:var(--yt-theme-accent)!important;color:var(--yt-theme-on-accent)!important;border-color:var(--yt-theme-accent)!important}
+#yatoon-wrap#yatoon-wrap .yatoon-featured-wrap{background:var(--yt-theme-soft)!important}
+#yatoon-wrap#yatoon-wrap .yatoon-section-title,#yatoon-wrap#yatoon-wrap .yatoon-item-price,#yatoon-wrap#yatoon-wrap .yatoon-feat-price{color:var(--yt-theme-accent)!important}
+#yatoon-wrap#yatoon-wrap .yatoon-item,#yatoon-wrap#yatoon-wrap .yatoon-feat-card{background:#fff!important;border-color:var(--yt-theme-gold)!important}
+#yatoon-wrap#yatoon-wrap .yatoon-item-add-circle,#yatoon-wrap#yatoon-wrap .yatoon-feat-add,#yatoon-wrap#yatoon-wrap .yatoon-cart-popover .yatoon-checkout-btn,.yatoon-desktop-order .yatoon-checkout-btn{background:var(--yt-theme-accent)!important;color:var(--yt-theme-on-accent)!important;border-color:var(--yt-theme-accent)!important}
+#yatoon-wrap#yatoon-wrap .yatoon-order-hours{border-color:var(--yt-theme-gold)!important;background:#fff!important}
+#yatoon-modal-overlay #yatoon-modal-add-btn,#yatoon-checkout-overlay #yatoon-place-btn,#yatoon-drawer #yatoon-checkout-btn,#yatoon-success-overlay #yatoon-new-order-btn{background:var(--yt-theme-accent)!important;color:var(--yt-theme-on-accent)!important}
+#yatoon-checkout-overlay .yatoon-time-opt:has(input:checked),#yatoon-modal-overlay .yatoon-time-opt:has(input:checked){border-color:var(--yt-theme-accent)!important;box-shadow:0 0 0 2px var(--yt-theme-soft)!important}
+#yatoon-fab#yatoon-fab{background:var(--yt-theme-accent)!important;color:var(--yt-theme-on-accent)!important;border-color:var(--yt-theme-accent)!important}
+#yatoon-fab#yatoon-fab .yatoon-fab-copy strong,#yatoon-fab#yatoon-fab .yatoon-fab-copy small{color:var(--yt-theme-on-accent)!important}
+#yatoon-fab#yatoon-fab .yatoon-fab-checkout{background:#fff!important;color:var(--yt-theme-accent)!important}
+#yatoon-auth-overlay .yatoon-auth-submit,#yatoon-auth-overlay .yatoon-auth-mini-primary{background:var(--yt-theme-accent)!important;color:var(--yt-theme-on-accent)!important}
+
+#yatoon-wrap#yatoon-wrap[data-yatoon-theme="christmas"] .yatoon-app-topbar{border-top:4px solid #b43846!important}
+#yatoon-wrap#yatoon-wrap[data-yatoon-theme="newyear"] .yatoon-app-topbar,#yatoon-wrap#yatoon-wrap[data-yatoon-theme="lunar"] .yatoon-app-topbar{border-top:4px solid var(--yt-theme-gold)!important}

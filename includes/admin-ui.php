@@ -22,10 +22,10 @@ function yatoon_render_currency_picker() {
 function yatoon_admin_sort_submenu() {
     global $submenu;
     if (empty($submenu['yatoon-menu'])) { return; }
-    $order = ['yatoon-menu','yatoon-menu-orders','yatoon-menu-kitchen','yatoon-menu-reservations','yatoon-menu-items','yatoon-menu-add','yatoon-menu-categories','yatoon-cooking-prefs','yatoon-menu-reports','yatoon-menu-qr-tables','yatoon-menu-ai','yatoon-menu-setup'];
+    $order = ['yatoon-menu-overview','yatoon-menu-orders','yatoon-menu-kitchen','yatoon-menu-items','yatoon-menu-reservations','yatoon-menu-reports','yatoon-menu','yatoon-menu-insights','yatoon-menu-experience','yatoon-menu-hours','yatoon-menu-checks','yatoon-menu-add','yatoon-menu-categories','yatoon-cooking-prefs','yatoon-menu-reports','yatoon-menu-qr-tables','yatoon-menu-ai','yatoon-menu-setup'];
     $ranks = array_flip($order);
     $items = $submenu['yatoon-menu'];
     usort($items, static function($a, $b) use ($ranks) { return ($ranks[$a[2]] ?? 100) <=> ($ranks[$b[2]] ?? 100); });
-    $submenu['yatoon-menu'] = $items;
+    $submenu['yatoon-menu'] = $items; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Re-orders this plugin's own submenu, the documented way to sort admin menu items.
 }
 add_action('admin_menu', 'yatoon_admin_sort_submenu', 100);

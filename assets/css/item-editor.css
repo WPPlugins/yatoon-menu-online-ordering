@@ -63,3 +63,5 @@
   .yatoon-wrap.yatoon-item-editor #yatoon-modifier-builder .button.yatoon-mod-del-opt { min-height:44px; font-size:16px; }
   .yatoon-wrap.yatoon-item-editor #yatoon-modifier-builder .yatoon-mod-controls { gap:12px; }
 }
+
+.yatoon-translation-locale{border:1px solid #dcdcde;border-radius:6px;margin:8px 0;padding:10px 12px;background:#fff}.yatoon-translation-locale summary{font-weight:600;cursor:pointer}.yatoon-translation-fields{display:grid;gap:8px;margin-top:12px}.yatoon-translation-fields label{display:grid;gap:4px;max-width:640px}.yatoon-translation-fields input[type=text],.yatoon-translation-fields textarea{width:100%}.yatoon-translation-status{margin-left:8px}

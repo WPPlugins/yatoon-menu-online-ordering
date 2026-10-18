@@ -3,23 +3,26 @@ Contributors: yatoon, freemius
 Tags: restaurant menu, online ordering, pickup, ai, reservations
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 3.3.2
+Stable tag: 3.4.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Photo menus, pickup ordering, customer accounts, kitchen display, reservations and an optional AI food assistant.
+Restaurant photo menus and commission-free pickup ordering, with a kitchen display, customer accounts, reservations and optional AI.
 
 == Description ==
 
-Publish a restaurant photo menu and accept commission-free pickup orders paid at the restaurant. WooCommerce is not required.
+Create a branded restaurant photo menu and accept commission-free pickup orders paid directly to the restaurant. WooCommerce is not required.
 
-Free includes menu categories/photos, modifiers, per-item special instructions, stock and quantity limits, coupons/tax/service fees, scheduled pickup with closed dates and capacity, customer accounts/favorites/address book, email notifications, a staff-only kitchen screen, order tracking and reservations.
+Organize dishes with categories, photos, options, modifiers, allergen notes, stock limits and special instructions. Set prices and currency, restaurant hours and closures, scheduled pickup, customer accounts, email notifications, reservations and a staff kitchen display. The checkout phone country code follows the restaurant country selected in settings.
 
-The optional AI food assistant uses the WordPress AI Client when supported and connected. Normal ordering does not depend on AI.
+The optional AI Food Assistant can suggest dishes from your menu when a WordPress AI provider is connected. Normal menu browsing and ordering work without AI. Customers can switch the ordering interface between English (US and UK), Simplified Chinese, Traditional Chinese, Spanish (Mexico and Spain), French and German when the restaurant enables the language selector in Checkout & language settings. Dish names, descriptions, categories and modifier labels can be translated in the background using a configured Google Cloud Translation key. Vietnamese, Korean, Japanese, Portuguese (Brazil), Filipino and Arabic become selectable after their interface catalogue has been generated; Arabic uses a right-to-left layout. Manual translations are protected. Optional menu structured data and consent-based analytics help customers discover the menu while leaving analytics under the site's consent setup.
 
-This Free ZIP does not include online payment gateways, Twilio SMS, delivery/dine-in/QR tools, multi-location ordering, sales reports/CSV export, loyalty campaigns or cloud printing. Those implementations are distributed separately in Yatoon Pro.
+== Translation notes ==
 
+Translations are provided as a convenience. Machine translation (Google Translate and an AI language model) was used as a starting point for non-English catalogues. English (UK) adapts English (US) spelling and ordering terms; Mexican Spanish uses the Mexico locale, with common customer-facing ordering and checkout text reviewed. The catalogues have not received complete professional native-speaker review and may need local proofreading. Restaurant-written menu content is translated only after the owner configures and runs the translation service or enables automatic updates.
+
+Free includes pickup ordering and pay-at-pickup. It does not include online payment gateways, SMS, delivery or dine-in ordering, table QR ordering, multi-location ordering, sales reports, loyalty campaigns or cloud printing; these are available in Yatoon Pro.
 == Installation ==
 
 1. Upload and activate this Free plugin. Deactivate any other Yatoon edition first.
@@ -55,6 +58,9 @@ Google terms/privacy: https://ai.google.dev/gemini-api/terms and https://policie
 OpenAI terms/privacy: https://openai.com/policies/terms-of-use/ and https://openai.com/policies/privacy-policy/
 Anthropic terms/privacy: https://www.anthropic.com/legal/commercial-terms and https://www.anthropic.com/legal/privacy
 
+Optional translation: after the owner saves a Google Cloud Translation API key, explicit translation jobs and enabled automatic menu updates send dish names, descriptions, categories, option labels and fixed interface phrases to translation.googleapis.com. Tasks run through WordPress cron, continue after the browser closes, and retry on failure. Customer contact details and actual order records are not sent to this translation endpoint. The service may charge by translated character; the connection test translates one short phrase. A Google account sign-in does not automatically provision a billed Cloud project or API key.
+Google Cloud terms/privacy: https://cloud.google.com/terms/ and https://policies.google.com/privacy
+
 Optional order spam check: when a site owner enables Cloudflare Turnstile or hCaptcha in the plugin settings, the customer's browser loads that provider's script on the checkout, and the one-time check token plus the visitor's IP address are sent to the provider by the server to verify it. Nothing is sent unless a provider and its keys are configured.
 Cloudflare terms/privacy: https://www.cloudflare.com/website-terms/ and https://www.cloudflare.com/privacypolicy/
 hCaptcha terms/privacy: https://www.hcaptcha.com/terms and https://www.hcaptcha.com/privacy
@@ -62,47 +68,49 @@ hCaptcha terms/privacy: https://www.hcaptcha.com/terms and https://www.hcaptcha.
 Order/contact information is stored in the site's WordPress database and sent to the restaurant and customer through the site's configured email service.
 New email/password accounts must follow the emailed password setup link before signing in. The WordPress password reset flow also verifies these accounts.
 
+== Menu information and integrations ==
+
+Confirm allergens while editing each dish. An empty allergen list means no information was supplied; it does not mean a dish is allergen-free. Customers should contact the restaurant about allergies and shared preparation areas.
+
+Menu JSON-LD describes the public restaurant menu and prices. It does not guarantee a specific search result format. Sites using another menu schema provider may disable this output with the yatoon_menu_enable_schema filter.
+
+Analytics & integrations offers an optional ecommerce event bridge for your existing Google Tag Manager/GA4 and Meta Pixel setup. It is off by default. No analytics scripts are installed. Forwarding requires explicit visitor consent through your consent manager and the documented YatoonAnalytics.setConsent interface. Customer contact details, addresses and notes are excluded. Configure the associated services and privacy disclosures before enabling this feature.
+
+The Appearance screen offers everyday and seasonal menu themes, including Christmas. You can switch themes at any time; theme selection does not change prices or ordering settings.
+
 == Changelog ==
 
+* Integrated the reviewed 3.4.0 fixes; preserve canonical modifier IDs/names for checkout and separate customer display translations.
+* Remove redundant closed pickup messages, improve mobile forms, long dish names and empty-image dialogs.
+* Persist retryable translation tasks, track source changes, protect manual edits and support a merchant terminology glossary.
+* Load JavaScript catalogues for admin, kitchen and table-board handles; honor customer language in public AJAX and order emails; protect personalized ordering pages from shared caching.
+* Add operations health, device heartbeats and order escalation.
+* Complete the bundled translations: all eight catalogues now cover every source string, and the restaurant "table" terminology (table board, clear table, QR tables) is corrected.
+* Coupon, stock, minimum-order, payment and checkout messages now follow the customer's language.
+* Resolve Plugin Check findings: translators comments, input sanitizing, prefixed globals, documented direct database access.
+* Restore the previously loaded translations after sending an email in the customer's language.
+* Remove the Pro-only printer-receipt route and SMS alert branch from the Free edition.
+
+
+= 3.4.0 =
+* Improved mobile menu and checkout layout, restaurant branding, service hours and resilient total calculation. Price details open by default so customers can see subtotal, tax and fees. Checkout now defaults the phone dialing code from the restaurant's configured country.
+* Improved reservation hours, booking limits, reopening checks and retryable email notifications; clarified order status and kitchen ticket handling.
+* Added allergen information, menu structured data, optional consent-based analytics, seasonal menu themes, accessibility and translation improvements.
+* Improved setup guidance, category and menu management, currency handling and scheduling safeguards.
+* Packaging and syntax checks were performed. A fresh WordPress.org Plugin Check result is not claimed for this build.
+
 = 3.3.2 =
-* Added category management and category selection when adding or editing menu items, including safe reassignment when removing a category.
-* Expanded the Setup Wizard so restaurants can add their first dishes and create an ordering page during setup.
-* Added a major-currency picker that applies the correct code, symbol and decimal precision throughout menu pricing.
-* Improved responsive admin layouts, modifier controls and menu search behavior.
-* Hardened checkout retries, payment reconciliation and kitchen notification updates.
+* Added category management and first-run setup tools; improved currency selection, responsive admin screens and checkout reliability.
 
 = 3.3.1 =
-* Added a visitor-IP header setting for sites behind Cloudflare or a proxy and a refresh path for expired page nonces on cached pages.
-* Added coupon usage limits and expiry dates (CODE|type|amount|minimum|label|max uses|expires), and fixed Free coupons not being read from the settings field.
-* Order status changes no longer resend customer notifications on repeat or backward moves; the order lookup shows one generic not-found message.
-* Customer password sign-in refuses administrator accounts.
-* Added currency-aware favourites and a delete-data-on-uninstall option.
-* Added the yatoon_checkout_challenge filter so a CAPTCHA plugin can protect checkout.
-* Fixed payment-to-order/session binding, currency verification and duplicate webhook handling.
-* Added durable pending orders, 15-minute inventory holds, payment reconciliation and visible paid-order exceptions.
-* Fixed PayPal completed-capture recovery, including lost responses and already-captured orders.
-* Fixed login session nonce refresh, kitchen notification permissions and end-to-end item instructions.
-* Fixed required modifiers, aggregate item limits, branch validation, closed-date scheduling and server OTP checks.
-* Added idempotent notification jobs with retries for email, cloud print and SMS.
-* Derived monetary precision from supported currencies; PayPal uses the configured currency.
-* Unified Alipay and WeChat Pay through Stripe Payment Element and signed recovery.
-* Made database/role upgrades versioned and separated the Free and Pro distributions.
-* Added email verification/password recovery and stricter postal-code delivery zones.
-* Added built-in order spam protection: a hidden honeypot field plus optional Cloudflare Turnstile or hCaptcha for pay-at-pickup orders (orders are never blocked if the provider is unreachable).
-* Redesigned the admin Orders, Reservations, Menu Items and settings pages as touch-friendly tiles that work on phones, with colour-coded order status, tap-to-call phone numbers and larger buttons.
-* Made the kitchen display stack into a single column on small screens and polished the checkout button.
-* Polished the phone experience: compact cart drawer and checkout bar, clearer Required/Optional labels and larger tap targets for item options, a cleaner order-status page with a progress tracker, and a labelled reservation form with clearer success and error messages.
-* Frontend scripts and styles now load only on pages that contain a Yatoon shortcode (filterable with yatoon_menu_load_assets), and the closed cart drawer no longer casts a shadow on desktop.
-* Reservations can be confirmed, seated, cancelled or reopened with state-aware buttons; order cards now show each item's selected options.
-* Menu item editor: easier option-group builder with Required/Optional and limits, and a compact item list on phones.
-* Fixed the Cooking Preferences screen missing its admin styles and scripts.
-* Currency: choosing an ISO code (for example GBP) now fills in its usual symbol (£), and the symbol is shown next to the item price, option prices and Cooking Preferences prices instead of a fixed $.
-* Settings are now grouped into collapsible sections with a sticky Save bar, and the setup wizard is a simple two-step checklist.
-
+* Improved payment and notification reliability, account security, checkout protection and mobile administration.
 == Upgrade Notice ==
 
+= 3.4.0 =
+Improves checkout country defaults, mobile ordering, reservations and kitchen workflows. Review the restaurant country, hours and notification settings, then test an order.
+
 = 3.3.2 =
-Category management, easier setup and currency selection, plus checkout and admin improvements. Review your settings and test an order after updating.
+Adds category management and guided setup, with currency and checkout improvements.
 
 = 3.3.1 =
-Security and payment-reliability update. Back up the database and verify configured payment and notification services before going live.
+Includes security and payment-reliability improvements.

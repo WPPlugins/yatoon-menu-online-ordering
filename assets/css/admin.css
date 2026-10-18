@@ -1683,3 +1683,5 @@ input[type=color] {
 .yatoon-money-input{display:inline-flex;align-items:center;gap:6px}
 .yatoon-money-input>i{font-style:normal;font-weight:600;color:#50575e}
 .yatoon-mod-money>i{white-space:nowrap;font-style:normal}
+
+.yatoon-logo-preview{display:block;width:112px;height:112px;object-fit:contain;padding:8px;margin:8px 0;border:1px solid #dcdcde;border-radius:12px;background:#fff}.yatoon-logo-preview[hidden]{display:none!important}

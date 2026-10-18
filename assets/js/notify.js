@@ -1,3 +1,4 @@
+function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':String(value)).html().replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 /**
  * Yatoon Menu – New Order Notifications
  * assets/js/notify.js
@@ -181,7 +182,7 @@
       'border-bottom:3px solid #facc15',
       '">',
       '<span style="font-size:18px">🔔</span>',
-      '<span style="flex:1">Enable browser notifications to hear alerts for new orders.</span>',
+      ("<span style=\"flex:1\">"+""+yatoonEscapeText(wp.i18n.__("Enable browser notifications to hear alerts for new orders.","yatoon-menu-online-ordering"))+""+"</span>"),
       '<button id="yatoon-notify-enable" class="button button-primary" style="font-size:12px">',
       cfg.i18n.enable,
       '</button>',

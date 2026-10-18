@@ -96,7 +96,7 @@ function yatoon_security_require_feature($feature, $label = '') {
         return true;
     }
 
-    $label = $label ?: 'This Pro feature';
+    $label = $label ?: __( 'This Pro feature', 'yatoon-menu-online-ordering' );
     wp_send_json_error($label . ' requires an active Yatoon Pro license.');
 }
 

@@ -1,0 +1,5419 @@
+# Copyright (C) Yatoon
+# Distributed under GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Yatoon Menu 3.4.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: yatoon-menu-online-ordering\n"
+
+msgid "Starting the full menu and interface translation…"
+msgstr ""
+
+msgid "Translation started. %d menu item-language pairs checked. Missing or outdated entries are being translated; progress updates automatically and this may take several minutes."
+msgstr ""
+
+msgid "Translation is already running. Progress will update automatically below."
+msgstr ""
+
+msgid "Some translation tasks failed (%d). Open Background tasks and retries to retry them."
+msgstr ""
+
+msgid "Translation stopped with %d failed tasks. Open Background tasks and retries to retry them."
+msgstr ""
+
+msgid "Translation complete. All selected menu languages and interface tasks are finished."
+msgstr ""
+
+msgid "Menu translations are complete. Finishing interface translations: %d background tasks remaining."
+msgstr ""
+
+msgid "Translation in progress: %1$d of %2$d menu translations complete across %3$d languages; %4$d background tasks remaining."
+msgstr ""
+
+msgid "Menu translations are complete, but some interface catalogues are still pending. Check Background tasks and retries."
+msgstr ""
+
+msgid "The queue is empty, but %1$d menu translations remain incomplete across %2$d languages. Check Background tasks and retries."
+msgstr ""
+
+#: assets/js/menu.js:1717 assets/js/menu.js:1723
+msgid " applied"
+msgstr ""
+
+#: assets/js/menu.js:989 assets/js/menu.js:2624 includes/shortcode.php:329
+msgid " min"
+msgstr ""
+
+#: includes/ordering-experience.php:116
+msgid "(next day)"
+msgstr ""
+
+#: assets/js/menu.js:1265
+msgid "%1$d × %2$s added to your order."
+msgstr ""
+
+#: includes/menu-tools.php:233
+msgid "%1$d valid dishes; %2$d errors."
+msgstr ""
+
+#: includes/service-operations.php:210
+msgid "%1$s is already taken by seated reservation #%2$s. Choose another table or complete that booking first."
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:116
+msgid "%d active orders on this page"
+msgstr ""
+
+#: includes/service-operations.php:438
+msgid "%d guest"
+msgid_plural "%d guests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/kitchen-workflow.js:20
+msgid "%d min ago"
+msgstr ""
+
+#: includes/menu-tools.php:229
+msgid "+ Add option group"
+msgstr ""
+
+#: includes/ai.php:320
+msgid "1. WordPress 7.0 AI Client"
+msgstr ""
+
+#: includes/ai.php:321
+msgid "2. Connect an AI provider"
+msgstr ""
+
+#: includes/ordering-experience.php:114
+msgid "24 hours"
+msgstr ""
+
+#: includes/ai.php:322
+msgid "3. Provider priority"
+msgstr ""
+
+#: includes/service-operations.php:170
+msgid "A %1$s reservation cannot be changed to %2$s."
+msgstr ""
+
+#: includes/menu-tools.php:62
+msgid "A customer ordered an affected dish. Undo is blocked to preserve stock and order history."
+msgstr ""
+
+#: includes/menu-tools.php:57
+msgid "A dish changed after this action. Nothing was undone; review it manually."
+msgstr ""
+
+#: includes/menu-tools.php:56
+msgid "A dish was removed after this action. Nothing was undone."
+msgstr ""
+
+#: includes/menu-tools.php:87
+msgid "A selected dish was removed. Nothing was saved."
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:77
+msgid "Accept & start preparing"
+msgstr ""
+
+#: includes/experience-admin.php:112
+msgid "Accept advance orders outside pickup / online hours"
+msgstr ""
+
+#: assets/js/workflow.js:32
+msgid "Accept practice ticket"
+msgstr ""
+
+#: includes/reservation-notifications.php:153
+msgid "Accepted by mail service; delivery unconfirmed"
+msgstr ""
+
+#: includes/restaurant-workflow.php:346
+msgid "Accepted by print service; paper output unconfirmed"
+msgstr ""
+
+#: includes/restaurant-workflow.php:346
+msgid "Accepted by sending service; delivery unconfirmed"
+msgstr ""
+
+#: includes/ordering-experience.php:332 includes/shortcode.php:366
+msgid "Accepting orders"
+msgstr ""
+
+#: includes/shortcode.php:815
+msgid "Account"
+msgstr ""
+
+#: assets/js/menu.js:2262
+msgid "Account sign-in is not ready. Please refresh the page and try again."
+msgstr ""
+
+#: includes/admin.php:515
+msgid "Active"
+msgstr ""
+
+#: assets/js/menu.js:1222
+msgid "Add {qty} to order - ${total}"
+msgstr ""
+
+#: includes/shortcode.php:556 includes/shortcode.php:581
+msgid "Add %s"
+msgstr ""
+
+#: includes/service-operations.php:414
+msgid "Add <code>[yatoon_reservations]</code> to any page to collect table requests."
+msgstr ""
+
+#: includes/restaurant-workflow.php:197
+msgid "Add a menu dish before starting a kitchen rehearsal."
+msgstr ""
+
+#: includes/menu-tools.php:10
+msgid "Add between 1 and 20 option groups."
+msgstr ""
+
+#: assets/js/menu.js:1294
+msgid "Add dishes from the menu to start checkout."
+msgstr ""
+
+#: includes/menu-tools.php:230
+msgid "Add new groups; stop if a name already exists"
+msgstr ""
+
+#: assets/js/menu.js:2791
+msgid "Add to cart"
+msgstr ""
+
+#: assets/js/menu.js:2790
+msgid "Add to my cart"
+msgstr ""
+
+#: assets/js/menu.js:2419 includes/shortcode.php:628
+msgid "Add to order"
+msgstr ""
+
+#: includes/shortcode.php:928
+msgid "Address"
+msgstr ""
+
+#: includes/ajax.php:1533
+msgid "Address is required."
+msgstr ""
+
+#: includes/ordering-experience.php:250
+msgid "Advance ordering outside the online order window is disabled. Please come back during ordering hours."
+msgstr ""
+
+#: includes/menu-polish.php:272
+msgid "After consent, call window.YatoonAnalytics.setConsent({analytics:true, marketing:true}). Revoke either category by setting it to false. Preferences are not persisted by this plugin; restore them from your consent manager on each page."
+msgstr ""
+
+#: includes/restaurant-workflow.php:431
+msgid "AI assistant"
+msgstr ""
+
+#: includes/ai.php:147
+msgid "AI could not generate a response right now. Please try again later."
+msgstr ""
+
+#: assets/js/menu.js:1075 assets/js/menu.js:1078
+msgid "AI could not help right now."
+msgstr ""
+
+#: includes/ai.php:300
+msgid "AI Feature Switches"
+msgstr ""
+
+#: includes/ai.php:241 includes/ai.php:306 includes/ai.php:306 includes/shortcode.php:420 includes/shortcode.php:421
+msgid "AI Food Assistant"
+msgstr ""
+
+#: includes/ai.php:201
+msgid "AI food assistant is disabled."
+msgstr ""
+
+#: assets/js/menu.js:1041
+msgid "AI is not available yet."
+msgstr ""
+
+#: includes/ai.php:53
+msgid "AI is not available yet. Connect an AI provider in WordPress Settings > Connectors."
+msgstr ""
+
+#: includes/ai.php:23
+msgid "AI is not available."
+msgstr ""
+
+#: includes/ai.php:55
+msgid "AI is ready."
+msgstr ""
+
+#: includes/ai.php:310
+msgid "AI Providers & Models"
+msgstr ""
+
+#: includes/ai.php:19 includes/shortcode.php:202 includes/shortcode.php:418
+msgid "AI requires WordPress 7.0 or newer."
+msgstr ""
+
+#: includes/ai.php:50
+msgid "AI requires WordPress 7.0 or newer. Ordering keeps working normally without AI."
+msgstr ""
+
+#: includes/ai.php:292
+msgid "AI settings saved."
+msgstr ""
+
+#: assets/js/staff-alerts.js:45
+msgid "Alert connection lost. Retrying automatically."
+msgstr ""
+
+#: assets/js/staff-alerts.js:64
+msgid "Alerts are checked every 30 seconds and when this tab resumes. An order alerts once per browser; other devices have their own alerts. Sound needs activation in each tab. Marking alerts seen does not accept an order. Keep the kitchen page open and check physical tickets."
+msgstr ""
+
+#: includes/admin.php:517 includes/service-operations.php:393
+msgid "All"
+msgstr ""
+
+#: includes/restaurant-workflow.php:494
+msgid "All restaurant settings"
+msgstr ""
+
+#: includes/menu-polish.php:122
+msgid "Allergen information"
+msgstr ""
+
+#: includes/shortcode.php:1044
+msgid "Allergies, high chair, special occasion…"
+msgstr ""
+
+#: includes/shortcode.php:759
+msgid "Allergies, utensils, special requests"
+msgstr ""
+
+#: includes/experience-admin.php:112
+msgid "Allow scheduled orders"
+msgstr ""
+
+#: includes/menu-tools.php:92
+msgid "An option group with this name already exists on a selected dish. Choose update matching groups or rename it."
+msgstr ""
+
+#: includes/ajax.php:716
+msgid "An ordered menu item was removed. Restaurant review is required."
+msgstr ""
+
+#: includes/menu-polish.php:253 includes/menu-polish.php:253 includes/menu-polish.php:272
+msgid "Analytics & integrations"
+msgstr ""
+
+#: includes/restaurant-workflow.php:289
+msgid "Another device already moved this order to “%s”. The screen has been refreshed."
+msgstr ""
+
+#: includes/ai.php:87
+msgid "Anthropic Claude"
+msgstr ""
+
+#: includes/ajax.php:1261
+msgid "Apple did not provide an email address. Please use email sign-in."
+msgstr ""
+
+#: assets/js/menu.js:2208 includes/ajax.php:1230
+msgid "Apple did not return an identity token."
+msgstr ""
+
+#: includes/ajax.php:1331
+msgid "Apple email could not be verified."
+msgstr ""
+
+#: includes/ajax.php:1333
+msgid "Apple identity token could not be verified."
+msgstr ""
+
+#: includes/ajax.php:1323 includes/ajax.php:1329
+msgid "Apple identity token is invalid."
+msgstr ""
+
+#: includes/ajax.php:1361
+msgid "Apple identity token signature is invalid."
+msgstr ""
+
+#: includes/ajax.php:1224
+msgid "Apple Sign In is not configured yet."
+msgstr ""
+
+#: assets/js/menu.js:2202
+msgid "Apple Sign In is still loading. Please try again in a moment."
+msgstr ""
+
+#: assets/js/menu.js:2223
+msgid "Apple sign-in was cancelled or could not complete."
+msgstr ""
+
+#: includes/ajax.php:1355
+msgid "Apple verification key is invalid."
+msgstr ""
+
+#: includes/ajax.php:1350
+msgid "Apple verification key was not found."
+msgstr ""
+
+#: assets/js/menu.js:1678 assets/js/menu.js:1739 includes/shortcode.php:766
+msgid "Apply"
+msgstr ""
+
+#: includes/menu-tools.php:230
+msgid "Apply a template to selected dishes"
+msgstr ""
+
+#: assets/js/workflow.js:40
+msgid "Apply this option template to %d selected dishes? Existing orders keep their original options."
+msgstr ""
+
+#: assets/js/menu.js:1359
+msgid "Are you sure?"
+msgstr ""
+
+#: assets/js/menu.js:1779 assets/js/menu.js:1944 includes/shortcode.php:723 includes/shortcode.php:797
+msgid "ASAP"
+msgstr ""
+
+#: assets/js/menu.js:989 assets/js/menu.js:2624 includes/shortcode.php:329
+msgid "ASAP ~"
+msgstr ""
+
+#: assets/js/menu.js:1080 includes/shortcode.php:446
+msgid "Ask AI for Dish Recommendations"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Ask for the details your team needs. At least one contact method is always required. Delivery and SMS verification require a phone; online payment requires an email."
+msgstr ""
+
+#: assets/js/workflow.js:25
+msgid "Attempts: %d"
+msgstr ""
+
+#: assets/js/staff-alerts.js:21
+msgid "Audio is unavailable in this browser."
+msgstr ""
+
+#: includes/restaurant-workflow.php:24
+msgid "Australia"
+msgstr ""
+
+#: includes/checkout-core.php:10
+msgid "Australian Dollar"
+msgstr ""
+
+#: includes/shortcode.php:962
+msgid "Auto print"
+msgstr ""
+
+#: includes/menu-tools.php:228
+msgid "Available for one hour. Undo checks for later edits and orders before restoring changed fields. Sort and deletion actions are excluded."
+msgstr ""
+
+#: includes/ai.php:218
+msgid "Available menu items:\n"
+msgstr ""
+
+#: includes/ai.php:308
+msgid "Background"
+msgstr ""
+
+#: includes/restaurant-workflow.php:48
+msgid "Brazil"
+msgstr ""
+
+#: includes/checkout-core.php:16
+msgid "Brazilian Real"
+msgstr ""
+
+#: includes/checkout-core.php:9
+msgid "British Pound"
+msgstr ""
+
+#: includes/shortcode.php:461
+msgid "Browse menu categories"
+msgstr ""
+
+#: includes/restaurant-workflow.php:219
+msgid "Busy +15 min"
+msgstr ""
+
+#: includes/restaurant-workflow.php:219
+msgid "Busy delay: %d minutes"
+msgstr ""
+
+#: includes/restaurant-workflow.php:23
+msgid "Canada"
+msgstr ""
+
+#: includes/checkout-core.php:10
+msgid "Canadian Dollar"
+msgstr ""
+
+#: assets/js/menu.js:1362 assets/js/menu.js:2792 includes/service-operations.php:397
+msgid "Cancel"
+msgstr ""
+
+#: includes/service-operations.php:472
+msgid "Cancel this reservation? The guest will be emailed."
+msgstr ""
+
+#: includes/service-operations.php:22
+msgid "Cancelled"
+msgstr ""
+
+#: assets/js/menu.js:2808
+msgid "Cart"
+msgstr ""
+
+#: assets/js/menu.js:1284
+msgid "Cart empty"
+msgstr ""
+
+#: assets/js/menu.js:2832
+msgid "Cart, empty"
+msgstr ""
+
+#: assets/js/menu.js:2832
+msgid "Cart: %1$d item, %2$s"
+msgid_plural "Cart: %1$d items, %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/restaurant-workflow.php:455
+msgid "Categories"
+msgstr ""
+
+#: includes/restaurant-workflow.php:425
+msgid "Categories changed. Refresh before sorting again."
+msgstr ""
+
+#: includes/menu-tools.php:105
+msgid "Category"
+msgstr ""
+
+#: includes/menu-appearance.php:85
+msgid "Celebration red, warm ivory and gold."
+msgstr ""
+
+#: includes/menu-appearance.php:149
+msgid "Celebrations"
+msgstr ""
+
+#: includes/menu-polish.php:85
+msgid "Celery"
+msgstr ""
+
+#: includes/menu-polish.php:77
+msgid "Cereals containing gluten"
+msgstr ""
+
+#: includes/customer-language.php:116
+msgid "Change language"
+msgstr ""
+
+#: assets/js/staff-alerts.js:61
+msgid "Check now"
+msgstr ""
+
+#: includes/setup-wizard.php:137
+msgid "Check Orders, accept it in Kitchen Display, verify notes and tracking, then record staff verification under Launch checks."
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:65
+msgid "Check payment"
+msgstr ""
+
+#: includes/ajax.php:1054
+msgid "Check your email and follow the password setup link to verify your account, then sign in."
+msgstr ""
+
+#: assets/js/menu.js:2602
+msgid "Checking available pickup times…"
+msgstr ""
+
+#: assets/js/menu.js:2772
+msgid "Checking menu…"
+msgstr ""
+
+#: assets/js/menu.js:1678
+msgid "Checking..."
+msgstr ""
+
+#: assets/js/menu.js:1655 assets/js/menu.js:2746 assets/js/order-status.js:66
+msgid "Checking…"
+msgstr ""
+
+#: assets/js/menu.js:2841 includes/shortcode.php:74 includes/shortcode.php:700 includes/shortcode.php:663
+msgid "Checkout"
+msgstr ""
+
+#: includes/restaurant-workflow.php:431 includes/restaurant-workflow.php:463 includes/restaurant-workflow.php:463 includes/restaurant-workflow.php:484
+msgid "Checkout & language"
+msgstr ""
+
+#: includes/restaurant-workflow.php:482
+msgid "Checkout and display preferences saved."
+msgstr ""
+
+#: includes/checkout-core.php:106
+msgid "Checkout is busy. Please try again in a moment."
+msgstr ""
+
+#: assets/js/menu.js:1928
+msgid "Checkout is not ready. Please refresh the page and try again."
+msgstr ""
+
+#: assets/js/menu.js:1674 assets/js/menu.js:1927
+msgid "Checkout is not ready. Please refresh the page."
+msgstr ""
+
+#: assets/js/menu.js:1756
+msgid "Checkout session expired or was blocked. Please try again, or refresh the page if it keeps happening."
+msgstr ""
+
+#: assets/js/menu.js:1751
+msgid "Checkout session expired. Please try again."
+msgstr ""
+
+#: includes/menu-polish.php:64
+msgid "Chef special"
+msgstr ""
+
+#: includes/restaurant-workflow.php:36
+msgid "China"
+msgstr ""
+
+#: includes/checkout-core.php:11
+msgid "Chinese Yuan"
+msgstr ""
+
+#: includes/ai.php:322
+msgid "Choose a connected provider and current model. Gemini is first by default; OpenAI and Claude can be moved higher or used as fallbacks. Model availability and usage charges depend on the provider and account."
+msgstr ""
+
+#: includes/menu-tools.php:215
+msgid "Choose a CSV file no larger than 1 MB."
+msgstr ""
+
+#: includes/shortcode.php:729
+msgid "Choose a date first"
+msgstr ""
+
+#: includes/service-operations.php:281
+msgid "Choose a date first."
+msgstr ""
+
+#: includes/menu-appearance.php:158
+msgid "Choose a preset to update category tabs, menu cards, cart and checkout together. Select “Use my current colours” to edit individual colours below. Seasonal themes stay active until you switch them."
+msgstr ""
+
+#: includes/menu-tools.php:240
+msgid "Choose a template…"
+msgstr ""
+
+#: includes/restaurant-workflow.php:206
+msgid "Choose a valid rehearsal action."
+msgstr ""
+
+#: includes/ordering-experience.php:392
+msgid "Choose a valid restaurant location."
+msgstr ""
+
+#: includes/ordering-experience.php:256
+msgid "Choose a valid restaurant pickup time."
+msgstr ""
+
+#: assets/js/menu.js:1671
+msgid "Choose an available pickup time to calculate your total."
+msgstr ""
+
+#: assets/js/menu.js:1614
+msgid "Choose an available pickup time."
+msgstr ""
+
+#: includes/restaurant-workflow.php:312
+msgid "Choose an estimated ready time within the next seven days, in the restaurant timezone."
+msgstr ""
+
+#: includes/menu-tools.php:210
+msgid "Choose an existing template."
+msgstr ""
+
+#: includes/experience-admin.php:46
+msgid "Choose both online opening and cutoff times."
+msgstr ""
+
+#: includes/restaurant-workflow.php:220
+msgid "Choose dish…"
+msgstr ""
+
+#: includes/menu-tools.php:80
+msgid "Choose dishes and a synchronization mode."
+msgstr ""
+
+#: assets/js/menu.js:2836
+msgid "Choose dishes from the menu to get started."
+msgstr ""
+
+#: includes/ordering-experience.php:264
+msgid "Choose one of the available pickup times."
+msgstr ""
+
+#: includes/restaurant-workflow.php:73
+msgid "Choose restaurant country"
+msgstr ""
+
+#: includes/ai.php:309
+msgid "Choose whether the AI Food Assistant opens visibly or starts as a compact button customers can expand."
+msgstr ""
+
+#: includes/ai.php:313
+msgid "Choose which connected AI provider Yatoon tries first and select a current model for each provider. Available models depend on the connected provider, account, and region; provider usage charges may apply. WordPress AI Client can fall back to the next provider if the first is unavailable."
+msgstr ""
+
+#: includes/setup-wizard.php:62
+msgid "Choose your restaurant country to set the default phone code."
+msgstr ""
+
+#: includes/menu-appearance.php:64
+msgid "Christmas"
+msgstr ""
+
+#: includes/ai.php:90
+msgid "Claude Haiku 4.5 (recommended)"
+msgstr ""
+
+#: includes/ai.php:92
+msgid "Claude Opus 5 (flagship)"
+msgstr ""
+
+#: includes/ai.php:91
+msgid "Claude Sonnet 5.5 (balanced)"
+msgstr ""
+
+#: includes/menu-appearance.php:35
+msgid "Clean white cards and charcoal controls."
+msgstr ""
+
+#: assets/js/menu.js:806 includes/shortcode.php:673 includes/shortcode.php:692
+msgid "Clear all"
+msgstr ""
+
+#: includes/shortcode.php:673
+msgid "Clear cart"
+msgstr ""
+
+#: assets/js/menu.js:804 includes/shortcode.php:688
+msgid "Clear order?"
+msgstr ""
+
+#: includes/shortcode.php:411
+msgid "Clear search"
+msgstr ""
+
+#: includes/restaurant-workflow.php:220
+msgid "Clear temporary sold out"
+msgstr ""
+
+#: assets/js/workflow.js:10
+msgid "Close"
+msgstr ""
+
+#: includes/shortcode.php:825
+msgid "Close account"
+msgstr ""
+
+#: includes/shortcode.php:508
+msgid "Close categories"
+msgstr ""
+
+#: includes/shortcode.php:699
+msgid "Close checkout"
+msgstr ""
+
+#: includes/shortcode.php:610
+msgid "Close item"
+msgstr ""
+
+#: includes/shortcode.php:674
+msgid "Close order"
+msgstr ""
+
+#: assets/js/menu.js:2622 includes/shortcode.php:328
+msgid "Closed"
+msgstr ""
+
+#: includes/ordering-experience.php:109
+msgid "Closed today"
+msgstr ""
+
+#: includes/restaurant-workflow.php:345
+msgid "Cloud print"
+msgstr ""
+
+#: includes/restaurant-workflow.php:383
+msgid "Cloud print is unavailable or this request is invalid."
+msgstr ""
+
+#: includes/shortcode.php:431
+msgid "Collapse AI Assistant"
+msgstr ""
+
+#: includes/ai.php:309
+msgid "Collapsed button"
+msgstr ""
+
+#: includes/menu-tools.php:231
+msgid "Column separator"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Compact menu header with ordering hours"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:77 includes/service-operations.php:398
+msgid "Complete"
+msgstr ""
+
+#: assets/js/workflow.js:32
+msgid "Complete rehearsal"
+msgstr ""
+
+#: includes/admin.php:516 includes/restaurant-workflow.php:286 includes/service-operations.php:21
+msgid "Completed"
+msgstr ""
+
+#: assets/js/menu.js:1361 includes/service-operations.php:396
+msgid "Confirm"
+msgstr ""
+
+#: includes/setup-wizard.php:137
+msgid "Confirm email receipt and printer output separately before sharing the page."
+msgstr ""
+
+#: includes/menu-tools.php:233
+msgid "Confirm import"
+msgstr ""
+
+#: includes/service-operations.php:324
+msgid "Confirm or decline: "
+msgstr ""
+
+#: assets/js/menu.js:1613
+msgid "Confirm the order total before continuing."
+msgstr ""
+
+#: includes/service-operations.php:19
+msgid "Confirmed"
+msgstr ""
+
+#: includes/menu-polish.php:272
+msgid "Connect your existing consent manager and Google Tag Manager or Meta Pixel. No tracking scripts are installed by this plugin, and nothing is forwarded before visitor consent."
+msgstr ""
+
+#: assets/js/staff-alerts.js:58
+msgid "Connecting order alerts…"
+msgstr ""
+
+#: includes/menu-polish.php:122
+msgid "Contains these allergens"
+msgstr ""
+
+#: assets/js/menu.js:1136 includes/shortcode.php:573
+msgid "Contains: %s"
+msgstr ""
+
+#: includes/shortcode.php:844 includes/shortcode.php:865
+msgid "Continue with Apple"
+msgstr ""
+
+#: includes/shortcode.php:841 includes/shortcode.php:862
+msgid "Continue with Facebook"
+msgstr ""
+
+#: includes/ai.php:308
+msgid "Controls the collapsed AI button style. Text size and color also apply to the expanded assistant title."
+msgstr ""
+
+#: includes/restaurant-workflow.php:455
+msgid "Cooking preferences"
+msgstr ""
+
+#: includes/admin.php:618
+msgid "COPY / REPRINT"
+msgstr ""
+
+#: assets/js/menu.js:1732
+msgid "Could not calculate the total. Check your connection and retry."
+msgstr ""
+
+#: assets/js/menu.js:1685
+msgid "Could not calculate the total. Please try again."
+msgstr ""
+
+#: assets/js/menu.js:2775
+msgid "Could not check this order."
+msgstr ""
+
+#: includes/menu-tools.php:164
+msgid "Could not confirm the import."
+msgstr ""
+
+#: includes/menu-tools.php:99
+msgid "Could not confirm the saved options."
+msgstr ""
+
+#: includes/ajax.php:134
+msgid "Could not confirm the saved order. Please contact the restaurant before submitting again."
+msgstr ""
+
+#: includes/menu-tools.php:69
+msgid "Could not confirm undo."
+msgstr ""
+
+#: assets/js/menu.js:2633
+msgid "Could not connect. Tap Refresh times to try again."
+msgstr ""
+
+#: assets/js/menu.js:2794
+msgid "Could not connect. Your current cart was kept."
+msgstr ""
+
+#: includes/ajax.php:1188
+msgid "Could not load your Facebook profile."
+msgstr ""
+
+#: assets/js/menu.js:1940
+msgid "Could not place your order."
+msgstr ""
+
+#: assets/js/menu.js:1941
+msgid "Could not place your order. Please review the details and try again."
+msgstr ""
+
+#: assets/js/menu.js:1954
+msgid "Could not place your order. Please try again."
+msgstr ""
+
+#: includes/restaurant-workflow.php:393
+msgid "Could not queue the reprint."
+msgstr ""
+
+#: includes/reservation-notifications.php:114 includes/reservation-notifications.php:185 includes/restaurant-workflow.php:360
+msgid "Could not queue the retry."
+msgstr ""
+
+#: assets/js/menu.js:2277
+msgid "Could not reach account services. Please try again."
+msgstr ""
+
+#: includes/service-operations.php:486
+msgid "Could not reach the server. Check your connection and try again."
+msgstr ""
+
+#: assets/js/order-status.js:91 includes/reservation-notifications.php:185
+msgid "Could not reach the server. Please try again."
+msgstr ""
+
+#: includes/ajax.php:132
+msgid "Could not save the order notifications. Please try again."
+msgstr ""
+
+#: includes/restaurant-workflow.php:303
+msgid "Could not save the order. Please try again."
+msgstr ""
+
+#: includes/ajax.php:441 includes/service-operations.php:232
+msgid "Could not save the reservation and its notification. Please try again."
+msgstr ""
+
+#: includes/ajax.php:420 includes/ajax.php:440 includes/service-operations.php:224
+msgid "Could not save your reservation. Please try again."
+msgstr ""
+
+#: assets/js/reservations.js:68 assets/js/reservations.js:76 assets/js/reservations.js:80
+msgid "Could not send the request. Please try again."
+msgstr ""
+
+#: assets/js/menu.js:2298
+msgid "Could not sign you in."
+msgstr ""
+
+#: includes/menu-tools.php:155
+msgid "Could not start importing."
+msgstr ""
+
+#: includes/restaurant-workflow.php:296 includes/restaurant-workflow.php:322
+msgid "Could not start saving the order."
+msgstr ""
+
+#: includes/menu-tools.php:84
+msgid "Could not start saving."
+msgstr ""
+
+#: includes/menu-tools.php:64
+msgid "Could not start undo."
+msgstr ""
+
+#: includes/ajax.php:1338
+msgid "Could not verify Apple Sign In right now."
+msgstr ""
+
+#: includes/ajax.php:1175
+msgid "Could not verify Facebook sign-in right now."
+msgstr ""
+
+#: includes/ajax.php:1113
+msgid "Could not verify Google sign-in right now."
+msgstr ""
+
+#: includes/admin.php:194 includes/setup-wizard.php:145
+msgid "Country / region"
+msgstr ""
+
+#: includes/shortcode.php:763
+msgid "Coupon code"
+msgstr ""
+
+#: assets/js/menu.js:884
+msgid "Coupon removed. Tap Apply to check a new code."
+msgstr ""
+
+#: assets/js/menu.js:1914
+msgid "Coupon was not applied, so this order will continue without a discount."
+msgstr ""
+
+#: assets/js/menu.js:1913
+msgid "Coupon was not applied. Continuing without a discount."
+msgstr ""
+
+#: includes/shortcode.php:755
+msgid "Coupons, tip, and notes"
+msgstr ""
+
+#: includes/menu-appearance.php:45
+msgid "Cream, espresso and soft caramel."
+msgstr ""
+
+#: includes/menu-tools.php:230
+msgid "Create a template above first."
+msgstr ""
+
+#: includes/shortcode.php:829 includes/shortcode.php:876
+msgid "Create account"
+msgstr ""
+
+#: includes/menu-tools.php:229
+msgid "Create or edit an option template"
+msgstr ""
+
+#: assets/js/workflow.js:43
+msgid "Create QR code"
+msgstr ""
+
+#: includes/menu-tools.php:239
+msgid "Create reusable option templates"
+msgstr ""
+
+#: includes/shortcode.php:854
+msgid "Create your account"
+msgstr ""
+
+#: assets/js/menu.js:2036
+msgid "Creating account..."
+msgstr ""
+
+#: includes/menu-polish.php:78
+msgid "Crustaceans"
+msgstr ""
+
+#: includes/menu-tools.php:234
+msgid "CSV contains basic dish fields for spreadsheet editing and preview import. JSON preserves options, availability, visibility and templates as a complete menu reference backup; it is not a full site backup."
+msgstr ""
+
+#: includes/menu-tools.php:231
+msgid "CSV file"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Currency is independent of country. Number separators and translated text follow the WordPress site language; pickup times follow the restaurant timezone and WordPress 12/24-hour format."
+msgstr ""
+
+#: assets/js/menu.js:2780
+msgid "Current menu prices apply. Please review your options and dietary notes."
+msgstr ""
+
+#: includes/shortcode.php:647
+msgid "Current order"
+msgstr ""
+
+#: includes/restaurant-workflow.php:494
+msgid "Current preparation estimate: %d minutes."
+msgstr ""
+
+#: includes/push-notify.php:425
+msgid "Custom Sound URL"
+msgstr ""
+
+#: includes/notifications.php:128
+msgid "Customer"
+msgstr ""
+
+#: includes/ajax.php:1008 includes/ajax.php:1060 includes/ajax.php:1091 includes/ajax.php:1152 includes/ajax.php:1219 includes/ajax.php:1420 includes/ajax.php:1433 includes/ajax.php:1526 includes/ajax.php:1546
+msgid "Customer accounts are disabled."
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Customer contact"
+msgstr ""
+
+#: includes/ai.php:305
+msgid "Customer Food Helper"
+msgstr ""
+
+#: includes/notifications.php:182
+msgid "Customer:     "
+msgstr ""
+
+#: includes/ai.php:305
+msgid "Customers describe what they want; AI suggests clickable items from your real menu."
+msgstr ""
+
+#: includes/checkout-core.php:18
+msgid "Czech Koruna"
+msgstr ""
+
+#: includes/checkout-core.php:17
+msgid "Danish Krone"
+msgstr ""
+
+#: includes/menu-appearance.php:29
+msgid "Dark navy surfaces, clear text and amber controls."
+msgstr ""
+
+#: includes/shortcode.php:1029
+msgid "Date"
+msgstr ""
+
+#: includes/service-operations.php:396
+msgid "Decline"
+msgstr ""
+
+#: assets/js/menu.js:1306 includes/shortcode.php:622
+msgid "Decrease quantity"
+msgstr ""
+
+#: includes/menu-tools.php:230
+msgid "Delete template"
+msgstr ""
+
+#: includes/notifications.php:191
+msgid "Deliver to:   "
+msgstr ""
+
+#: assets/js/menu.js:2376 includes/ajax.php:660 includes/push-notify.php:185
+msgid "Delivery"
+msgstr ""
+
+#: includes/shortcode.php:732
+msgid "Delivery address"
+msgstr ""
+
+#: includes/checkout-core.php:197
+msgid "Delivery did not complete; check the configured service."
+msgstr ""
+
+#: includes/ajax.php:289
+msgid "Delivery is not available for that address. Please choose pickup or contact the restaurant."
+msgstr ""
+
+#: assets/js/menu.js:1700
+msgid "Delivery Zone"
+msgstr ""
+
+#: includes/restaurant-workflow.php:35
+msgid "Denmark"
+msgstr ""
+
+#: includes/menu-tools.php:105
+msgid "Description"
+msgstr ""
+
+#: includes/menu-polish.php:272
+msgid "Developer connection guide"
+msgstr ""
+
+#: assets/js/menu.js:1509 assets/js/menu.js:2376 includes/ajax.php:661 includes/push-notify.php:186
+msgid "Dine-in"
+msgstr ""
+
+#: includes/ajax.php:254
+msgid "Dine-in ordering is not available right now. Please choose pickup or ask a team member."
+msgstr ""
+
+#: includes/shortcode.php:370
+msgid "Direct restaurant ordering"
+msgstr ""
+
+#: includes/restaurant-workflow.php:346
+msgid "Disabled / not applicable"
+msgstr ""
+
+#: includes/reservation-notifications.php:155
+msgid "Disabled / superseded"
+msgstr ""
+
+#: assets/js/menu.js:1707
+msgid "Discount"
+msgstr ""
+
+#: includes/notifications.php:200
+msgid "Discount: "
+msgstr ""
+
+#: assets/js/menu.js:1065
+msgid "Dish"
+msgstr ""
+
+#: includes/restaurant-workflow.php:220
+msgid "Dish availability"
+msgstr ""
+
+#: includes/menu-tools.php:105
+msgid "Dish name"
+msgstr ""
+
+#: includes/restaurant-workflow.php:226
+msgid "Dish not found."
+msgstr ""
+
+#: includes/restaurant-workflow.php:455
+msgid "Dishes"
+msgstr ""
+
+#: includes/menu-tools.php:223
+msgid "Dishes imported as hidden. Review them in Menu before showing them to customers."
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Display & language"
+msgstr ""
+
+#: assets/js/menu.js:2370
+msgid "Done"
+msgstr ""
+
+#: assets/js/workflow.js:43
+msgid "Download QR PNG"
+msgstr ""
+
+#: includes/menu-tools.php:20
+msgid "Each option needs a unique name and a valid non-negative price."
+msgstr ""
+
+#: includes/menu-tools.php:230
+msgid "Edit"
+msgstr ""
+
+#: includes/shortcode.php:715
+msgid "Edit cart"
+msgstr ""
+
+#: assets/js/menu.js:2842
+msgid "Edit order"
+msgstr ""
+
+#: includes/menu-polish.php:79
+msgid "Eggs"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484 includes/shortcode.php:849 includes/shortcode.php:871 includes/shortcode.php:1027
+msgid "Email"
+msgstr ""
+
+#: assets/js/menu.js:2647
+msgid "Email (optional)"
+msgstr ""
+
+#: assets/js/menu.js:2647 includes/shortcode.php:752
+msgid "Email *"
+msgstr ""
+
+#: includes/shortcode.php:753
+msgid "Email address"
+msgstr ""
+
+#: includes/reservation-notifications.php:170
+msgid "Email is queued durably and retried automatically up to five times. Check your mail settings if sending fails. Acceptance by your mail service does not confirm inbox delivery."
+msgstr ""
+
+#: includes/shortcode.php:998
+msgid "Email or phone"
+msgstr ""
+
+#: includes/service-operations.php:315
+msgid "Email: "
+msgstr ""
+
+#: includes/notifications.php:184
+msgid "Email:        "
+msgstr ""
+
+#: assets/js/staff-alerts.js:63
+msgid "Enable browser notifications"
+msgstr ""
+
+#: assets/js/notify.js:185
+msgid "Enable browser notifications to hear alerts for new orders."
+msgstr ""
+
+#: includes/menu-polish.php:272
+msgid "Enable ecommerce events for my connected analytics tools"
+msgstr ""
+
+#: includes/push-notify.php:187
+msgid "Enable Notifications"
+msgstr ""
+
+#: assets/js/menu.js:893
+msgid "Enter a coupon code first."
+msgstr ""
+
+#: includes/restaurant-workflow.php:162
+msgid "Enter a phone number with 7 to 15 digits."
+msgstr ""
+
+#: includes/ajax.php:380
+msgid "Enter a valid phone number so we can reach you about your table."
+msgstr ""
+
+#: includes/restaurant-workflow.php:151
+msgid "Enter a valid phone number, including its country code when needed."
+msgstr ""
+
+#: includes/shortcode.php:765
+msgid "Enter code"
+msgstr ""
+
+#: assets/js/menu.js:2033
+msgid "Enter your name, a valid email, and a password with at least 6 characters."
+msgstr ""
+
+#: includes/shortcode.php:991
+msgid "Enter your order number and the email or phone number you used."
+msgstr ""
+
+#: assets/js/menu.js:2470
+msgid "Error"
+msgstr ""
+
+#: assets/js/menu.js:1944
+msgid "Estimated pickup: "
+msgstr ""
+
+#: assets/js/workflow.js:16
+msgid "Estimated ready time"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:76
+msgid "Estimated ready: %s"
+msgstr ""
+
+#: assets/js/workflow.js:21
+msgid "Estimated time saved; email queued."
+msgstr ""
+
+#: assets/js/workflow.js:21
+msgid "Estimated time saved."
+msgstr ""
+
+#: includes/checkout-core.php:9
+msgid "Euro"
+msgstr ""
+
+#: includes/menu-polish.php:272
+msgid "Events include viewing dishes, adding items, starting checkout and confirmed orders. Customer names, contact details, addresses and order notes are excluded."
+msgstr ""
+
+#: includes/menu-appearance.php:65
+msgid "Evergreen, cranberry and a quiet touch of gold."
+msgstr ""
+
+#: includes/menu-appearance.php:148
+msgid "Everyday"
+msgstr ""
+
+#: includes/shortcode.php:441
+msgid "Example: something spicy under %s, good for sharing, no seafood"
+msgstr ""
+
+#: includes/ai.php:309
+msgid "Expanded panel"
+msgstr ""
+
+#: includes/menu-tools.php:234
+msgid "Export CSV"
+msgstr ""
+
+#: includes/menu-tools.php:234
+msgid "Export detailed JSON backup"
+msgstr ""
+
+#: includes/menu-tools.php:234
+msgid "Export your menu"
+msgstr ""
+
+#: includes/ajax.php:1196
+msgid "Facebook did not provide an email address. Please use email sign-in."
+msgstr ""
+
+#: includes/ajax.php:1163
+msgid "Facebook did not return an access token."
+msgstr ""
+
+#: includes/ajax.php:1158
+msgid "Facebook Login is not configured yet."
+msgstr ""
+
+#: assets/js/menu.js:2165
+msgid "Facebook Login is still loading. Please try again in a moment."
+msgstr ""
+
+#: includes/ajax.php:1192
+msgid "Facebook profile could not be loaded."
+msgstr ""
+
+#: includes/ajax.php:1180
+msgid "Facebook sign-in could not be verified."
+msgstr ""
+
+#: assets/js/menu.js:2170
+msgid "Facebook sign-in was cancelled or did not return access."
+msgstr ""
+
+#: includes/reservation-notifications.php:154 includes/restaurant-workflow.php:346
+msgid "Failed after retries"
+msgstr ""
+
+#: includes/shortcode.php:582
+msgid "Favorite"
+msgstr ""
+
+#: includes/shortcode.php:898
+msgid "Favorites"
+msgstr ""
+
+#: includes/shortcode.php:70 includes/shortcode.php:215 includes/shortcode.php:382
+msgid "Featured Items"
+msgstr ""
+
+#: assets/js/menu.js:1710
+msgid "Fees"
+msgstr ""
+
+#: includes/notifications.php:203
+msgid "Fees: "
+msgstr ""
+
+#: assets/js/menu.js:1050
+msgid "Finding dishes..."
+msgstr ""
+
+#: includes/menu-polish.php:80
+msgid "Fish"
+msgstr ""
+
+#: includes/menu-tools.php:150
+msgid "Fix the preview errors before importing."
+msgstr ""
+
+#: includes/shortcode.php:851
+msgid "Forgot password / verify email"
+msgstr ""
+
+#: includes/restaurant-workflow.php:26
+msgid "France"
+msgstr ""
+
+#: includes/menu-appearance.php:54
+msgid "Fresh Garden"
+msgstr ""
+
+#: includes/push-notify.php:182
+msgid "from"
+msgstr ""
+
+#: includes/ai.php:308
+msgid "Frontend Assistant Style"
+msgstr ""
+
+#: includes/ai.php:306
+msgid "Frontend Assistant Text"
+msgstr ""
+
+#: includes/ai.php:309
+msgid "Frontend Display"
+msgstr ""
+
+#: includes/checkout-core.php:18
+msgid "Ft"
+msgstr ""
+
+#: includes/notifications.php:185
+msgid "Fulfillment:  "
+msgstr ""
+
+#: assets/js/menu.js:724 includes/shortcode.php:463
+msgid "Full Menu"
+msgstr ""
+
+#: includes/menu-polish.php:272
+msgid "GA4 events use the dataLayer ecommerce object. Meta events use your existing fbq function. The yatoon:ecommerce DOM event is emitted only after analytics or marketing consent."
+msgstr ""
+
+#: includes/ai.php:74
+msgid "Gemini 3.5 Flash-Lite (low cost)"
+msgstr ""
+
+#: includes/ai.php:73
+msgid "Gemini 3.6 Flash"
+msgstr ""
+
+#: includes/ai.php:72
+msgid "Gemini 4 Argon (flagship)"
+msgstr ""
+
+#: includes/restaurant-workflow.php:27
+msgid "Germany"
+msgstr ""
+
+#: includes/menu-polish.php:62 includes/menu-polish.php:63
+msgid "Gluten-free"
+msgstr ""
+
+#: includes/ajax.php:1124
+msgid "Google account email is not verified."
+msgstr ""
+
+#: includes/ajax.php:1129
+msgid "Google did not provide an email address."
+msgstr ""
+
+#: includes/ai.php:68
+msgid "Google Gemini"
+msgstr ""
+
+#: includes/ajax.php:1118
+msgid "Google sign-in could not be verified."
+msgstr ""
+
+#: assets/js/menu.js:2093 includes/ajax.php:1101
+msgid "Google sign-in did not return a credential."
+msgstr ""
+
+#: includes/ajax.php:1121
+msgid "Google sign-in is configured for a different client ID."
+msgstr ""
+
+#: includes/ajax.php:1096
+msgid "Google sign-in is not configured yet."
+msgstr ""
+
+#: assets/js/menu.js:2105
+msgid "Google sign-in is still loading. Please try again in a moment."
+msgstr ""
+
+#: includes/reservation-notifications.php:161
+msgid "Guest cancellation"
+msgstr ""
+
+#: includes/reservation-notifications.php:160
+msgid "Guest confirmation"
+msgstr ""
+
+#: includes/reservation-notifications.php:158
+msgid "Guest request receipt"
+msgstr ""
+
+#: includes/shortcode.php:1028
+msgid "Guests"
+msgstr ""
+
+#: includes/ai.php:295
+msgid "Help customers choose dishes from your real menu by taste, budget, group size, spice preference, dietary notes, or cravings."
+msgstr ""
+
+#: includes/menu-polish.php:272
+msgid "Helps search engines understand dishes and prices. Disable this if another plugin already supplies menu schema; special search displays are not guaranteed."
+msgstr ""
+
+#: includes/shortcode.php:927
+msgid "Home, Work…"
+msgstr ""
+
+#: includes/restaurant-workflow.php:37
+msgid "Hong Kong"
+msgstr ""
+
+#: includes/checkout-core.php:11
+msgid "Hong Kong Dollar"
+msgstr ""
+
+#: assets/js/workflow.js:42
+msgid "Horizontal focus"
+msgstr ""
+
+#: includes/restaurant-workflow.php:431 includes/restaurant-workflow.php:494
+msgid "Hours & availability"
+msgstr ""
+
+#: assets/js/staff-alerts.js:64
+msgid "How alerts work"
+msgstr ""
+
+#: includes/shortcode.php:717
+msgid "How would you like to get it?"
+msgstr ""
+
+#: includes/checkout-core.php:18
+msgid "Hungarian Forint"
+msgstr ""
+
+#: includes/menu-tools.php:233
+msgid "I reviewed the mapped columns and will add these dishes as hidden."
+msgstr ""
+
+#: includes/menu-tools.php:232
+msgid "Ignore this column"
+msgstr ""
+
+#: includes/menu-tools.php:105
+msgid "Image URL"
+msgstr ""
+
+#: assets/js/workflow.js:42
+msgid "Image URL & crop focus"
+msgstr ""
+
+#: includes/menu-tools.php:160
+msgid "Import failed. No dishes were added."
+msgstr ""
+
+#: includes/menu-tools.php:231
+msgid "Import menu CSV"
+msgstr ""
+
+#: includes/menu-tools.php:233
+msgid "Import review"
+msgstr ""
+
+#: includes/ajax.php:1072 includes/ajax.php:1082
+msgid "Incorrect email or password."
+msgstr ""
+
+#: assets/js/menu.js:1306 includes/shortcode.php:624
+msgid "Increase quantity"
+msgstr ""
+
+#: includes/restaurant-workflow.php:42
+msgid "India"
+msgstr ""
+
+#: includes/checkout-core.php:12
+msgid "Indian Rupee"
+msgstr ""
+
+#: includes/checkout-core.php:15
+msgid "Indonesian Rupiah"
+msgstr ""
+
+#: includes/menu-polish.php:269
+msgid "Integration settings saved."
+msgstr ""
+
+#: includes/restaurant-workflow.php:20
+msgid "International / other"
+msgstr ""
+
+#: assets/js/menu.js:2687
+msgid "International phone number"
+msgstr ""
+
+#: includes/ajax.php:200
+msgid "Invalid cart data."
+msgstr ""
+
+#: includes/ordering-experience.php:351
+msgid "Invalid cart."
+msgstr ""
+
+#: includes/restaurant-workflow.php:419
+msgid "Invalid category order."
+msgstr ""
+
+#: includes/service-operations.php:137
+msgid "Invalid reservation update."
+msgstr ""
+
+#: includes/restaurant-workflow.php:28
+msgid "Ireland"
+msgstr ""
+
+#: includes/checkout-core.php:19
+msgid "Israeli Shekel"
+msgstr ""
+
+#: includes/restaurant-workflow.php:29
+msgid "Italy"
+msgstr ""
+
+#: assets/js/menu.js:1282 assets/js/menu.js:1283
+msgid "item"
+msgstr ""
+
+#: includes/ordering-experience.php:404 includes/ordering-experience.php:418
+msgid "Item"
+msgstr ""
+
+#: includes/ajax.php:818 includes/ajax.php:1442
+msgid "Item not found."
+msgstr ""
+
+#: assets/js/menu.js:2839
+msgid "Item subtotal"
+msgstr ""
+
+#: assets/js/menu.js:1282 assets/js/menu.js:1283
+msgid "items"
+msgstr ""
+
+#: includes/notifications.php:196
+msgid "Items:"
+msgstr ""
+
+#: includes/restaurant-workflow.php:40
+msgid "Japan"
+msgstr ""
+
+#: includes/checkout-core.php:11
+msgid "Japanese Yen"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:20
+msgid "Just now"
+msgstr ""
+
+#: assets/js/menu.js:807 includes/shortcode.php:691
+msgid "Keep order"
+msgstr ""
+
+#: includes/menu-appearance.php:19
+msgid "Keep the colours in Settings."
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:106
+msgid "Kitchen connection lost. Retrying automatically."
+msgstr ""
+
+#: includes/restaurant-workflow.php:219
+msgid "Kitchen controls"
+msgstr ""
+
+#: includes/admin.php:484 includes/shortcode.php:959
+msgid "Kitchen Display"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:108
+msgid "Kitchen refresh failed."
+msgstr ""
+
+#: includes/experience-admin.php:162
+msgid "Kitchen rehearsal (no live order)"
+msgstr ""
+
+#: assets/js/workflow.js:32
+msgid "Kitchen rehearsal completed. Complete a real checkout/sandbox check separately."
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:118
+msgid "Kitchen request timed out. Retrying automatically."
+msgstr ""
+
+#: includes/restaurant-workflow.php:494
+msgid "Kitchen timing"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Kitchen timing alerts"
+msgstr ""
+
+#: includes/shortcode.php:927
+msgid "Label"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Language, timezone & time format"
+msgstr ""
+
+#: assets/js/staff-alerts.js:38
+msgid "Last alert check: %s"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:115
+msgid "Last kitchen update: %s"
+msgstr ""
+
+#: includes/restaurant-workflow.php:431
+msgid "Launch checks"
+msgstr ""
+
+#: includes/checkout-core.php:41
+msgid "Lax"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Let customers switch menu language"
+msgstr ""
+
+#: includes/menu-polish.php:65
+msgid "Limited"
+msgstr ""
+
+#: includes/shortcode.php:958
+msgid "Live Kitchen"
+msgstr ""
+
+#: includes/menu-tools.php:242
+msgid "Load into this dish"
+msgstr ""
+
+#: includes/shortcode.php:729
+msgid "Loading available dates…"
+msgstr ""
+
+#: assets/js/menu.js:1855
+msgid "Loading secure Square checkout..."
+msgstr ""
+
+#: assets/js/workflow.js:12
+msgid "Loading…"
+msgstr ""
+
+#: includes/shortcode.php:1036
+msgid "Location"
+msgstr ""
+
+#: includes/restaurant-workflow.php:129
+msgid "Location country / region"
+msgstr ""
+
+#: includes/service-operations.php:318
+msgid "Location: "
+msgstr ""
+
+#: includes/shortcode.php:932
+msgid "Log out"
+msgstr ""
+
+#: includes/menu-appearance.php:84
+msgid "Lunar New Year"
+msgstr ""
+
+#: includes/menu-polish.php:89
+msgid "Lupin"
+msgstr ""
+
+#: includes/menu-tools.php:229
+msgid "Maintain reusable sizes, extras or preferences here. Saving a template does not silently change any dish."
+msgstr ""
+
+#: includes/restaurant-workflow.php:43
+msgid "Malaysia"
+msgstr ""
+
+#: includes/checkout-core.php:14
+msgid "Malaysian Ringgit"
+msgstr ""
+
+#: includes/restaurant-workflow.php:494
+msgid "Manage menu"
+msgstr ""
+
+#: includes/menu-tools.php:230
+msgid "Manage saved templates"
+msgstr ""
+
+#: includes/notifications.php:208
+msgid "Manage: "
+msgstr ""
+
+#: includes/menu-tools.php:130
+msgid "Map each menu field to one column only."
+msgstr ""
+
+#: includes/menu-tools.php:133
+msgid "Map the dish name and price columns first."
+msgstr ""
+
+#: assets/js/staff-alerts.js:62
+msgid "Mark alerts seen"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Mark an order late after (minutes since it was placed)"
+msgstr ""
+
+#: assets/js/workflow.js:32
+msgid "Mark practice ready"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:77
+msgid "Mark ready"
+msgstr ""
+
+#: includes/service-operations.php:473
+msgid "Mark this booking as a no-show? Its seats are released."
+msgstr ""
+
+#: assets/js/workflow.js:26
+msgid "Marked reprint queued. Check service status and the physical printer."
+msgstr ""
+
+#: includes/menu-tools.php:232
+msgid "Match your columns"
+msgstr ""
+
+#: includes/menu-tools.php:105
+msgid "Maximum per order"
+msgstr ""
+
+#: includes/shortcode.php:302
+msgid "Menu"
+msgstr ""
+
+#: includes/shortcode.php:502
+msgid "Menu categories"
+msgstr ""
+
+#: includes/customer-language.php:112 includes/customer-language.php:112
+msgid "Menu language"
+msgstr ""
+
+#: includes/restaurant-workflow.php:457
+msgid "Menu management"
+msgstr ""
+
+#: includes/admin.php:299
+msgid "Menu theme"
+msgstr ""
+
+#: includes/menu-tools.php:223
+msgid "Menu tools updated. Templates are only copied to the dishes you explicitly select."
+msgstr ""
+
+#: includes/checkout-core.php:16
+msgid "Mexican Peso"
+msgstr ""
+
+#: includes/restaurant-workflow.php:49
+msgid "Mexico"
+msgstr ""
+
+#: includes/menu-appearance.php:28
+msgid "Midnight"
+msgstr ""
+
+#: includes/menu-appearance.php:75
+msgid "Midnight navy and champagne gold."
+msgstr ""
+
+#: includes/menu-polish.php:83
+msgid "Milk"
+msgstr ""
+
+#: includes/ajax.php:883
+msgid "Missing order number."
+msgstr ""
+
+#: includes/menu-appearance.php:34
+msgid "Modern Classic"
+msgstr ""
+
+#: includes/menu-polish.php:90
+msgid "Molluscs"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:86
+msgid "Move back"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:88
+msgid "Move order #%s back one step?"
+msgstr ""
+
+#: includes/menu-polish.php:86
+msgid "Mustard"
+msgstr ""
+
+#: includes/shortcode.php:870 includes/shortcode.php:913 includes/shortcode.php:1025
+msgid "Name"
+msgstr ""
+
+#: includes/shortcode.php:740
+msgid "Name *"
+msgstr ""
+
+#: includes/service-operations.php:311
+msgid "Name: "
+msgstr ""
+
+#: includes/restaurant-workflow.php:31
+msgid "Netherlands"
+msgstr ""
+
+#: assets/js/menu.js:2370 includes/menu-polish.php:59 includes/restaurant-workflow.php:286 includes/shortcode.php:967 includes/shortcode.php:972
+msgid "New"
+msgstr ""
+
+#: includes/notifications.php:175
+msgid "New %1$s Order #%2$s"
+msgstr ""
+
+#: assets/js/staff-alerts.js:25
+msgid "New order"
+msgstr ""
+
+#: includes/push-notify.php:180
+msgid "New Order"
+msgstr ""
+
+#: includes/service-operations.php:307
+msgid "New reservation request #%1$s: %2$d guests, %3$s"
+msgstr ""
+
+#: includes/checkout-core.php:13
+msgid "New Taiwan Dollar"
+msgstr ""
+
+#: includes/menu-appearance.php:74
+msgid "New Year"
+msgstr ""
+
+#: includes/restaurant-workflow.php:25
+msgid "New Zealand"
+msgstr ""
+
+#: includes/checkout-core.php:10
+msgid "New Zealand Dollar"
+msgstr ""
+
+#: includes/shortcode.php:479
+msgid "Next category"
+msgstr ""
+
+#: includes/shortcode.php:385
+msgid "Next featured item"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:11
+msgid "Next orders"
+msgstr ""
+
+#: includes/ordering-experience.php:332
+msgid "Next pickup: %s"
+msgstr ""
+
+#: includes/admin.php:535
+msgid "No active orders right now."
+msgstr ""
+
+#: assets/js/menu.js:2644
+msgid "No available times"
+msgstr ""
+
+#: assets/js/menu.js:1719
+msgid "No discount matched that code."
+msgstr ""
+
+#: includes/menu-tools.php:122
+msgid "No dishes were found in this file."
+msgstr ""
+
+#: assets/js/menu.js:2404
+msgid "No favorites saved yet. Tap + on any item to save it."
+msgstr ""
+
+#: includes/shortcode.php:554
+msgid "No image"
+msgstr ""
+
+#: includes/ai.php:212
+msgid "No menu items are available for AI recommendations yet."
+msgstr ""
+
+#: assets/js/menu.js:2624
+msgid "No orders available"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:57
+msgid "No orders in this column"
+msgstr ""
+
+#: includes/admin.php:535
+msgid "No orders in this view."
+msgstr ""
+
+#: assets/js/menu.js:2367
+msgid "No orders yet."
+msgstr ""
+
+#: includes/ordering-experience.php:125
+msgid "No pickup hours today"
+msgstr ""
+
+#: includes/ordering-experience.php:332
+msgid "No pickup times available"
+msgstr ""
+
+#: assets/js/menu.js:2619
+msgid "No pickup windows available. Try again later."
+msgstr ""
+
+#: assets/js/workflow.js:24
+msgid "No queued notification records for this order."
+msgstr ""
+
+#: includes/service-operations.php:416
+msgid "No reservations in this view."
+msgstr ""
+
+#: assets/js/menu.js:458
+msgid "No results found."
+msgstr ""
+
+#: assets/js/menu.js:2443
+msgid "No saved addresses yet."
+msgstr ""
+
+#: assets/js/reservations.js:39
+msgid "No times are available on that date for your party. Please try another date or call us."
+msgstr ""
+
+#: includes/service-operations.php:23 includes/service-operations.php:397
+msgid "No-show"
+msgstr ""
+
+#: includes/notifications.php:181
+msgid "None"
+msgstr ""
+
+#: assets/js/menu.js:2783
+msgid "None of these dishes can currently be reordered. Choose dishes from the current menu."
+msgstr ""
+
+#: includes/restaurant-workflow.php:219
+msgid "Normal wait"
+msgstr ""
+
+#: includes/restaurant-workflow.php:34
+msgid "Norway"
+msgstr ""
+
+#: includes/checkout-core.php:17
+msgid "Norwegian Krone"
+msgstr ""
+
+#: assets/js/menu.js:2388
+msgid "Note:"
+msgstr ""
+
+#: includes/shortcode.php:1044
+msgid "Notes"
+msgstr ""
+
+#: includes/notifications.php:206 includes/service-operations.php:321
+msgid "Notes: "
+msgstr ""
+
+#: assets/js/notify.js:66 assets/js/notify.js:174 assets/js/notify.js:250 assets/js/staff-alerts.js:24 assets/js/staff-alerts.js:63
+msgid "Notification"
+msgstr ""
+
+#: includes/push-notify.php:188
+msgid "Notification permission denied. Please allow it in browser settings."
+msgstr ""
+
+#: assets/js/workflow.js:22
+msgid "Notifications & print"
+msgstr ""
+
+#: includes/restaurant-workflow.php:494
+msgid "Notifications needing attention"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:124
+msgid "Offline. Existing tickets may be out of date."
+msgstr ""
+
+#: assets/js/staff-alerts.js:68
+msgid "Offline. Orders and alerts may be out of date."
+msgstr ""
+
+#: includes/ajax.php:482
+msgid "One of the items in your cart is no longer available."
+msgstr ""
+
+#: includes/experience-admin.php:112
+msgid "Online cutoff"
+msgstr ""
+
+#: includes/experience-admin.php:112
+msgid "Online opens"
+msgstr ""
+
+#: includes/checkout-core.php:118
+msgid "Online ordering is closed on this date."
+msgstr ""
+
+#: assets/js/menu.js:757 includes/ordering-experience.php:332
+msgid "Online ordering is temporarily paused."
+msgstr ""
+
+#: includes/ajax.php:647 includes/shortcode.php:169 includes/shortcode.php:366
+msgid "Online ordering is temporarily paused. Please try again later."
+msgstr ""
+
+#: includes/ordering-experience.php:134
+msgid "Online orders: %s"
+msgstr ""
+
+#: includes/ajax.php:101
+msgid "Online payments must use the secure payment checkout."
+msgstr ""
+
+#: includes/ajax.php:390
+msgid "Online reservations are limited to %d guests. For a larger party, please call the restaurant."
+msgstr ""
+
+#: includes/restaurant-workflow.php:319
+msgid "Only active received orders can have their time adjusted."
+msgstr ""
+
+#: includes/restaurant-workflow.php:190
+msgid "Only an administrator can start a rehearsal."
+msgstr ""
+
+#: includes/restaurant-workflow.php:359
+msgid "Only failed notifications can be retried. Please wait a minute between attempts."
+msgstr ""
+
+#: includes/reservation-notifications.php:100
+msgid "Only failed, applicable emails can be retried. Please wait a minute between attempts."
+msgstr ""
+
+#: includes/restaurant-workflow.php:277
+msgid "Only order managers can move an order back."
+msgstr ""
+
+#: includes/restaurant-workflow.php:386
+msgid "Only received orders can be reprinted."
+msgstr ""
+
+#: assets/js/menu.js:2622 includes/shortcode.php:328
+msgid "Open"
+msgstr ""
+
+#: includes/ai.php:323
+msgid "Open Connectors"
+msgstr ""
+
+#: includes/shortcode.php:472
+msgid "Open menu categories"
+msgstr ""
+
+#: includes/setup-wizard.php:137
+msgid "Open ordering page"
+msgstr ""
+
+#: includes/restaurant-workflow.php:494
+msgid "Open orders"
+msgstr ""
+
+#: includes/ai.php:78
+msgid "OpenAI GPT"
+msgstr ""
+
+#: includes/menu-tools.php:97
+msgid "Option groups could not be saved."
+msgstr ""
+
+#: assets/js/menu.js:1152
+msgid "Optional"
+msgstr ""
+
+#: assets/js/menu.js:1152
+msgid "Optional · up to "
+msgstr ""
+
+#: includes/push-notify.php:428
+msgid "Optional MP3/OGG URL. Leave blank to use the built-in beep."
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Optional when possible"
+msgstr ""
+
+#: includes/shortcode.php:847 includes/shortcode.php:868
+msgid "or"
+msgstr ""
+
+#: assets/js/order-status.js:40 includes/shortcode.php:796
+msgid "Order"
+msgstr ""
+
+#: includes/notifications.php:180
+msgid "Order #:      "
+msgstr ""
+
+#: assets/js/menu.js:1781
+msgid "Order #%s received."
+msgstr ""
+
+#: assets/js/menu.js:2394 assets/js/menu.js:2795
+msgid "Order again"
+msgstr ""
+
+#: assets/js/menu.js:2622
+msgid "Order ahead"
+msgstr ""
+
+#: assets/js/staff-alerts.js:38
+msgid "Order alerts connected"
+msgstr ""
+
+#: assets/js/staff-alerts.js:63
+msgid "Order alerts connected; browser notifications are blocked in browser settings."
+msgstr ""
+
+#: includes/ajax.php:320
+msgid "Order amount is outside the supported range."
+msgstr ""
+
+#: assets/js/menu.js:816
+msgid "Order cleared."
+msgstr ""
+
+#: includes/shortcode.php:793
+msgid "Order confirmed"
+msgstr ""
+
+#: assets/js/menu.js:2758
+msgid "Order for"
+msgstr ""
+
+#: includes/shortcode.php:72 includes/shortcode.php:287
+msgid "Order for Pickup"
+msgstr ""
+
+#: assets/js/order-status.js:85 includes/admin.php:596 includes/restaurant-workflow.php:371
+msgid "Order not found."
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:74
+msgid "Order note: "
+msgstr ""
+
+#: includes/shortcode.php:758
+msgid "Order notes"
+msgstr ""
+
+#: includes/shortcode.php:73 includes/shortcode.php:295
+msgid "Order now"
+msgstr ""
+
+#: includes/shortcode.php:994
+msgid "Order number"
+msgstr ""
+
+#: assets/js/workflow.js:10
+msgid "Order operations"
+msgstr ""
+
+#: includes/shortcode.php:800
+msgid "Order received. Keep this number for pickup."
+msgstr ""
+
+#: assets/js/menu.js:1787
+msgid "Order received. Please keep this number and check the tracking page for restaurant updates."
+msgstr ""
+
+#: assets/js/menu.js:2768 assets/js/menu.js:2811
+msgid "Order summary"
+msgstr ""
+
+#: assets/js/menu.js:1867
+msgid "Order total"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:48
+msgid "Order update was rejected."
+msgstr ""
+
+#: includes/shortcode.php:372
+msgid "Order updates available"
+msgstr ""
+
+#: includes/admin.php:528
+msgid "Order views"
+msgstr ""
+
+#: includes/shortcode.php:369
+msgid "Ordering benefits"
+msgstr ""
+
+#: includes/shortcode.php:332
+msgid "Ordering hours"
+msgstr ""
+
+#: includes/ordering-experience.php:285
+msgid "Ordering is paused."
+msgstr ""
+
+#: assets/js/workflow.js:43
+msgid "Ordering page QR code"
+msgstr ""
+
+#: includes/restaurant-workflow.php:219 includes/restaurant-workflow.php:494
+msgid "Ordering paused"
+msgstr ""
+
+#: includes/ordering-experience.php:332
+msgid "Ordering paused until %s"
+msgstr ""
+
+#: includes/shortcode.php:891 includes/shortcode.php:897
+msgid "Orders"
+msgstr ""
+
+#: includes/restaurant-workflow.php:494
+msgid "Orders awaiting acceptance"
+msgstr ""
+
+#: includes/push-notify.php:181
+msgid "orders waiting"
+msgstr ""
+
+#: includes/restaurant-workflow.php:431 includes/restaurant-workflow.php:464 includes/restaurant-workflow.php:464
+msgid "Overview"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:65
+msgid "Paid"
+msgstr ""
+
+#: includes/shortcode.php:850 includes/shortcode.php:874
+msgid "Password"
+msgstr ""
+
+#: includes/service-operations.php:392
+msgid "Past & closed"
+msgstr ""
+
+#: includes/restaurant-workflow.php:219
+msgid "Pause & auto-resume"
+msgstr ""
+
+#: includes/restaurant-workflow.php:219
+msgid "Pause minutes"
+msgstr ""
+
+#: assets/js/menu.js:2622 includes/shortcode.php:328
+msgid "Paused"
+msgstr ""
+
+#: assets/js/menu.js:927 assets/js/menu.js:2560
+msgid "Pay & Place Order"
+msgstr ""
+
+#: includes/shortcode.php:775
+msgid "Pay at pickup"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:65
+msgid "Pay at restaurant"
+msgstr ""
+
+#: includes/shortcode.php:371
+msgid "Pay at the restaurant"
+msgstr ""
+
+#: assets/js/menu.js:934
+msgid "Pay securely"
+msgstr ""
+
+#: includes/shortcode.php:773
+msgid "Payment"
+msgstr ""
+
+#: includes/checkout-core.php:215
+msgid "Payment received — please contact the restaurant"
+msgstr ""
+
+#: assets/js/menu.js:1781
+msgid "Payment received — restaurant review needed."
+msgstr ""
+
+#: assets/js/menu.js:1775
+msgid "Payment received. Your order needs restaurant review. Please contact the restaurant and do not pay again."
+msgstr ""
+
+#: includes/ajax.php:803
+msgid "Payment records must be retained for reconciliation. Complete the order instead."
+msgstr ""
+
+#: includes/notifications.php:187
+msgid "Payment:      "
+msgstr ""
+
+#: includes/restaurant-workflow.php:494
+msgid "Payments needing review"
+msgstr ""
+
+#: includes/menu-polish.php:81
+msgid "Peanuts"
+msgstr ""
+
+#: includes/service-operations.php:18
+msgid "Pending"
+msgstr ""
+
+#: includes/ai.php:236
+msgid "Permission denied."
+msgstr ""
+
+#: includes/checkout-core.php:15
+msgid "Philippine Peso"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484 includes/shortcode.php:873 includes/shortcode.php:917 includes/shortcode.php:1026
+msgid "Phone"
+msgstr ""
+
+#: assets/js/menu.js:2647
+msgid "Phone (optional)"
+msgstr ""
+
+#: assets/js/menu.js:2647 includes/shortcode.php:744
+msgid "Phone *"
+msgstr ""
+
+#: includes/restaurant-workflow.php:97
+msgid "Phone country code"
+msgstr ""
+
+#: includes/restaurant-workflow.php:103 includes/shortcode.php:918
+msgid "Phone number"
+msgstr ""
+
+#: assets/js/menu.js:1976
+msgid "Phone verified."
+msgstr ""
+
+#: includes/service-operations.php:312
+msgid "Phone: "
+msgstr ""
+
+#: includes/notifications.php:183
+msgid "Phone:        "
+msgstr ""
+
+#: assets/js/order-status.js:8
+msgid "Picked up"
+msgstr ""
+
+#: assets/js/menu.js:2376 assets/js/menu.js:2376 includes/ajax.php:659 includes/ajax.php:664 includes/push-notify.php:184 includes/shortcode.php:797
+msgid "Pickup"
+msgstr ""
+
+#: includes/shortcode.php:729
+msgid "Pickup day"
+msgstr ""
+
+#: includes/experience-admin.php:112
+msgid "Pickup follows the weekly hours above. Optionally stop immediate online orders earlier each day. Advance orders outside this window follow the separate setting above. Overnight windows are supported."
+msgstr ""
+
+#: includes/shortcode.php:69 includes/shortcode.php:214 includes/shortcode.php:289
+msgid "Pickup is available for this order."
+msgstr ""
+
+#: includes/shortcode.php:729
+msgid "Pickup time"
+msgstr ""
+
+#: includes/setup-wizard.php:137
+msgid "Place an order using pickup payment or your payment provider sandbox. A live order affects live stock and notifications."
+msgstr ""
+
+#: assets/js/menu.js:940 assets/js/menu.js:1935 includes/shortcode.php:68 includes/shortcode.php:213 includes/shortcode.php:786
+msgid "Place Order"
+msgstr ""
+
+#: assets/js/menu.js:1936
+msgid "Placing order..."
+msgstr ""
+
+#: includes/push-notify.php:422
+msgid "Play a sound when a new order arrives (admin & kitchen display)."
+msgstr ""
+
+#: includes/ajax.php:266
+msgid "Please add a delivery address."
+msgstr ""
+
+#: includes/ajax.php:270
+msgid "Please add a table or pickup spot."
+msgstr ""
+
+#: includes/service-operations.php:110
+msgid "Please choose a configured reservation time."
+msgstr ""
+
+#: assets/js/menu.js:1918
+msgid "Please choose a requested time before placing the order."
+msgstr ""
+
+#: assets/js/menu.js:1917
+msgid "Please choose a requested time."
+msgstr ""
+
+#: includes/checkout-core.php:32
+msgid "Please choose a supported currency from the list."
+msgstr ""
+
+#: includes/ajax.php:479
+msgid "Please choose a valid item quantity."
+msgstr ""
+
+#: includes/ajax.php:196
+msgid "Please choose a valid restaurant location."
+msgstr ""
+
+#: includes/service-operations.php:106
+msgid "Please choose an available future reservation time."
+msgstr ""
+
+#: includes/ajax.php:528 includes/ajax.php:555
+msgid "Please choose an option for %s."
+msgstr ""
+
+#: includes/ajax.php:532
+msgid "Please choose at most %1$d options for %2$s."
+msgstr ""
+
+#: includes/ajax.php:554
+msgid "Please choose valid options for %s."
+msgstr ""
+
+#: assets/js/menu.js:1932
+msgid "Please complete the security check above before placing your order."
+msgstr ""
+
+#: includes/ajax.php:74
+msgid "Please complete the security check before placing your order."
+msgstr ""
+
+#: includes/ajax.php:264
+msgid "Please enter a valid delivery postal code."
+msgstr ""
+
+#: includes/ajax.php:383
+msgid "Please enter a valid email address or leave it blank."
+msgstr ""
+
+#: assets/js/menu.js:1632 includes/ajax.php:227
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: assets/js/menu.js:1640
+msgid "Please enter a valid phone number."
+msgstr ""
+
+#: includes/ajax.php:386
+msgid "Please enter the number of guests."
+msgstr ""
+
+#: assets/js/menu.js:2015
+msgid "Please enter your email and password."
+msgstr ""
+
+#: includes/ajax.php:374
+msgid "Please enter your name, phone, date, and time."
+msgstr ""
+
+#: assets/js/menu.js:1627 includes/ajax.php:218
+msgid "Please enter your name."
+msgstr ""
+
+#: assets/js/order-status.js:71
+msgid "Please enter your order number."
+msgstr ""
+
+#: assets/js/menu.js:1643
+msgid "Please enter your phone number for SMS pickup updates."
+msgstr ""
+
+#: assets/js/menu.js:1636 includes/ajax.php:223
+msgid "Please enter your phone number."
+msgstr ""
+
+#: includes/ajax.php:1017
+msgid "Please provide name, email, and a password with at least 6 characters."
+msgstr ""
+
+#: includes/ajax.php:210
+msgid "Please reduce the number of cart items before ordering."
+msgstr ""
+
+#: includes/ordering-experience.php:354
+msgid "Please reduce the number of items."
+msgstr ""
+
+#: includes/ajax.php:203
+msgid "Please shorten the checkout details."
+msgstr ""
+
+#: includes/ajax.php:491
+msgid "Please shorten the item instructions."
+msgstr ""
+
+#: includes/ajax.php:377
+msgid "Please shorten your details and try again."
+msgstr ""
+
+#: includes/ajax.php:1424
+msgid "Please sign in first."
+msgstr ""
+
+#: assets/js/menu.js:1232
+msgid "Please sign in or create an account before adding items to your order."
+msgstr ""
+
+#: assets/js/menu.js:1621 assets/js/menu.js:1623 includes/ajax.php:214 includes/shortcode.php:707
+msgid "Please sign in or create an account before placing this order."
+msgstr ""
+
+#: includes/ordering-experience.php:379
+msgid "Please sign in or try again shortly."
+msgstr ""
+
+#: includes/ajax.php:1437
+msgid "Please sign in to save favorites."
+msgstr ""
+
+#: assets/js/menu.js:1233
+msgid "Please sign in to start your order."
+msgstr ""
+
+#: includes/ajax.php:1529 includes/ajax.php:1549 includes/ajax.php:1571
+msgid "Please sign in."
+msgstr ""
+
+#: includes/menu-polish.php:111
+msgid "Please tell the restaurant about allergies before ordering. Shared preparation areas may cause cross-contact; a dish without listed allergens is not a guarantee."
+msgstr ""
+
+#: includes/ajax.php:1623
+msgid "Please verify your email using the password setup or password reset link before signing in."
+msgstr ""
+
+#: assets/js/menu.js:1922 assets/js/menu.js:1923
+msgid "Please verify your phone number first."
+msgstr ""
+
+#: includes/service-operations.php:275
+msgid "Please wait a moment before checking times again."
+msgstr ""
+
+#: includes/ordering-experience.php:347
+msgid "Please wait a moment before refreshing times."
+msgstr ""
+
+#: includes/checkout-core.php:18
+msgid "Polish Zloty"
+msgstr ""
+
+#: includes/menu-polish.php:58
+msgid "Popular"
+msgstr ""
+
+#: includes/shortcode.php:733
+msgid "Postal / ZIP code"
+msgstr ""
+
+#: includes/restaurant-workflow.php:199
+msgid "Practice note: check options and dietary instructions."
+msgstr ""
+
+#: assets/js/menu.js:2370 assets/js/order-status.js:8 includes/restaurant-workflow.php:286 includes/shortcode.php:968 includes/shortcode.php:973
+msgid "Preparing"
+msgstr ""
+
+#: includes/shortcode.php:473
+msgid "Previous category"
+msgstr ""
+
+#: includes/shortcode.php:384
+msgid "Previous featured item"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:11
+msgid "Previous orders"
+msgstr ""
+
+#: includes/menu-tools.php:105
+msgid "Price"
+msgstr ""
+
+#: assets/js/menu.js:2746
+msgid "Price breakdown"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:25
+msgid "Print popup blocked. Use Print ticket or allow popups for this site."
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:95
+msgid "Print ticket"
+msgstr ""
+
+#: assets/js/workflow.js:23
+msgid "Print view opened %d time(s). This does not confirm paper output."
+msgstr ""
+
+#: includes/ai.php:312
+msgid "Priority %d"
+msgstr ""
+
+#: includes/ai.php:307
+msgid "Privacy Note Text"
+msgstr ""
+
+#: includes/ai.php:243 includes/ai.php:307 includes/ai.php:307 includes/shortcode.php:425
+msgid "Privacy note: Please avoid sensitive, medical, or payment details."
+msgstr ""
+
+#: includes/shortcode.php:67 includes/shortcode.php:212 includes/shortcode.php:680
+msgid "Proceed to Checkout"
+msgstr ""
+
+#: includes/shortcode.php:899
+msgid "Profile"
+msgstr ""
+
+#: assets/js/menu.js:1639 includes/ajax.php:230
+msgid "Provide a phone number or email so the restaurant can contact you."
+msgstr ""
+
+#: includes/menu-polish.php:272
+msgid "Publish menu structured data for search engines"
+msgstr ""
+
+#: includes/restaurant-workflow.php:431
+msgid "QR tables"
+msgstr ""
+
+#: assets/js/workflow.js:26
+msgid "Queue a marked cloud reprint"
+msgstr ""
+
+#: assets/js/workflow.js:18
+msgid "Queue an update email to the customer (if enabled)"
+msgstr ""
+
+#: includes/restaurant-workflow.php:346
+msgid "Queued"
+msgstr ""
+
+#: includes/reservation-notifications.php:151
+msgid "Queued for automatic retry"
+msgstr ""
+
+#: assets/js/menu.js:2370 assets/js/order-status.js:8 includes/restaurant-workflow.php:286 includes/shortcode.php:969 includes/shortcode.php:974
+msgid "Ready"
+msgstr ""
+
+#: assets/js/order-status.js:8
+msgid "Received"
+msgstr ""
+
+#: assets/js/workflow.js:27
+msgid "Recent staff actions"
+msgstr ""
+
+#: includes/ai.php:220
+msgid "Recommend up to 4 matching menu items. Use exact item names from the available menu so the ordering page can make them clickable. Use the customer's language when possible. Be concise, friendly, and practical. Format as clean plain text with numbered recommendations. Do not use Markdown, asterisks, headings, or tables. Mention why each item matches, and note spice, portion, budget, vegetarian, or allergy considerations only when supported by menu data. Do not invent ingredients, dietary claims, discounts, prep times, or availability. If the customer mentions allergies, pregnancy, medical needs, or severe dietary restrictions, add a short note to contact the restaurant before ordering."
+msgstr ""
+
+#: assets/js/menu.js:1063
+msgid "Recommended dishes"
+msgstr ""
+
+#: assets/js/staff-alerts.js:67
+msgid "Reconnected. Checking missed orders…"
+msgstr ""
+
+#: includes/shortcode.php:729
+msgid "Refresh times"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Remind me when a new order is not accepted after (minutes)"
+msgstr ""
+
+#: assets/js/menu.js:2449
+msgid "Remove"
+msgstr ""
+
+#: includes/admin.php:238
+msgid "Remove logo"
+msgstr ""
+
+#: includes/service-operations.php:400 includes/service-operations.php:401
+msgid "Reopen"
+msgstr ""
+
+#: includes/menu-tools.php:230
+msgid "Replace all option groups on selected dishes"
+msgstr ""
+
+#: assets/js/menu.js:2791
+msgid "Replace my cart"
+msgstr ""
+
+#: assets/js/workflow.js:41
+msgid "Replace the option groups currently in this editor? Save the dish to apply the change."
+msgstr ""
+
+#: assets/js/reservations.js:11 includes/shortcode.php:1046
+msgid "Request reservation"
+msgstr ""
+
+#: assets/js/reservations.js:64
+msgid "Request sent. Your reservation number is %s. We will confirm shortly."
+msgstr ""
+
+#: includes/shortcode.php:728
+msgid "Requested time"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Require a delivery postal code"
+msgstr ""
+
+#: assets/js/menu.js:1152 includes/restaurant-workflow.php:484
+msgid "Required"
+msgstr ""
+
+#: includes/reservation-notifications.php:164
+msgid "Reservation emails"
+msgstr ""
+
+#: includes/service-operations.php:151
+msgid "Reservation not found."
+msgstr ""
+
+#: includes/service-operations.php:408
+msgid "Reservation views"
+msgstr ""
+
+#: includes/service-operations.php:406
+msgid "Reservations"
+msgstr ""
+
+#: includes/restaurant-workflow.php:494
+msgid "Reservations awaiting confirmation"
+msgstr ""
+
+#: includes/shortcode.php:1021
+msgid "Reserve a table"
+msgstr ""
+
+#: assets/js/workflow.js:15
+msgid "Reserved pickup: %1$s. Restaurant timezone: %2$s."
+msgstr ""
+
+#: includes/checkout-core.php:219 includes/notifications.php:130 includes/notifications.php:174 includes/notifications.php:224
+msgid "Restaurant"
+msgstr ""
+
+#: includes/restaurant-workflow.php:433
+msgid "Restaurant administration"
+msgstr ""
+
+#: includes/reservation-notifications.php:159
+msgid "Restaurant alert"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Restaurant country / region"
+msgstr ""
+
+#: includes/menu-polish.php:186
+msgid "Restaurant menu"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Restaurant names, dish text and custom email templates remain content maintained by the restaurant."
+msgstr ""
+
+#: includes/restaurant-workflow.php:494
+msgid "Restaurant overview"
+msgstr ""
+
+#: includes/restaurant-workflow.php:219
+msgid "Resume now"
+msgstr ""
+
+#: includes/restaurant-workflow.php:219
+msgid "Resumes at %s"
+msgstr ""
+
+#: includes/reservation-notifications.php:182
+msgid "Retry email"
+msgstr ""
+
+#: assets/js/workflow.js:25
+msgid "Retry failed notification"
+msgstr ""
+
+#: assets/js/menu.js:1659
+msgid "Retry total"
+msgstr ""
+
+#: includes/menu-tools.php:240
+msgid "Reuse option template"
+msgstr ""
+
+#: includes/menu-tools.php:221
+msgid "Review and confirm this import first."
+msgstr ""
+
+#: includes/menu-tools.php:232
+msgid "Review import"
+msgstr ""
+
+#: assets/js/menu.js:1284
+msgid "Review order"
+msgstr ""
+
+#: includes/menu-tools.php:230
+msgid "Review selection & apply"
+msgstr ""
+
+#: includes/setup-wizard.php:137
+msgid "Review three dishes, their categories, prices and options on your phone."
+msgstr ""
+
+#: assets/js/menu.js:2780
+msgid "Review your reorder"
+msgstr ""
+
+#: includes/notifications.php:181
+msgid "Review:       "
+msgstr ""
+
+#: includes/menu-tools.php:141
+msgid "Row %d: check name, numeric price (decimal point), category, stock, maximum quantity and image URL."
+msgstr ""
+
+#: includes/checkout-core.php:15
+msgid "Rp"
+msgstr ""
+
+#: includes/setup-wizard.php:137
+msgid "Run launch checks"
+msgstr ""
+
+#: includes/menu-appearance.php:55
+msgid "Sage surfaces and deep green accents."
+msgstr ""
+
+#: includes/restaurant-workflow.php:46
+msgid "Saudi Arabia"
+msgstr ""
+
+#: includes/checkout-core.php:14
+msgid "Saudi Riyal"
+msgstr ""
+
+#: includes/ai.php:315
+msgid "Save AI Settings"
+msgstr ""
+
+#: assets/js/menu.js:2465 includes/shortcode.php:921
+msgid "Save changes"
+msgstr ""
+
+#: assets/js/workflow.js:19
+msgid "Save estimated time"
+msgstr ""
+
+#: includes/shortcode.php:855
+msgid "Save favorites, see order history, and check out faster."
+msgstr ""
+
+#: includes/menu-polish.php:272
+msgid "Save integration settings"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Save preferences"
+msgstr ""
+
+#: includes/menu-tools.php:229
+msgid "Save template"
+msgstr ""
+
+#: includes/menu-tools.php:111
+msgid "Save this CSV as UTF-8 before uploading."
+msgstr ""
+
+#: includes/shortcode.php:582
+msgid "Save to favorites"
+msgstr ""
+
+#: includes/shortcode.php:892
+msgid "Saved"
+msgstr ""
+
+#: includes/shortcode.php:924
+msgid "Saved addresses"
+msgstr ""
+
+#: assets/js/menu.js:2468
+msgid "Saved!"
+msgstr ""
+
+#: assets/js/menu.js:2458
+msgid "Saving..."
+msgstr ""
+
+#: includes/shortcode.php:724
+msgid "Schedule"
+msgstr ""
+
+#: includes/ordering-experience.php:252
+msgid "Scheduled orders are not available."
+msgstr ""
+
+#: assets/js/menu.js:2624
+msgid "Scheduled orders available"
+msgstr ""
+
+#: includes/shortcode.php:410
+msgid "Search menu"
+msgstr ""
+
+#: includes/shortcode.php:71 includes/shortcode.php:216 includes/shortcode.php:288
+msgid "Search menu..."
+msgstr ""
+
+#: includes/shortcode.php:455
+msgid "Search results"
+msgstr ""
+
+#: includes/service-operations.php:397
+msgid "Seat guests"
+msgstr ""
+
+#: includes/service-operations.php:396
+msgid "Seat now"
+msgstr ""
+
+#: includes/service-operations.php:20
+msgid "Seated"
+msgstr ""
+
+#: includes/shortcode.php:371
+msgid "Secure online payments"
+msgstr ""
+
+#: includes/menu-polish.php:130
+msgid "Select ingredients confirmed by your kitchen. An empty list means information has not been supplied; it does not mean allergen-free."
+msgstr ""
+
+#: assets/js/menu.js:1657
+msgid "Select time"
+msgstr ""
+
+#: assets/js/workflow.js:26
+msgid "Send a marked reprint? Check the printer first to avoid a duplicate ticket."
+msgstr ""
+
+#: includes/shortcode.php:1022
+msgid "Send a request and we will confirm it by phone or email."
+msgstr ""
+
+#: includes/reservation-notifications.php:152 includes/restaurant-workflow.php:346
+msgid "Sending"
+msgstr ""
+
+#: assets/js/reservations.js:89
+msgid "Sending…"
+msgstr ""
+
+#: includes/experience-admin.php:112
+msgid "Separate online order window and cutoff"
+msgstr ""
+
+#: includes/menu-polish.php:87
+msgid "Sesame"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:106
+msgid "Session expired. Reload this kitchen page."
+msgstr ""
+
+#: assets/js/staff-alerts.js:45
+msgid "Session expired. Restoring order alerts…"
+msgstr ""
+
+#: includes/restaurant-workflow.php:130
+msgid "Set each location country. Checkout uses its phone code automatically; customers can change it for an international number."
+msgstr ""
+
+#: includes/restaurant-workflow.php:78
+msgid "Sets the default phone code for customers. Location overrides are in Checkout & language. Currency and payment account country are separate settings."
+msgstr ""
+
+#: includes/restaurant-workflow.php:431
+msgid "Settings"
+msgstr ""
+
+#: includes/restaurant-workflow.php:494
+msgid "Setup & launch checklist"
+msgstr ""
+
+#: includes/ai.php:319
+msgid "Setup Checklist"
+msgstr ""
+
+#: includes/restaurant-workflow.php:431
+msgid "Setup guide"
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Show a language selector on the ordering page for English (US and UK), Simplified Chinese, Traditional Chinese, Spanish (Mexico and Spain), French and German."
+msgstr ""
+
+#: includes/ai.php:305
+msgid "Show the AI Food Assistant on the menu page."
+msgstr ""
+
+#: includes/admin.php:238
+msgid "Shown in the menu header. Use a square or landscape image for best results."
+msgstr ""
+
+#: includes/shortcode.php:710 includes/shortcode.php:828 includes/shortcode.php:851
+msgid "Sign in"
+msgstr ""
+
+#: assets/js/staff-alerts.js:34
+msgid "Sign in again to restore order alerts."
+msgstr ""
+
+#: includes/shortcode.php:706
+msgid "Sign in required"
+msgstr ""
+
+#: includes/shortcode.php:834
+msgid "Sign in to save favorites and reorder faster."
+msgstr ""
+
+#: includes/ajax.php:1310
+msgid "Sign in with email first to link this social account. Use the password reset link if needed."
+msgstr ""
+
+#: assets/js/menu.js:2216
+msgid "Signing in with Apple..."
+msgstr ""
+
+#: assets/js/menu.js:2173
+msgid "Signing in with Facebook..."
+msgstr ""
+
+#: assets/js/menu.js:2096
+msgid "Signing in with Google..."
+msgstr ""
+
+#: assets/js/menu.js:2018
+msgid "Signing in..."
+msgstr ""
+
+#: includes/restaurant-workflow.php:39
+msgid "Singapore"
+msgstr ""
+
+#: includes/checkout-core.php:12
+msgid "Singapore Dollar"
+msgstr ""
+
+#: includes/service-operations.php:440
+msgid "Slot load %1$d/%2$d"
+msgstr ""
+
+#: includes/ai.php:307
+msgid "Small text shown under the AI input box. Keep it short so the customer form stays clean."
+msgstr ""
+
+#: includes/restaurant-workflow.php:345
+msgid "SMS"
+msgstr ""
+
+#: includes/shortcode.php:575
+msgid "Sold out"
+msgstr ""
+
+#: includes/restaurant-workflow.php:220
+msgid "Sold out today"
+msgstr ""
+
+#: includes/service-operations.php:156
+msgid "Someone else just changed this reservation to “%s”. The list was refreshed; check it and try again."
+msgstr ""
+
+#: assets/js/menu.js:1758 assets/js/menu.js:1760
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: includes/push-notify.php:419
+msgid "Sound Alert"
+msgstr ""
+
+#: assets/js/staff-alerts.js:20
+msgid "Sound could not start. Check browser permissions."
+msgstr ""
+
+#: assets/js/staff-alerts.js:58
+msgid "Sound disabled in restaurant settings."
+msgstr ""
+
+#: assets/js/staff-alerts.js:17 assets/js/staff-alerts.js:20
+msgid "Sound enabled on this tab"
+msgstr ""
+
+#: assets/js/staff-alerts.js:20
+msgid "Sound is suspended. Click Test sound."
+msgstr ""
+
+#: assets/js/staff-alerts.js:16
+msgid "Sound needs a click: use Test sound."
+msgstr ""
+
+#: assets/js/staff-alerts.js:17
+msgid "Sound was blocked. Use Test sound again."
+msgstr ""
+
+#: includes/restaurant-workflow.php:47
+msgid "South Africa"
+msgstr ""
+
+#: includes/checkout-core.php:16
+msgid "South African Rand"
+msgstr ""
+
+#: includes/restaurant-workflow.php:41
+msgid "South Korea"
+msgstr ""
+
+#: includes/checkout-core.php:13
+msgid "South Korean Won"
+msgstr ""
+
+#: includes/menu-polish.php:82
+msgid "Soy"
+msgstr ""
+
+#: includes/restaurant-workflow.php:30
+msgid "Spain"
+msgstr ""
+
+#: includes/shortcode.php:618
+msgid "Special instructions"
+msgstr ""
+
+#: includes/shortcode.php:890
+msgid "Spent"
+msgstr ""
+
+#: includes/menu-polish.php:60
+msgid "Spicy"
+msgstr ""
+
+#: assets/js/menu.js:102
+msgid "Spicy Level"
+msgstr ""
+
+#: assets/js/menu.js:1884
+msgid "Square checkout could not load."
+msgstr ""
+
+#: assets/js/menu.js:1850
+msgid "Square is not configured yet."
+msgstr ""
+
+#: includes/restaurant-workflow.php:188
+msgid "Staff access is required."
+msgstr ""
+
+#: assets/js/workflow.js:32
+msgid "Stage"
+msgstr ""
+
+#: includes/experience-admin.php:162
+msgid "Start a clearly marked practice ticket. It uses no stock, revenue or customer notifications. Rehearsing the kitchen controls does not replace a real checkout and payment sandbox test."
+msgstr ""
+
+#: includes/shortcode.php:802
+msgid "Start a new order"
+msgstr ""
+
+#: includes/experience-admin.php:162
+msgid "Start kitchen rehearsal"
+msgstr ""
+
+#: includes/menu-tools.php:105
+msgid "Stock (-1 = unlimited)"
+msgstr ""
+
+#: includes/shortcode.php:733
+msgid "Street, apt, buzzer, delivery notes"
+msgstr ""
+
+#: assets/js/menu.js:1706
+msgid "Subtotal"
+msgstr ""
+
+#: includes/notifications.php:199
+msgid "Subtotal: "
+msgstr ""
+
+#: includes/ai.php:39
+msgid "Suggest a dish from the supplied restaurant menu."
+msgstr ""
+
+#: includes/menu-polish.php:88
+msgid "Sulphites"
+msgstr ""
+
+#: includes/restaurant-workflow.php:33
+msgid "Sweden"
+msgstr ""
+
+#: includes/checkout-core.php:17
+msgid "Swedish Krona"
+msgstr ""
+
+#: includes/checkout-core.php:12
+msgid "Swiss Franc"
+msgstr ""
+
+#: includes/restaurant-workflow.php:32
+msgid "Switzerland"
+msgstr ""
+
+#: includes/menu-tools.php:230
+msgid "Synchronization scope"
+msgstr ""
+
+#: includes/menu-tools.php:231
+msgid "Tab"
+msgstr ""
+
+#: includes/service-operations.php:452 includes/service-operations.php:455
+msgid "Table"
+msgstr ""
+
+#: includes/service-operations.php:455
+msgid "Table (optional)"
+msgstr ""
+
+#: includes/shortcode.php:736
+msgid "Table / pickup spot"
+msgstr ""
+
+#: includes/shortcode.php:737
+msgid "Table 12 / Parking Spot 3"
+msgstr ""
+
+#: includes/service-operations.php:453
+msgid "Table…"
+msgstr ""
+
+#: includes/restaurant-workflow.php:38
+msgid "Taiwan"
+msgstr ""
+
+#: includes/shortcode.php:659
+msgid "Tap cart"
+msgstr ""
+
+#: assets/js/menu.js:1708
+msgid "Tax"
+msgstr ""
+
+#: includes/notifications.php:201
+msgid "Tax: "
+msgstr ""
+
+#: assets/js/menu.js:2840
+msgid "Taxes and any service or delivery fees are shown at checkout."
+msgstr ""
+
+#: assets/js/menu.js:1045 includes/ai.php:208
+msgid "Tell us what you feel like eating first."
+msgstr ""
+
+#: includes/shortcode.php:432
+msgid "Tell us what you feel like eating, your budget, spice level, group size, or dietary notes. AI will suggest dishes from this menu."
+msgstr ""
+
+#: includes/menu-tools.php:230
+msgid "Template"
+msgstr ""
+
+#: includes/menu-tools.php:229
+msgid "Template name"
+msgstr ""
+
+#: includes/menu-tools.php:190 includes/menu-tools.php:190 includes/menu-tools.php:227 includes/restaurant-workflow.php:455
+msgid "Templates & import"
+msgstr ""
+
+#: includes/menu-manager.php:178
+msgid "Templates, import & undo"
+msgstr ""
+
+#: includes/restaurant-workflow.php:220
+msgid "Temporary sold out resets at restaurant-local midnight and keeps tracked stock."
+msgstr ""
+
+#: assets/js/staff-alerts.js:60
+msgid "Test sound"
+msgstr ""
+
+#: assets/js/staff-alerts.js:58
+msgid "Test sound on this device before service."
+msgstr ""
+
+#: includes/ai.php:308
+msgid "Text color"
+msgstr ""
+
+#: includes/ai.php:308
+msgid "Text size"
+msgstr ""
+
+#: includes/checkout-core.php:14
+msgid "Thai Baht"
+msgstr ""
+
+#: includes/restaurant-workflow.php:44
+msgid "Thailand"
+msgstr ""
+
+#: includes/ajax.php:605
+msgid "That coupon code is not valid."
+msgstr ""
+
+#: includes/ordering-experience.php:261
+msgid "That date is outside the scheduling window."
+msgstr ""
+
+#: includes/service-operations.php:114
+msgid "That date is too far ahead. Please choose a nearer date or contact the restaurant."
+msgstr ""
+
+#: includes/ordering-experience.php:389
+msgid "That order is not available."
+msgstr ""
+
+#: includes/ordering-experience.php:270
+msgid "That pickup window is full. Choose another time."
+msgstr ""
+
+#: includes/ajax.php:407
+msgid "That reservation time is full. Please choose another time."
+msgstr ""
+
+#: includes/service-operations.php:93
+msgid "That table is not in your table list."
+msgstr ""
+
+#: includes/service-operations.php:71
+msgid "That table name is too long."
+msgstr ""
+
+#: includes/ajax.php:327
+msgid "That time is no longer available. Please choose another time."
+msgstr ""
+
+#: includes/service-operations.php:189
+msgid "That time is now full (limit %d guests). Cancel or move another booking first."
+msgstr ""
+
+#: includes/ordering-experience.php:267
+msgid "That time is outside restaurant pickup hours."
+msgstr ""
+
+#: includes/ordering-experience.php:258
+msgid "That time is too soon. Choose a later available time."
+msgstr ""
+
+#: assets/js/menu.js:1752
+msgid "The checkout request did not reach the order handler. Please refresh and try again."
+msgstr ""
+
+#: includes/menu-tools.php:115
+msgid "The CSV needs a header row with up to 30 columns."
+msgstr ""
+
+#: includes/menu-tools.php:219
+msgid "The import preview expired. Upload the file again."
+msgstr ""
+
+#: includes/admin.php:490
+msgid "The Kitchen Display shortcode is unavailable. Please re-activate the plugin."
+msgstr ""
+
+#: includes/menu-tools.php:202
+msgid "The option template is too large."
+msgstr ""
+
+#: assets/js/workflow.js:6
+msgid "The request could not be completed."
+msgstr ""
+
+#: includes/service-operations.php:229
+msgid "The reservation changed while you were saving. The list was refreshed; check it and try again."
+msgstr ""
+
+#: includes/service-operations.php:482
+msgid "The reservation could not be updated."
+msgstr ""
+
+#: includes/ordering-experience.php:426
+msgid "The restaurant currency changed. Current prices are shown; no currency conversion is applied."
+msgstr ""
+
+#: includes/ajax.php:277
+msgid "The restaurant currency is not supported. Please contact the restaurant."
+msgstr ""
+
+#: includes/ordering-experience.php:247
+msgid "The restaurant is closed now. Choose an available scheduled time."
+msgstr ""
+
+#: includes/service-operations.php:184
+msgid "The restaurant is closed on this date, so the booking cannot be reopened."
+msgstr ""
+
+#: assets/js/menu.js:1452
+msgid "The security check could not load, but you can still place your order."
+msgstr ""
+
+#: includes/ajax.php:88
+msgid "The security check failed or expired. Please try it again."
+msgstr ""
+
+#: assets/js/menu.js:1757
+msgid "The server hit an error while placing the order. Please check the site error log or try again."
+msgstr ""
+
+#: includes/ajax.php:1282
+msgid "The sign-in provider did not provide an email address."
+msgstr ""
+
+#: includes/restaurant-workflow.php:326
+msgid "The updated time could not be saved."
+msgstr ""
+
+#: includes/ajax.php:493
+msgid "This item price needs restaurant review."
+msgstr ""
+
+#: assets/js/workflow.js:43
+msgid "This link is too long for a QR code. Use the page link."
+msgstr ""
+
+#: includes/restaurant-workflow.php:294
+msgid "This order is already “%s”. Use Move back if it was a mistake."
+msgstr ""
+
+#: assets/js/order-status.js:13
+msgid "This order is complete. Thank you!"
+msgstr ""
+
+#: includes/restaurant-workflow.php:284
+msgid "This order is unavailable or needs payment review."
+msgstr ""
+
+#: includes/ajax.php:891
+msgid "This order needs payment review before it can enter the kitchen."
+msgstr ""
+
+#: assets/js/order-status.js:14
+msgid "This order was cancelled."
+msgstr ""
+
+#: includes/security.php:99
+msgid "This Pro feature"
+msgstr ""
+
+#: assets/js/menu.js:1093
+msgid "This recommended item is not visible on the menu right now."
+msgstr ""
+
+#: includes/restaurant-workflow.php:201
+msgid "This rehearsal expired or was replaced."
+msgstr ""
+
+#: includes/service-operations.php:181
+msgid "This reservation time has already passed. Ask the guest to book a new time."
+msgstr ""
+
+#: includes/ai.php:306
+msgid "This text appears on the collapsed AI button and the expanded assistant title."
+msgstr ""
+
+#: includes/menu-tools.php:48
+msgid "This undo has expired or was replaced by a newer menu action."
+msgstr ""
+
+#: assets/js/workflow.js:20
+msgid "This updates the estimate shown on tracking. It does not move the reserved capacity window."
+msgstr ""
+
+#: assets/js/menu.js:805 includes/shortcode.php:689
+msgid "This will remove all items from your cart."
+msgstr ""
+
+#: includes/restaurant-workflow.php:484
+msgid "Tickets are highlighted, and the alert sound repeats on open kitchen screens, so no order waits unnoticed."
+msgstr ""
+
+#: includes/shortcode.php:1030
+msgid "Time"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:94 assets/js/workflow.js:39
+msgid "Time, notifications & print"
+msgstr ""
+
+#: assets/js/menu.js:2606
+msgid "Times could not be loaded. Tap Refresh times."
+msgstr ""
+
+#: assets/js/menu.js:2619
+msgid "Times shown in "
+msgstr ""
+
+#: assets/js/menu.js:1703
+msgid "Tip"
+msgstr ""
+
+#: includes/notifications.php:202
+msgid "Tip: "
+msgstr ""
+
+#: includes/service-operations.php:390
+msgid "Today"
+msgstr ""
+
+#: includes/ordering-experience.php:126
+msgid "Today’s pickup hours: %s"
+msgstr ""
+
+#: includes/ai.php:204
+msgid "Too many AI requests. Please wait a moment and try again."
+msgstr ""
+
+#: includes/ajax.php:1234
+msgid "Too many Apple sign-in attempts. Please wait a few minutes and try again."
+msgstr ""
+
+#: includes/ajax.php:158
+msgid "Too many cart updates. Please wait a moment and try again."
+msgstr ""
+
+#: includes/ajax.php:1167
+msgid "Too many Facebook sign-in attempts. Please wait a few minutes and try again."
+msgstr ""
+
+#: includes/ajax.php:1105
+msgid "Too many Google sign-in attempts. Please wait a few minutes and try again."
+msgstr ""
+
+#: includes/ajax.php:96
+msgid "Too many order attempts. Please wait."
+msgstr ""
+
+#: includes/ajax.php:876
+msgid "Too many order status attempts. Please wait a minute and try again."
+msgstr ""
+
+#: includes/ajax.php:69
+msgid "Too many orders without the security check. Please wait a few minutes or reload the page and complete the check."
+msgstr ""
+
+#: includes/ajax.php:1021
+msgid "Too many registration attempts. Please try again later."
+msgstr ""
+
+#: includes/ajax.php:950
+msgid "Too many requests."
+msgstr ""
+
+#: includes/ajax.php:359
+msgid "Too many reservation attempts. Please wait a few minutes and try again."
+msgstr ""
+
+#: includes/ajax.php:1068
+msgid "Too many sign-in attempts. Please wait a few minutes and try again."
+msgstr ""
+
+#: assets/js/menu.js:1712 assets/js/menu.js:2746 includes/push-notify.php:183 includes/shortcode.php:679 includes/shortcode.php:798
+msgid "Total"
+msgstr ""
+
+#: includes/notifications.php:204
+msgid "Total: "
+msgstr ""
+
+#: assets/js/order-status.js:66 includes/shortcode.php:801 includes/shortcode.php:1001
+msgid "Track order"
+msgstr ""
+
+#: includes/shortcode.php:990
+msgid "Track your order"
+msgstr ""
+
+#: includes/menu-polish.php:84
+msgid "Tree nuts"
+msgstr ""
+
+#: includes/checkout-core.php:19
+msgid "Turkish Lira"
+msgstr ""
+
+#: includes/admin.php:589 includes/ajax.php:798 includes/ajax.php:813 includes/ajax.php:831
+msgid "Unauthorized"
+msgstr ""
+
+#: includes/restaurant-workflow.php:369
+msgid "Unauthorized."
+msgstr ""
+
+#: assets/js/reservations.js:34
+msgid "unavailable"
+msgstr ""
+
+#: assets/js/menu.js:1657
+msgid "Unavailable"
+msgstr ""
+
+#: includes/menu-tools.php:67
+msgid "Undo could not be saved. Nothing was undone."
+msgstr ""
+
+#: includes/menu-tools.php:228
+msgid "Undo latest menu action"
+msgstr ""
+
+#: includes/service-operations.php:398
+msgid "Undo seating"
+msgstr ""
+
+#: includes/menu-tools.php:228
+msgid "Undo the latest supported menu action"
+msgstr ""
+
+#: includes/restaurant-workflow.php:45
+msgid "United Arab Emirates"
+msgstr ""
+
+#: includes/restaurant-workflow.php:21
+msgid "United Kingdom"
+msgstr ""
+
+#: includes/restaurant-workflow.php:22
+msgid "United States"
+msgstr ""
+
+#: includes/service-operations.php:391
+msgid "Upcoming"
+msgstr ""
+
+#: assets/js/kitchen-workflow.js:47
+msgid "Update failed. Check your connection and sign-in."
+msgstr ""
+
+#: includes/menu-tools.php:230
+msgid "Update matching group names; keep other groups"
+msgstr ""
+
+#: includes/ai.php:26
+msgid "Update the WordPress AI Client to configure this assistant."
+msgstr ""
+
+#: includes/restaurant-workflow.php:264
+msgid "Updated time for order #%s"
+msgstr ""
+
+#: includes/shortcode.php:963
+msgid "Updating..."
+msgstr ""
+
+#: includes/menu-tools.php:231
+msgid "Upload → map columns → review errors → confirm. Up to 500 dishes, 1 MB, UTF-8. Prices use a decimal point and the current store currency. New dishes start hidden; existing dishes are kept."
+msgstr ""
+
+#: includes/menu-tools.php:231
+msgid "Upload for preview"
+msgstr ""
+
+#: includes/admin.php:238
+msgid "Upload restaurant logo"
+msgstr ""
+
+#: includes/experience-admin.php:112
+msgid "Use a separate daily online window"
+msgstr ""
+
+#: includes/menu-tools.php:204
+msgid "Use a template name up to 100 characters and keep up to 100 templates."
+msgstr ""
+
+#: includes/menu-tools.php:110
+msgid "Use a UTF-8 CSV no larger than 1 MB."
+msgstr ""
+
+#: includes/menu-appearance.php:18
+msgid "Use my current colours"
+msgstr ""
+
+#: includes/restaurant-workflow.php:135
+msgid "Use restaurant default"
+msgstr ""
+
+#: includes/menu-tools.php:15
+msgid "Use unique group names and 1 to 50 options in each group."
+msgstr ""
+
+#: includes/menu-tools.php:119
+msgid "Use up to 500 rows with the same columns as the header."
+msgstr ""
+
+#: includes/ai.php:321
+msgid "Use WordPress Settings > Connectors. Yatoon does not store AI API keys or charge for AI usage."
+msgstr ""
+
+#: includes/shortcode.php:999
+msgid "Used when you ordered"
+msgstr ""
+
+#: includes/menu-polish.php:61
+msgid "Vegan"
+msgstr ""
+
+#: includes/shortcode.php:919
+msgid "Verified"
+msgstr ""
+
+#: assets/js/workflow.js:42
+msgid "Vertical focus"
+msgstr ""
+
+#: includes/checkout-core.php:15
+msgid "Vietnamese Dong"
+msgstr ""
+
+#: includes/shortcode.php:634 includes/shortcode.php:648
+msgid "View cart"
+msgstr ""
+
+#: includes/shortcode.php:66 includes/shortcode.php:211
+msgid "View Order"
+msgstr ""
+
+#: includes/restaurant-workflow.php:392
+msgid "Wait a minute and check the printer before requesting another copy."
+msgstr ""
+
+#: includes/menu-appearance.php:44
+msgid "Warm Cafe"
+msgstr ""
+
+#: includes/ajax.php:1025
+msgid "We could not create that account. Please sign in or use another email."
+msgstr ""
+
+#: includes/ajax.php:887
+msgid "We could not find an order matching those details. Please check the order number and the email or phone used."
+msgstr ""
+
+#: includes/ajax.php:130
+msgid "We could not save your order. Please try again."
+msgstr ""
+
+#: includes/ajax.php:60
+msgid "We could not verify this order. Please reload the page and try again."
+msgstr ""
+
+#: includes/ajax.php:239
+msgid "We do not recognise that table. Please scan the QR code on your table again or ask a team member."
+msgstr ""
+
+#: includes/notifications.php:77
+msgid ""
+"We'll notify you by email when your order status changes.\n"
+"\n"
+"Thank you!"
+msgstr ""
+
+#: includes/shortcode.php:785
+msgid "Website"
+msgstr ""
+
+#: includes/shortcode.php:833
+msgid "Welcome back"
+msgstr ""
+
+#: includes/experience-admin.php:112
+msgid "When can customers submit orders?"
+msgstr ""
+
+#: includes/notifications.php:186
+msgid "When:         "
+msgstr ""
+
+#: includes/shortcode.php:721
+msgid "When?"
+msgstr ""
+
+#: includes/ai.php:320
+msgid "WordPress 6.9 and older remain supported; ordering works normally without AI generation."
+msgstr ""
+
+#: includes/ai.php:294
+msgid "Yatoon AI Food Assistant"
+msgstr ""
+
+#: includes/ajax.php:417
+msgid "You already have a reservation for this time (#%s). Please call us to change it."
+msgstr ""
+
+#: includes/ai.php:222
+msgid "You are a careful restaurant menu assistant. Recommend only from the provided menu items and avoid unsupported dietary or allergy claims."
+msgstr ""
+
+#: includes/ajax.php:487
+msgid "You can only order %1$d of %2$s at once."
+msgstr ""
+
+#: includes/restaurant-workflow.php:310
+msgid "You cannot adjust this order."
+msgstr ""
+
+#: includes/restaurant-workflow.php:223
+msgid "You cannot change dish availability."
+msgstr ""
+
+#: includes/experience-admin.php:187
+msgid "You cannot change ordering status."
+msgstr ""
+
+#: includes/experience-admin.php:224 includes/restaurant-workflow.php:417
+msgid "You cannot edit categories."
+msgstr ""
+
+#: includes/menu-tools.php:77
+msgid "You cannot edit the menu."
+msgstr ""
+
+#: includes/menu-manager.php:208
+msgid "You cannot edit this menu."
+msgstr ""
+
+#: includes/menu-tools.php:170
+msgid "You cannot export the menu."
+msgstr ""
+
+#: includes/restaurant-workflow.php:275
+msgid "You cannot make this order update."
+msgstr ""
+
+#: includes/reservation-notifications.php:92 includes/restaurant-workflow.php:353
+msgid "You cannot retry this notification."
+msgstr ""
+
+#: includes/menu-tools.php:46
+msgid "You cannot undo menu changes."
+msgstr ""
+
+#: includes/service-operations.php:251
+msgid "You cannot update reservations."
+msgstr ""
+
+#: includes/shortcode.php:320 includes/shortcode.php:320 includes/shortcode.php:824
+msgid "Your account"
+msgstr ""
+
+#: assets/js/menu.js:1616 includes/ajax.php:206
+msgid "Your cart is empty."
+msgstr ""
+
+#: includes/shortcode.php:755
+msgid "Your contact details help the restaurant handle this order and send updates. Online payment requires an email; delivery requires a phone."
+msgstr ""
+
+#: includes/shortcode.php:741 includes/shortcode.php:914
+msgid "Your name"
+msgstr ""
+
+#: assets/js/menu.js:2835 includes/shortcode.php:671
+msgid "Your order"
+msgstr ""
+
+#: assets/js/order-status.js:11
+msgid "Your order is being prepared."
+msgstr ""
+
+#: assets/js/menu.js:1294
+msgid "Your order is empty"
+msgstr ""
+
+#: assets/js/order-status.js:12
+msgid "Your order is ready. Enjoy!"
+msgstr ""
+
+#: assets/js/order-status.js:10
+msgid "Your order was received. It is awaiting restaurant acceptance."
+msgstr ""
+
+#: includes/setup-wizard.php:137
+msgid "Your ordering page & launch steps"
+msgstr ""
+
+#: includes/checkout-core.php:215
+msgid "Your payment for order #"
+msgstr ""
+
+#: includes/ordering-experience.php:333 includes/shortcode.php:282
+msgid "Your Restaurant"
+msgstr ""
+
+#: includes/restaurant-workflow.php:263
+msgid "Your restaurant updated the estimated ready time for order #%1$s to %2$s (%3$s). Check the tracking page for the latest status: %4$s"
+msgstr ""
+
+#: assets/js/menu.js:165
+msgid "Your saved order is ready."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid " Draft ready. Review before saving."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid " If your bank shows a charge, do not start another order; retry this checkout or contact the restaurant."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid " Please check your card or try a different card."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid " Required"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid " Testing…"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid " Translating…"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "$ Fixed"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "% Off"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "%1$d ordering · %2$d to clear · %3$d reserved · %4$d free. Updated %5$s"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "%1$dh %2$dm"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "%d dishes selected"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "%d guests"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "%d min"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "%s QR code"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "%s cleared."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "+ Add option"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid ". Please wait a moment."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "A heartbeat confirms that a staff page is connected; it does not confirm a person has accepted an order."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "A menu description is too long to translate in one task."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "A translation changed a required placeholder. Add a corrected phrase to the glossary, then retry."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Add Row"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Add combo option groups"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Alert email"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Apple Pay and Google Pay appear automatically when available on this device."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Apple Pay is not available on this device."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Apply reward"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Attempts"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Automatically translate new or changed menu text; preserve manual translations"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Background tasks and retries"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Background work is delayed. On low-traffic sites, ask your host to call WordPress cron every minute. Tasks remain saved and can resume."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Background worker"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Backup phone (SMS must be configured)"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Basic "
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Booked %3$s: %1$s, party of %2$d"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "CODE"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "CSV export requires an active Yatoon Pro license."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Card form is not ready."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Cart: %1$d items, %2$s"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Checkout expired. Please start a new order."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Checkout is no longer pending. Please check your order status."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Checkout is no longer pending. Please reload or check your order status."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Checkout request key is missing. Please reload."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Choose Item Image"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Choose a Square location."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Choose a table."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Choose each option only once."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Choose restaurant logo"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Choose the table location before clearing it. Reload the table board."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Choose up to "
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Choose up to three complementary dishes."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Clear table"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Clear this table anyway?"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Code sent."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Configure the translation API key and target language first."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Connect once. Translation jobs are saved, retry automatically, and protect manual edits."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Connection lost. The board may be out of date; retrying."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Connection test failed."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Could not clear the table. Please try again."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Could not complete the table reservation. Please try again."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Could not create PayPal order."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Could not load secure payment."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Could not prepare your order for payment."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Could not save the background task."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Could not save the payment request. No charge was requested."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Could not send code."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Could not send the verification code. Please check SMS settings."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Could not start translation."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Create a key restricted to Cloud Translation API, then paste it below"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Create a meal combo"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Custom"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Custom tip"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Customer languages"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Debit or credit card"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Delete group"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Delete this order?"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Delivery to: %s"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Details"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Download PNG"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Drink"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "ETA"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Enable Cloud Translation API"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Enter at least one choice for each combo group."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Enter one choice per line. This creates three required option groups on this dish. Prices and stock belong to this combo item; component stock is not shared with separate dishes."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Enter your contact details and complete phone verification to load secure payment."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Enter your phone number first."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Error: "
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Escalate orders that have not been accepted and notifications that keep failing."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Extra price"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Fast checkout"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Fee"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Finish the open orders first"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Free"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Generate translations here or use the background full-menu translation. You can edit any translated dish, description or option before saving."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Google API key"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Google may charge by translated character. The connection test uses one short phrase. Existing manual translations are never overwritten."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid ""
+"Hi {customer_name},\n"
+"\n"
+"Thank you for your order!\n"
+"\n"
+"Order #: {order_number}\n"
+"Items:\n"
+"{items}\n"
+"\n"
+"Subtotal: {subtotal}\n"
+"Discount: {discount}\n"
+"Tax: {tax}\n"
+"Tip: {tip}\n"
+"Total: {total}\n"
+"\n"
+"Service: {fulfillment_label}\n"
+"When: {pickup_time}\n"
+"{delivery_line}\n"
+"{restaurant_name}\n"
+"{restaurant_address}\n"
+"{restaurant_phone}\n"
+"\n"
+"{status_line}We will notify you by email when your order status changes.\n"
+"\n"
+"Thank you!"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Hide raw rules"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Hours"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Idempotency-Key"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Incorrect verification code."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Interface ready"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Invalid PayPal response."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Invalid payment intent."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Invalid payment service response."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Key"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Key saved"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Kitchen devices"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Language"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Last run: %s"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Loading secure payment..."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Main dish"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Manual"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Menu translation"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Message"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Min"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Minutes before alert"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Needs clearing"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "No alert channel accepted the message. Check email or SMS settings."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "No matching restaurant checkout was found."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "No modifier groups yet. Click \"+ Add modifier group\" below."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "No recent heartbeat"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "No tables yet. Add tables under QR Tables."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "No tip"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Not in your table list"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Not run yet."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Nunito, system-ui, sans-serif"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "One source phrase | preferred translation per line. Matching is exact."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Online"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Operations & health"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Option group"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Option name"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Order #%s needs staff attention. Open the restaurant orders screen."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Ordering"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Outdated"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "PRACTICE — no stock, sales or customer messages"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Pairs well with"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Paste API key"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Pay with Apple Pay"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "PayPal capture failed. Please try again."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "PayPal error: "
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Payment completed, but order confirmation failed. Please contact the restaurant."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Payment details could not be verified."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Payment is not complete yet."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Payment may have completed. Please check your order status or contact the restaurant before paying again."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Payment received. Estimated pickup: "
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Payment service could not load. Please retry."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Payment service timed out. Please retry."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Payment source or environment does not match the saved checkout."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Payment status: "
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Payment token or amount is invalid."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Payment was not completed."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Phone verification expired. Please request a new code."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Phone verified"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Please enter the 6-digit verification code."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Please enter valid dates for the export range."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Please fill in all required fields."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Please try again."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Please verify your phone number before placing the order."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Points"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Points history"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Printer confirmed output"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Printer reported a failure"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Printing"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Pro license required"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Processing payment..."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Processing secure wallet payment..."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "QR code could not load. Use the page link."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "QR table ordering requires an active Yatoon Pro license."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Recent background tasks"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Redeem reward"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Remove group"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Remove option"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Remove saved key"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Replace the current option groups with these combo choices?"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Resend"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Reserved"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Restaurant order needs attention"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Restaurant terminology glossary"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Retry"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Return unused reward"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Reward code added. Check the checkout total before placing your order."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Rewards"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Save a translation API key first."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Save settings"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Saved to the background queue. You can close this page; WordPress cron will continue."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Seated: %1$s, party of %2$d"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Secure payment by Square. Apple Pay appears when available on this device."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Securing your payment..."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "See which tables are ordering, waiting to be cleared or reserved. Clear a table after the guests leave so the next party starts fresh."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Select only the languages your restaurant needs. New languages become visible to customers when their interface catalogue is ready."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Send Code"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Sending a ticket only confirms service acceptance. A printer integration can confirm paper output by posting the job key and receipt token supplied in the ticket to the callback URL."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Sending..."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Served"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Settings saved."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Settings sections"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Show QR cards"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Show raw rules"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Side"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Sign in to Google Cloud and choose a project with billing enabled"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square checkout requires HTTPS."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square could not complete the payment."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square could not process this payment."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square did not return a valid location."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square is not configured."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square is unavailable or too many attempts were made."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square location could not be verified. Please try again or use another payment method."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square payment does not match the saved checkout."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square payment received. Estimated pickup: "
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square payments"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Square uses "
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Status"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Stripe"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Stripe could not complete the request."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Stripe credentials are not configured."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Stripe is not configured yet."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Stripe is not configured, or the order total is zero."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Stripe payments"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Suggest up to three sides, drinks or complementary dishes"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Suggestions appear after adding this dish and during order review. Customers choose whether to add them; items with required options open their usual selection form."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Table / Spot"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Table board"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Table total %1$s · %2$s since first order"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Tables"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Task"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Test connection"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "The order could not be updated."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "The selected payment service is unavailable."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "The table board could not be loaded."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "The table could not be cleared."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "The translation could not be saved."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "The translation service could not be reached. The saved task will retry."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "This currency is not supported by PayPal. Please choose another payment method."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "This location is no longer configured. Check the restaurant locations."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "This table has %d order that is not marked paid. Collect payment, then clear it anyway."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "This table has %d orders that are not marked paid. Collect payment, then clear it anyway."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "This table still has orders in the kitchen. Complete them first."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Too many incorrect codes. Please request a new code."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Too many payment attempts. Please wait."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Too many payment checks."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Too many payment updates."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Too many verification attempts. Please request a new code."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Too many verification requests. Please try again later."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Too many verification requests. Please wait a few minutes."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Track your order: %s"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Translate the full menu and interface"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Translated"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Translation failed."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Translation request failed."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Unknown checkout. Please reload the payment form."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Unknown error"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Unknown error. Please try again."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Unknown restaurant PayPal checkout."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Unpaid"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Use this image"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Use this logo"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Verification code expired. Please request a new code."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Verification failed."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Verification is busy right now. Please try again later or contact the restaurant."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Verify"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "You cannot clear tables."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Your Order #{order_number} is Confirmed!"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Your Yatoon verification code is "
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "ZIP / Keywords"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Zone"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "e.g. No cilantro, extra sauce on the side..."
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "optional"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "points"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "processing"
+msgstr ""
+
+#: languages/source-ui.json:1
+msgid "Please choose your options again from the current menu."
+msgstr ""
+
+msgid "%1$s delivery requires a minimum order of %2$s."
+msgstr ""
+
+msgid "%1$s only has %2$d left."
+msgstr ""
+
+msgid "%1$s requires a minimum order of %2$s."
+msgstr ""
+
+msgid "%s does not have enough stock."
+msgstr ""
+
+msgid "%s has expired."
+msgstr ""
+
+msgid "%s has reached its usage limit."
+msgstr ""
+
+msgid "%s is not available at this location."
+msgstr ""
+
+msgid "%s is not available right now."
+msgstr ""
+
+msgid "A selected dish was removed. Refresh the menu."
+msgstr ""
+
+msgid "Add a Google Cloud Translation API key in Yatoon Menu → Translation first."
+msgstr ""
+
+msgid "Add up to 20 dishes in setup. You can add more under Menu Items."
+msgstr ""
+
+msgid "Administrator access is required."
+msgstr ""
+
+msgid "Category changes could not be saved. No dishes were deleted."
+msgstr ""
+
+msgid "Category changes could not be saved. Please retry."
+msgstr ""
+
+msgid "Check the dish details and try again."
+msgstr ""
+
+msgid "Choose a different category."
+msgstr ""
+
+msgid "Choose a menu action."
+msgstr ""
+
+msgid "Choose an existing destination category."
+msgstr ""
+
+msgid "Choose where to move the dishes, or enter the new category name."
+msgstr ""
+
+msgid "Connection successful. Test translation: %s"
+msgstr ""
+
+msgid "Could not confirm the saved menu."
+msgstr ""
+
+msgid "Could not duplicate this dish."
+msgstr ""
+
+msgid "Could not save the new order."
+msgstr ""
+
+msgid "Could not start adding dishes."
+msgstr ""
+
+msgid "Could not start saving categories."
+msgstr ""
+
+msgid "Could not start saving this item."
+msgstr ""
+
+msgid "Delete dishes one at a time."
+msgstr ""
+
+msgid "Delivery ordering requires an active Yatoon Pro license."
+msgstr ""
+
+msgid "Dine-in ordering requires an active Yatoon Pro license."
+msgstr ""
+
+msgid "Dish prices must use the decimal places of your selected currency."
+msgstr ""
+
+msgid "Dishes could not be saved. No new dishes were kept; please retry."
+msgstr ""
+
+msgid "Dishes could not be saved. Please retry."
+msgstr ""
+
+msgid "Each dish needs a name, a valid price and a category."
+msgstr ""
+
+msgid "Enter a category name between 1 and 100 characters."
+msgstr ""
+
+msgid "Enter a valid price."
+msgstr ""
+
+msgid "Enter zero or a positive stock quantity."
+msgstr ""
+
+msgid "Forbidden."
+msgstr ""
+
+msgid "Invalid category action."
+msgstr ""
+
+msgid "No task handler registered."
+msgstr ""
+
+msgid "Paste an API key first, or save one below."
+msgstr ""
+
+msgid "Reload setup before adding dishes."
+msgstr ""
+
+msgid "Select between 1 and 500 dishes."
+msgstr ""
+
+msgid "Task interrupted; it can be retried."
+msgstr ""
+
+msgid "That category already exists."
+msgstr ""
+
+msgid "That name already exists. Delete and move the dishes to merge categories."
+msgstr ""
+
+msgid "The alert could not be emailed. Check the alert email address."
+msgstr ""
+
+msgid "The destination category changed. Choose it again."
+msgstr ""
+
+msgid "The dish could not be deleted."
+msgstr ""
+
+msgid "The dishes could not be updated. Nothing was saved."
+msgstr ""
+
+msgid "The selected category changed. Choose a category again."
+msgstr ""
+
+msgid "These dishes were already saved with different details. Use Menu Items to edit them."
+msgstr ""
+
+msgid "This category has changed. Reload the page and try again."
+msgstr ""
+
+msgid "This item could not be saved. Please retry."
+msgstr ""
+
+msgid "Unsupported target language."
+msgstr ""
+
+msgid "WordPress could not reach Google. Check the site server connection."
+msgstr ""
+
+msgid "You are not allowed to translate menu items."
+msgstr ""
+
+msgid "You cannot add dishes through setup."
+msgstr ""
+
+msgid "You cannot manage menu categories."
+msgstr ""
+
+msgid "You cannot save menu items."
+msgstr ""
