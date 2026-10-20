@@ -32,7 +32,7 @@ function yatoon_menu_restaurant_logo_url() {
  * @return void
  */
 function yatoon_menu_logo_cache_changed( $option ) {
-	if ( ! in_array( $option, array( 'yatoon_menu_restaurant_logo_id', 'yatoon_menu_restaurant_country', 'yatoon_menu_location_countries', 'yatoon_menu_phone_country', 'yatoon_menu_location_phone_countries', 'yatoon_menu_ui_revision' ), true ) ) {
+	if ( ! in_array( $option, array( 'yatoon_menu_restaurant_logo_id', 'yatoon_menu_restaurant_country', 'yatoon_menu_location_countries', 'yatoon_menu_phone_country', 'yatoon_menu_location_phone_countries', 'yatoon_menu_ui_revision', 'yatoon_menu_ordering_enabled' ), true ) ) {
 		return;
 	}
 	static $purged_sites = array();

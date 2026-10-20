@@ -1,7 +1,7 @@
 <?php
-// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- The plugin keeps its queue, notification and order rows in its own tables; they must be read live, so object caching would serve stale jobs.
 /** Versioned translations, persistent jobs, complete UI catalogues and manual-edit protection. */
 defined('ABSPATH') || exit;
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned custom tables; results are not cacheable.
 
 function yatoon_translation_locales() {
     $all=yatoon_customer_language_catalog();unset($all['en_US'],$all['en_GB']);
@@ -30,41 +30,19 @@ function yatoon_translation_phrases($texts,$locale) {
         $unique[$text]=$text;$mapping[$i]=$text;
     }
     $translations=array();$chunk=array();$bytes=0;
-    $pattern='/%(?:\d+\$)?[-+0-9.]*[sdif]|\{[a-zA-Z0-9_]+\}/';
-    $request=static function($list,$format)use($targets,$key,$locale){
-        $response=wp_remote_post('https://translation.googleapis.com/language/translate/v2',array('timeout'=>25,'headers'=>array('Content-Type'=>'application/json; charset=utf-8','X-Goog-Api-Key'=>$key),'body'=>wp_json_encode(array('q'=>array_values($list),'target'=>$targets[$locale],'format'=>$format))));
+    $send=static function($chunk)use($targets,$key,$locale,&$translations){
+        if (!$chunk) { return true; }
+        $response=wp_remote_post('https://translation.googleapis.com/language/translate/v2',array('timeout'=>25,'headers'=>array('Content-Type'=>'application/json; charset=utf-8','X-Goog-Api-Key'=>$key),'body'=>wp_json_encode(array('q'=>array_values($chunk),'target'=>$targets[$locale],'format'=>'text'))));
         if (is_wp_error($response)) { return new WP_Error('translation_network',__('The translation service could not be reached. The saved task will retry.','yatoon-menu-online-ordering')); }
         $code=wp_remote_retrieve_response_code($response);$body=json_decode(wp_remote_retrieve_body($response),true);
-        if ($code<200 || $code>=300 || count($body['data']['translations']??array())!==count($list)) {
+        if ($code<200 || $code>=300 || count($body['data']['translations']??array())!==count($chunk)) {
             return new WP_Error($code===429?'quota':'translation_api',sanitize_text_field(str_replace($key,'[redacted]',$body['error']['message']??'Unexpected translation response.')));
         }
-        $texts=array();foreach (array_values($body['data']['translations']) as $row) { $texts[]=(string)($row['translatedText']??''); }
-        return $texts;
-    };
-    $send=static function($chunk)use($request,$pattern,&$translations){
-        if (!$chunk) { return true; }
-        // Phrases with placeholders are sent as HTML with each placeholder marked "do not translate",
-        // so Google cannot reword %s, %1$d or {name}. Plain phrases keep the plain-text mode.
-        $plain=array();$masked=array();
-        foreach (array_values($chunk) as $source) { if (preg_match($pattern,$source)) { $masked[]=$source; } else { $plain[]=$source; } }
-        foreach (array(array($plain,'text'),array($masked,'html')) as $pair) {
-            list($list,$format)=$pair;
-            if (!$list) { continue; }
-            $query=$list;
-            if ($format==='html') {
-                $query=array();
-                foreach ($list as $source) { $query[]=preg_replace_callback($pattern,static function($m){ return '<span class="notranslate" translate="no">'.$m[0].'</span>'; },htmlspecialchars($source,ENT_NOQUOTES,'UTF-8')); }
-            }
-            $result=$request($query,$format);
-            if (is_wp_error($result)) { return $result; }
-            foreach ($list as $j=>$source) {
-                $raw=(string)$result[$j];
-                $text=$format==='html'?wp_strip_all_tags(html_entity_decode(wp_strip_all_tags($raw),ENT_QUOTES,'UTF-8')):wp_strip_all_tags(html_entity_decode($raw,ENT_QUOTES,'UTF-8'));
-                preg_match_all($pattern,$source,$before);preg_match_all($pattern,$text,$after);
-                sort($before[0]);sort($after[0]);
-                // A reworded placeholder could break sprintf() on the storefront, so that one phrase stays in English instead of failing the whole task.
-                $translations[$source]=($before[0]===$after[0] && trim($text)!=='')?$text:$source;
-            }
+        foreach (array_values($chunk) as $j=>$source) {
+            $text=wp_strip_all_tags(html_entity_decode((string)$body['data']['translations'][$j]['translatedText'],ENT_QUOTES,'UTF-8'));
+            preg_match_all('/%(?:\d+\$)?[-+0-9.]*[sdif]|\{[a-zA-Z0-9_]+\}/',$source,$before);preg_match_all('/%(?:\d+\$)?[-+0-9.]*[sdif]|\{[a-zA-Z0-9_]+\}/',$text,$after);
+            sort($before[0]);sort($after[0]);if($before[0]!==$after[0]){return new WP_Error('translation_placeholders',__('A translation changed a required placeholder. Add a corrected phrase to the glossary, then retry.','yatoon-menu-online-ordering'));}
+            $translations[$source]=$text;
         }
         return true;
     };
@@ -115,14 +93,14 @@ add_filter('yatoon_task_handler',function($result,$type,$data){
 },10,3);
 
 function yatoon_translation_ui_source() {
-    $file=YATOON_MENU_PATH.'languages/source-ui.json';return is_readable($file)?(array)json_decode(file_get_contents($file),true):array(); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file (bundled language data or an uploaded CSV), not a remote URL.
+    $file=YATOON_MENU_PATH.'languages/source-ui.json';return is_readable($file)?(array)json_decode(file_get_contents($file),true):array();
 }
 function yatoon_translation_queue_ui($locale) {
     $source=yatoon_translation_ui_source();$existing=(array)get_option('yatoon_ui_'.$locale,array());
     $bundled=YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-'.$locale.'.json';
-    $catalog=is_readable($bundled)?(array)json_decode(file_get_contents($bundled),true):array(); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file (bundled language data or an uploaded CSV), not a remote URL.
+    $catalog=is_readable($bundled)?(array)json_decode(file_get_contents($bundled),true):array();
     $missing=array();foreach($source as $text){if(!isset($existing[$text]) && (empty($catalog[$text][0]) || $catalog[$text][0]===$text)){$missing[]=$text;}}
-    foreach(array_chunk($missing,70) as $chunk){yatoon_task_enqueue('translate_ui',array('locale'=>$locale,'texts'=>$chunk),$locale.'|'.hash('sha256',wp_json_encode($chunk)));}
+    foreach(array_chunk($missing,30) as $chunk){yatoon_task_enqueue('translate_ui',array('locale'=>$locale,'texts'=>$chunk),$locale.'|'.hash('sha256',wp_json_encode($chunk)));}
 }
 add_filter('yatoon_task_handler',function($result,$type,$data){
     if ($type!=='translate_ui') { return $result; }
@@ -139,7 +117,7 @@ function yatoon_translation_ui_ready($locale) {
     return count($all)>0 && !array_diff($all,array_keys($ready));
 }
 function yatoon_translation_catalogue($locale) {
-    static $bundled=array();if(!isset($bundled[$locale])){$bundled[$locale]=array();$file=YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-'.sanitize_file_name($locale).'.json';if(is_readable($file)){foreach((array)json_decode(file_get_contents($file),true)as $source=>$target){if($source!==''&&is_array($target)&&isset($target[0])){$bundled[$locale][$source]=$target[0];}}}} // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file (bundled language data or an uploaded CSV), not a remote URL.
+    static $bundled=array();if(!isset($bundled[$locale])){$bundled[$locale]=array();$file=YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-'.sanitize_file_name($locale).'.json';if(is_readable($file)){foreach((array)json_decode(file_get_contents($file),true)as $source=>$target){if($source!==''&&is_array($target)&&isset($target[0])){$bundled[$locale][$source]=$target[0];}}}}
     return array_merge($bundled[$locale],(array)get_option('yatoon_ui_'.$locale,array()));
 }
 add_filter('gettext',function($translated,$source,$domain){
@@ -159,7 +137,7 @@ add_action('yatoon_menu_item_saved',function($id){
 function yatoon_translation_coverage() {
     global $wpdb;$rows=$wpdb->get_results("SELECT id,name,description,category,modifiers_json,translations_json FROM {$wpdb->prefix}yatoon_menu_items WHERE active=1");
     $stats=array();foreach(yatoon_translation_locales() as $locale=>$label){$stats[$locale]=array('label'=>$label,'total'=>count($rows),'translated'=>0,'stale'=>0,'manual'=>0,'ui_ready'=>yatoon_translation_ui_ready($locale));}
-    foreach((array)$rows as $row){$row->modifiers=yatoon_modifier_ids(json_decode($row->modifiers_json??'[]',true)?:array(),(int)$row->id);$row->translations=json_decode($row->translations_json??'{}',true)?:array();foreach($stats as $locale=>&$s){$entry=$row->translations[$locale]??array();if(!empty($entry['name'])){$s['translated']++;if(yatoon_translation_is_manual($entry)){$s['manual']++;}if(!empty($entry['_source_hash'])&&$entry['_source_hash']!==yatoon_translation_hash($row)){$s['stale']++;}}}unset($s);}
+    foreach((array)$rows as $row){$row->modifiers=json_decode($row->modifiers_json??'[]',true)?:array();$row->translations=json_decode($row->translations_json??'{}',true)?:array();foreach($stats as $locale=>&$s){$entry=$row->translations[$locale]??array();if(!empty($entry['name'])){$s['translated']++;if(yatoon_translation_is_manual($entry)){$s['manual']++;}if(!empty($entry['_source_hash'])&&$entry['_source_hash']!==yatoon_translation_hash($row)){$s['stale']++;}}}unset($s);}
     return $stats;
 }
 
@@ -223,15 +201,16 @@ function yatoon_translation_option($options,$source,$index){
  $fallback=$options[$index]??array();if(!empty($fallback['id'])&&!empty($source['id'])){return '';}return $fallback['name']??'';
 }
 function yatoon_customer_ajax_request(){
- if(!function_exists('wp_doing_ajax')||!wp_doing_ajax()){return false;}$action=sanitize_key(wp_unslash($_REQUEST['action']??'')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Routing check only; each AJAX handler verifies its own nonce.
+ if(!function_exists('wp_doing_ajax')||!wp_doing_ajax()){return false;}$action=sanitize_key(wp_unslash($_REQUEST['action']??'')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Routing check only; the target handler verifies its own nonce.
+ 
  return strpos($action,'yatoon_')===0&&(has_action('wp_ajax_nopriv_'.$action)||$action==='yatoon_loyalty');
 }
 function yatoon_run_customer_language($locale,$callback){
  $known=yatoon_customer_language_catalog();if(!isset($known[$locale])){return $callback();}
  $previous=$GLOBALS['yatoon_email_language']??null;$GLOBALS['yatoon_email_language']=$locale;
- $old_locale=$previous?:yatoon_customer_effective_language();$domain='yatoon-menu-online-ordering';$original_domain=$GLOBALS['l10n'][$domain]??null;
+ $old_locale=$previous?:yatoon_customer_effective_language();$domain='yatoon-menu-online-ordering';
  unload_textdomain($domain);$file=YATOON_MENU_PATH.'languages/'.$domain.'-'.$locale.'.mo';if(is_readable($file)){load_textdomain($domain,$file);}
- try{return $callback();}finally{unload_textdomain($domain);if($previous===null){unset($GLOBALS['yatoon_email_language']);}else{$GLOBALS['yatoon_email_language']=$previous;}if(null!==$original_domain){unset($GLOBALS['l10n_unloaded'][$domain]);$GLOBALS['l10n'][$domain]=$original_domain;}else{$file=YATOON_MENU_PATH.'languages/'.$domain.'-'.$old_locale.'.mo';if(is_readable($file)){load_textdomain($domain,$file);}}} // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Puts back the translation object that was loaded before the temporary language switch.
+ try{return $callback();}finally{unload_textdomain($domain);if($previous===null){unset($GLOBALS['yatoon_email_language']);}else{$GLOBALS['yatoon_email_language']=$previous;}$file=YATOON_MENU_PATH.'languages/'.$domain.'-'.$old_locale.'.mo';if(is_readable($file)){load_textdomain($domain,$file);}}
 }
 function yatoon_deliver_order_notification($order,$channel){
  $customer=$channel==='customer_email'||strpos($channel,'status_')===0||$channel==='eta_update';
@@ -249,8 +228,8 @@ function yatoon_translation_align($source,$translated){$out=array();foreach((arr
 
 /** Keep bundled plural forms, and build complete Jed entries for generated locales. */
 function yatoon_translation_jed($locale,$map){
-    $file=YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-'.sanitize_file_name($locale).'.json';$static=is_readable($file)?(array)json_decode(file_get_contents($file),true):array(); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file (bundled language data or an uploaded CSV), not a remote URL.
-    $english=(array)json_decode(file_get_contents(YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-en_US.json'),true);$generated=(array)get_option('yatoon_ui_'.$locale,array()); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file (bundled language data or an uploaded CSV), not a remote URL.
+    $file=YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-'.sanitize_file_name($locale).'.json';$static=is_readable($file)?(array)json_decode(file_get_contents($file),true):array();
+    $english=(array)json_decode(file_get_contents(YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-en_US.json'),true);$generated=(array)get_option('yatoon_ui_'.$locale,array());
     foreach($english as $single=>$forms){
         if($single===''||!is_array($forms)||count($forms)<2){continue;}$plural=$forms[1];
         if(isset($static[$single])&&!isset($generated[$single])&&!isset($generated[$plural])){$map[$single]=$static[$single];continue;}

@@ -2,10 +2,10 @@
 # Distributed under GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Yatoon Menu 3.4.0\n"
-"MIME-Version: 1.0\n"
+"Project-Id-Version: Yatoon Menu 3.4.1\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"MIME-Version: 1.0\n"
 "X-Domain: yatoon-menu-online-ordering\n"
 
 msgid "Starting the full menu and interface translation…"
@@ -3987,10 +3987,7 @@ msgid "We do not recognise that table. Please scan the QR code on your table aga
 msgstr ""
 
 #: includes/notifications.php:77
-msgid ""
-"We'll notify you by email when your order status changes.\n"
-"\n"
-"Thank you!"
+msgid "We'll notify you by email when your order status changes.\n\nThank you!"
 msgstr ""
 
 #: includes/shortcode.php:785
@@ -4150,11 +4147,11 @@ msgid " Required"
 msgstr ""
 
 #: languages/source-ui.json:1
-msgid " Testing…"
+msgid " Testing\\u2026"
 msgstr ""
 
 #: languages/source-ui.json:1
-msgid " Translating…"
+msgid " Translating\\u2026"
 msgstr ""
 
 #: languages/source-ui.json:1
@@ -4514,31 +4511,7 @@ msgid "Google may charge by translated character. The connection test uses one s
 msgstr ""
 
 #: languages/source-ui.json:1
-msgid ""
-"Hi {customer_name},\n"
-"\n"
-"Thank you for your order!\n"
-"\n"
-"Order #: {order_number}\n"
-"Items:\n"
-"{items}\n"
-"\n"
-"Subtotal: {subtotal}\n"
-"Discount: {discount}\n"
-"Tax: {tax}\n"
-"Tip: {tip}\n"
-"Total: {total}\n"
-"\n"
-"Service: {fulfillment_label}\n"
-"When: {pickup_time}\n"
-"{delivery_line}\n"
-"{restaurant_name}\n"
-"{restaurant_address}\n"
-"{restaurant_phone}\n"
-"\n"
-"{status_line}We will notify you by email when your order status changes.\n"
-"\n"
-"Thank you!"
+msgid "Hi {customer_name},\n\nThank you for your order!\n\nOrder #: {order_number}\nItems:\n{items}\n\nSubtotal: {subtotal}\nDiscount: {discount}\nTax: {tax}\nTip: {tip}\nTotal: {total}\n\nService: {fulfillment_label}\nWhen: {pickup_time}\n{delivery_line}\n{restaurant_name}\n{restaurant_address}\n{restaurant_phone}\n\n{status_line}We will notify you by email when your order status changes.\n\nThank you!"
 msgstr ""
 
 #: languages/source-ui.json:1
@@ -5241,179 +5214,112 @@ msgstr ""
 msgid "Please choose your options again from the current menu."
 msgstr ""
 
-msgid "%1$s delivery requires a minimum order of %2$s."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Applies to every dish in this category. Restoring the category keeps individually hidden dishes hidden."
 msgstr ""
 
-msgid "%1$s only has %2$d left."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Could not save category visibility. Please try again."
 msgstr ""
 
-msgid "%1$s requires a minimum order of %2$s."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Could not save your preference. Please try again."
 msgstr ""
 
-msgid "%s does not have enough stock."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Email and SMS campaigns and automated offers are available in Yatoon Pro. Order updates work independently."
 msgstr ""
 
-msgid "%s has expired."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Explore Yatoon Pro"
 msgstr ""
 
-msgid "%s has reached its usage limit."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Hidden by category"
 msgstr ""
 
-msgid "%s is not available at this location."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Hidden from customers"
 msgstr ""
 
-msgid "%s is not available right now."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Hidden individually"
 msgstr ""
 
-msgid "A selected dish was removed. Refresh the menu."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Hide category"
 msgstr ""
 
-msgid "Add a Google Cloud Translation API key in Yatoon Menu → Translation first."
-msgstr ""
-
-msgid "Add up to 20 dishes in setup. You can add more under Menu Items."
-msgstr ""
-
-msgid "Administrator access is required."
-msgstr ""
-
-msgid "Category changes could not be saved. No dishes were deleted."
-msgstr ""
-
-msgid "Category changes could not be saved. Please retry."
-msgstr ""
-
-msgid "Check the dish details and try again."
-msgstr ""
-
-msgid "Choose a different category."
-msgstr ""
-
-msgid "Choose a menu action."
-msgstr ""
-
-msgid "Choose an existing destination category."
-msgstr ""
-
-msgid "Choose where to move the dishes, or enter the new category name."
-msgstr ""
-
-msgid "Connection successful. Test translation: %s"
-msgstr ""
-
-msgid "Could not confirm the saved menu."
-msgstr ""
-
-msgid "Could not duplicate this dish."
-msgstr ""
-
-msgid "Could not save the new order."
-msgstr ""
-
-msgid "Could not start adding dishes."
-msgstr ""
-
-msgid "Could not start saving categories."
-msgstr ""
-
-msgid "Could not start saving this item."
-msgstr ""
-
-msgid "Delete dishes one at a time."
-msgstr ""
-
-msgid "Delivery ordering requires an active Yatoon Pro license."
-msgstr ""
-
-msgid "Dine-in ordering requires an active Yatoon Pro license."
-msgstr ""
-
-msgid "Dish prices must use the decimal places of your selected currency."
-msgstr ""
-
-msgid "Dishes could not be saved. No new dishes were kept; please retry."
-msgstr ""
-
-msgid "Dishes could not be saved. Please retry."
-msgstr ""
-
-msgid "Each dish needs a name, a valid price and a category."
-msgstr ""
-
-msgid "Enter a category name between 1 and 100 characters."
-msgstr ""
-
-msgid "Enter a valid price."
-msgstr ""
-
-msgid "Enter zero or a positive stock quantity."
-msgstr ""
-
-msgid "Forbidden."
-msgstr ""
-
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
 msgid "Invalid category action."
 msgstr ""
 
-msgid "No task handler registered."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Marketing"
 msgstr ""
 
-msgid "Paste an API key first, or save one below."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Marketing preferences"
 msgstr ""
 
-msgid "Reload setup before adding dishes."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Restaurant marketing"
 msgstr ""
 
-msgid "Select between 1 and 500 dishes."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Restore category"
 msgstr ""
 
-msgid "Task interrupted; it can be retried."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Shown on menu"
 msgstr ""
 
-msgid "That category already exists."
-msgstr ""
-
-msgid "That name already exists. Delete and move the dishes to merge categories."
-msgstr ""
-
-msgid "The alert could not be emailed. Check the alert email address."
-msgstr ""
-
-msgid "The destination category changed. Choose it again."
-msgstr ""
-
-msgid "The dish could not be deleted."
-msgstr ""
-
-msgid "The dishes could not be updated. Nothing was saved."
-msgstr ""
-
-msgid "The selected category changed. Choose a category again."
-msgstr ""
-
-msgid "These dishes were already saved with different details. Use Menu Items to edit them."
-msgstr ""
-
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
 msgid "This category has changed. Reload the page and try again."
 msgstr ""
 
-msgid "This item could not be saved. Please retry."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "This unsubscribe link is invalid."
 msgstr ""
 
-msgid "Unsupported target language."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Unsubscribe"
 msgstr ""
 
-msgid "WordPress could not reach Google. Check the site server connection."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Unsubscribe from restaurant offers? Order updates are unaffected."
 msgstr ""
 
-msgid "You are not allowed to translate menu items."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Unsubscribed"
 msgstr ""
 
-msgid "You cannot add dishes through setup."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "Visible"
 msgstr ""
 
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
 msgid "You cannot manage menu categories."
 msgstr ""
 
-msgid "You cannot save menu items."
+#: includes/category-visibility.php includes/marketing-unsubscribe.php
+msgid "You have unsubscribed from restaurant offers on this channel. Order updates are unaffected."
+msgstr ""
+
+msgid "Choose pickup time"
+msgstr ""
+
+msgid "Allow pickup on future dates"
+msgstr ""
+
+msgid "Future pickup days (only when enabled)"
+msgstr ""
+
+msgid "No pickup times remain today."
+msgstr ""
+
+msgid "Only pickup today is available. Choose a time today."
+msgstr ""
+
+msgid "Customers can always choose an available pickup time today. Leave future dates off to show Today only. When enabled, dates follow the customer language / region and the number of days above."
 msgstr ""

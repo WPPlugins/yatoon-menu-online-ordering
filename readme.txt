@@ -3,7 +3,7 @@ Contributors: yatoon, freemius
 Tags: restaurant menu, online ordering, pickup, ai, reservations
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 3.4.0
+Stable tag: 3.4.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,11 +16,11 @@ Create a branded restaurant photo menu and accept commission-free pickup orders 
 
 Organize dishes with categories, photos, options, modifiers, allergen notes, stock limits and special instructions. Set prices and currency, restaurant hours and closures, scheduled pickup, customer accounts, email notifications, reservations and a staff kitchen display. The checkout phone country code follows the restaurant country selected in settings.
 
-The optional AI Food Assistant can suggest dishes from your menu when a WordPress AI provider is connected. Normal menu browsing and ordering work without AI. Customers can switch the ordering interface between English (US and UK), Simplified Chinese, Traditional Chinese, Spanish (Mexico and Spain), French and German when the restaurant enables the language selector in Checkout & language settings. Dish names, descriptions, categories and modifier labels can be translated in the background using a configured Google Cloud Translation key. Vietnamese, Korean, Japanese, Portuguese (Brazil), Filipino and Arabic become selectable after their interface catalogue has been generated; Arabic uses a right-to-left layout. Manual translations are protected. Optional menu structured data and consent-based analytics help customers discover the menu while leaving analytics under the site's consent setup.
+The optional AI Food Assistant can suggest dishes from your menu when a WordPress AI provider is connected. Normal menu browsing and ordering work without AI. Customers can switch the ordering interface between English (US and UK), Simplified Chinese, Traditional Chinese, Spanish (Mexico and Spain), French and German when the restaurant enables the language selector in Checkout & language settings. Dish names, descriptions, categories and modifier labels can be translated in the background using a configured Google Cloud Translation key. Vietnamese, Korean, Japanese, Portuguese (Brazil), Filipino and Arabic become selectable after their interface catalogue has been generated; Arabic uses a right-to-left layout. Manual translations are protected. Some newer interface labels require the initial translation run even in bundled languages. Optional menu structured data and consent-based analytics help customers discover the menu while leaving analytics under the site's consent setup.
 
 == Translation notes ==
 
-Translations are provided as a convenience. Machine translation (Google Translate and an AI language model) was used as a starting point for non-English catalogues. English (UK) adapts English (US) spelling and ordering terms; Mexican Spanish uses the Mexico locale, with common customer-facing ordering and checkout text reviewed. The catalogues have not received complete professional native-speaker review and may need local proofreading. Restaurant-written menu content is translated only after the owner configures and runs the translation service or enables automatic updates.
+Translations are provided as a convenience. Google Translate machine translation was used as a starting point for non-English catalogues. English (UK) adapts English (US) spelling and ordering terms; Mexican Spanish uses the Mexico locale, with common customer-facing ordering and checkout text reviewed. The catalogues have not received complete professional native-speaker review and may need local proofreading. Restaurant-written menu content is translated only after the owner configures and runs the translation service or enables automatic updates.
 
 Free includes pickup ordering and pay-at-pickup. It does not include online payment gateways, SMS, delivery or dine-in ordering, table QR ordering, multi-location ordering, sales reports, loyalty campaigns or cloud printing; these are available in Yatoon Pro.
 == Installation ==
@@ -80,24 +80,29 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 
 == Changelog ==
 
+= 3.4.1 =
+* Add numeric category positions: moving one category automatically shifts the others. Validate saves and reject edits made against outdated category lists.
+* Keep same-day pickup available by default; display Today and format future dates for the customer language / region only when future pickup is enabled. Enforce the same restaurant-local date range at checkout.
+* Add independent category hide/restore controls; restoring a category preserves each dish's own visibility. Hidden categories are excluded from public feeds and new checkout validation.
+* Complete optional uninstall cleanup for marketing storage and keep consent wording versions independent of release versions.
+* Ship marketing information and upgrade access without the Pro campaign or subscription engine. Existing signed unsubscribe links remain usable after downgrade.
+
+
+* Unify centred storefront tool widths and responsive category navigation.
+* Pro: optional email/SMS marketing subscriptions, campaign drafts, background sends, lapsed-customer audiences and SMS followups.
+* Add signed unsubscribe links, email list-unsubscribe headers and authenticated SMS STOP handling; preserve transactional notifications.
+
+
+= 3.4.0 =
 * Integrated the reviewed 3.4.0 fixes; preserve canonical modifier IDs/names for checkout and separate customer display translations.
 * Remove redundant closed pickup messages, improve mobile forms, long dish names and empty-image dialogs.
 * Persist retryable translation tasks, track source changes, protect manual edits and support a merchant terminology glossary.
 * Load JavaScript catalogues for admin, kitchen and table-board handles; honor customer language in public AJAX and order emails; protect personalized ordering pages from shared caching.
-* Add operations health, device heartbeats and order escalation.
-* Complete the bundled translations: all eight catalogues now cover every source string, and the restaurant "table" terminology (table board, clear table, QR tables) is corrected.
-* Coupon, stock, minimum-order, payment and checkout messages now follow the customer's language.
-* Resolve Plugin Check findings: translators comments, input sanitizing, prefixed globals, documented direct database access.
-* Restore the previously loaded translations after sending an email in the customer's language.
-* Remove the Pro-only printer-receipt route and SMS alert branch from the Free edition.
-
-
-= 3.4.0 =
+* Add operations health, device heartbeats, escalation and authenticated printer receipts.
 * Improved mobile menu and checkout layout, restaurant branding, service hours and resilient total calculation. Price details open by default so customers can see subtotal, tax and fees. Checkout now defaults the phone dialing code from the restaurant's configured country.
 * Improved reservation hours, booking limits, reopening checks and retryable email notifications; clarified order status and kitchen ticket handling.
 * Added allergen information, menu structured data, optional consent-based analytics, seasonal menu themes, accessibility and translation improvements.
 * Improved setup guidance, category and menu management, currency handling and scheduling safeguards.
-* Packaging and syntax checks were performed. A fresh WordPress.org Plugin Check result is not claimed for this build.
 
 = 3.3.2 =
 * Added category management and first-run setup tools; improved currency selection, responsive admin screens and checkout reliability.
@@ -105,6 +110,11 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 = 3.3.1 =
 * Improved payment and notification reliability, account security, checkout protection and mobile administration.
 == Upgrade Notice ==
+
+= 3.4.1 =
+Adds category hide/restore and strengthens campaign delivery and data cleanup. Review category visibility after updating; individually hidden dishes remain hidden when a category is restored.
+
+
 
 = 3.4.0 =
 Improves checkout country defaults, mobile ordering, reservations and kitchen workflows. Review the restaurant country, hours and notification settings, then test an order.

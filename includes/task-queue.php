@@ -1,7 +1,7 @@
 <?php
-// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- The plugin keeps its queue, notification and order rows in its own tables; they must be read live, so object caching would serve stale jobs.
 /** Durable, retryable work for translations and integrations. */
 defined('ABSPATH') || exit;
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned custom tables; results are not cacheable.
 
 function yatoon_platform_install() {
     if (get_option('yatoon_platform_schema') === '350-1') { return; }
@@ -29,7 +29,7 @@ function yatoon_platform_install() {
 }
 add_action('init', 'yatoon_platform_install', 6);
 add_filter('cron_schedules', function($schedules) {
-    $schedules['yatoon_minute'] = array('interval'=>60,'display'=>'Every minute (Yatoon)'); // phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- Kitchen jobs need near-real-time processing; sites with low traffic should call WP-Cron from a server cron.
+    $schedules['yatoon_minute'] = array('interval'=>60,'display'=>'Every minute (Yatoon)');
     return $schedules;
 });
 add_action('init', function() {
@@ -74,9 +74,9 @@ function yatoon_task_run($budget = 22) {
             if ($claimed !== 1) { continue; }
             try {
                 $data = json_decode($job->payload,true);
-                $result = apply_filters('yatoon_task_handler', new WP_Error('unknown_task',__( 'No task handler registered.', 'yatoon-menu-online-ordering' )), $job->job_type, is_array($data)?$data:array(), $job);
+                $result = apply_filters('yatoon_task_handler', new WP_Error('unknown_task','No task handler registered.'), $job->job_type, is_array($data)?$data:array(), $job);
             } catch (Throwable $e) {
-                $result = new WP_Error('worker_error', __( 'Task interrupted; it can be retried.', 'yatoon-menu-online-ordering' ));
+                $result = new WP_Error('worker_error', 'Task interrupted; it can be retried.');
             }
             $attempt = (int)$job->attempts+1;
             $failed = is_wp_error($result);

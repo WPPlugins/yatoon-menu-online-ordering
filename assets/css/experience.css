@@ -299,3 +299,39 @@ article.yatoon-has-menu-shortcode>.entry-header .entry-title{display:none!import
 .yatoon-total-feedback[hidden]{display:none!important}
 .yatoon-total-feedback button{flex:0 0 auto;min-height:44px;padding:8px 12px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
 .yatoon-dark .yatoon-total-feedback{background:#302b20;color:#f5deb0;border-color:#76643c}
+
+/* 3.4.1: one centred rail for discovery tools, inside the full-width menu. */
+#yatoon-wrap#yatoon-wrap.yatoon-wrap { --yt-discovery-inset: 16px; }
+#yatoon-wrap#yatoon-wrap.yatoon-wrap > :is(.yatoon-hero-banner, .yatoon-search-wrap, .yatoon-ai-food-helper, .yatoon-cat-nav, .yatoon-featured-wrap) {
+  box-sizing: border-box !important;
+  width: calc(100% - var(--yt-discovery-inset) - var(--yt-discovery-inset)) !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 auto 10px !important;
+}
+#yatoon-wrap#yatoon-wrap.yatoon-wrap .yatoon-section { max-width: none !important; }
+#yatoon-wrap#yatoon-wrap.yatoon-wrap > .yatoon-featured-wrap { margin-bottom: 24px !important; }
+#yatoon-wrap#yatoon-wrap.yatoon-wrap > .yatoon-cat-nav { padding: 6px !important; border-radius: 12px !important; }
+#yatoon-wrap#yatoon-wrap.yatoon-wrap > .yatoon-search-wrap { padding: 0 !important; border: 0 !important; background: transparent !important; }
+#yatoon-wrap#yatoon-wrap.yatoon-wrap .yatoon-search-box { width: 100% !important; border-radius: 12px !important; box-shadow: none !important; }
+#yatoon-wrap#yatoon-wrap.yatoon-wrap .yatoon-search-box:focus-within { box-shadow: 0 0 0 3px rgba(17,24,39,.12) !important; }
+#yatoon-wrap#yatoon-wrap.yatoon-wrap .yatoon-ai-food-helper.is-collapsed .yatoon-ai-food-toggle { border-radius: 12px !important; }
+@media (max-width: 640px) {
+  #yatoon-wrap#yatoon-wrap.yatoon-wrap { --yt-discovery-inset: 0px; }
+  #yatoon-wrap#yatoon-wrap.yatoon-wrap > .yatoon-featured-wrap { margin-bottom: 16px !important; }
+}
+
+/* Separate, optional promotional consent; transaction contact fields stay independent. */
+.yatoon-marketing-consent { margin: 12px 0; padding: 12px; border: 1px solid #d7dde5; border-radius: 12px; min-width: 0; }
+.yatoon-marketing-consent legend { padding: 0 4px; font-size: 13px; font-weight: 600; }
+.yatoon-marketing-consent label { display: flex !important; align-items: flex-start; gap: 10px; padding: 7px 0; font-size: 13px !important; line-height: 1.5; cursor: pointer; }
+.yatoon-marketing-consent input[type=checkbox] { flex: 0 0 18px; width: 18px !important; height: 18px !important; min-height: 18px !important; margin: 2px 0 0 !important; }
+.yatoon-marketing-consent p { font-size: 12px; line-height: 1.5; margin: 6px 0 0; }
+.yatoon-dark .yatoon-marketing-consent { border-color: #65788e; color: #d5deeb; }
+/* Menu-only mode never reserves space for checkout or exposes add-to-order controls. */
+#yatoon-wrap.yatoon-menu-only .yatoon-desktop-order,
+#yatoon-wrap.yatoon-menu-only .yatoon-cart-icon-wrap,
+#yatoon-wrap.yatoon-menu-only .yatoon-fab,
+#yatoon-wrap.yatoon-menu-only .yatoon-item-add-circle,
+#yatoon-wrap.yatoon-menu-only .yatoon-feat-add { display: none !important; }
+#yatoon-wrap.yatoon-menu-only.yatoon-has-summary { padding-right: 16px !important; }

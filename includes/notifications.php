@@ -63,15 +63,17 @@ function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text,
     $default_subject = __('Your Order #{order_number} is Confirmed!', 'yatoon-menu-online-ordering');
     $default_body = __( "Hi {customer_name},\n\nThank you for your order!\n\nOrder #: {order_number}\nItems:\n{items}\n\nSubtotal: {subtotal}\nDiscount: {discount}\nTax: {tax}\nTip: {tip}\nTotal: {total}\n\nService: {fulfillment_label}\nWhen: {pickup_time}\n{delivery_line}\n{restaurant_name}\n{restaurant_address}\n{restaurant_phone}\n\n{status_line}We will notify you by email when your order status changes.\n\nThank you!", 'yatoon-menu-online-ordering' );
 
-    $delivery_line = $delivery_address
+    $delivery_line = '';
+    if ( $delivery_address ) {
         /* translators: %s: delivery address. */
-        ? sprintf(__( 'Delivery to: %s', 'yatoon-menu-online-ordering' ), $delivery_address) . "\n"
-        : '';
+        $delivery_line = sprintf( __( 'Delivery to: %s', 'yatoon-menu-online-ordering' ), $delivery_address ) . "\n";
+    }
     $tracking_url = yatoon_order_tracking_url( $order_number );
-    $status_line = $tracking_url
+    $status_line = '';
+    if ( $tracking_url ) {
         /* translators: %s: order tracking URL. */
-        ? sprintf(__( 'Track your order: %s', 'yatoon-menu-online-ordering' ), $tracking_url) . "\n\n"
-        : '';
+        $status_line = sprintf( __( 'Track your order: %s', 'yatoon-menu-online-ordering' ), $tracking_url ) . "\n\n";
+    }
 
     $vars = [
         '{customer_name}'      => $name,

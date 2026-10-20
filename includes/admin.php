@@ -200,11 +200,11 @@ function yatoon_free_settings_fields() {
         'ordering_pause_message'=>['Pause message','text','Ordering is temporarily paused.'], 'email_enabled'=>['Send order emails','checkbox',1],
         'currency_code'=>['Currency ISO code','text','USD'], 'currency_symbol'=>['Currency symbol','text','$'], 'currency_position'=>['Symbol position: left or right','text','left'],
         'tax_rate'=>['Tax percent','number',0], 'service_fee'=>['Service fee','number',0],
-        'allow_scheduled_orders'=>['Allow scheduled pickup','checkbox',1], 'ordering_start_time'=>['Ordering starts','time',''], 'ordering_end_time'=>['Ordering ends','time',''],
+        'allow_scheduled_orders'=>['Allow pickup on future dates','checkbox',0], 'ordering_start_time'=>['Ordering starts','time',''], 'ordering_end_time'=>['Ordering ends','time',''],
         'closed_dates'=>['Closed dates: YYYY-MM-DD|Message, one per line','textarea',''], 'closed_message'=>['Default closure message','text','Closed on this date.'],
         'prep_time_minutes'=>['Base preparation minutes','number',20], 'prep_extra_unique_minutes'=>['Additional different-item minutes','number',20],
         'prep_extra_same_minutes'=>['Additional same-item minutes','number',10], 'schedule_interval_minutes'=>['Slot interval minutes','number',15],
-        'schedule_max_days'=>['Maximum scheduled days','number',7], 'max_orders_per_slot'=>['Orders per slot (0 = unlimited)','number',0],
+        'schedule_max_days'=>['Future pickup days (only when enabled)','number',7], 'max_orders_per_slot'=>['Orders per slot (0 = unlimited)','number',0],
         'customer_accounts_enabled'=>['Enable customer accounts','checkbox',1], 'require_login_checkout'=>['Require login at checkout','checkbox',0],
         'google_login_client_id'=>['Google login client ID','text',''], 'facebook_login_app_id'=>['Facebook login app ID','text',''],
         'facebook_login_app_secret'=>['Facebook login app secret','password',''], 'apple_login_client_id'=>['Apple login client ID','text',''],
@@ -430,7 +430,7 @@ function yatoon_admin_add_page() {
             'max_per_order'     => max(1, (int) sanitize_text_field(wp_unslash($_POST['item_max_per_order'] ?? 10))),
             'tags'              => implode(',', $posted_tags),
             'location_keys'     => sanitize_text_field(wp_unslash($_POST['item_location_keys'] ?? '')),
-            'translations_json' => wp_json_encode(yatoon_menu_sanitize_translations($_POST['item_translations'] ?? [])), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Unslashed and sanitized field by field inside yatoon_menu_sanitize_translations().
+            'translations_json' => wp_json_encode(yatoon_menu_sanitize_translations($_POST['item_translations'] ?? [])), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Unslashed and sanitized per field inside yatoon_menu_sanitize_translations().
         ];
 
         $formats = ['%s','%s','%f','%s','%s','%d','%d','%d','%s','%s','%d','%d','%s','%s','%s'];

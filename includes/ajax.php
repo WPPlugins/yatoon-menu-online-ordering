@@ -230,10 +230,6 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
 
     if($require_customer && $phone==='' && $email===''){return new WP_Error('missing_contact',__('Provide a phone number or email so the restaurant can contact you.','yatoon-menu-online-ordering'));}
     if($require_customer && $phone!==''){$phone=yatoon_contact_phone($phone,strtoupper(sanitize_key(wp_unslash($_POST['phone_country']??yatoon_default_phone_country($location_key)))));if(is_wp_error($phone)){return $phone;}} // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by the AJAX handler that calls this collector.
-    $analytics_consent = isset($_POST['analytics_consent']) && '1' === sanitize_text_field(wp_unslash($_POST['analytics_consent']));
-    $analytics_session = isset($_POST['analytics_session']) ? sanitize_text_field(wp_unslash($_POST['analytics_session'])) : '';
-    if (!preg_match('/^[a-f0-9]{32,64}$/D', $analytics_session)) { $analytics_session = ''; }
-    $analytics_device = isset($_POST['analytics_device']) && 'mobile' === sanitize_text_field(wp_unslash($_POST['analytics_device'])) ? 'mobile' : 'desktop';
     // phpcs:enable WordPress.Security.NonceVerification.Missing
     // A table from a QR code must be one of the restaurant's own tables; the canonical spelling is what gets stored.
     $configured_tables = yatoon_get_table_labels();
@@ -251,7 +247,7 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
     }
 
     if (in_array($fulfillment, ['delivery', 'dinein'], true) && !yatoon_security_feature_allowed('advanced_fulfillment')) {
-        return new WP_Error('pro_fulfillment', 'delivery' === $fulfillment ? __( 'Delivery ordering requires an active Yatoon Pro license.', 'yatoon-menu-online-ordering' ) : __( 'Dine-in ordering requires an active Yatoon Pro license.', 'yatoon-menu-online-ordering' ));
+        return new WP_Error('pro_fulfillment', ucfirst($fulfillment) . ' ordering requires an active Yatoon Pro license.');
     }
 
     // Dine-in needs the dine-in switch, or a table that really came from this restaurant's QR list.
@@ -299,7 +295,7 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
             }, $normalized));
 
             if ($subtotal_for_zone < (float) $delivery_zone['minimum']) {
-                return new WP_Error('delivery_minimum', sprintf(/* translators: 1: delivery zone name, 2: minimum order amount. */ __( '%1$s delivery requires a minimum order of %2$s.', 'yatoon-menu-online-ordering' ), $delivery_zone['name'], yatoon_money_label($delivery_zone['minimum'])));
+                return new WP_Error('delivery_minimum', sprintf('%s delivery requires a minimum order of %s.', $delivery_zone['name'], yatoon_money_label($delivery_zone['minimum'])));
             }
         }
     }
@@ -332,6 +328,10 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
         return new WP_Error('slot_full', __( 'That time is no longer available. Please choose another time.', 'yatoon-menu-online-ordering' ));
     }
 
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- Every caller verifies the yatoon_order_nonce before collecting the payload.
+    $analytics_session = isset( $_POST['analytics_session'] ) ? sanitize_text_field( wp_unslash( $_POST['analytics_session'] ) ) : '';
+    $analytics_session = preg_match( '/^[a-f0-9]{32,64}$/D', $analytics_session ) ? $analytics_session : '';
+    $analytics_device  = isset( $_POST['analytics_device'] ) && 'mobile' === sanitize_text_field( wp_unslash( $_POST['analytics_device'] ) ) ? 'mobile' : 'desktop';
     return [
         'customer_name'   => $name,
         'customer_phone'  => $phone,
@@ -347,7 +347,7 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
         'meta'            => [
             'customer_language' => yatoon_customer_effective_language(),
             'loyalty_rate' => max(0,(float)yatoon_setting('loyalty_points_per_dollar',1)),
-            'analytics_consent' => $analytics_consent,
+            'analytics_consent' => !empty($_POST['analytics_consent']) && $_POST['analytics_consent']==='1',
             'analytics_session' => $analytics_session,
             'analytics_device' => $analytics_device,
             'delivery_fee_amount' => $fulfillment==='delivery'?(float)($delivery_zone['fee']??yatoon_setting('delivery_fee',0)):0,
@@ -361,6 +361,7 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
             'location_name'    => $location['name'] ?? '',
         ],
     ];
+    // phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 function yatoon_ajax_submit_reservation() {
@@ -490,11 +491,11 @@ function yatoon_normalize_cart_items($items, $location_key = '', $reserved_items
             return new WP_Error('invalid_quantity', __( 'Please choose a valid item quantity.', 'yatoon-menu-online-ordering' ));
         }
         $id = (int) $item['id']; $qty = (int) $item['qty']; $menu = yatoon_get_menu_item($id);
-        if (!$menu || !$menu->active) { return new WP_Error('missing_item', __( 'One of the items in your cart is no longer available.', 'yatoon-menu-online-ordering' )); }
-        if (!empty($menu->location_keys) && !in_array($location_key, $menu->location_keys, true)) { return new WP_Error('wrong_location', sprintf(/* translators: %s: dish name. */ __( '%s is not available at this location.', 'yatoon-menu-online-ordering' ), $menu->name)); }
-        if (!yatoon_item_is_available_now($menu)) { return new WP_Error('item_closed', sprintf(/* translators: %s: dish name. */ __( '%s is not available right now.', 'yatoon-menu-online-ordering' ), $menu->name)); }
+        if (!$menu || !$menu->active || yatoon_menu_category_is_hidden($menu->category)) { return new WP_Error('missing_item', __( 'One of the items in your cart is no longer available.', 'yatoon-menu-online-ordering' )); }
+        if (!empty($menu->location_keys) && !in_array($location_key, $menu->location_keys, true)) { return new WP_Error('wrong_location', $menu->name . ' is not available at this location.'); }
+        if (!yatoon_item_is_available_now($menu)) { return new WP_Error('item_closed', $menu->name . ' is not available right now.'); }
         $quantities[$id] = ($quantities[$id] ?? 0) + $qty;
-        if ($menu->stock_qty >= 0 && $quantities[$id] > $menu->stock_qty + ($reserved[$id] ?? 0)) { return new WP_Error('stock_low', sprintf(/* translators: %s: dish name. */ __( '%s does not have enough stock.', 'yatoon-menu-online-ordering' ), $menu->name)); }
+        if ($menu->stock_qty >= 0 && $quantities[$id] > $menu->stock_qty + ($reserved[$id] ?? 0)) { return new WP_Error('stock_low', $menu->name . ' does not have enough stock.'); }
         if ($menu->max_per_order > 0 && $quantities[$id] > $menu->max_per_order) { return new WP_Error('qty_high', sprintf(/* translators: 1: maximum quantity, 2: dish name. */ __( 'You can only order %1$d of %2$s at once.', 'yatoon-menu-online-ordering' ), $menu->max_per_order, $menu->name)); }
         $modifiers = yatoon_normalize_item_modifiers($menu, $item['modifiers'] ?? []);
         if (is_wp_error($modifiers)) { return $modifiers; }
@@ -642,13 +643,13 @@ function yatoon_calculate_totals($items, $coupon_code, $tip, $fulfillment, $deli
 
     if ($coupon) {
         if (!empty($coupon['expires']) && wp_date('Y-m-d') > $coupon['expires']) {
-            return new WP_Error('coupon_invalid', sprintf(/* translators: %s: coupon code. */ __( '%s has expired.', 'yatoon-menu-online-ordering' ), $coupon['code']));
+            return new WP_Error('coupon_invalid', sprintf('%s has expired.', $coupon['code']));
         }
         if (!empty($coupon['max_uses']) && yatoon_coupon_use_count($coupon['code'], (int) $exclude_order_id) >= (int) $coupon['max_uses']) {
-            return new WP_Error('coupon_invalid', sprintf(/* translators: %s: coupon code. */ __( '%s has reached its usage limit.', 'yatoon-menu-online-ordering' ), $coupon['code']));
+            return new WP_Error('coupon_invalid', sprintf('%s has reached its usage limit.', $coupon['code']));
         }
         if ($subtotal < (float) $coupon['minimum']) {
-            return new WP_Error('coupon_minimum', sprintf(/* translators: 1: coupon code, 2: minimum order amount. */ __( '%1$s requires a minimum order of %2$s.', 'yatoon-menu-online-ordering' ), $coupon['code'], yatoon_money_label($coupon['minimum'])));
+            return new WP_Error('coupon_minimum', sprintf('%s requires a minimum order of %s.', $coupon['code'], yatoon_money_label($coupon['minimum'])));
         }
 
         if ($coupon['type'] === 'percent') {
@@ -720,6 +721,7 @@ function yatoon_fulfillment_label($type) {
 }
 
 function yatoon_item_is_available_now($item) {
+    if (yatoon_menu_category_is_hidden($item->category??'')) { return false; }
     if((int)(get_option('yatoon_menu_temporary_soldout',[])[$item->id]??0)>time()){return false;}
     $availability = is_array($item->availability) ? $item->availability : [];
     $start        = sanitize_text_field($availability['start'] ?? '');
@@ -786,7 +788,7 @@ function yatoon_reserve_stock_for_order($items) {
             yatoon_restore_stock_for_order($reserved);
             $fresh = yatoon_get_menu_item($item_id);
             $left  = $fresh && $fresh->stock_qty >= 0 ? (int) $fresh->stock_qty : 0;
-            return new WP_Error('stock_low', sprintf(/* translators: 1: dish name, 2: quantity left. */ __( '%1$s only has %2$d left.', 'yatoon-menu-online-ordering' ), $menu->name, $left));
+            return new WP_Error('stock_low', sprintf('%s only has %d left.', $menu->name, $left));
         }
 
         $reserved[] = [
@@ -1425,7 +1427,7 @@ function yatoon_base64url_decode($value) {
     if ($padding) {
         $value .= str_repeat('=', 4 - $padding);
     }
-    return base64_decode($value); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Decodes a stored key/payload; not obfuscation.
+    return base64_decode($value);
 }
 
 function yatoon_asn1_length($length) {
@@ -1460,7 +1462,7 @@ function yatoon_jwk_to_pem($n, $e) {
     $algorithm = hex2bin('300d06092a864886f70d0101010500');
     $subject_public_key = "\x30" . yatoon_asn1_length(strlen($algorithm . $bit_string)) . $algorithm . $bit_string;
 
-    return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($subject_public_key), 64, "\n") . "-----END PUBLIC KEY-----\n"; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Needed for PEM/HTTP Basic/webhook-signature encoding; not obfuscation.
+    return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($subject_public_key), 64, "\n") . "-----END PUBLIC KEY-----\n";
 }
 
 function yatoon_ajax_auth_logout() {

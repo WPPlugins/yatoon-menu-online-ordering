@@ -34,7 +34,8 @@ function yatoon_menu_sanitize_translations( $posted ) {
 				$entry['modifiers'][] = $clean;
 			}
 		}
-		$previous_id=absint($_GET['item_id']??0);$previous_item=$previous_id?yatoon_get_menu_item($previous_id):null;$previous=$previous_item?($previous_item->translations[$locale]??array()):array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only item id; the save handler that calls this verifies its nonce.
+		$previous_id=absint($_GET['item_id']??0); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only item lookup; the save request is nonce-checked by the caller.
+		$previous_item=$previous_id?yatoon_get_menu_item($previous_id):null;$previous=$previous_item?($previous_item->translations[$locale]??array()):array();
 		$before=array_intersect_key($previous,$entry);
         if(empty($previous)&&empty($entry['name'])&&empty($entry['description'])&&empty($entry['category'])&&empty($entry['modifiers'])){continue;}$entry['_origin']=(yatoon_translation_content_hash($previous)===yatoon_translation_content_hash($entry))?($previous['_origin']??'manual'):'manual';$entry['_source_hash']=$previous['_source_hash']??($previous_item?yatoon_translation_hash($previous_item):'');
 		if ( $entry['name'] || $entry['description'] || $entry['category'] || $entry['modifiers'] ) { $out[$locale] = $entry; }
@@ -62,20 +63,63 @@ function yatoon_menu_render_item_translation_fields( $item ) {
 }
 
 
+function yatoon_menu_bilingual_settings() {
+	$languages = function_exists('yatoon_customer_language_catalog') ? yatoon_customer_language_catalog() : array('en_US'=>'English (US)','zh_CN'=>'简体中文');
+	$primary = (string) get_option('yatoon_menu_bilingual_primary', 'en_US');
+	$secondary = (string) get_option('yatoon_menu_bilingual_secondary', 'zh_CN');
+	if (!isset($languages[$primary])) { $primary = 'en_US'; }
+	if (!isset($languages[$secondary]) || $secondary === $primary) {
+		$secondary = $primary === 'zh_CN' ? 'en_US' : 'zh_CN';
+		if (!isset($languages[$secondary])) { $secondary = $primary; }
+	}
+	return array('enabled'=>(bool)get_option('yatoon_menu_bilingual_display', 0), 'primary'=>$primary, 'secondary'=>$secondary, 'languages'=>$languages);
+}
+
+function yatoon_menu_translation_value($item, $locale, $field) {
+	$source = array('name'=>$item->name ?? '', 'description'=>$item->description ?? '', 'category'=>$item->category ?? '');
+	if (in_array($locale, array('en_US','en_GB'), true)) { return (string)($source[$field] ?? ''); }
+	$copy = $item->translations[$locale] ?? array();
+	if (!empty($copy[$field])) { return (string)$copy[$field]; }
+	$category_map = (array)get_option('yatoon_category_translations_'.$locale, array());
+	if ($field === 'category' && isset($category_map[$source['category']])) { return (string)$category_map[$source['category']]; }
+	return (string)($source[$field] ?? '');
+}
+
+function yatoon_menu_bilingual_text($primary, $secondary, $class = '') {
+	$primary = (string)$primary;
+	$secondary = (string)$secondary;
+	if ($secondary === '' || $secondary === $primary) { return esc_html($primary); }
+	$classes = trim('yatoon-bilingual-text ' . sanitize_html_class($class));
+	return '<span class="'.esc_attr($classes).'"><span class="yatoon-bilingual-primary">'.esc_html($primary).'</span><span class="yatoon-bilingual-secondary">'.esc_html($secondary).'</span></span>';
+}
+
 function yatoon_menu_localize_items( $items ) {
-	$locale = yatoon_customer_effective_language();
+	$bilingual = yatoon_menu_bilingual_settings();
+	$locale = $bilingual['enabled'] ? $bilingual['primary'] : yatoon_customer_effective_language();
 	if ( ! $locale || ! is_array( $items ) ) { return $items; }
 	foreach ( $items as $item ) {
 		if ( ! is_object($item) ) { continue; }
 		$item->source_category = (string) $item->category;
 		$item->source_search = $item->name . ' ' . $item->description . ' ' . $item->category;
+		if ($bilingual['enabled']) {
+			$secondary = $bilingual['secondary'];
+			$item->bilingual_name = yatoon_menu_translation_value($item, $secondary, 'name');
+			$item->bilingual_description = yatoon_menu_translation_value($item, $secondary, 'description');
+			$item->bilingual_category = yatoon_menu_translation_value($item, $secondary, 'category');
+			$item->source_search .= ' '.$item->bilingual_name.' '.$item->bilingual_description.' '.$item->bilingual_category;
+		}
 		$copy = $item->translations[$locale] ?? array();
-		if ( ! is_array($copy) ) { continue; }
+		if ( ! is_array($copy) ) { $copy = array(); }
 		foreach ( array('name','description','category') as $field ) {
 			if ( ! empty($copy[$field]) ) { $item->$field = $copy[$field]; }
 		}
 		$category_map=(array)get_option('yatoon_category_translations_'.$locale,array());
 		if(isset($category_map[$item->source_category])){$item->category=$category_map[$item->source_category];}
+		if ($bilingual['enabled']) {
+			if (!$item->bilingual_name || $item->bilingual_name === $item->name) { $item->bilingual_name = ''; }
+			if (!$item->bilingual_description || $item->bilingual_description === $item->description) { $item->bilingual_description = ''; }
+			if (!$item->bilingual_category || $item->bilingual_category === $item->category) { $item->bilingual_category = ''; }
+		}
 		if ( ! empty($copy['modifiers']) && is_array($copy['modifiers']) ) {
 			foreach ( $item->modifiers as $gi => &$group ) {
 				$translated_group = yatoon_translation_group($copy['modifiers'],$group,$gi);
@@ -96,16 +140,16 @@ function yatoon_menu_localize_items( $items ) {
 
 function yatoon_menu_translate_item_ajax() {
 	check_ajax_referer( 'yatoon_admin_nonce', 'nonce' );
-	if ( ! current_user_can('manage_options') && ! current_user_can('yatoon_manage_menu') ) { wp_send_json_error(array('message'=>__( 'You are not allowed to translate menu items.', 'yatoon-menu-online-ordering' )), 403); }
+	if ( ! current_user_can('manage_options') && ! current_user_can('yatoon_manage_menu') ) { wp_send_json_error(array('message'=>'You are not allowed to translate menu items.'), 403); }
 	$locale = sanitize_text_field( wp_unslash($_POST['locale'] ?? '') );
 	$targets = yatoon_menu_translation_google_targets();
-	if ( ! isset($targets[$locale]) || in_array($locale, array('en_US','en_GB'), true) ) { wp_send_json_error(array('message'=>__( 'Unsupported target language.', 'yatoon-menu-online-ordering' )), 400); }
+	if ( ! isset($targets[$locale]) || in_array($locale, array('en_US','en_GB'), true) ) { wp_send_json_error(array('message'=>'Unsupported target language.'), 400); }
 	$key = trim((string) get_option('yatoon_menu_google_translate_api_key', ''));
-	if ( '' === $key ) { wp_send_json_error(array('message'=>__( 'Add a Google Cloud Translation API key in Yatoon Menu → Translation first.', 'yatoon-menu-online-ordering' )), 400); }
+	if ( '' === $key ) { wp_send_json_error(array('message'=>'Add a Google Cloud Translation API key in Yatoon Menu → Translation first.'), 400); }
 	$name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
 	$description = sanitize_textarea_field(wp_unslash($_POST['description'] ?? ''));
 	$category = sanitize_text_field(wp_unslash($_POST['category'] ?? ''));
-	$raw_modifiers = wp_unslash($_POST['modifiers'] ?? '[]'); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON string; it is decoded below and every name is sanitized individually.
+	$raw_modifiers = wp_unslash($_POST['modifiers'] ?? '[]'); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON is decoded and every field is sanitized below.
 	$mods = is_string($raw_modifiers) ? json_decode($raw_modifiers, true) : null;
 	if ( ! is_array($mods) ) { $mods = array(); }
 	$texts = array($name, $description, $category);
@@ -138,24 +182,23 @@ add_action('wp_ajax_yatoon_translate_menu_batch', 'yatoon_menu_translate_batch_a
 
 function yatoon_menu_test_google_translate_ajax() {
 	check_ajax_referer('yatoon_admin_nonce', 'nonce');
-	if (!current_user_can('manage_options')) { wp_send_json_error(array('message'=>__( 'Administrator access is required.', 'yatoon-menu-online-ordering' )), 403); }
-	$raw_key=isset($_POST['api_key']) ? sanitize_text_field(wp_unslash($_POST['api_key'])) : '';
-	$key=is_string($raw_key) ? trim(sanitize_text_field($raw_key)) : '';
+	if (!current_user_can('manage_options')) { wp_send_json_error(array('message'=>'Administrator access is required.'), 403); }
+	$key=isset($_POST['api_key']) ? trim(sanitize_text_field(wp_unslash($_POST['api_key']))) : '';
 	if ($key==='') { $key=trim((string)get_option('yatoon_menu_google_translate_api_key','')); }
-	if ($key==='') { wp_send_json_error(array('message'=>__( 'Paste an API key first, or save one below.', 'yatoon-menu-online-ordering' )), 400); }
+	if ($key==='') { wp_send_json_error(array('message'=>'Paste an API key first, or save one below.'), 400); }
 	$response=wp_remote_post('https://translation.googleapis.com/language/translate/v2', array(
 		'timeout'=>20,
 		'headers'=>array('Accept'=>'application/json','Content-Type'=>'application/json; charset=utf-8','X-Goog-Api-Key'=>$key),
 		'body'=>wp_json_encode(array('q'=>array('Yatoon translation test'),'target'=>'zh-CN','format'=>'text')),
 	));
-	if (is_wp_error($response)) { wp_send_json_error(array('message'=>__( 'WordPress could not reach Google. Check the site server connection.', 'yatoon-menu-online-ordering' )), 502); }
+	if (is_wp_error($response)) { wp_send_json_error(array('message'=>'WordPress could not reach Google. Check the site server connection.'), 502); }
 	$code=wp_remote_retrieve_response_code($response); $body=json_decode(wp_remote_retrieve_body($response),true);
 	if ($code<200 || $code>=300 || empty($body['data']['translations'][0]['translatedText'])) {
 		$message=sanitize_text_field(str_replace($key,'[redacted]',$body['error']['message'] ?? 'Google did not accept the key. Check the API, project, restrictions, and billing.'));
 		wp_send_json_error(array('message'=>$message),502);
 	}
 	$sample=wp_strip_all_tags(html_entity_decode((string)$body['data']['translations'][0]['translatedText'],ENT_QUOTES,'UTF-8'));
-	wp_send_json_success(array('message'=>sprintf(/* translators: %s: sample translated text. */ __( 'Connection successful. Test translation: %s', 'yatoon-menu-online-ordering' ), $sample)));
+	wp_send_json_success(array('message'=>'Connection successful. Test translation: '.$sample));
 }
 add_action('wp_ajax_yatoon_test_google_translate', 'yatoon_menu_test_google_translate_ajax');
 

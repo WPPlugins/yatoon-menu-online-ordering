@@ -25,19 +25,19 @@ function yatoon_menu_manager_allowed() {
  */
 function yatoon_menu_manager_change( $action, $ids, $value = '' ) {
 	if ( ! yatoon_menu_manager_allowed() ) {
-		return new WP_Error( 'forbidden', __( 'You cannot edit this menu.', 'yatoon-menu-online-ordering' ) ); }
+		return new WP_Error( 'forbidden', 'You cannot edit this menu.' ); }
 	$ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $ids ) ) ) );
 	if ( ! $ids || count( $ids ) > 500 ) {
-		return new WP_Error( 'items', __( 'Select between 1 and 500 dishes.', 'yatoon-menu-online-ordering' ) ); }
+		return new WP_Error( 'items', 'Select between 1 and 500 dishes.' ); }
 	$allowed = array( 'price', 'stock', 'hide', 'show', 'soldout', 'unlimited', 'move', 'duplicate', 'sort', 'delete' );
 	if ( ! in_array( $action, $allowed, true ) ) {
-		return new WP_Error( 'action', __( 'Choose a menu action.', 'yatoon-menu-online-ordering' ) ); }
+		return new WP_Error( 'action', 'Choose a menu action.' ); }
 	if ( 'price' === $action && ( ! is_scalar( $value ) || ! is_numeric( $value ) || ! is_finite( (float) $value ) || (float) $value < 0 || (float) $value > 999999 ) ) {
-		return new WP_Error( 'price', __( 'Enter a valid price.', 'yatoon-menu-online-ordering' ) ); }
+		return new WP_Error( 'price', 'Enter a valid price.' ); }
 	if ( 'stock' === $action && ( ! is_scalar( $value ) || ! preg_match( '/^\d{1,7}$/D', (string) $value ) ) ) {
-		return new WP_Error( 'stock', __( 'Enter zero or a positive stock quantity.', 'yatoon-menu-online-ordering' ) ); }
+		return new WP_Error( 'stock', 'Enter zero or a positive stock quantity.' ); }
 	if ( 'delete' === $action && 1 !== count( $ids ) ) {
-		return new WP_Error( 'delete', __( 'Delete dishes one at a time.', 'yatoon-menu-online-ordering' ) ); }
+		return new WP_Error( 'delete', 'Delete dishes one at a time.' ); }
 	$inventory = yatoon_acquire_lock( 'checkout_inventory' );
 	if ( is_wp_error( $inventory ) ) {
 		return $inventory; }
@@ -50,15 +50,15 @@ function yatoon_menu_manager_change( $action, $ids, $value = '' ) {
 	$committed = false;
 	try {
 		if ( 'move' === $action && ! in_array( $value, array_column( yatoon_menu_categories(), 'name' ), true ) ) {
-			return new WP_Error( 'category', __( 'The destination category changed. Choose it again.', 'yatoon-menu-online-ordering' ) ); }
+			return new WP_Error( 'category', 'The destination category changed. Choose it again.' ); }
 		$rows = array();
 		foreach ( $ids as $id ) {
 			$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}yatoon_menu_items WHERE id=%d", $id ), ARRAY_A );
 			if ( ! $row ) {
-				return new WP_Error( 'changed', __( 'A selected dish was removed. Refresh the menu.', 'yatoon-menu-online-ordering' ) );
+				return new WP_Error( 'changed', 'A selected dish was removed. Refresh the menu.' );
 			}$rows[ $id ] = $row;}
 		if ( $wpdb->query( 'START TRANSACTION' ) === false ) {
-			return new WP_Error( 'save', __( 'Could not start saving.', 'yatoon-menu-online-ordering' ) );
+			return new WP_Error( 'save', 'Could not start saving.' );
 		}$started = true;
 		if ( 'sort' === $action ) {
 			$all     = $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}yatoon_menu_items ORDER BY sort_order,id" );
@@ -68,13 +68,13 @@ function yatoon_menu_manager_change( $action, $ids, $value = '' ) {
 				$sorted[] = in_array( (int) $id, $ids, true ) ? array_shift( $replace ) : (int) $id;}
 			foreach ( $sorted as $index => $id ) {
 				if ( $wpdb->update( $wpdb->prefix . 'yatoon_menu_items', array( 'sort_order' => $index ), array( 'id' => $id ), array( '%d' ), array( '%d' ) ) === false ) {
-					return new WP_Error( 'save', __( 'Could not save the new order.', 'yatoon-menu-online-ordering' ) );}
+					return new WP_Error( 'save', 'Could not save the new order.' );}
 			}
 		} else {
 			foreach ( $rows as $id => $row ) {
 				if ( 'delete' === $action ) {
 					if ( $wpdb->delete( $wpdb->prefix . 'yatoon_menu_items', array( 'id' => $id ), array( '%d' ) ) === false ) {
-						return new WP_Error( 'save', __( 'The dish could not be deleted.', 'yatoon-menu-online-ordering' ) );
+						return new WP_Error( 'save', 'The dish could not be deleted.' );
 					}continue;}
 				if ( 'duplicate' === $action ) {
 					unset( $row['id'] );
@@ -84,7 +84,7 @@ function yatoon_menu_manager_change( $action, $ids, $value = '' ) {
 					$row['created_at'] = current_time( 'mysql', true );
 					// A copy starts hidden with no shared inventory commitment.
 					if ( ! $wpdb->insert( $wpdb->prefix . 'yatoon_menu_items', $row ) ) {
-						return new WP_Error( 'save', __( 'Could not duplicate this dish.', 'yatoon-menu-online-ordering' ) );}
+						return new WP_Error( 'save', 'Could not duplicate this dish.' );}
 					continue;
 				}
 				$data    = array();
@@ -105,11 +105,11 @@ function yatoon_menu_manager_change( $action, $ids, $value = '' ) {
 					$data                    = array( 'category' => $value );
 									$formats = array( '%s' );}
 				if ( $wpdb->update( $wpdb->prefix . 'yatoon_menu_items', $data, array( 'id' => $id ), $formats, array( '%d' ) ) === false ) {
-					return new WP_Error( 'save', __( 'The dishes could not be updated. Nothing was saved.', 'yatoon-menu-online-ordering' ) );}
+					return new WP_Error( 'save', 'The dishes could not be updated. Nothing was saved.' );}
 			}
 		}
 		if ( $wpdb->query( 'COMMIT' ) === false ) {
-			return new WP_Error( 'save', __( 'Could not confirm the saved menu.', 'yatoon-menu-online-ordering' ) );
+			return new WP_Error( 'save', 'Could not confirm the saved menu.' );
 		}$committed = true;
         if(in_array($action,array('price','stock','hide','show','soldout','unlimited','move'),true)){$after=array();foreach($ids as$id){$after[$id]=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}yatoon_menu_items WHERE id=%d",$id),ARRAY_A);}yatoon_menu_record_undo($rows,$after);}
 		return count( $ids );
@@ -171,7 +171,7 @@ function yatoon_admin_items_page() {
 	foreach ( yatoon_menu_categories()as $cat ) :
 		?>
 		<option value="<?php echo esc_attr( $cat['name'] ); ?>" <?php selected( $category, $cat['name'] ); ?>><?php echo esc_html( $cat['name'] ); ?></option><?php endforeach; ?></select></label><button class="button">Filter</button><span><?php echo (int) count( $items ); ?> dishes</span></form>
-	<form method="post" class="yatoon-menu-bulk" id="yatoon-menu-bulk"><?php wp_nonce_field( 'yatoon_menu_manager' ); ?><div class="yatoon-bulk-actions"><label><span class="screen-reader-text">Bulk action</span><select name="menu_action" required><option value="">With selected…</option><option value="show">Show on menu</option><option value="hide">Hide from menu</option><option value="soldout">Mark sold out</option><option value="unlimited">Set unlimited stock</option><option value="move">Move category</option></select></label><label class="yatoon-bulk-category"><span class="screen-reader-text">Destination category</span><select name="value">
+	<form method="post" class="yatoon-menu-bulk" id="yatoon-menu-bulk"><?php wp_nonce_field( 'yatoon_menu_manager' ); ?><div class="yatoon-bulk-actions"><label><span class="screen-reader-text">Bulk action</span><select name="menu_action" required><option value="">With selected…</option><option value="show">List on menu</option><option value="hide">Unlist from menu</option><option value="soldout">Disable ordering (mark sold out)</option><option value="unlimited">Set unlimited stock</option><option value="move">Move category</option></select></label><label class="yatoon-bulk-category"><span class="screen-reader-text">Destination category</span><select name="value">
 	<?php
 	foreach ( yatoon_menu_categories()as $cat ) :
 		?>
@@ -188,9 +188,9 @@ function yatoon_admin_items_page() {
 			<?php
 else :
 	?>
-<span aria-hidden="true">☷</span><?php endif; ?></div><div class="yatoon-manager-info"><h2><a href="<?php echo esc_url( admin_url( 'admin.php?page=yatoon-menu-add&item_id=' . (int) $item->id ) ); ?>"><?php echo esc_html( $item->name ); ?></a></h2><p><?php echo esc_html( $item->category ? $item->category : 'Uncategorized' ); ?></p><span class="yatoon-stock-label"><?php echo 0 === (int) $item->stock_qty ? 'Sold out' : ( (int) $item->stock_qty < 0 ? 'Unlimited stock' : esc_html( $item->stock_qty . ' in stock' ) ); ?></span> · <span><?php echo (int) $item->active ? 'Visible' : 'Hidden'; ?></span></div>
+<span aria-hidden="true">☷</span><?php endif; ?></div><div class="yatoon-manager-info"><h2><a href="<?php echo esc_url( admin_url( 'admin.php?page=yatoon-menu-add&item_id=' . (int) $item->id ) ); ?>"><?php echo esc_html( $item->name ); ?></a></h2><p><?php echo esc_html( $item->category ? $item->category : 'Uncategorized' ); ?></p><span class="yatoon-stock-label"><?php echo 0 === (int) $item->stock_qty ? 'Sold out' : ( (int) $item->stock_qty < 0 ? 'Unlimited stock' : esc_html( $item->stock_qty . ' in stock' ) ); ?></span> · <span><?php echo !(int)$item->active ? esc_html__('Unlisted individually','yatoon-menu-online-ordering') : (yatoon_menu_category_is_hidden($item->category) ? esc_html__('Hidden by category','yatoon-menu-online-ordering') : esc_html__('Visible','yatoon-menu-online-ordering')); ?></span></div>
 	<form method="post" class="yatoon-quick-price"><?php wp_nonce_field( 'yatoon_menu_manager' ); ?><input type="hidden" name="menu_action" value="price"><input type="hidden" name="item_id" value="<?php echo (int) $item->id; ?>"><label><span><?php echo esc_html( yatoon_currency_code() ); ?></span><input name="value" type="number" min="0" max="999999" step="<?php echo esc_attr( pow( 10, -yatoon_currency_decimals() ) ); ?>" value="<?php echo esc_attr( $item->price ); ?>" aria-label="<?php echo esc_attr( 'Price for ' . $item->name ); ?>" required></label><button class="button">Save price</button></form>
-	<div class="yatoon-manager-actions"><a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=yatoon-menu-add&item_id=' . (int) $item->id ) ); ?>">Edit</a><form method="post"><?php wp_nonce_field( 'yatoon_menu_manager' ); ?><input type="hidden" name="item_id" value="<?php echo (int) $item->id; ?>"><button name="menu_action" value="<?php echo 0 === (int) $item->stock_qty ? 'unlimited' : 'soldout'; ?>" class="button"><?php echo 0 === (int) $item->stock_qty ? 'Unlimited stock' : 'Sold out'; ?></button></form><details class="yatoon-row-more"><summary class="button">More</summary><div class="yatoon-row-more-panel"><form method="post"><?php wp_nonce_field( 'yatoon_menu_manager' ); ?><input type="hidden" name="item_id" value="<?php echo (int) $item->id; ?>"><button name="menu_action" value="duplicate" class="button">Duplicate</button><button name="menu_action" value="delete" class="button yatoon-menu-delete">Delete</button></form><div class="yatoon-move-buttons"><button class="button" type="button" data-move="-1" aria-label="<?php echo esc_attr( 'Move ' . $item->name . ' up' ); ?>">↑</button><button class="button" type="button" data-move="1" aria-label="<?php echo esc_attr( 'Move ' . $item->name . ' down' ); ?>">↓</button></div></div></details></div></article><?php endforeach; ?>
+	<div class="yatoon-manager-actions"><a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=yatoon-menu-add&item_id=' . (int) $item->id ) ); ?>">Edit</a><form method="post"><?php wp_nonce_field( 'yatoon_menu_manager' ); ?><input type="hidden" name="item_id" value="<?php echo (int) $item->id; ?>"><button name="menu_action" value="<?php echo 0 === (int) $item->stock_qty ? 'unlimited' : 'soldout'; ?>" class="button"><?php echo 0 === (int) $item->stock_qty ? 'Unlimited stock' : 'Sold out'; ?></button></form><details class="yatoon-row-more"><summary class="button">More</summary><div class="yatoon-row-more-panel"><form method="post"><?php wp_nonce_field( 'yatoon_menu_manager' ); ?><input type="hidden" name="item_id" value="<?php echo (int) $item->id; ?>"><button name="menu_action" value="<?php echo (int) $item->active ? 'hide' : 'show'; ?>" class="button"><?php echo (int) $item->active ? 'Unlist from menu' : 'List on menu'; ?></button><button name="menu_action" value="duplicate" class="button">Duplicate</button><button name="menu_action" value="delete" class="button yatoon-menu-delete">Delete</button></form><div class="yatoon-move-buttons"><button class="button" type="button" data-move="-1" aria-label="<?php echo esc_attr( 'Move ' . $item->name . ' up' ); ?>">↑</button><button class="button" type="button" data-move="1" aria-label="<?php echo esc_attr( 'Move ' . $item->name . ' down' ); ?>">↓</button></div></div></details></div></article><?php endforeach; ?>
 	<?php
 	if ( ! $items ) :
 		?>

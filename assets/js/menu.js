@@ -416,8 +416,10 @@
     return {
       id: parseInt($item.attr('data-id'), 10),
       name: $item.attr('data-name') || '',
+      bilingualName: $item.attr('data-bilingual-name') || '',
       price: parseFloat($item.attr('data-price') || '0'),
       description: $item.attr('data-desc') || '',
+      bilingualDescription: $item.attr('data-bilingual-desc') || '',
       image: $item.attr('data-img') || '',
       modifiers: parseJSON($item.attr('data-modifiers'), []),
       stock: parseInt($item.attr('data-stock') || '-1', 10),
@@ -1131,8 +1133,12 @@
   function renderModal() {
     if (!state.modalItem) return;
     var item = state.modalItem;
-    $('#yatoon-modal-name').text(item.name);
-    $('#yatoon-modal-desc').text(item.description || '');
+    var nameMarkup = escHtml(item.name);
+    if (item.bilingualName && item.bilingualName !== item.name) { nameMarkup += '<span class="yatoon-bilingual-secondary">' + escHtml(item.bilingualName) + '</span>'; }
+    $('#yatoon-modal-name').html(nameMarkup);
+    var descriptionMarkup = escHtml(item.description || '');
+    if (item.bilingualDescription && item.bilingualDescription !== item.description) { descriptionMarkup += '<span class="yatoon-bilingual-secondary">' + escHtml(item.bilingualDescription) + '</span>'; }
+    $('#yatoon-modal-desc').html(descriptionMarkup);
     var labels=((window.yatoonCommerce||{}).allergens||{})[item.id] || [];
     var $allergy=$('#yatoon-modal-allergens').empty();
     if(labels.length)$('<strong>').text(wp.i18n.sprintf(wp.i18n.__('Contains: %s','yatoon-menu-online-ordering'),labels.join(', '))).appendTo($allergy);
@@ -2593,6 +2599,20 @@
     $mark.addClass('has-custom-logo').removeAttr('aria-hidden').empty().append($image);
   }
 
+  // Parse calendar components as UTC solely for display; never shift a restaurant pickup day.
+  function pickupDateLabel(date, today) {
+    if (date.value === today) return wp.i18n.__('Today','yatoon-menu-online-ordering');
+    var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.value || '');
+    if (!parts) return date.label || date.value || '';
+    var value = new Date(Date.UTC(Number(parts[1]), Number(parts[2])-1, Number(parts[3]), 12));
+    var locale = window.yatoonMenu.locale || document.documentElement.lang || undefined;
+    try {
+      return new Intl.DateTimeFormat(locale, {year:'numeric',month:'2-digit',day:'2-digit',timeZone:'UTC'}).format(value);
+    } catch (error) {
+      return date.label || date.value;
+    }
+  }
+
   var availabilityTimer = null;
   var availabilityRequest = null;
   var availabilityData = null;
@@ -2618,24 +2638,31 @@
           window.yatoonMenu.ordering_paused = res.data.paused ? 1 : 0;
           $('.yatoon-item-add-circle, .yatoon-feat-add').prop('disabled', !!res.data.paused);
           var dates = res.data.dates || [];
+          var hasTimes = dates.some(function (date) { return date.times && date.times.length; });
           var oldDate = selected.slice(0,10);
           $('#yatoon-slot-date').empty();
-          dates.forEach(function (date) { $('<option>').val(date.value).text(date.label).appendTo('#yatoon-slot-date'); });
+          dates.forEach(function (date) { $('<option>').val(date.value).text(pickupDateLabel(date, res.data.today)).appendTo('#yatoon-slot-date'); });
           if (dates.some(function (date) { return date.value === oldDate; })) $('#yatoon-slot-date').val(oldDate);
           renderAvailableTimes(selected);
-          $('#yatoon-slot-status').text((dates.length ? wp.i18n.__("Times shown in ","yatoon-menu-online-ordering") + res.data.timezone + '.' : wp.i18n.__("No pickup windows available. Try again later.","yatoon-menu-online-ordering")) );
+          $('#yatoon-slot-status').text((hasTimes ? wp.i18n.__("Times shown in ","yatoon-menu-online-ordering") + res.data.timezone + '.' : (res.data.allow_future ? wp.i18n.__("No pickup windows available. Try again later.","yatoon-menu-online-ordering") : wp.i18n.__("No pickup times remain today.","yatoon-menu-online-ordering"))) );
           $('input[name="yt_pickup_mode"][value="asap"]').prop('disabled', !res.data.asap);
           var $chip = $('.yatoon-app-chip');
-          var chipLabel = res.data.paused ? wp.i18n.__("Paused","yatoon-menu-online-ordering") : (res.data.asap ? wp.i18n.__("Open","yatoon-menu-online-ordering") : (dates.length ? wp.i18n.__("Order ahead","yatoon-menu-online-ordering") : wp.i18n.__("Closed","yatoon-menu-online-ordering")));
+          var chipLabel = res.data.paused ? wp.i18n.__("Paused","yatoon-menu-online-ordering") : (res.data.asap ? wp.i18n.__("Open","yatoon-menu-online-ordering") : (hasTimes ? wp.i18n.__("Order ahead","yatoon-menu-online-ordering") : wp.i18n.__("Closed","yatoon-menu-online-ordering")));
           $chip.find('.yatoon-app-chip-label').text(chipLabel);
-          $('#yatoon-asap-estimate').text(res.data.asap ? wp.i18n.__("ASAP ~","yatoon-menu-online-ordering") + (res.data.prep_minutes || window.yatoonMenu.prep_time_minutes) + wp.i18n.__(" min","yatoon-menu-online-ordering") : (dates.length ? wp.i18n.__("Scheduled orders available","yatoon-menu-online-ordering") : '')).prop('hidden', !res.data.asap && !dates.length);
+          $('#yatoon-asap-estimate').text(res.data.asap ? wp.i18n.__("ASAP ~","yatoon-menu-online-ordering") + (res.data.prep_minutes || window.yatoonMenu.prep_time_minutes) + wp.i18n.__(" min","yatoon-menu-online-ordering") : (hasTimes ? wp.i18n.__("Scheduled orders available","yatoon-menu-online-ordering") : '')).prop('hidden', !res.data.asap && !hasTimes);
           $chip.toggleClass('is-paused', !res.data.asap).toggleClass('is-open', !!res.data.asap);
           $('.yatoon-ordering-status').toggleClass('yatoon-hide-service',!!res.data.no_pickup_times).toggle(!res.data.no_pickup_times).toggleClass('is-open',!!res.data.asap).toggleClass('is-paused',!res.data.asap).find('> span').text(res.data.message || '');
-          if (!res.data.asap && $('input[name="yt_pickup_mode"]:checked').val() === 'asap') {
+          var pickupMode = $('input[name="yt_pickup_mode"]:checked').val();
+          if (!res.data.asap && hasTimes && pickupMode === 'asap') {
             $('input[name="yt_pickup_mode"][value="later"]').prop('checked',true);
             $('#yatoon-time-row').show();
           }
-          if ($('input[name="yt_pickup_mode"]:checked').val() === 'later' && fieldVal('#yatoon-time-val')) refreshPreviewTotals();
+          if (res.data.asap && !hasTimes && pickupMode === 'later') {
+            $('input[name="yt_pickup_mode"][value="asap"]').prop('checked',true);
+            $('#yatoon-time-row').hide();
+          }
+          if (!res.data.asap && !hasTimes) $('#yatoon-time-row').show();
+          if (pickupMode !== $('input[name="yt_pickup_mode"]:checked').val() || $('input[name="yt_pickup_mode"]:checked').val() === 'later' || (!res.data.asap && !hasTimes)) refreshPreviewTotals();
         })
         .fail(function (_,status) { if (status !== 'abort') $('#yatoon-slot-status').text(wp.i18n.__("Could not connect. Tap Refresh times to try again.","yatoon-menu-online-ordering")); });
     }, 220);
@@ -2748,6 +2775,15 @@
   }
 
   function initExperience() {
+    var $wrap = $('#yatoon-wrap');
+    if (parseInt(window.yatoonMenu.ordering_enabled, 10) !== 1) {
+      if (window.yatoonMenu.compact_menu) initCompactMenu();
+      $wrap.addClass('yatoon-menu-only').removeClass('yatoon-ordering-enabled yatoon-has-summary');
+      $wrap.find('.yatoon-desktop-order, .yatoon-item-add-circle, .yatoon-feat-add').remove();
+      $('#yatoon-cart-icon-wrap, #yatoon-fab, #yatoon-backdrop, #yatoon-drawer, #yatoon-confirm-overlay, #yatoon-checkout-overlay').remove();
+      return;
+    }
+    $wrap.addClass('yatoon-ordering-enabled').removeClass('yatoon-menu-only');
     if (!$('#yatoon-wrap').length) return;
     var $article=$('#yatoon-wrap').closest('article');if($article.length){$article.addClass('yatoon-has-menu-shortcode').children('.entry-header').find('.entry-title').attr('aria-hidden','true');}
     var $priceDetails=$(("<details open class=\"yatoon-price-breakdown\"><summary>"+""+escHtml(wp.i18n.__("Total","yatoon-menu-online-ordering"))+" "+"<strong id=\"yatoon-price-summary-total\">"+""+escHtml(wp.i18n.__("Checking…","yatoon-menu-online-ordering"))+""+"</strong><span>"+""+escHtml(wp.i18n.__("Price breakdown","yatoon-menu-online-ordering"))+""+"</span></summary></details>"));

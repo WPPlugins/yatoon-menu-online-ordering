@@ -97,7 +97,7 @@ function yatoon_experience_hours_page() {
 		'busy_delay_minutes'        => array( 'Current busy delay (minutes)', 0, 0, 240 ),
 		'max_orders_per_slot'       => array( 'Orders per pickup window (0 = unlimited)', 0, 0, 10000 ),
 		'schedule_interval_minutes' => array( 'Pickup window length (minutes)', 15, 5, 120 ),
-		'schedule_max_days'         => array( 'Days customers can order ahead', 7, 1, 31 ),
+		'schedule_max_days'         => array( 'Future pickup days (only when enabled)', 7, 1, 31 ),
 	) as $key => $field ) :
 		?>
 <label><?php echo esc_html( $field[0] ); ?><input type="number" name="<?php echo esc_attr( $key ); ?>" value="<?php echo (int) yatoon_setting( $key, $field[1] ); ?>" min="<?php echo (int) $field[2]; ?>" max="<?php echo (int) $field[3]; ?>" required></label><?php endforeach; ?></div><p class="description">Immediate orders use the next available preparation window and count towards capacity, just like scheduled orders. Unpaid payment holds also reserve capacity.</p>
@@ -109,7 +109,7 @@ function yatoon_experience_hours_page() {
 	) as $key => $label ) :
 		?>
 		<label><?php echo esc_html( $label ); ?><input type="number" min="0" max="120" name="<?php echo esc_attr( $key ); ?>" value="<?php echo (int) yatoon_setting( $key, 0 ); ?>"></label><?php endforeach; ?></div></details></div>
-<div class="yatoon-card"><h2><?php esc_html_e('When can customers submit orders?','yatoon-menu-online-ordering'); ?></h2><p><label><input type="checkbox" name="allow_scheduled_orders" value="1" <?php checked(yatoon_setting('allow_scheduled_orders',1)); ?>> <?php esc_html_e('Allow scheduled orders','yatoon-menu-online-ordering'); ?></label></p><p><label><input type="checkbox" name="schedule_when_closed" value="1" <?php checked(yatoon_setting('schedule_when_closed',1)); ?>> <?php esc_html_e('Accept advance orders outside pickup / online hours','yatoon-menu-online-ordering'); ?></label></p><details><summary><?php esc_html_e('Separate online order window and cutoff','yatoon-menu-online-ordering'); ?></summary><p><?php esc_html_e('Pickup follows the weekly hours above. Optionally stop immediate online orders earlier each day. Advance orders outside this window follow the separate setting above. Overnight windows are supported.','yatoon-menu-online-ordering'); ?></p><p><label><input type="checkbox" name="acceptance_hours_enabled" value="1" <?php checked(yatoon_setting('acceptance_hours_enabled',0)); ?>> <?php esc_html_e('Use a separate daily online window','yatoon-menu-online-ordering'); ?></label></p><div class="yatoon-form-grid"><label><?php esc_html_e('Online opens','yatoon-menu-online-ordering'); ?><input type="time" name="acceptance_start" value="<?php echo esc_attr(yatoon_setting('acceptance_start','')); ?>"></label><label><?php esc_html_e('Online cutoff','yatoon-menu-online-ordering'); ?><input type="time" name="acceptance_end" value="<?php echo esc_attr(yatoon_setting('acceptance_end','')); ?>"></label></div></details></div>
+<div class="yatoon-card"><h2><?php esc_html_e('When can customers submit orders?','yatoon-menu-online-ordering'); ?></h2><p><label><input type="checkbox" name="allow_scheduled_orders" value="1" <?php checked(yatoon_setting('allow_scheduled_orders',0)); ?>> <?php esc_html_e('Allow pickup on future dates','yatoon-menu-online-ordering'); ?></label></p><p class="description"><?php esc_html_e('Customers can always choose an available pickup time today. Leave future dates off to show Today only. When enabled, dates follow the customer language / region and the number of days above.','yatoon-menu-online-ordering'); ?></p><p><label><input type="checkbox" name="schedule_when_closed" value="1" <?php checked(yatoon_setting('schedule_when_closed',1)); ?>> <?php esc_html_e('Accept advance orders outside pickup / online hours','yatoon-menu-online-ordering'); ?></label></p><details><summary><?php esc_html_e('Separate online order window and cutoff','yatoon-menu-online-ordering'); ?></summary><p><?php esc_html_e('Pickup follows the weekly hours above. Optionally stop immediate online orders earlier each day. Advance orders outside this window follow the separate setting above. Overnight windows are supported.','yatoon-menu-online-ordering'); ?></p><p><label><input type="checkbox" name="acceptance_hours_enabled" value="1" <?php checked(yatoon_setting('acceptance_hours_enabled',0)); ?>> <?php esc_html_e('Use a separate daily online window','yatoon-menu-online-ordering'); ?></label></p><div class="yatoon-form-grid"><label><?php esc_html_e('Online opens','yatoon-menu-online-ordering'); ?><input type="time" name="acceptance_start" value="<?php echo esc_attr(yatoon_setting('acceptance_start','')); ?>"></label><label><?php esc_html_e('Online cutoff','yatoon-menu-online-ordering'); ?><input type="time" name="acceptance_end" value="<?php echo esc_attr(yatoon_setting('acceptance_end','')); ?>"></label></div></details></div>
 	<p><button class="button button-primary button-large">Save availability</button> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=yatoon-menu-setup' ) ); ?>">Setup guide</a></p></form></div>
 	<?php
 }
@@ -239,6 +239,20 @@ add_action(
 				yatoon_release_lock( $lock );}
 		}
 		wp_safe_redirect( admin_url( 'admin.php?page=yatoon-menu-categories' ) );
+		exit;
+	}
+);
+add_action(
+	'admin_post_yatoon_category_order_save',
+	function () {
+		if ( ! yatoon_menu_manager_allowed() ) {
+			wp_die( esc_html__( 'You cannot edit categories.', 'yatoon-menu-online-ordering' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'yatoon_category_order' );
+		$positions = isset( $_POST['positions'] ) && is_array( $_POST['positions'] ) ? wp_unslash( $_POST['positions'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked above; ranks are validated in the save function.
+		$snapshot = isset( $_POST['order_snapshot'] ) && is_string( $_POST['order_snapshot'] ) ? sanitize_text_field( wp_unslash( $_POST['order_snapshot'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked above; compared with the current category snapshot under a lock.
+		$save_result = yatoon_menu_save_category_order( $positions, $snapshot );
+		wp_safe_redirect( add_query_arg( 'category_order_result', $save_result, admin_url( 'admin.php?page=yatoon-menu-categories' ) ) );
 		exit;
 	}
 );

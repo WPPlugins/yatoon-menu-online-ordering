@@ -1,4 +1,21 @@
 (function($){'use strict';$(function(){
+  var categoryForm=document.getElementById('yatoon-category-order-form');
+  if(categoryForm){
+    var categoryPositions=Array.prototype.slice.call(document.querySelectorAll('[data-category-position]'));
+    categoryPositions.forEach(function(input){
+      input.addEventListener('change',function(){
+        if(!input.checkValidity()){input.reportValidity();return;}
+        var current=categoryPositions.indexOf(input),target=Number(input.value)-1;
+        input.value=target+1;
+        if(current===target)return;
+        categoryPositions.splice(current,1);
+        categoryPositions.splice(target,0,input);
+        categoryPositions.forEach(function(field,index){field.value=index+1;});
+        var status=document.getElementById('yatoon-category-order-status');
+        if(status)status.textContent=status.getAttribute('data-changed-message');
+      });
+    });
+  }
   var $list=$('.yatoon-menu-manager-list'), saving=false;
   function saveOrder(before){if(saving)return;saving=true;var ids=$list.find('[data-menu-id]').map(function(){return $(this).data('menu-id');}).get();$('.yatoon-sort-status').text('Saving menu order…');$.post(yatoonAdmin.ajaxurl,{action:'yatoon_sort_menu',nonce:yatoonAdmin.nonce,ids:ids}).done(function(res){if(!res.success){before.forEach(function(node){$list.append(node);});$('.yatoon-sort-status').text(res.data||'Order could not be saved.');}else $('.yatoon-sort-status').text('Menu order saved.');}).fail(function(){before.forEach(function(node){$list.append(node);});$('.yatoon-sort-status').text('Connection lost. Original order restored.');}).always(function(){saving=false;});}
   if($list.length&&$.fn.sortable){var before=[];$list.sortable({items:'> .yatoon-manager-item',handle:'.yatoon-menu-drag',placeholder:'yatoon-sort-placeholder',start:function(){before=$list.children().toArray();},update:function(){saveOrder(before);},cancel:'input,select,a,form'});}

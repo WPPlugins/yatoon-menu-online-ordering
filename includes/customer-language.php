@@ -37,7 +37,7 @@ function yatoon_customer_language() {
 		return '';
 	}
 	$languages = yatoon_customer_languages();
-	if ( function_exists( 'yatoon_customer_ajax_request' ) && yatoon_customer_ajax_request() && isset( $_POST['yatoon_language'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public language preference; the value is checked against the allowlist below.
+	if ( function_exists( 'yatoon_customer_ajax_request' ) && yatoon_customer_ajax_request() && isset( $_POST['yatoon_language'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public language preference only.
 		$requested = sanitize_text_field( wp_unslash( $_POST['yatoon_language'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( isset( $languages[ $requested ] ) ) {
 			return $requested;
@@ -153,19 +153,20 @@ function yatoon_customer_language_script_data() {
 add_action( 'wp_enqueue_scripts', 'yatoon_customer_language_script_data', 100 );
 
 /** Dynamic ordering pages must not be shared between language preferences. Purge existing caches after update. */
-/** Ask page caches not to store the current response. */
-function yatoon_mark_request_uncacheable( $reason ) {
+/** Ask page caches (DONOTCACHEPAGE convention, LiteSpeed API) to skip the current request. */
+function yatoon_customer_language_no_cache( $reason ) {
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard constant honoured by page-cache plugins.
 	}
 	nocache_headers();
-	do_action( 'litespeed_control_set_nocache', $reason ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public LiteSpeed Cache API hook.
+	do_action( 'litespeed_control_set_nocache', $reason ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache public API hook.
 }
 add_action(
 	'init',
 	function () {
-		if ( ! is_admin() && ( isset( $_GET['yatoon_language'] ) || isset( $_COOKIE['yatoon_customer_language'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Presence check only; no value is read or stored.
-			yatoon_mark_request_uncacheable( 'Yatoon customer language' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only checks whether the public language parameter is present.
+		if ( ! is_admin() && ( isset( $_GET['yatoon_language'] ) || isset( $_COOKIE['yatoon_customer_language'] ) ) ) {
+			yatoon_customer_language_no_cache( 'Yatoon customer language' );
 		}
 	},
 	1
@@ -174,7 +175,7 @@ add_action(
 	'template_redirect',
 	function () {
 		if ( function_exists( 'yatoon_menu_page_needs_assets' ) && yatoon_menu_page_needs_assets() ) {
-			yatoon_mark_request_uncacheable( 'Yatoon ordering page' );
+			yatoon_customer_language_no_cache( 'Yatoon ordering page' );
 		}
 	},
 	0

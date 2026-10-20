@@ -163,7 +163,8 @@ function yatoon_menu_render_visual_theme_picker() {
 add_action(
 	'admin_init',
 	function () {
-		if ( isset( $_GET['page'] ) && 'yatoon-menu-appearance' === sanitize_key( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only page slug; it only redirects old bookmarks.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only legacy-URL redirect; no data is processed.
+		if ( isset( $_GET['page'] ) && 'yatoon-menu-appearance' === sanitize_key( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			wp_safe_redirect( admin_url( 'admin.php?page=yatoon-menu' ) );
 			exit;
 		}

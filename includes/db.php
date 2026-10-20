@@ -370,7 +370,7 @@ function yatoon_get_menu_items($include_hidden = false) {
     if (!$include_hidden) {
         $location_key = yatoon_current_location_key();
         $prepared = array_values(array_filter($prepared, static function ($item) use ($location_key) {
-            return empty($item->location_keys) || in_array($location_key, $item->location_keys, true);
+            return !yatoon_menu_category_is_hidden($item->category) && (empty($item->location_keys) || in_array($location_key, $item->location_keys, true));
         }));
     }
 

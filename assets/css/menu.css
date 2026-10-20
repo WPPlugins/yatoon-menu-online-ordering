@@ -7179,3 +7179,23 @@ body.yatoon-layer-open {
 #yatoon-modal-overlay, #yatoon-modal-overlay *,
 #yatoon-checkout-overlay, #yatoon-checkout-overlay *,
 #yatoon-auth-overlay, #yatoon-auth-overlay * { box-sizing:border-box; }
+/* Optional two-language menu labels. */
+#yatoon-wrap .yatoon-bilingual-text,
+#yatoon-wrap .yatoon-bilingual-primary,
+#yatoon-wrap .yatoon-bilingual-secondary { display: block; }
+#yatoon-wrap .yatoon-bilingual-secondary {
+  margin-top: 2px;
+  font-size: .86em;
+  font-weight: 500;
+  line-height: 1.3;
+  opacity: .78;
+}
+#yatoon-wrap .yatoon-bilingual-text.category .yatoon-bilingual-secondary {
+  font-size: .72em;
+  line-height: 1.15;
+}
+.yatoon-modal-name .yatoon-bilingual-secondary,
+.yatoon-modal-desc .yatoon-bilingual-secondary {
+  display: block;
+  margin-top: 5px;
+}

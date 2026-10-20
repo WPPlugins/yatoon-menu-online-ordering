@@ -26,6 +26,6 @@ function yatoon_admin_sort_submenu() {
     $ranks = array_flip($order);
     $items = $submenu['yatoon-menu'];
     usort($items, static function($a, $b) use ($ranks) { return ($ranks[$a[2]] ?? 100) <=> ($ranks[$b[2]] ?? 100); });
-    $submenu['yatoon-menu'] = $items; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Re-orders this plugin's own submenu, the documented way to sort admin menu items.
+    $submenu['yatoon-menu'] = $items;
 }
 add_action('admin_menu', 'yatoon_admin_sort_submenu', 100);

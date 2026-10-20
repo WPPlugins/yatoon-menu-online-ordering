@@ -58,7 +58,7 @@ function yatoon_register_new_orders_route() {
  * For the Kitchen Display shortcode we verify via a short-lived token instead.
  */
 function yatoon_rest_new_orders_permission(WP_REST_Request $request) {
-    return (yatoon_menu_can_manage_kitchen() || yatoon_menu_can_manage_orders()) ? true : new WP_Error('rest_forbidden', __( 'Forbidden.', 'yatoon-menu-online-ordering' ), ['status'=>403]);
+    return (yatoon_menu_can_manage_kitchen() || yatoon_menu_can_manage_orders()) ? true : new WP_Error('rest_forbidden', 'Forbidden.', ['status'=>403]);
 }
 
 function yatoon_rest_new_orders( WP_REST_Request $request ) {

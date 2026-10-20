@@ -5,7 +5,7 @@
  * Plugin Name: Yatoon Restaurant Menu & Online Ordering with AI Assistant
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
  * Description: Restaurant photo menus, pickup ordering, customer accounts, kitchen display, reservations and an optional AI food assistant.
- * Version:     3.4.0
+ * Version:     3.4.1
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -27,7 +27,7 @@ if ( defined( 'YATOON_MENU_PATH' ) || function_exists( 'yatoon_menu_create_table
     } );
     return;
 }
-define( 'YATOON_MENU_VERSION', '3.4.0' );
+define( 'YATOON_MENU_VERSION', '3.4.1' );
 define( 'YATOON_MENU_PATH', plugin_dir_path( __FILE__ ) );
 define( 'YATOON_MENU_URL', plugin_dir_url( __FILE__ ) );
 define( 'YATOON_MENU_EDITION', 'free' );
@@ -82,7 +82,10 @@ if ( !function_exists( 'yatoon_menu_uninstall_cleanup' ) ) {
             'yatoon_funnel',
             'yatoon_pos_links',
             'yatoon_pos_exports',
-            'yatoon_payment_attempts'
+            'yatoon_payment_attempts',
+            'yatoon_menu_marketing_prefs',
+            'yatoon_menu_campaigns',
+            'yatoon_menu_campaign_log'
         ) as $suffix ) {
             $table = $wpdb->prefix . $suffix;
             $wpdb->query( 'DROP TABLE IF EXISTS `' . esc_sql( $table ) . '`' );
@@ -231,6 +234,8 @@ function yatoon_menu_enable_free_customer_accounts() {
 add_action( 'init', 'yatoon_menu_enable_free_customer_accounts', 5 );
 // Operational and ordering improvements.
 require_once YATOON_MENU_PATH . 'includes/task-queue.php';
+require_once YATOON_MENU_PATH . 'includes/marketing-unsubscribe.php';
+require_once YATOON_MENU_PATH . 'includes/marketing-upgrade.php';
 require_once YATOON_MENU_PATH . 'includes/translation-workflow.php';
 require_once YATOON_MENU_PATH . 'includes/operations-center.php';
 require_once YATOON_MENU_PATH . 'includes/experience-upgrade.php';
