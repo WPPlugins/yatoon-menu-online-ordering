@@ -7,6 +7,8 @@
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Custom plugin tables need fresh availability reads and transaction-protected writes.
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/kitchen-capacity.php';
+require_once __DIR__ . '/kitchen-operations.php';
 
 /**
  * Get the current restaurant-local time.
@@ -151,7 +153,7 @@ function yatoon_service_prep_minutes( $items = array() ) {
 			++$unique;
 			$quantity += $qty; }
 	}
-	return min( 480, $base + max( 0, $unique - 1 ) * $different + max( 0, $quantity - $unique ) * $same + max( 0, min( 240, (int) yatoon_setting( 'busy_delay_minutes', 0 ) ) ) );
+	return min( 480, $base + max( 0, $unique - 1 ) * $different + max( 0, $quantity - $unique ) * $same + yatoon_kitchen_busy_minutes() );
 }
 
 /**
@@ -249,6 +251,7 @@ function yatoon_service_normalize_slot( $slot, $items = array(), $exclude_order_
 	$now = yatoon_service_now();
 	if ( ! (int) yatoon_setting( 'ordering_enabled', 0 ) || yatoon_service_paused() ) {
 		return new WP_Error( 'ordering_paused', yatoon_ordering_closed_message() ); }
+	if (yatoon_kitchen_enabled()) { return yatoon_kitchen_normalize_slot($slot, $items, $exclude_order_id, $held_slot); }
 	$asap = '' === $slot || strtoupper( trim( $slot ) ) === 'ASAP';
 	if ( $asap && '' !== $held_slot && $exclude_order_id ) {
 		// A visitor's existing pending payment keeps its original slot across retry boundaries.
@@ -302,7 +305,16 @@ function yatoon_service_availability( $items = array(), $exclude_order_id = 0, $
     $asap=$enabled?yatoon_service_normalize_slot('ASAP',$items,$exclude_order_id,$held_slot):new WP_Error('closed',__('Ordering is paused.','yatoon-menu-online-ordering'));
     $today=$now->format('Y-m-d');
     $dates=array($today=>array('value'=>$today,'label'=>yatoon_service_pickup_date_label($today,$now),'times'=>array()));$first=null;
-    if($enabled&&(yatoon_service_accepting_at($now)||(int)yatoon_setting('schedule_when_closed',1)||$held_slot)){
+    if(yatoon_kitchen_enabled()) {
+        $available = $enabled && (yatoon_service_accepting_at($now) || (int)yatoon_setting('schedule_when_closed',1) || $held_slot) ? yatoon_kitchen_available_slots($items,$exclude_order_id,$held_slot) : array();
+        if (is_wp_error($available)) { $available = array(); }
+        foreach ($available as $key) {
+            $at = new DateTimeImmutable($key,wp_timezone()); $date = $at->format('Y-m-d');
+            if (!isset($dates[$date])) { $dates[$date]=array('value'=>$date,'label'=>yatoon_service_pickup_date_label($date,$now),'times'=>array()); }
+            $dates[$date]['times'][$key]=array('value'=>str_replace(' ','T',$key),'label'=>wp_date(get_option('time_format','g:i a'),$at->getTimestamp(),wp_timezone()));
+            if (null===$first || $at<$first) { $first=$at; }
+        }
+    } elseif($enabled&&(yatoon_service_accepting_at($now)||(int)yatoon_setting('schedule_when_closed',1)||$held_slot)){
         $counts=(int)yatoon_setting('max_orders_per_slot',0)?yatoon_service_capacity_counts($exclude_order_id):array();
         $minimum=yatoon_service_grid($now->modify('+'.yatoon_service_prep_minutes($items).' minutes'));
         $maximum=yatoon_service_pickup_deadline($now)->modify('-1 second');
@@ -348,7 +360,7 @@ function yatoon_service_availability( $items = array(), $exclude_order_id = 0, $
     foreach($dates as &$date){ksort($date['times']);$date['times']=array_values($date['times']);}unset($date);
     $pause_until=(int)yatoon_setting('pause_until',0);
     $message=!$enabled?($pause_until>time()?sprintf(/* translators: %s: time when ordering resumes. */ __('Ordering paused until %s','yatoon-menu-online-ordering'),wp_date(get_option('time_format','g:i a'),$pause_until,wp_timezone())):__('Online ordering is temporarily paused.','yatoon-menu-online-ordering')):(!is_wp_error($asap)?__('Accepting orders','yatoon-menu-online-ordering'):($first?sprintf(/* translators: %s: next available pickup time. */ __('Next pickup: %s','yatoon-menu-online-ordering'),wp_date(get_option('date_format','M j').', '.get_option('time_format','g:i a'),$first->getTimestamp(),wp_timezone())):__('No pickup times available','yatoon-menu-online-ordering')));
-    return array('paused'=>yatoon_service_paused(),'asap'=>!is_wp_error($asap),'asap_time'=>is_wp_error($asap)?'':$asap,'message'=>$message,'no_pickup_times'=>$enabled && is_wp_error($asap) && null === $first,'today'=>$today,'allow_future'=>(bool)yatoon_setting('allow_scheduled_orders',0),'timezone'=>wp_timezone_string(),'hours_label'=>yatoon_service_hours_label(),'restaurant_logo'=>array('url'=>yatoon_menu_restaurant_logo_url(),'name'=>(string)yatoon_setting('restaurant_name',__( 'Your Restaurant', 'yatoon-menu-online-ordering' ))),'closed_today'=>yatoon_closed_message_for_today() !== '','prep_minutes'=>yatoon_service_prep_minutes($items),'dates'=>array_values($dates));
+    return array('paused'=>yatoon_service_paused(),'asap'=>!is_wp_error($asap),'asap_time'=>is_wp_error($asap)?'':$asap,'message'=>$message,'no_pickup_times'=>$enabled && is_wp_error($asap) && null === $first,'today'=>$today,'allow_future'=>(bool)yatoon_setting('allow_scheduled_orders',0),'timezone'=>wp_timezone_string(),'hours_label'=>yatoon_service_hours_label(),'restaurant_logo'=>array('url'=>yatoon_menu_restaurant_logo_url(),'name'=>(string)yatoon_setting('restaurant_name',__( 'Your Restaurant', 'yatoon-menu-online-ordering' ))),'closed_today'=>yatoon_closed_message_for_today() !== '','prep_minutes'=>is_wp_error($asap) ? yatoon_service_prep_minutes($items) : max(1,(int)ceil(((new DateTimeImmutable($asap,wp_timezone()))->getTimestamp()-$now->getTimestamp())/60)),'dates'=>array_values($dates));
 }
 
 add_action( 'wp_ajax_yatoon_available_times', 'yatoon_ajax_available_times' );
@@ -373,7 +385,8 @@ function yatoon_ajax_available_times() {
 	$quantities = array();
 	foreach ( (array) $items as $item ) {
 		if ( is_array( $item ) ) {
-			$quantities[] = array( 'qty' => max( 0, min( 100, (int) ( $item['qty'] ?? 0 ) ) ) ); }
+			$id = absint($item['id'] ?? 0); $dish = $id ? yatoon_get_menu_item($id) : null;
+            $quantities[] = array('id' => $id, 'qty' => max(0, min(100, (int) ($item['qty'] ?? 0))), 'kitchen_units' => $dish ? yatoon_kitchen_unit_cost($id, $dish->category) : 1); }
 	}
 	// This endpoint discloses only public availability; actual cart/stock/prices are validated at checkout.
 	$context  = array();

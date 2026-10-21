@@ -180,7 +180,7 @@ function yatoon_menu_frontend_assets() {
             'code'     => strtoupper((string) yatoon_setting('currency_code', 'USD')),
         ],
         'prep_time_minutes' => (int) yatoon_setting('prep_time_minutes', 20),
-        'busy_delay_minutes' => (int) yatoon_setting('busy_delay_minutes', 0),
+        'busy_delay_minutes' => yatoon_kitchen_busy_minutes(),
         'prep_extra_unique_minutes' => get_option('yatoon_menu_prep_model','parallel') === 'per_item' ? (int) yatoon_setting('prep_extra_unique_minutes', 0) : 0,
         'prep_extra_same_minutes' => get_option('yatoon_menu_prep_model','parallel') === 'per_item' ? (int) yatoon_setting('prep_extra_same_minutes', 0) : 0,
         'allow_scheduled'   => (int) yatoon_setting('allow_scheduled_orders', 0),
@@ -735,6 +735,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
             <label class="yatoon-time-opt"><input type="radio" name="yt_pickup_mode" value="later"><span><?php esc_html_e( 'Choose pickup time', 'yatoon-menu-online-ordering' ); ?></span></label>
           </div>
         </div>
+        <p id="yatoon-checkout-asap-estimate" role="status" aria-live="polite" hidden></p>
         <div class="yatoon-form-row" id="yatoon-time-row" style="display:none">
           <label for="yatoon-time-val"><?php esc_html_e( 'Requested time', 'yatoon-menu-online-ordering' ); ?></label>
           <div class="yatoon-slot-picker"><label for="yatoon-slot-date"><?php esc_html_e( 'Pickup day', 'yatoon-menu-online-ordering' ); ?></label><select id="yatoon-slot-date"><option value=""><?php esc_html_e( 'Loading available dates…', 'yatoon-menu-online-ordering' ); ?></option></select><label for="yatoon-slot-time"><?php esc_html_e( 'Pickup time', 'yatoon-menu-online-ordering' ); ?></label><select id="yatoon-slot-time"><option value=""><?php esc_html_e( 'Choose a date first', 'yatoon-menu-online-ordering' ); ?></option></select><input id="yatoon-time-val" type="hidden"><p id="yatoon-slot-status" class="yatoon-slot-status" aria-live="polite"></p><button type="button" class="yatoon-edit-cart-btn" id="yatoon-refresh-times"><?php esc_html_e( 'Refresh times', 'yatoon-menu-online-ordering' ); ?></button></div>
@@ -799,7 +800,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
     </div>
 
     <div id="yatoon-success-overlay" class="yatoon-success-overlay" aria-hidden="true" style="display:none">
-      <div class="yatoon-success-sheet" role="dialog" aria-modal="true" aria-labelledby="yatoon-success-heading">
+      <div class="yatoon-success-sheet" role="dialog" aria-modal="true" aria-labelledby="yatoon-success-heading"><button type="button" id="yatoon-success-close" class="yatoon-success-close" aria-label="<?php esc_attr_e('Close order confirmation','yatoon-menu-online-ordering'); ?>">×</button>
         <div class="yatoon-success-icon">&check;</div>
         <h2 id="yatoon-success-heading"><?php esc_html_e( 'Order confirmed', 'yatoon-menu-online-ordering' ); ?></h2>
         <p id="yatoon-success-msg"></p>

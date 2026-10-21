@@ -324,10 +324,12 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
         return $normalized_slot;
     }
 
-    if (!yatoon_order_slot_has_capacity($normalized_slot, (int) ($context['order_id'] ?? 0))) {
+    if (!yatoon_kitchen_enabled() && !yatoon_order_slot_has_capacity($normalized_slot, (int) ($context['order_id'] ?? 0))) {
         return new WP_Error('slot_full', __( 'That time is no longer available. Please choose another time.', 'yatoon-menu-online-ordering' ));
     }
 
+    $kitchen_plan = yatoon_kitchen_plan($normalized_slot, $normalized, (int)($context['order_id'] ?? 0), $context['held_slot'] ?? '');
+    if (is_wp_error($kitchen_plan)) { return $kitchen_plan; }
     // phpcs:disable WordPress.Security.NonceVerification.Missing -- Every caller verifies the yatoon_order_nonce before collecting the payload.
     $analytics_session = isset( $_POST['analytics_session'] ) ? sanitize_text_field( wp_unslash( $_POST['analytics_session'] ) ) : '';
     $analytics_session = preg_match( '/^[a-f0-9]{32,64}$/D', $analytics_session ) ? $analytics_session : '';
@@ -345,6 +347,8 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
         'items'           => $normalized,
         'totals'          => $totals,
         'meta'            => [
+            'kitchen_plan' => $kitchen_plan,
+            'receipt_business' => yatoon_receipt_business($location_key),
             'customer_language' => yatoon_customer_effective_language(),
             'loyalty_rate' => max(0,(float)yatoon_setting('loyalty_points_per_dollar',1)),
             'analytics_consent' => !empty($_POST['analytics_consent']) && $_POST['analytics_consent']==='1',
@@ -504,7 +508,7 @@ function yatoon_normalize_cart_items($items, $location_key = '', $reserved_items
         $unit = yatoon_money_round((float) $menu->price + (float) $modifiers['extra_total']);
         if ($unit < 0) { return new WP_Error('invalid_price', __( 'This item price needs restaurant review.', 'yatoon-menu-online-ordering' )); }
         $localized = yatoon_menu_localize_items(array(clone $menu))[0];
-        $normalized[] = ['id'=>$id,'name'=>$menu->name,'display_name'=>$localized->name,'qty'=>$qty,'base_price'=>yatoon_money_round($menu->price),'unit_price'=>$unit,'modifier_total'=>yatoon_money_round($modifiers['extra_total']),'line_total'=>yatoon_money_round($unit*$qty),'modifiers'=>$modifiers['groups'],'special_instructions'=>$special];
+        $normalized[] = ['id'=>$id,'name'=>$menu->name,'display_name'=>$localized->name,'kitchen_units'=>yatoon_kitchen_unit_cost($id,$menu->category),'qty'=>$qty,'base_price'=>yatoon_money_round($menu->price),'unit_price'=>$unit,'modifier_total'=>yatoon_money_round($modifiers['extra_total']),'line_total'=>yatoon_money_round($unit*$qty),'modifiers'=>$modifiers['groups'],'special_instructions'=>$special];
     }
     return $normalized;
 }
@@ -892,8 +896,21 @@ function yatoon_ajax_kitchen_orders() {
     $table  = esc_sql($wpdb->prefix . 'yatoon_orders');
     // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Kitchen display query targets a fixed plugin table derived from $wpdb->prefix.
     $workflow=!empty($_GET['workflow']);$after_id=$workflow?absint($_GET['after_id']??0):0;
-    $orders = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$wpdb->prefix}yatoon_orders WHERE status IN ('new','preparing','ready') AND id>%d ORDER BY id ASC LIMIT %d",$after_id,$workflow?201:50));
-    $next_id=$workflow&&count($orders)>200?(int)$orders[199]->id:0;if($next_id){$orders=array_slice($orders,0,200);} // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom order table for kitchen display; table name is derived from $wpdb->prefix.
+    // Historical tickets have a separate staff review panel. Scan past them BEFORE live-board pagination.
+    $orders = array(); $scan_id = $after_id; $page_size = $workflow ? 200 : 50;
+    do {
+        $batch = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$wpdb->prefix}yatoon_orders WHERE status IN ('new','preparing','ready') AND id>%d ORDER BY id ASC LIMIT %d", $scan_id, 201));
+        if ($batch === null || $batch === false) { wp_send_json_error(__('Kitchen availability could not be checked. Please try again.', 'yatoon-menu-online-ordering')); return; }
+        foreach ($batch as $candidate) {
+            if ((int) $candidate->id <= $scan_id) { wp_send_json_error(__('Kitchen availability could not be checked. Please try again.', 'yatoon-menu-online-ordering')); return; }
+            $scan_id = (int) $candidate->id;
+            if (yatoon_kitchen_enabled() && yatoon_kitchen_is_historical($candidate)) { continue; }
+            $orders[] = $candidate;
+            if (count($orders) > $page_size) { break; }
+        }
+    } while (count($orders) <= $page_size && count($batch) === 201);
+    $next_id=$workflow&&count($orders)>200?(int)$orders[199]->id:0;
+    $orders=array_slice($orders,0,$page_size); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom order table for kitchen display; table name is derived from $wpdb->prefix.
     // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
     $data   = [];
 
@@ -909,6 +926,7 @@ function yatoon_ajax_kitchen_orders() {
             'notes'           => $prepared->notes,
             'pickup_slot'     => $prepared->pickup_slot,
             'estimated_ready_at' => $prepared->order_meta['estimated_ready_at']??'',
+            'kitchen_review' => yatoon_kitchen_enabled() && yatoon_kitchen_needs_review($prepared),
             'payment_method'=>$prepared->payment_method,'payment_status'=>$prepared->payment_status,
             'fulfillment_type'=> $prepared->fulfillment_type,
             'delivery_address'=> $prepared->order_meta['delivery_address'] ?? '',

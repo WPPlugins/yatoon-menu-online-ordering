@@ -28,6 +28,9 @@ function yatoon_experience_hours_page() {
 	$error   = '';
 	if ( isset( $_POST['yatoon_hours_save'] ) ) {
 		check_admin_referer( 'yatoon_hours' );
+        $settings_lock = yatoon_acquire_lock('checkout_inventory');
+        if (is_wp_error($settings_lock)) { wp_die(esc_html__('Checkout is busy. Please retry saving the hours.', 'yatoon-menu-online-ordering')); }
+        try {
 		$weekly = array();
 		for ( $day = 1; $day <= 7; $day++ ) {
 			$weekly[ $day ] = array();
@@ -56,12 +59,16 @@ function yatoon_experience_hours_page() {
 				'schedule_interval_minutes' => array( 5, 120, 15 ),
 				'schedule_max_days'         => array( 1, 31, 7 ),
 				'max_orders_per_slot'       => array( 0, 10000, 0 ),
+                'kitchen_units_per_slot' => array(1, 10000, 2),
 			) as $key => $bounds ) {
 				update_option( 'yatoon_menu_' . $key, max( $bounds[0], min( $bounds[1], intval( wp_unslash( $_POST[ $key ] ?? $bounds[2] ) ) ) ) );
 			}
-			update_option( 'yatoon_menu_prep_model', isset( $_POST['prep_model'] ) && 'per_item' === sanitize_key( wp_unslash( $_POST['prep_model'] ) ) ? 'per_item' : 'parallel' );
-			$message = 'Pickup hours and capacity saved.';
+			delete_option('yatoon_menu_busy_window');
+			update_option('yatoon_menu_prep_model', in_array($_POST['prep_model'] ?? '', array('capacity','parallel','per_item'), true) ? sanitize_key(wp_unslash($_POST['prep_model'])) : 'parallel');
+            yatoon_kitchen_save_weights(isset($_POST['kitchen_category_units']) && is_array($_POST['kitchen_category_units']) ? array_map('sanitize_text_field', (array) wp_unslash($_POST['kitchen_category_units'])) : array()); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by the hours settings handler above.
+			$message = __( 'Pickup hours and capacity saved.', 'yatoon-menu-online-ordering' );
 		}
+        } finally { yatoon_release_lock($settings_lock); }
 	}
 	$weekly = get_option( 'yatoon_menu_weekly_hours', null );
 	$names  = array(
@@ -90,7 +97,7 @@ function yatoon_experience_hours_page() {
 		for ( $i = 0;$i < 2;$i++ ) :
 			?>
 	<div class="yatoon-hours-pair"><label><span class="screen-reader-text"><?php echo esc_html( $name . ' period ' . ( $i + 1 ) . ' opens' ); ?></span><input type="time" name="hours[<?php echo (int) $day; ?>][<?php echo (int) $i; ?>][0]" value="<?php echo esc_attr( $weekly[ $day ][ $i ][0] ?? '' ); ?>"></label><span>to</span><label><span class="screen-reader-text"><?php echo esc_html( $name . ' period ' . ( $i + 1 ) . ' closes' ); ?></span><input type="time" name="hours[<?php echo (int) $day; ?>][<?php echo (int) $i; ?>][1]" value="<?php echo esc_attr( $weekly[ $day ][ $i ][1] ?? '' ); ?>"></label></div><?php endfor; ?></fieldset><?php endforeach; ?></div></div>
-	<div class="yatoon-card"><h2>Kitchen timing &amp; capacity</h2><div class="yatoon-form-grid">
+	<div class="yatoon-card"><h2><?php esc_html_e( 'Kitchen timing & capacity', 'yatoon-menu-online-ordering' ); ?></h2><?php yatoon_kitchen_settings_fields(); ?><div class="yatoon-form-grid">
 	<?php
 	foreach ( array(
 		'prep_time_minutes'         => array( 'Usual preparation time (minutes)', 20, 5, 480 ),
@@ -101,7 +108,7 @@ function yatoon_experience_hours_page() {
 	) as $key => $field ) :
 		?>
 <label><?php echo esc_html( $field[0] ); ?><input type="number" name="<?php echo esc_attr( $key ); ?>" value="<?php echo (int) yatoon_setting( $key, $field[1] ); ?>" min="<?php echo (int) $field[2]; ?>" max="<?php echo (int) $field[3]; ?>" required></label><?php endforeach; ?></div><p class="description">Immediate orders use the next available preparation window and count towards capacity, just like scheduled orders. Unpaid payment holds also reserve capacity.</p>
-	<details><summary>Advanced preparation adjustments</summary><label>Preparation model <select name="prep_model"><option value="parallel" <?php selected( get_option( 'yatoon_menu_prep_model', 'parallel' ), 'parallel' ); ?>>Parallel cooking (recommended)</option><option value="per_item" <?php selected( get_option( 'yatoon_menu_prep_model', 'parallel' ), 'per_item' ); ?>>Add time per dish / serving</option></select></label><p>Dishes normally cook in parallel. Add extra minutes only when your kitchen needs them; existing saved adjustments are preserved.</p><div class="yatoon-form-grid">
+	<details><summary>Advanced preparation adjustments</summary><p>Dishes normally cook in parallel. Add extra minutes only when your kitchen needs them; existing saved adjustments are preserved.</p><div class="yatoon-form-grid">
 	<?php
 	foreach ( array(
 		'prep_extra_unique_minutes' => 'Extra minutes per additional distinct dish',
@@ -192,8 +199,12 @@ add_action(
 			update_option( 'yatoon_menu_pause_until', time() + max(5,min(1440,absint($_POST['pause_minutes']??30))) * MINUTE_IN_SECONDS ); } elseif ( 'resume' === $action ) {
 				update_option( 'yatoon_menu_ordering_paused', 0 );
 				update_option( 'yatoon_menu_pause_until', 0 ); } elseif ( 'busy' === $action ) {
-				update_option( 'yatoon_menu_busy_delay_minutes', min( 240, max( 0, (int) yatoon_setting( 'busy_delay_minutes', 0 ) ) + 15 ) ); } elseif ( 'normal' === $action ) {
-					update_option( 'yatoon_menu_busy_delay_minutes', 0 ); }
+				$result = yatoon_kitchen_set_busy('busy', absint($_POST['busy_minutes'] ?? 60));
+                if (is_wp_error($result)) { wp_die(esc_html($result->get_error_message())); }
+            } elseif ( 'normal' === $action ) {
+                $result = yatoon_kitchen_set_busy('normal');
+                if (is_wp_error($result)) { wp_die(esc_html($result->get_error_message())); }
+            }
 				wp_safe_redirect( wp_get_referer() ?: admin_url( 'admin.php?page=yatoon-menu-orders' ) );
 				exit;
 	}
@@ -249,7 +260,7 @@ add_action(
 			wp_die( esc_html__( 'You cannot edit categories.', 'yatoon-menu-online-ordering' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( 'yatoon_category_order' );
-		$positions = isset( $_POST['positions'] ) && is_array( $_POST['positions'] ) ? wp_unslash( $_POST['positions'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked above; ranks are validated in the save function.
+		$positions = isset( $_POST['positions'] ) && is_array( $_POST['positions'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['positions'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked above; ranks are validated in the save function.
 		$snapshot = isset( $_POST['order_snapshot'] ) && is_string( $_POST['order_snapshot'] ) ? sanitize_text_field( wp_unslash( $_POST['order_snapshot'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked above; compared with the current category snapshot under a lock.
 		$save_result = yatoon_menu_save_category_order( $positions, $snapshot );
 		wp_safe_redirect( add_query_arg( 'category_order_result', $save_result, admin_url( 'admin.php?page=yatoon-menu-categories' ) ) );

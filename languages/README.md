@@ -1,4 +1,4 @@
-# Translation catalogues — 3.4.1
+# Translation catalogues — 3.4.2
 
 Bundled MO and flat JavaScript catalogues cover en_US, en_GB, zh_CN, zh_TW, es_ES, es_MX, fr_FR and de_DE. New feature copy can be completed using the background interface translation tasks. Selected Vietnamese, Korean, Japanese, Brazilian Portuguese, Filipino and Arabic interfaces become selectable after the complete source catalogue has been generated; Arabic uses RTL styling.
 

@@ -73,6 +73,7 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
         ticket.appendChild(items);
         if(o.notes)ticket.appendChild(el('p','yatoon-kds-notes',__('Order note: ',D)+o.notes));
         var meta=el('div','yatoon-kds-meta');meta.append(el('span',null,o.fulfillment_type),el('span',null,o.pickup_slot));ticket.appendChild(meta);
+        if(o.kitchen_review)ticket.appendChild(el('p','yatoon-kds-notes',__('Overdue — check status; kitchen workload is still reserved.',D)));
         if(o.estimated_ready_at)ticket.appendChild(el('p','yatoon-kds-eta',sprintf(__('Estimated ready: %s',D),o.estimated_ready_at)));
         var action={new:['preparing',__('Accept & start preparing',D)],preparing:['ready',__('Mark ready',D)],ready:['done',__('Complete',D)]}[stage],button=el('button','yk-btn yk-btn-primary',action[1]);
         button.type='button';

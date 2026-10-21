@@ -195,7 +195,7 @@ function yatoon_admin_launch_panel() { echo '<p>Publish menu items, create pages
 function yatoon_free_settings_fields() {
     return [
         'restaurant_name'=>['Restaurant name','text','Your Restaurant'], 'restaurant_logo_id'=>['Restaurant logo','media',0], 'restaurant_email'=>['Restaurant email','email',''],
-        'restaurant_phone'=>['Phone','text',''], 'restaurant_address'=>['Address','textarea',''], 'restaurant_country'=>[__('Country / region','yatoon-menu-online-ordering'),'phone_country',''], 'business_hours'=>['Additional hours note (keeps the automatic ordering hours)','text',''],
+        'restaurant_phone'=>['Phone','text',''], 'restaurant_address'=>['Address','textarea',''], 'restaurant_country'=>[__('Country / region','yatoon-menu-online-ordering'),'phone_country',''], 'restaurant_website'=>['Restaurant website','url',''], 'restaurant_yelp_url'=>['Yelp business page (receipt footer)','url',''], 'business_hours'=>['Additional hours note (keeps the automatic ordering hours)','text',''],
         'ordering_enabled'=>['Enable pickup orders','checkbox',0], 'ordering_paused'=>['Pause new orders','checkbox',0],
         'ordering_pause_message'=>['Pause message','text','Ordering is temporarily paused.'], 'email_enabled'=>['Send order emails','checkbox',1],
         'currency_code'=>['Currency ISO code','text','USD'], 'currency_symbol'=>['Currency symbol','text','$'], 'currency_position'=>['Symbol position: left or right','text','left'],
@@ -223,7 +223,7 @@ function yatoon_free_settings_fields() {
 }
 function yatoon_free_settings_groups() {
     return [
-        'restaurant' => ['Restaurant', 'Name and contact details shown to customers.', ['restaurant_name', 'restaurant_logo_id', 'restaurant_email', 'restaurant_phone', 'restaurant_address', 'restaurant_country', 'business_hours'], true],
+        'restaurant' => ['Restaurant', 'Name and contact details shown to customers.', ['restaurant_name', 'restaurant_logo_id', 'restaurant_email', 'restaurant_phone', 'restaurant_address', 'restaurant_country', 'restaurant_website', 'restaurant_yelp_url', 'business_hours'], true],
         'ordering'   => ['Ordering & pickup', 'When customers can order and how long it takes.', ['ordering_enabled', 'ordering_paused', 'ordering_pause_message', 'allow_scheduled_orders', 'ordering_start_time', 'ordering_end_time', 'prep_time_minutes', 'prep_extra_unique_minutes', 'prep_extra_same_minutes', 'schedule_interval_minutes', 'schedule_max_days', 'max_orders_per_slot', 'special_instructions_enabled', 'closed_dates', 'closed_message'], true],
         'pricing'    => ['Pricing & coupons', 'Currency, tax, fees and discount codes.', ['currency_code', 'currency_symbol', 'currency_position', 'tax_rate', 'service_fee', 'coupon_rules'], false],
         'emails'     => ['Order emails', 'Confirmation emails sent to customers.', ['email_enabled', 'email_from_name', 'email_from_addr', 'email_footer'], false],
@@ -465,6 +465,7 @@ function yatoon_admin_add_page() {
             <tr><th>Price</th><td><span class="yatoon-money-input"><i><?php echo esc_html(yatoon_setting('currency_symbol', '$')); ?></i><input type="number" step="0.01" min="0" name="item_price" class="small-text" required value="<?php echo esc_attr($item->price ?? '0'); ?>"></span></td></tr>
             <tr><th>Category</th><td><?php yatoon_render_category_picker($item->category ?? ''); ?></td></tr>
             <tr><th>Image</th><td><input type="text" name="item_image" id="yatoon-image-url" class="large-text" value="<?php echo esc_attr($item->image_url ?? ''); ?>"> <button type="button" id="yatoon-media-btn" class="button">Choose Image</button><br><img id="yatoon-preview" data-focus-x="<?php echo (int)(get_option('yatoon_menu_image_focus_'.($item->id??0),[50,50])[0]); ?>" data-focus-y="<?php echo (int)(get_option('yatoon_menu_image_focus_'.($item->id??0),[50,50])[1]); ?>" src="<?php echo esc_url($item->image_url ?? ''); ?>" style="margin-top:8px;max-width:200px;border-radius:8px;<?php echo empty($item->image_url) ? 'display:none' : ''; ?>" alt=""></td></tr>
+            <tr><th><?php esc_html_e('Kitchen workload per serving','yatoon-menu-online-ordering'); ?></th><td><input type="number" name="item_kitchen_units" min="0" max="20" class="small-text" value="<?php echo esc_attr($item_id ? get_option('yatoon_menu_kitchen_item_units_'.$item_id,'') : ''); ?>" placeholder="<?php esc_attr_e('Category default','yatoon-menu-online-ordering'); ?>"><p class="description"><?php esc_html_e('Leave blank to inherit the category. 1 = normal, 2 = double workload, 0 = no hot-kitchen workload.','yatoon-menu-online-ordering'); ?></p></td></tr>
             <tr><th>Sort Order</th><td><input type="number" name="item_order" class="small-text" value="<?php echo esc_attr($item->sort_order ?? 0); ?>"></td></tr>
             <tr><th>Stock</th><td><input type="hidden" name="item_original_stock" value="<?php echo (int)($item->stock_qty ?? -1); ?>"><input type="number" name="item_stock" min="0" class="small-text" value="<?php echo esc_attr(max(0, (int) ($item->stock_qty ?? 0))); ?>"><label class="yatoon-stock-toggle"><input type="checkbox" name="item_unlimited" value="1" <?php checked((int) ($item->stock_qty ?? -1) < 0); ?>> Unlimited stock</label><p class="description">Turn off unlimited stock to track the remaining quantity.</p></td></tr>
             <tr><th>Max Per Order</th><td><input type="number" name="item_max_per_order" class="small-text" min="1" value="<?php echo esc_attr($item->max_per_order ?? 10); ?>"></td></tr>
@@ -591,65 +592,13 @@ function yatoon_admin_orders_page() {
 
 function yatoon_admin_print_order_ticket() {
     $order_id = absint($_GET['order_id'] ?? 0);
-    if (!yatoon_menu_can_manage_orders() && !yatoon_menu_can_manage_kitchen()) {
-        wp_die(esc_html__('Unauthorized', 'yatoon-menu-online-ordering'));
-    }
-
+    if (!yatoon_menu_can_manage_orders() && !yatoon_menu_can_manage_kitchen()) { wp_die(esc_html__('Unauthorized', 'yatoon-menu-online-ordering')); }
     check_admin_referer('yatoon_print_order_ticket_' . $order_id);
     $order = yatoon_get_order($order_id);
-    $yatoon_print_sequence=$order?yatoon_workflow_print_opened($order_id):0;
-    if (!$order) {
-        wp_die(esc_html__('Order not found.', 'yatoon-menu-online-ordering'));
-    }
-
-    ?>
-    <!doctype html>
-    <html>
-    <head>
-      <meta charset="<?php bloginfo('charset'); ?>">
-      <title><?php echo esc_html('#' . $order->order_number); ?></title>
-      <style>
-        body{font-family:Arial,sans-serif;margin:0;padding:18px;color:#111}
-        .ticket{max-width:360px;margin:0 auto}
-        h1{font-size:28px;margin:0 0 8px}
-        .meta{border-top:1px dashed #999;border-bottom:1px dashed #999;padding:10px 0;margin:10px 0;font-size:14px}
-        .row{display:flex;justify-content:space-between;gap:12px;margin:6px 0}
-        .item{border-bottom:1px solid #eee;padding:8px 0}
-        .mods{font-size:12px;color:#555;margin-top:4px}
-        .total{font-size:20px;font-weight:700;border-top:1px dashed #999;margin-top:10px;padding-top:10px}
-        @media print{button{display:none} body{padding:0}}
-      </style>
-    </head>
-    <body onload="window.print()">
-    <?php if($yatoon_print_sequence>1): ?><p><strong><?php esc_html_e('COPY / REPRINT','yatoon-menu-online-ordering'); ?></strong></p><?php endif; ?>
-      <div class="ticket">
-        <button type="button" onclick="window.print()">Print</button>
-        <h1>#<?php echo esc_html($order->order_number); ?></h1>
-        <div><?php echo esc_html(get_date_from_gmt($order->created_at, 'M j, Y g:i A')); ?></div>
-        <div class="meta">
-          <div><strong><?php echo esc_html($order->customer_name); ?></strong></div>
-          <div><?php echo esc_html(yatoon_fulfillment_label($order->fulfillment_type)); ?> | <?php echo esc_html($order->pickup_slot); ?></div>
-          <?php if (!empty($order->order_meta['table_label'])) : ?><div><strong><?php echo esc_html(yatoon_format_table_label($order->order_meta['table_label'])); ?></strong></div><?php endif; ?>
-          <?php if (!empty($order->order_meta['delivery_address'])) : ?><div><?php echo esc_html($order->order_meta['delivery_address']); ?></div><?php endif; ?>
-          <?php if ($order->notes) : ?><div><em><?php echo esc_html($order->notes); ?></em></div><?php endif; ?>
-        </div>
-        <?php foreach ($order->items as $item) : ?>
-          <div class="item">
-            <div class="row"><strong><?php echo esc_html($item['qty'] ?? 1); ?> x <?php echo esc_html($item['name'] ?? 'Item'); ?></strong><span><?php echo esc_html(yatoon_money_label($item['line_total'] ?? 0,yatoon_order_currency($order))); ?></span></div>
-            <?php if (!empty($item['special_instructions'])) : ?><div class="mods"><strong><?php echo esc_html($item['special_instructions']); ?></strong></div><?php endif; ?>
-            <?php foreach ((array) ($item['modifiers'] ?? []) as $group) : ?>
-              <div class="mods"><?php echo esc_html($group['group'] ?? 'Options'); ?>: <?php echo esc_html(implode(', ', wp_list_pluck((array) ($group['options'] ?? []), 'name'))); ?></div>
-            <?php endforeach; ?>
-          </div>
-        <?php endforeach; ?>
-        <div class="row"><span>Subtotal</span><span><?php echo esc_html(yatoon_money_label($order->subtotal,yatoon_order_currency($order))); ?></span></div>
-        <div class="row"><span>Tax</span><span><?php echo esc_html(yatoon_money_label($order->tax_total,yatoon_order_currency($order))); ?></span></div>
-        <div class="row"><span>Fees</span><span><?php echo esc_html(yatoon_money_label($order->service_total,yatoon_order_currency($order))); ?></span></div>
-        <div class="row total"><span>Total</span><span><?php echo esc_html(yatoon_money_label($order->total,yatoon_order_currency($order))); ?></span></div>
-      </div>
-    </body>
-    </html>
-    <?php
+    if (!$order) { wp_die(esc_html__('Order not found.', 'yatoon-menu-online-ordering')); }
+    $sequence = yatoon_workflow_print_opened($order_id);
+    $kitchen = isset($_GET['ticket']) && $_GET['ticket'] === 'kitchen'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above; literal view selector.
+    echo yatoon_render_order_receipt($order, $kitchen, $sequence); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every variable is escaped by the shared renderer.
     exit;
 }
 

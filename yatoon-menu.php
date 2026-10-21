@@ -5,7 +5,7 @@
  * Plugin Name: Yatoon Restaurant Menu & Online Ordering with AI Assistant
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
  * Description: Restaurant photo menus, pickup ordering, customer accounts, kitchen display, reservations and an optional AI food assistant.
- * Version:     3.4.1
+ * Version:     3.4.2
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -27,7 +27,7 @@ if ( defined( 'YATOON_MENU_PATH' ) || function_exists( 'yatoon_menu_create_table
     } );
     return;
 }
-define( 'YATOON_MENU_VERSION', '3.4.1' );
+define( 'YATOON_MENU_VERSION', '3.4.2' );
 define( 'YATOON_MENU_PATH', plugin_dir_path( __FILE__ ) );
 define( 'YATOON_MENU_URL', plugin_dir_url( __FILE__ ) );
 define( 'YATOON_MENU_EDITION', 'free' );
@@ -188,6 +188,7 @@ require_once YATOON_MENU_PATH . 'includes/restaurant-branding.php';
 require_once YATOON_MENU_PATH . 'includes/security.php';
 require_once YATOON_MENU_PATH . 'includes/roles.php';
 require_once YATOON_MENU_PATH . 'includes/checkout-core.php';
+require_once YATOON_MENU_PATH . 'includes/order-receipt.php';
 require_once YATOON_MENU_PATH . 'includes/ordering-experience.php';
 require_once YATOON_MENU_PATH . 'includes/restaurant-workflow.php';
 require_once YATOON_MENU_PATH . 'includes/customer-language.php';

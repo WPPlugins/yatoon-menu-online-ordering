@@ -56,12 +56,15 @@ function yatoon_order_tracking_url( $order_number, $tracking_token = '' ) {
 function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text, $totals, $restaurant_name, $fulfillment_label, $pickup_time = 'ASAP', $delivery_address = '' ) {
     if ( ! $to ) return false;
 
-    $address   = yatoon_setting( 'restaurant_address', '' );
-    $phone     = yatoon_setting( 'restaurant_phone', '' );
+    $saved_order = yatoon_get_order_by_number($order_number);
+    $business = $saved_order ? yatoon_order_business($saved_order) : yatoon_receipt_business();
+    $restaurant_name = $business['name'];
+    $address = $business['address'];
+    $phone = $business['phone'];
     $footer    = yatoon_setting( 'email_footer', '' );
 
     $default_subject = __('Your Order #{order_number} is Confirmed!', 'yatoon-menu-online-ordering');
-    $default_body = __( "Hi {customer_name},\n\nThank you for your order!\n\nOrder #: {order_number}\nItems:\n{items}\n\nSubtotal: {subtotal}\nDiscount: {discount}\nTax: {tax}\nTip: {tip}\nTotal: {total}\n\nService: {fulfillment_label}\nWhen: {pickup_time}\n{delivery_line}\n{restaurant_name}\n{restaurant_address}\n{restaurant_phone}\n\n{status_line}We will notify you by email when your order status changes.\n\nThank you!", 'yatoon-menu-online-ordering' );
+    $default_body = __("Hi {customer_name},\n\nThank you for your order!\n\n{receipt}\n\n{status_line}We will notify you when your order status changes.", 'yatoon-menu-online-ordering');
 
     $delivery_line = '';
     if ( $delivery_address ) {
@@ -93,11 +96,18 @@ function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text,
         '{restaurant_phone}'   => $phone   ?: '(phone not set)',
     ];
 
+    $vars['{receipt}'] = $saved_order ? yatoon_order_receipt_text($saved_order) : $restaurant_name . "\n" . $address . "\n" . $phone . "\n" . $business['website'] . "\n" . $items_text;
+    $vars['{restaurant_website}'] = $business['website'];
+    $vars['{restaurant_address}'] = $address;
+    $vars['{restaurant_phone}'] = $phone;
+    if ($saved_order) { $vars['{pickup_time}'] = yatoon_receipt_datetime($saved_order->pickup_slot); }
     $subject_tpl = yatoon_setting( 'email_subject', '' ) ?: $default_subject;
     $body_tpl = yatoon_setting( 'email_body', '' ) ?: $default_body;
 
     $subject = yatoon_fill_template( $subject_tpl, $vars );
     $body    = yatoon_fill_template( $body_tpl,    $vars );
+    if (strpos($subject, $restaurant_name) === false) { $subject = $restaurant_name . ' — ' . $subject; }
+    if (strpos($body_tpl, '{receipt}') === false) { $body .= "\n\n" . $vars['{receipt}']; }
     if ( $footer ) $body .= "\n\n---\n{$footer}";
 
     return wp_mail( $to, $subject, $body );
@@ -116,7 +126,7 @@ function yatoon_send_status_email( $order, $status ) {
     $to   = $order->customer_email ?? '';
     $name = $order->customer_name  ?? __( 'Customer', 'yatoon-menu-online-ordering' );
     $num  = $order->order_number   ?? '';
-    $rest = yatoon_setting( 'restaurant_name', __( 'Restaurant', 'yatoon-menu-online-ordering' ) );
+    $rest = yatoon_order_business($order)['name'];
 
     if ( ! $num ) return false;
 
@@ -143,10 +153,10 @@ function yatoon_send_status_email( $order, $status ) {
     if ( ! isset( $messages[ $status ] ) ) return false;
 
     $footer = yatoon_setting( 'email_footer', '' );
-    $body   = $messages[ $status ]['body'];
+    $body   = $messages[ $status ]['body'] . "\n\n" . yatoon_order_receipt_text($order);
     if ( $footer ) $body .= "\n\n---\n{$footer}";
 
-    $sent = $to ? wp_mail( $to, $messages[ $status ]['subject'], $body ) : false;
+    $sent = $to ? wp_mail( $to, yatoon_order_business($order)['name'] . ' — ' . $messages[ $status ]['subject'], $body ) : false;
 
     // Pro: also SMS
 

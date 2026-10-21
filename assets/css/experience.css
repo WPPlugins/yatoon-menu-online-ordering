@@ -335,3 +335,5 @@ article.yatoon-has-menu-shortcode>.entry-header .entry-title{display:none!import
 #yatoon-wrap.yatoon-menu-only .yatoon-item-add-circle,
 #yatoon-wrap.yatoon-menu-only .yatoon-feat-add { display: none !important; }
 #yatoon-wrap.yatoon-menu-only.yatoon-has-summary { padding-right: 16px !important; }
+
+.yatoon-success-sheet{position:relative}.yatoon-success-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border:1px solid #e2e8f0;border-radius:50%;background:#fff;color:#334155;font-size:26px;line-height:1;cursor:pointer;z-index:2}#yatoon-checkout-asap-estimate{padding:10px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;color:#166534}

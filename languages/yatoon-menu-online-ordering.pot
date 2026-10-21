@@ -2,7 +2,7 @@
 # Distributed under GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Yatoon Menu 3.4.1\n"
+"Project-Id-Version: Yatoon Menu 3.4.2\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "MIME-Version: 1.0\n"
@@ -5322,4 +5322,207 @@ msgid "Only pickup today is available. Choose a time today."
 msgstr ""
 
 msgid "Customers can always choose an available pickup time today. Leave future dates off to show Today only. When enabled, dates follow the customer language / region and the number of days above."
+msgstr ""
+
+msgid "1 = normal serving, 2 = double workload, 0 = no hot-kitchen workload (for example bottled drinks). Individual dishes can override this in their editor."
+msgstr ""
+
+msgid "1 appears first. Change a number to move a category; the others shift automatically. Save when finished."
+msgstr ""
+
+msgid "Add time per dish / serving"
+msgstr ""
+
+msgid "Advance ordering is currently unavailable."
+msgstr ""
+
+msgid "Categories changed while you were editing. Review the current order below and try again."
+msgstr ""
+
+msgid "Category default"
+msgstr ""
+
+msgid "Category order could not be saved. Please retry."
+msgstr ""
+
+msgid "Category order saved."
+msgstr ""
+
+msgid "Checkout is busy. Please retry saving the hours."
+msgstr ""
+
+msgid "Choose actual output capacity, not the number of cooks. With a 15-minute window and capacity 2, three normal servings need two windows. Existing orders and unexpired payment holds use the same capacity. Large orders reserve multiple windows; closed periods cannot be bridged. Reserve headroom for phone, dine-in or external orders not recorded here."
+msgstr ""
+
+msgid "Choose an available pickup time during restaurant hours."
+msgstr ""
+
+msgid "Choose an available restaurant pickup time."
+msgstr ""
+
+msgid "Close order confirmation"
+msgstr ""
+
+msgid "Customer receipt"
+msgstr ""
+
+msgid "Estimated pickup in about %d minutes."
+msgstr ""
+
+msgid "Find us on Yelp"
+msgstr ""
+
+msgid "Fixed preparation time / parallel cooking"
+msgstr ""
+
+msgid "Hi {customer_name},\n\nThank you for your order!\n\n{receipt}\n\n{status_line}We will notify you when your order status changes."
+msgstr ""
+
+msgid "Kitchen availability could not be checked. Please try again."
+msgstr ""
+
+msgid "Kitchen capacity — automatic queue"
+msgstr ""
+
+msgid "Kitchen ticket"
+msgstr ""
+
+msgid "Kitchen workload per serving"
+msgstr ""
+
+msgid "Kitchen workload units per pickup window"
+msgstr ""
+
+msgid "Leave blank to inherit the category. 1 = normal, 2 = double workload, 0 = no hot-kitchen workload."
+msgstr ""
+
+msgid "No pickup capacity remains today. Choose another available date."
+msgstr ""
+
+msgid "Order #"
+msgstr ""
+
+msgid "Order updated. Save category order to apply your changes."
+msgstr ""
+
+msgid "Partially refunded"
+msgstr ""
+
+msgid "Payment failed"
+msgstr ""
+
+msgid "Payment pending"
+msgstr ""
+
+msgid "Preparation strategy"
+msgstr ""
+
+msgid "Primary menu language"
+msgstr ""
+
+msgid "Print"
+msgstr ""
+
+msgid "Refunded"
+msgstr ""
+
+msgid "Save category order"
+msgstr ""
+
+msgid "Secondary menu language"
+msgstr ""
+
+msgid "Show two menu languages together"
+msgstr ""
+
+msgid "Thank you for your order!"
+msgstr ""
+
+msgid "That pickup window is full. Choose a later time."
+msgstr ""
+
+msgid "The kitchen needs more time for this order. Choose a later pickup time."
+msgstr ""
+
+msgid "Unlisted individually"
+msgstr ""
+
+msgid "Use each order number once, from 1 through the total number of categories."
+msgstr ""
+
+msgid "When enabled, dishes and categories show in the selected primary language and then the secondary language when a translation exists."
+msgstr ""
+
+msgid "Workload by category"
+msgstr ""
+
+#: includes/3.4.2
+msgid "Pickup hours and capacity saved."
+msgstr ""
+
+#: includes/3.4.2
+msgid "Kitchen timing & capacity"
+msgstr ""
+
+msgid "Unfinished orders keep their kitchen workload until staff mark them ready, completed or cancelled. Overdue tickets are flagged for review; time passing never marks food as prepared."
+msgstr ""
+
+msgid "Select up to 50 orders and confirm that the food is prepared."
+msgstr ""
+
+msgid "Marked ready: %1$d. Not updated: %2$d. Refresh and check any remaining tickets."
+msgstr ""
+
+msgid "Overdue kitchen tickets to check: %d"
+msgstr ""
+
+msgid "These unfinished tickets still use kitchen capacity. Check the food before changing their status. No order is automatically completed or removed because it is old."
+msgstr ""
+
+msgid "I checked that the food for the selected orders is prepared. Mark them ready and send any enabled ready notifications."
+msgstr ""
+
+msgid "Mark checked orders ready"
+msgstr ""
+
+msgid "Showing the oldest 50 tickets. Reload after reviewing them to see more."
+msgstr ""
+
+msgid "Temporary busy delay ends at %s"
+msgstr ""
+
+msgid "Busy mode duration (minutes)"
+msgstr ""
+
+msgid "Overdue — check status; kitchen workload is still reserved."
+msgstr ""
+
+msgid "Unfinished tickets reserve capacity while their pickup or estimated ready time, or a staff preparation action, is within the last 24 hours. Older inactive tickets move to historical review without being completed or cancelled. Continue preparing restores their workload."
+msgstr ""
+
+msgid "This ticket changed. Refresh before continuing preparation."
+msgstr ""
+
+msgid "Preparation continued. This ticket now reserves current kitchen capacity."
+msgstr ""
+
+msgid "Historical tickets to check"
+msgstr ""
+
+msgid "Current overdue kitchen tickets"
+msgstr ""
+
+msgid "Kitchen ticket review"
+msgstr ""
+
+msgid "Current workload"
+msgstr ""
+
+msgid "Recent overdue tickets still reserve capacity. Historical tickets do not reserve current capacity and are not automatically completed or cancelled. Continue preparing restores a historical ticket to the queue."
+msgstr ""
+
+msgid "No tickets in this view."
+msgstr ""
+
+msgid "Continue preparing"
 msgstr ""

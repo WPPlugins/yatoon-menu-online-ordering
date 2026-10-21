@@ -76,7 +76,7 @@ function yatoon_menu_category_from_request($request, $choice = 'item_category_ch
 }
 
 function yatoon_menu_category_cache_clear() {
-    foreach (['yatoon_menu_categories', 'yatoon_menu_hidden_categories', 'yatoon_menu_setup_dish_batches', 'alloptions', 'notoptions'] as $key) { wp_cache_delete($key, 'options'); }
+    foreach (['yatoon_menu_categories', 'yatoon_menu_category_order', 'yatoon_menu_kitchen_category_units', 'yatoon_menu_hidden_categories', 'yatoon_menu_setup_dish_batches', 'alloptions', 'notoptions'] as $key) { wp_cache_delete($key, 'options'); }
 }
 
 function yatoon_menu_store_categories($names) {
@@ -124,6 +124,13 @@ function yatoon_menu_category_change($action, $source, $target = '') {
             }
             if ($moved === false) { return new WP_Error('category_save', 'Category changes could not be saved. No dishes were deleted.'); }
         }
+        $weights = (array)get_option('yatoon_menu_kitchen_category_units',array());
+        $order = (array)get_option('yatoon_menu_category_order',array());
+        if ($action === 'rename') {
+            if (array_key_exists($source,$weights)) { $weights[$target]=$weights[$source]; unset($weights[$source]); }
+            $order=array_map(static function($name) use($source,$target){return $name===$source?$target:$name;},$order);
+        } elseif ($action === 'delete') { unset($weights[$source]); $order=array_values(array_diff($order,array($source))); }
+        if ((get_option('yatoon_menu_kitchen_category_units',array())!==$weights && !update_option('yatoon_menu_kitchen_category_units',$weights,false)) || (get_option('yatoon_menu_category_order',array())!==$order && !update_option('yatoon_menu_category_order',$order,false))) { return new WP_Error('category_save','Category settings could not be saved. Please retry.'); }
         $hidden=(array)get_option('yatoon_menu_hidden_categories',array());
         if ($action!=='add') {
             $was_hidden=in_array($source,$hidden,true);
@@ -163,6 +170,11 @@ function yatoon_menu_save_item($item_id, $data, $formats) {
         else { $ok = $wpdb->insert($wpdb->prefix.'yatoon_menu_items', $data, $formats); $item_id = (int) $wpdb->insert_id; }
         if ($ok === false || !$item_id || !yatoon_menu_store_categories(array_merge($names, [$category])) || $wpdb->query('COMMIT') === false) { return new WP_Error('item_save', 'This item could not be saved. Please retry.'); }
         $committed = true;
+        $units = isset($_POST['item_kitchen_units']) && is_scalar($_POST['item_kitchen_units']) ? trim(sanitize_text_field(wp_unslash((string) $_POST['item_kitchen_units']))) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by the item editor handler that calls this function.
+        if ($units !== null) {
+            if ($units === '') { delete_option('yatoon_menu_kitchen_item_units_'.$item_id); }
+            elseif (preg_match('/^\d{1,2}$/D',$units)) { update_option('yatoon_menu_kitchen_item_units_'.$item_id,max(0,min(20,(int)$units)),false); }
+        }
         if(isset($_POST['image_focus_x'],$_POST['image_focus_y'])){ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by the calling admin handler.
             update_option('yatoon_menu_image_focus_'.$item_id,[max(0,min(100,intval(wp_unslash($_POST['image_focus_x'])))),max(0,min(100,intval(wp_unslash($_POST['image_focus_y']))))],false); // phpcs:ignore WordPress.Security.NonceVerification.Missing
         }
