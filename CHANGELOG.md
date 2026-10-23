@@ -1,5 +1,44 @@
 # Changelog
 
+## 3.4.5
+* Header: centre the restaurant name on phones; on wider screens move the language selector beside the account button, right-align the ordering hours and drop the redundant "Today," from next pickup; show today's ordering hours directly as "Ordering hours: 11AM–9PM" (compact times) instead of an expandable summary on phones.
+* Center mobile next pickup beneath the language selector using matching column widths.
+* Align mobile status with the full language selector, and expandable hours with next pickup; retain the desktop header layout.
+* On phones, place next pickup beside the ordering badge and omit the redundant Today label. Keep future dates and allow long text to wrap.
+* Group next pickup with service hours in the restaurant header; show compact mobile language controls and expandable pickup hours. Keep ASAP estimates tied to live availability instead of local cart redraws.
+* Add administrator-reviewed menu migration (universal, Yatoon, WooCommerce/Orderable/WPCafe, RestroPress and GloriaFood), plus isolated customer and historical order archives with deduplication, transactional rollback and privacy export/erasure.
+* Fix desktop menu columns ignoring the saved layout; add maximum 1/2/3/4 and automatic choices. Clarify same-day pickup availability when future dates are disabled.
+* Pro: direct printing sends plain text in the printer's font (UTF-8 when the printer reports support, otherwise an ASCII fallback with a warning on the Printer page) and cuts with the protocol header. The kitchen ticket and the receipt print as separate, cut tickets.
+* Pro: printing continues while the printer reports paper low. Paper out, cover open, busy and offline states wait without using retries and resume automatically.
+* Pro: tickets for cancelled, refunded or deleted orders are not printed and never hold up later tickets; orders awaiting payment review wait.
+* Pro: staff are emailed or texted when an order ticket has not printed within a set time (default 10 minutes) or fails, independent of order escalation. Alerts say that the printer needs attention.
+* Pro: every outstanding ticket is kept; printed history is limited to 80 tickets and closed tickets to 200 for 7 days.
+* Pro: reprints are saved as background tasks, so a busy print queue retries without duplicate tickets.
+* Pro: honor the optional postal-code setting for distance delivery.
+
+- Keep USD menu prices in U.S. decimal format even when customers browse in another language; other currencies continue to follow the selected menu language.
+- Add a mobile-friendly order-tracking button to customer confirmation and status emails, with a visible copyable link fallback; custom email templates receive the button even when they omit the status placeholder.
+- Fix legacy Chinese sushi-roll and General Tso descriptions, preserving unrelated merchant-authored menu text.
+- Preserve the original dish name during localization; correct the known Spanish Kung Pao and Smoothie mistranslations.
+* Keep the order confirmation close button neutral and centered despite theme button styles, with a touch-friendly target and visible keyboard focus.
+* Centralize pickup schedules, holiday closures, kitchen preparation and future-date controls in Hours & availability; prevent general settings from overwriting those values.
+* Add optional site-wide receiver protection. Select receiving devices in Operations & health; stop new checkouts when all selected devices stop successfully checking orders, and resume after reconnection without clearing manual pauses or changing existing orders and payments.
+* Refresh receiver heartbeats only after a successful order poll; recover expired staff heartbeat nonces. Keep unaccepted-order alerts separate from device connectivity.
+* Let staff reserve pickup-window kitchen workload for phone, dine-in and marketplace orders so online estimates include work taken outside the menu.
+* Clarify listed, unlisted and sold-out dishes and category actions. Refresh pickup availability during idle checkout, without refreshing while the payment button is processing.
+* Correct recognizable legacy menu mistranslations without overwriting unrelated merchant-authored text: sushi rolls, General Tso's sauce descriptions, and common Spanish dish names.
+* Add Spanish restaurant terminology for Thai basil, Kung Pao, and fruit smoothies.
+* Redesign the live kitchen display: three lanes with order countdowns, late highlighting, allergy and special-request callouts, one primary action per ticket and an overflow menu, incremental updates without flicker, sound mute, text size, full screen, screen-awake and a theme-free full-screen mode at /?yatoon_kds=1.
+* Orders page: structured item list with quantity badges, highlighted special requests, and Delete moved into a More menu; the operations bar no longer repeats on the Kitchen page and is restyled.
+* Menu page: single solid sticky category bar, correct dish thumbnails, two-column dish cards on desktop, consistent heading fonts and clean close buttons.
+* Checkout: the total is shown once, the email address is optional by default (required only when needed for online payment), tips sit with payment, and amounts use the store currency symbol; the phone country now follows the store currency.
+* Reports: summary cards for collected revenue, orders, average order and unpaid orders, with bars in the daily and item tables.
+* Front-end CSS refactor: about 4,480 !important declarations across the menu stylesheets were replaced by scoped selectors (#yatoon-app for the menu and its overlays, plus the kitchen, order-status and reservation roots). About 30 remain, only where a rule must beat an inline style set by JavaScript or style <html>/<body>. Unused legacy rules were removed and menu.css/menu.js ship minified (menu.min.css, menu.min.js) unless SCRIPT_DEBUG is on. Theme authors can override any rule with the same selector prefix.
+* The menu and its overlays are wrapped in #yatoon-app, so block themes no longer push the cart drawer, backdrop and confirmation overlay into the content column.
+* Update the bundled Freemius SDK to 2.13.5.
+* Checkout: on desktop the order summary sits beside the form in a two-column sheet; the price breakdown is collapsed until opened; the pickup estimate is hidden for delivery orders.
+* Admin: the many Yatoon Menu pages are grouped into Overview, Service, Menu, Grow and Settings with a two-level navigation bar; secondary pages leave the WordPress sidebar but stay one click away.
+
 ## 3.4.2
 * Add configurable kitchen workload capacity shared by ASAP, scheduled orders and unexpired payment holds. Large orders reserve multiple windows and checkout rechecks capacity under the inventory lock.
 * Include merchant identity, regional dates, payment status and complete order details in printed receipts and customer emails. Save merchant identity with new orders and support optional branch contact details.

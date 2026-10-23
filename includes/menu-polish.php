@@ -223,6 +223,7 @@ add_action( 'yatoon_menu_assets_enqueued', 'yatoon_menu_polish_assets' );
  */
 function yatoon_menu_polish_assets() {
 	wp_enqueue_style( 'yatoon-polish', YATOON_MENU_URL . 'assets/css/polish.css', array( 'yatoon-menu' ), filemtime( YATOON_MENU_PATH . 'assets/css/polish.css' ) );
+	wp_enqueue_style( 'yatoon-refresh', YATOON_MENU_URL . 'assets/css/refresh.css', array( 'yatoon-menu', 'yatoon-polish' ), filemtime( YATOON_MENU_PATH . 'assets/css/refresh.css' ) );
 	wp_set_script_translations( 'yatoon-menu', 'yatoon-menu-online-ordering', YATOON_MENU_PATH . 'languages' );
 	$allergens = array();
 	$items     = yatoon_get_menu_items();

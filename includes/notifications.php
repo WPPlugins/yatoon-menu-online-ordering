@@ -26,6 +26,21 @@ function yatoon_fill_template( $tpl, $vars ) {
     return str_replace( array_keys( $vars ), array_values( $vars ), $tpl );
 }
 
+/** Render a customer notification as a compact HTML email with a prominent,
+ * tap-friendly tracking button and a visible copyable URL fallback. */
+function yatoon_customer_email_html( $text, $tracking_url = '' ) {
+    $marker = '[[YATOON_ORDER_TRACKING_CTA]]';
+    $cta = '';
+    if ( $tracking_url ) {
+        $safe_url = esc_url( $tracking_url );
+        $cta = '<div style="margin:24px 0 8px"><a href="' . $safe_url . '" style="display:inline-block;background:#171717;color:#ffffff;text-decoration:none;font-family:Arial,sans-serif;font-size:16px;font-weight:700;line-height:20px;padding:14px 24px;border-radius:8px">' . esc_html__( 'Track your order', 'yatoon-menu-online-ordering' ) . '</a></div>'
+            . '<p style="margin:8px 0 0;color:#666666;font-family:Arial,sans-serif;font-size:13px;line-height:20px"><a href="' . $safe_url . '" style="color:#555555;word-break:break-all">' . esc_html( $tracking_url ) . '</a></p>';
+    }
+    $escaped = nl2br( esc_html( $text ), false );
+    $escaped = str_replace( $marker, $cta, $escaped );
+    return '<!doctype html><html><body style="margin:0;padding:24px;background:#f6f7f8;color:#202124;font-family:Arial,sans-serif;font-size:15px;line-height:1.6"><div style="max-width:600px;margin:0 auto;padding:24px;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px">' . $escaped . '</div></body></html>';
+}
+
 function yatoon_order_tracking_url( $order_number, $tracking_token = '' ) {
     $status_url = yatoon_setting( 'order_status_page_url', '' );
     if ( ! $status_url && function_exists( 'yatoon_ordering_page_url' ) ) {
@@ -72,10 +87,10 @@ function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text,
         $delivery_line = sprintf( __( 'Delivery to: %s', 'yatoon-menu-online-ordering' ), $delivery_address ) . "\n";
     }
     $tracking_url = yatoon_order_tracking_url( $order_number );
+    $tracking_marker = '[[YATOON_ORDER_TRACKING_CTA]]';
     $status_line = '';
     if ( $tracking_url ) {
-        /* translators: %s: order tracking URL. */
-        $status_line = sprintf( __( 'Track your order: %s', 'yatoon-menu-online-ordering' ), $tracking_url ) . "\n\n";
+        $status_line = "{$tracking_marker}\n\n";
     }
 
     $vars = [
@@ -107,10 +122,11 @@ function yatoon_send_confirmation_email( $to, $name, $order_number, $items_text,
     $subject = yatoon_fill_template( $subject_tpl, $vars );
     $body    = yatoon_fill_template( $body_tpl,    $vars );
     if (strpos($subject, $restaurant_name) === false) { $subject = $restaurant_name . ' — ' . $subject; }
-    if (strpos($body_tpl, '{receipt}') === false) { $body .= "\n\n" . $vars['{receipt}']; }
+    if ( strpos( $body_tpl, '{receipt}' ) === false ) { $body .= "\n\n" . $vars['{receipt}']; }
+    if ( $tracking_url && strpos( $body_tpl, '{status_line}' ) === false ) { $body .= "\n\n{$tracking_marker}"; }
     if ( $footer ) $body .= "\n\n---\n{$footer}";
 
-    return wp_mail( $to, $subject, $body );
+    return wp_mail( $to, $subject, yatoon_customer_email_html( $body, $tracking_url ), [ 'Content-Type: text/html; charset=UTF-8' ] );
 }
 
 // ── Status-change email to customer ──────────────────────────────────────────
@@ -131,9 +147,7 @@ function yatoon_send_status_email( $order, $status ) {
     if ( ! $num ) return false;
 
     $tracking_url = yatoon_order_tracking_url( $num, $order->tracking_token ?? '' );
-    $track_line = $tracking_url
-        ? "\nTrack your order: {$tracking_url}"
-        : '';
+    $track_line = $tracking_url ? "\n[[YATOON_ORDER_TRACKING_CTA]]" : '';
 
     $messages = [
         'preparing' => [
@@ -156,7 +170,7 @@ function yatoon_send_status_email( $order, $status ) {
     $body   = $messages[ $status ]['body'] . "\n\n" . yatoon_order_receipt_text($order);
     if ( $footer ) $body .= "\n\n---\n{$footer}";
 
-    $sent = $to ? wp_mail( $to, yatoon_order_business($order)['name'] . ' — ' . $messages[ $status ]['subject'], $body ) : false;
+    $sent = $to ? wp_mail( $to, yatoon_order_business($order)['name'] . ' — ' . $messages[ $status ]['subject'], yatoon_customer_email_html( $body, $tracking_url ), [ 'Content-Type: text/html; charset=UTF-8' ] ) : false;
 
     // Pro: also SMS
 

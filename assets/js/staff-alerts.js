@@ -11,7 +11,9 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
   function save(name,value){try{localStorage.setItem(key+':'+name,JSON.stringify(value));}catch(e){}}
   function connection(ok,message){if(!$bar)return;$bar.toggleClass('is-offline',!ok);$state.text(message);}
   function badge(){var count=Object.keys(pending).length;if(cfg.isAdmin){if(!$badge){var $link=$('a[href*="yatoon-menu-orders"]').first();$badge=$('<span class="awaiting-mod"><span class="pending-count"></span></span>').appendTo($link);}$badge.find('.pending-count').text(count);$badge.toggle(count>0);}return count;}
+  function kitchenMuted(){try{return localStorage.getItem('yatoon-kitchen-muted')==='1';}catch(e){return false;}}
   function playSound(force){
+    if(!force&&kitchenMuted())return Promise.resolve(false);
     if(!cfg.soundEnabled&&!force)return Promise.resolve(false);
     if(!audioReady&&!force){$audioState.text(t(wp.i18n.__("Sound needs a click: use Test sound.","yatoon-menu-online-ordering")));return Promise.resolve(false);}
     if(cfg.soundUrl){var sound=new Audio(cfg.soundUrl);sound.volume=.8;return sound.play().then(function(){audioReady=true;$audioState.text(t(wp.i18n.__("Sound enabled on this tab","yatoon-menu-online-ordering")));return true;}).catch(function(){audioReady=false;$audioState.text(t(wp.i18n.__("Sound was blocked. Use Test sound again.","yatoon-menu-online-ordering")));return false;});}
@@ -35,6 +37,7 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
   function poll(afterId){
     afterId=typeof afterId==='number'?afterId:0;if(polling||!navigator.onLine)return;polling=true;if(!afterId)active={};
     $.ajax({url:cfg.restUrl,timeout:12000,headers:{'X-WP-Nonce':cfg.nonce},data:{since:last,include_waiting:!bootstrap,after_id:afterId}}).done(function(res){
+      if(!res||!Array.isArray(res.orders)||!res.server_time){connection(false,t('Alert connection lost. Retrying automatically.'));return;}
       refreshed=false;connection(true,t(wp.i18n.__("Order alerts connected","yatoon-menu-online-ordering")));$stamp.text(sprintf(t(wp.i18n.__("Last alert check: %s","yatoon-menu-online-ordering")),new Date().toLocaleTimeString()));
       var orders=res.orders||[],newOrders=[];orders.forEach(function(o){active[o.id]=true;if(bootstrap){seen[o.id]=true;return;}if(!pending[o.id]&&!seen[o.id]){pending[o.id]=true;newOrders.push(o);}});if(bootstrap){bootstrap=false;save('seen',seen);}badge();
       Promise.all(newOrders.map(function(o){return claim(o).then(function(won){return won?o:null;});})).then(function(claimed){claimed=claimed.filter(Boolean);if(claimed.length){playSound(false);claimed.forEach(push);flash(claimed.length);}}).catch(function(){});

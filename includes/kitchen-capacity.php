@@ -41,6 +41,17 @@ function yatoon_kitchen_order_pickup($row) {
     } catch (Exception $e) { return null; }
 }
 
+/** Unix time the kitchen should have this order ready: a staff-set ETA wins, then the customer's slot, then ASAP + prep time. */
+function yatoon_kitchen_order_due_ts($row) {
+    $meta = yatoon_kitchen_order_meta($row);
+    if (!empty($meta['estimated_ready_at']) && is_string($meta['estimated_ready_at'])) {
+        $eta = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $meta['estimated_ready_at'], wp_timezone());
+        if ($eta && $eta->format('Y-m-d H:i') === $meta['estimated_ready_at']) { return $eta->getTimestamp(); }
+    }
+    $pickup = yatoon_kitchen_order_pickup($row);
+    return $pickup ? $pickup->getTimestamp() : 0;
+}
+
 /** Two hours is a staff-review threshold, never an automatic capacity expiry. */
 function yatoon_kitchen_needs_review($row, $now = null) {
     if (!in_array($row->status, array('new', 'preparing'), true)) { return false; }
@@ -160,6 +171,14 @@ function yatoon_kitchen_calendar($items, $exclude_order_id = 0) {
             if (isset($slots[$allocated])) { $slots[$allocated]['free'] -= max(0, (int) $amount); }
         }
     }
+    // Merchant-entered phone, dine-in and marketplace workload reserves the same
+    // pickup-window capacity as online orders. Keep it live-read under the checkout lock.
+    $external = (array) get_option('yatoon_menu_external_kitchen_loads', array());
+    usort($external, static function ($a, $b) { return strcmp((string) ($a['slot'] ?? ''), (string) ($b['slot'] ?? '')); });
+    foreach ($external as $load) {
+        $key = sanitize_text_field((string) ($load['slot'] ?? ''));
+        if (isset($slots[$key])) { $slots[$key]['free'] -= max(0, min(10000, (int) ($load['units'] ?? 0))); }
+    }
     // Unfinished orders that are already late must still delay new orders; ready/done/cancelled orders do not.
     foreach ($slots as &$slot) {
         if ($slot['free'] < 0) { $overdue += -$slot['free']; }
@@ -168,6 +187,19 @@ function yatoon_kitchen_calendar($items, $exclude_order_id = 0) {
     }
     unset($slot);
     return array('slots' => $slots, 'keys' => array_keys($slots), 'counts' => $counts, 'interval' => $interval, 'capacity' => $capacity);
+}
+
+/** Validate a manually entered external workload pickup window. */
+function yatoon_kitchen_external_slot_valid($slot) {
+    if (!is_string($slot) || !preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $slot)) { return false; }
+    $at = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $slot, wp_timezone());
+    if (!$at || $at->format('Y-m-d H:i') !== $slot || $at < yatoon_service_now() || $at > yatoon_service_now()->modify('+31 days')) { return false; }
+    $interval = yatoon_kitchen_interval();
+    if (((int) $at->format('H') * 60 + (int) $at->format('i')) % $interval !== 0 || yatoon_closed_message_on_date($at->format('Y-m-d')) !== '') { return false; }
+    foreach (yatoon_service_day_windows($at->format('Y-m-d')) as $window) {
+        if ($at->getTimestamp() >= $window[0]->getTimestamp() && $at->getTimestamp() < $window[1]->getTimestamp()) { return true; }
+    }
+    return false;
 }
 
 /** Allocate backwards from pickup, within one continuous opening period and at most 24 hours. */
@@ -245,7 +277,7 @@ function yatoon_kitchen_settings_fields() {
     $model = get_option('yatoon_menu_prep_model', 'parallel'); ?>
     <label><?php esc_html_e('Preparation strategy', 'yatoon-menu-online-ordering'); ?><select name="prep_model"><option value="capacity" <?php selected($model, 'capacity'); ?>><?php esc_html_e('Kitchen capacity — automatic queue', 'yatoon-menu-online-ordering'); ?></option><option value="parallel" <?php selected($model, 'parallel'); ?>><?php esc_html_e('Fixed preparation time / parallel cooking', 'yatoon-menu-online-ordering'); ?></option><option value="per_item" <?php selected($model, 'per_item'); ?>><?php esc_html_e('Add time per dish / serving', 'yatoon-menu-online-ordering'); ?></option></select></label>
     <div class="yatoon-form-grid"><label><?php esc_html_e('Kitchen workload units per pickup window', 'yatoon-menu-online-ordering'); ?><input type="number" name="kitchen_units_per_slot" min="1" max="10000" required value="<?php echo (int) yatoon_setting('kitchen_units_per_slot', 2); ?>"></label></div>
-    <p><?php esc_html_e('Choose actual output capacity, not the number of cooks. With a 15-minute window and capacity 2, three normal servings need two windows. Existing orders and unexpired payment holds use the same capacity. Large orders reserve multiple windows; closed periods cannot be bridged. Reserve headroom for phone, dine-in or external orders not recorded here.', 'yatoon-menu-online-ordering'); ?></p>
+    <p><?php esc_html_e('Set actual output capacity, not the number of cooks. With a 15-minute window and capacity 2, three normal servings need two windows. Existing orders and unexpired payment holds use the same capacity. Large orders reserve multiple windows; closed periods cannot be bridged. Add phone, dine-in or marketplace orders in the external workload panel below to include them in online pickup estimates.', 'yatoon-menu-online-ordering'); ?></p>
     <p><?php esc_html_e('Unfinished tickets reserve capacity while their pickup or estimated ready time, or a staff preparation action, is within the last 24 hours. Older inactive tickets move to historical review without being completed or cancelled. Continue preparing restores their workload.', 'yatoon-menu-online-ordering'); ?></p>
     <details><summary><?php esc_html_e('Workload by category', 'yatoon-menu-online-ordering'); ?></summary><p><?php esc_html_e('1 = normal serving, 2 = double workload, 0 = no hot-kitchen workload (for example bottled drinks). Individual dishes can override this in their editor.', 'yatoon-menu-online-ordering'); ?></p><div class="yatoon-form-grid">
     <?php $weights = (array) get_option('yatoon_menu_kitchen_category_units', array()); foreach (yatoon_menu_categories() as $category) : $name = $category['name']; ?>

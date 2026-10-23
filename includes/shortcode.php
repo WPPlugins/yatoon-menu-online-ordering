@@ -122,7 +122,8 @@ function yatoon_menu_frontend_assets() {
     }
     $done = true;
     $menu_css_file = YATOON_MENU_PATH . (defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ? 'assets/css/menu.css' : 'assets/css/menu.min.css');
-    $menu_js_file  = YATOON_MENU_PATH . 'assets/js/menu.js';
+    $menu_js_rel   = ( ! ( defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ) && file_exists(YATOON_MENU_PATH . 'assets/js/menu.min.js') ) ? 'assets/js/menu.min.js' : 'assets/js/menu.js';
+    $menu_js_file  = YATOON_MENU_PATH . $menu_js_rel;
     $menu_css_ver  = file_exists($menu_css_file) ? YATOON_MENU_VERSION . '.' . filemtime($menu_css_file) : YATOON_MENU_VERSION;
     $menu_js_ver   = file_exists($menu_js_file) ? YATOON_MENU_VERSION . '.' . filemtime($menu_js_file) : YATOON_MENU_VERSION;
     wp_enqueue_style('yatoon-menu', YATOON_MENU_URL . (defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ? 'assets/css/menu.css' : 'assets/css/menu.min.css'), [], $menu_css_ver);
@@ -142,7 +143,7 @@ function yatoon_menu_frontend_assets() {
         $script_dependencies[] = 'apple-signin-js';
     }
 
-    wp_enqueue_script('yatoon-menu', YATOON_MENU_URL . 'assets/js/menu.js', $script_dependencies, $menu_js_ver, true);
+    wp_enqueue_script('yatoon-menu', YATOON_MENU_URL . $menu_js_rel, $script_dependencies, $menu_js_ver, true);
 
     if ( ! yatoon_customer_effective_language() ) {
         wp_set_script_translations('yatoon-menu','yatoon-menu-online-ordering',YATOON_MENU_PATH.'languages');
@@ -160,7 +161,7 @@ function yatoon_menu_frontend_assets() {
         'locale'=>str_replace('_','-',yatoon_customer_effective_language()?:get_locale()),
         'customer_language'=>yatoon_customer_effective_language(),
         'compact_menu'=>(bool)yatoon_setting('compact_menu',1),
-        'contact'=>['phone_policy'=>yatoon_setting('phone_policy','required'),'email_policy'=>yatoon_setting('email_policy','required'),'phone_country'=>yatoon_default_phone_country(),'phone_countries'=>yatoon_phone_countries(),'postal_required'=>(bool)yatoon_setting('postal_required',1)],
+        'contact'=>['phone_policy'=>yatoon_setting('phone_policy','required'),'email_policy'=>yatoon_setting('email_policy','optional'),'phone_country'=>yatoon_default_phone_country(),'phone_countries'=>yatoon_phone_countries(),'postal_required'=>(bool)yatoon_setting('postal_required',1)],
         'ajaxurl'           => admin_url('admin-ajax.php'),
         'nonce'             => wp_create_nonce('yatoon_order_nonce'),
         'nonceTs'           => time(),
@@ -229,36 +230,38 @@ function yatoon_menu_frontend_assets() {
         --yatoon-accent: " . $active_tab_bg . ";
         --yatoon-accent-contrast: " . $active_tab_fg . ";
     }
-    #yatoon-wrap .yatoon-cat-nav { background: " . sanitize_hex_color(yatoon_setting('nav_bg', '#ffffff')) . " !important; }
-    #yatoon-wrap .yatoon-cat-tab { font-size: " . (int) yatoon_setting('tab_fontsize', 14) . "px !important; color: " . sanitize_hex_color(yatoon_setting('tab_color', '#666666')) . " !important; }
-    #yatoon-wrap .yatoon-cat-tab.active { color: " . $active_tab_fg . " !important; background: " . $active_tab_bg . " !important; border-color: " . $active_tab_bg . " !important; border-bottom-color: " . $active_tab_bg . " !important; }
-    #yatoon-wrap .yatoon-section-title { color: " . sanitize_hex_color(yatoon_setting('heading_color', '#111111')) . " !important; border-bottom-color: " . sanitize_hex_color(yatoon_setting('heading_line', '#ebebeb')) . " !important; }
-    #yatoon-wrap .yatoon-item-price { color: " . sanitize_hex_color(yatoon_setting('price_color', '#111111')) . " !important; }
-    .yatoon-modal-add-btn, .yatoon-checkout-btn, .yatoon-fab-checkout { background: " . sanitize_hex_color(yatoon_setting('btn_bg', '#111111')) . " !important; color: " . sanitize_hex_color(yatoon_setting('btn_color', '#ffffff')) . " !important; border-radius: " . (int) yatoon_setting('btn_radius', 999) . "px !important; }
+    #yatoon-app#yatoon-app #yatoon-wrap .yatoon-cat-nav { background: " . sanitize_hex_color(yatoon_setting('nav_bg', '#ffffff')) . "; }
+    #yatoon-app#yatoon-app #yatoon-wrap .yatoon-cat-tab { font-size: " . (int) yatoon_setting('tab_fontsize', 14) . "px; color: " . sanitize_hex_color(yatoon_setting('tab_color', '#666666')) . "; }
+    #yatoon-app#yatoon-app #yatoon-wrap .yatoon-cat-tab.active { color: " . $active_tab_fg . "; background: " . $active_tab_bg . "; border-color: " . $active_tab_bg . "; border-bottom-color: " . $active_tab_bg . "; }
+    #yatoon-app#yatoon-app #yatoon-wrap .yatoon-section-title { color: " . sanitize_hex_color(yatoon_setting('heading_color', '#111111')) . "; border-bottom-color: " . sanitize_hex_color(yatoon_setting('heading_line', '#ebebeb')) . "; }
+    #yatoon-app#yatoon-app #yatoon-wrap .yatoon-item-price { color: " . sanitize_hex_color(yatoon_setting('price_color', '#111111')) . "; }
+    #yatoon-app#yatoon-app .yatoon-modal-add-btn, #yatoon-app#yatoon-app .yatoon-checkout-btn, #yatoon-app#yatoon-app .yatoon-fab-checkout { background: " . sanitize_hex_color(yatoon_setting('btn_bg', '#111111')) . "; color: " . sanitize_hex_color(yatoon_setting('btn_color', '#ffffff')) . "; border-radius: " . (int) yatoon_setting('btn_radius', 999) . "px; }
     ";
 
+    // The refresh layer consumes this inherited grid value instead of replacing the saved setting.
+    $css .= '#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap { --yatoon-desktop-grid: ' . yatoon_menu_desktop_grid(yatoon_setting('menu_layout','single')) . '; }';
     // Menu layout override
     $menu_layout = yatoon_setting('menu_layout', 'single');
     if ($menu_layout === 'single') {
         $css .= "
-    #yatoon-wrap .yatoon-items-list { display: flex !important; flex-direction: column !important; grid-template-columns: unset !important; }
+    #yatoon-app#yatoon-app #yatoon-wrap .yatoon-items-list { display: flex; flex-direction: column; grid-template-columns: unset; }
         ";
     } elseif ($menu_layout === 'auto2') {
         $css .= "
-    #yatoon-wrap .yatoon-items-list { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
-    @media (max-width: 640px) { #yatoon-wrap .yatoon-items-list { grid-template-columns: 1fr !important; } }
+    #yatoon-app#yatoon-app #yatoon-wrap .yatoon-items-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 640px) { #yatoon-app#yatoon-app #yatoon-wrap .yatoon-items-list { grid-template-columns: 1fr; } }
         ";
     }
     // auto3 = default plugin behaviour, no override needed
     $css .= yatoon_menu_template_css($template);
     $css .= "
-    #yatoon-wrap#yatoon-wrap .yatoon-cat-tab.active,
-    #yatoon-wrap#yatoon-wrap .yatoon-cat-tab.active:hover,
-    #yatoon-wrap#yatoon-wrap .yatoon-mobile-cat-pill.active,
-    #yatoon-wrap#yatoon-wrap .yatoon-mobile-cat-pill.active:hover {
-        color: " . $active_tab_fg . " !important;
-        background: " . $active_tab_bg . " !important;
-        border-color: " . $active_tab_bg . " !important;
+    #yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap .yatoon-cat-tab.active,
+    #yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap .yatoon-cat-tab.active:hover,
+    #yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap .yatoon-mobile-cat-pill.active,
+    #yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap .yatoon-mobile-cat-pill.active:hover {
+        color: " . $active_tab_fg . ";
+        background: " . $active_tab_bg . ";
+        border-color: " . $active_tab_bg . ";
     }
     ";
     wp_add_inline_style('yatoon-menu', $css);
@@ -293,6 +296,7 @@ function yatoon_menu_shortcode() {
     $hero_enabled = (bool) yatoon_setting('hero_enabled', 0);
     $hero_tag     = yatoon_setting('hero_tag', '');
     $hero_title   = yatoon_setting('hero_title', '');
+    if ($hero_title === 'Order direct from us') { $hero_title = __('Order direct from us', 'yatoon-menu-online-ordering'); }
     $hero_sub     = yatoon_setting('hero_subtitle', '');
     $hero_btn     = yatoon_frontend_text_setting('hero_btn_label', 'Order now');
     $hero_bg      = sanitize_hex_color(yatoon_setting('hero_bg', '#111111')) ?: '#111111';
@@ -313,6 +317,7 @@ function yatoon_menu_shortcode() {
     uksort($grouped, static function($a,$b) use($category_ranks,$category_sources) { $rank_a=$category_ranks[$category_sources[$a] ?? $a] ?? PHP_INT_MAX; $rank_b=$category_ranks[$category_sources[$b] ?? $b] ?? PHP_INT_MAX; return $rank_a <=> $rank_b; });
     ob_start();
     ?>
+    <div id="yatoon-app" class="yatoon-app">
     <?php $template = yatoon_menu_template_key(); ?>
     <div class="yatoon-wrap <?php echo $ordering ? 'yatoon-ordering-enabled' : 'yatoon-menu-only'; ?> yatoon-template-<?php echo esc_attr($template); ?> yatoon-template-<?php echo esc_attr($template); ?>-ui" id="yatoon-wrap" data-yatoon-theme="<?php echo esc_attr(yatoon_menu_visual_theme_key()); ?>">
       <div class="yatoon-app-topbar" data-yatoon-header="clean">
@@ -333,10 +338,13 @@ function yatoon_menu_shortcode() {
           <div class="yatoon-app-chip <?php echo $paused ? 'is-paused' : 'is-open'; ?>">
             <span class="yatoon-status-dot" aria-hidden="true"></span>
             <span class="yatoon-app-chip-label"><?php echo $paused ? esc_html(yatoon_service_paused() ? __( 'Paused', 'yatoon-menu-online-ordering' ) : __( 'Closed', 'yatoon-menu-online-ordering' )) : esc_html__( 'Open', 'yatoon-menu-online-ordering' ); ?></span>
-            <strong id="yatoon-asap-estimate"<?php echo $paused ? ' hidden' : ''; ?>><?php echo esc_html(__( 'ASAP ~', 'yatoon-menu-online-ordering' ) . max(5, (int)yatoon_setting('prep_time_minutes',20)) . __( ' min', 'yatoon-menu-online-ordering' )); ?></strong>
+            <strong id="yatoon-asap-estimate" hidden></strong>
           </div>
           <?php endif; ?>
-          <?php if ($order_hours_label !== '') : ?><span class="yatoon-mobile-hours yatoon-order-hours-text" aria-label="<?php esc_attr_e('Ordering hours', 'yatoon-menu-online-ordering'); ?>"><?php echo esc_html($order_hours_label); ?></span><?php endif; ?>
+          <div class="yatoon-service-info">
+            <?php if ($ordering) : ?><span class="yatoon-ordering-status yatoon-header-pickup" role="status" aria-live="polite" aria-atomic="true" hidden><span></span></span><?php endif; ?>
+            <?php if ($order_hours_label !== '') : ?><details class="yatoon-hours-details" open><summary><span class="yatoon-hours-label"><?php echo esc_html($order_hours_label); ?></span></summary><span class="yatoon-mobile-hours yatoon-order-hours-text"><?php echo esc_html($order_hours_label); ?></span></details><?php endif; ?>
+          </div>
           <?php yatoon_customer_language_selector(); ?>
         </div>
         <?php endif; ?>
@@ -369,9 +377,6 @@ function yatoon_menu_shortcode() {
         </div>
         <?php endif; ?>
         <?php if ($ordering) : ?>
-        <div class="yatoon-ordering-status <?php echo $paused ? 'is-paused' : 'is-open'; ?>">
-          <span><?php echo $paused ? esc_html($closed_msg !== '' ? $closed_msg : yatoon_setting('ordering_pause_message', __( 'Online ordering is temporarily paused. Please try again later.', 'yatoon-menu-online-ordering' ))) : esc_html(__( 'Accepting orders', 'yatoon-menu-online-ordering' )); ?></span>
-        </div>
         <?php if (!$paused) : ?>
         <div class="yatoon-trust-row" aria-label="<?php echo esc_attr__( 'Ordering benefits', 'yatoon-menu-online-ordering' ); ?>">
           <span><?php esc_html_e( 'Direct restaurant ordering', 'yatoon-menu-online-ordering' ); ?></span>
@@ -529,6 +534,7 @@ function yatoon_menu_shortcode() {
     <?php endif; ?>
     <?php
 
+    echo '</div>';
     echo yatoon_menu_schema($items); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON is hex-escaped by the schema renderer.
     return ob_get_clean();
 }
@@ -722,8 +728,11 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
           </div>
         </div>
         <?php endif; ?>
+        <aside class="yatoon-co-summary">
         <div id="yatoon-order-review" class="yatoon-order-review"></div><p class="yatoon-allergy-notice"><?php echo esc_html(yatoon_menu_allergy_notice()); ?></p>
         <button id="yatoon-edit-cart-btn" class="yatoon-edit-cart-btn" type="button"><?php esc_html_e( 'Edit cart', 'yatoon-menu-online-ordering' ); ?></button>
+        </aside>
+        <div class="yatoon-co-main">
         <div class="yatoon-form-row" id="yatoon-fulfillment-section">
           <label><?php esc_html_e( 'How would you like to get it?', 'yatoon-menu-online-ordering' ); ?></label>
           <div class="yatoon-time-row" id="yatoon-fulfillment-row"></div>
@@ -796,6 +805,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
         <div id="yatoon-bot-box" class="yatoon-bot-box" style="display:none"><div class="yatoon-bot-widget"></div></div>
         <div class="yatoon-hp" aria-hidden="true"><label><?php esc_html_e( 'Website', 'yatoon-menu-online-ordering' ); ?> <input type="text" id="yatoon-hp-website" name="yt_website" tabindex="-1" autocomplete="off"></label></div>
         <button id="yatoon-place-btn" class="yatoon-checkout-btn" type="button"><?php echo esc_html(yatoon_frontend_text_setting('text_place_order', 'Place Order')); ?></button>
+        </div>
       </div>
     </div>
 
@@ -956,6 +966,7 @@ function yatoon_kitchen_shortcode() {
         return '<p class="yatoon-kds-denied">Please log in with kitchen access to view this display.</p>';
     }
     yatoon_menu_frontend_assets();
+    wp_enqueue_style('yatoon-kitchen', YATOON_MENU_URL . 'assets/css/kitchen.css', ['yatoon-menu'], filemtime(YATOON_MENU_PATH . 'assets/css/kitchen.css'));
 
     wp_localize_script('yatoon-menu', 'yatoonKitchenData', [
         'ajaxUrl' => admin_url('admin-ajax.php'),
@@ -964,26 +975,26 @@ function yatoon_kitchen_shortcode() {
 
     ob_start();
     ?>
-    <?php yatoon_workflow_ops_bar(); ?><div id="yk-wrap" class="yatoon-kds-wrap"><div class="yatoon-practice-host" aria-live="polite"></div>
-      <div class="yatoon-kds-topbar">
-        <div>
-          <span class="yatoon-kds-kicker"><?php esc_html_e( 'Live Kitchen', 'yatoon-menu-online-ordering' ); ?></span>
-          <h1><?php esc_html_e( 'Kitchen Display', 'yatoon-menu-online-ordering' ); ?></h1>
+    <?php yatoon_workflow_ops_bar(); ?><div id="yk-wrap" class="yk2"><div class="yatoon-practice-host" aria-live="polite"></div>
+      <header class="yk-top">
+        <div class="yk-brand">
+          <span class="yk-kicker"><?php esc_html_e( 'Live Kitchen', 'yatoon-menu-online-ordering' ); ?></span>
+          <strong class="yk-clock" id="yk-clock" aria-hidden="true"></strong>
         </div>
-        <div class="yatoon-kds-tools">
-          <label class="yatoon-kds-toggle"><input type="checkbox" id="yk-auto-print"><span></span> <?php esc_html_e( 'Auto print', 'yatoon-menu-online-ordering' ); ?></label>
-          <div class="yatoon-kds-sync" id="yk-last-update"><?php esc_html_e( 'Updating...', 'yatoon-menu-online-ordering' ); ?></div>
+        <div class="yk-tools">
+          <span class="yk-sync" id="yk-last-update" role="status"><?php esc_html_e( 'Updating...', 'yatoon-menu-online-ordering' ); ?></span>
+          <label class="yk-toggle"><input type="checkbox" id="yk-auto-print"><span><?php esc_html_e( 'Auto print', 'yatoon-menu-online-ordering' ); ?></span></label>
+          <button type="button" class="yk-tool" id="yk-sound" aria-pressed="false"><span class="yk-tool-ico" aria-hidden="true">&#128276;</span><span class="yk-tool-txt"><?php esc_html_e( 'Sound on', 'yatoon-menu-online-ordering' ); ?></span></button>
+          <button type="button" class="yk-tool" id="yk-size" title="<?php echo esc_attr__( 'Text size', 'yatoon-menu-online-ordering' ); ?>"><span class="yk-tool-ico" aria-hidden="true">Aa</span><span class="yk-tool-txt"><?php esc_html_e( 'Text size', 'yatoon-menu-online-ordering' ); ?></span></button>
+          <button type="button" class="yk-tool" id="yk-fullscreen"><span class="yk-tool-ico" aria-hidden="true">&#9974;</span><span class="yk-tool-txt"><?php esc_html_e( 'Full screen', 'yatoon-menu-online-ordering' ); ?></span></button>
+          <?php if ( ! defined( 'YATOON_KDS_SCREEN' ) ) : ?><a class="yk-tool" href="<?php echo esc_url( yatoon_kitchen_screen_url() ); ?>" target="_blank" rel="noopener"><span class="yk-tool-ico" aria-hidden="true">&#8599;</span><span class="yk-tool-txt"><?php esc_html_e( 'Kitchen screen', 'yatoon-menu-online-ordering' ); ?></span></a><?php endif; ?>
+          <span class="yk-awake" id="yk-awake" hidden><?php esc_html_e( 'Screen stays on', 'yatoon-menu-online-ordering' ); ?></span>
         </div>
-      </div>
-      <div class="yatoon-kds-metrics" aria-live="polite">
-        <div><strong id="yk-count-new">0</strong><span><?php esc_html_e( 'New', 'yatoon-menu-online-ordering' ); ?></span></div>
-        <div><strong id="yk-count-preparing">0</strong><span><?php esc_html_e( 'Preparing', 'yatoon-menu-online-ordering' ); ?></span></div>
-        <div><strong id="yk-count-ready">0</strong><span><?php esc_html_e( 'Ready', 'yatoon-menu-online-ordering' ); ?></span></div>
-      </div>
-      <div id="yk-columns" class="yatoon-kds-columns">
-        <section class="yatoon-kds-lane yatoon-kds-lane-new"><h3><span><?php esc_html_e( 'New', 'yatoon-menu-online-ordering' ); ?></span><strong id="yk-head-new">0</strong></h3><div id="yk-col-new"></div></section>
-        <section class="yatoon-kds-lane yatoon-kds-lane-preparing"><h3><span><?php esc_html_e( 'Preparing', 'yatoon-menu-online-ordering' ); ?></span><strong id="yk-head-preparing">0</strong></h3><div id="yk-col-preparing"></div></section>
-        <section class="yatoon-kds-lane yatoon-kds-lane-ready"><h3><span><?php esc_html_e( 'Ready', 'yatoon-menu-online-ordering' ); ?></span><strong id="yk-head-ready">0</strong></h3><div id="yk-col-ready"></div></section>
+      </header>
+      <div id="yk-columns" class="yk-lanes">
+        <section class="yk-lane yk-lane-new" aria-labelledby="yk-title-new"><h2 id="yk-title-new"><span><?php esc_html_e( 'New', 'yatoon-menu-online-ordering' ); ?></span><strong id="yk-head-new" aria-live="polite">0</strong></h2><div class="yk-col" id="yk-col-new"></div></section>
+        <section class="yk-lane yk-lane-preparing" aria-labelledby="yk-title-preparing"><h2 id="yk-title-preparing"><span><?php esc_html_e( 'Preparing', 'yatoon-menu-online-ordering' ); ?></span><strong id="yk-head-preparing" aria-live="polite">0</strong></h2><div class="yk-col" id="yk-col-preparing"></div></section>
+        <section class="yk-lane yk-lane-ready" aria-labelledby="yk-title-ready"><h2 id="yk-title-ready"><span><?php esc_html_e( 'Ready', 'yatoon-menu-online-ordering' ); ?></span><strong id="yk-head-ready" aria-live="polite">0</strong></h2><div class="yk-col" id="yk-col-ready"></div></section>
       </div>
     </div>
     <?php
@@ -1064,3 +1075,46 @@ function yatoon_reservations_shortcode() {
     wp_set_script_translations( 'yatoon-reservations', 'yatoon-menu-online-ordering', YATOON_MENU_PATH . 'languages' );
     return ob_get_clean();
 }
+
+
+/** Address of the theme-free kitchen screen (full-screen board for a tablet or wall display). */
+function yatoon_kitchen_screen_url() {
+    return add_query_arg( 'yatoon_kds', '1', home_url( '/' ) );
+}
+
+/**
+ * Serve the kitchen board without the site theme: no header, footer or sidebars, so a tablet shows nothing but the board.
+ * Access is limited to signed-in staff with kitchen permission; everyone else is sent to the login form.
+ */
+add_action( 'template_redirect', function () {
+    if ( ! isset( $_GET['yatoon_kds'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only route flag; capability is checked below.
+        return;
+    }
+    if ( ! is_user_logged_in() ) {
+        wp_safe_redirect( wp_login_url( yatoon_kitchen_screen_url() ) );
+        exit;
+    }
+    if ( ! function_exists( 'yatoon_menu_can_manage_kitchen' ) || ! yatoon_menu_can_manage_kitchen() ) {
+        wp_die( esc_html__( 'You need kitchen access to view this screen.', 'yatoon-menu-online-ordering' ), '', array( 'response' => 403 ) );
+    }
+    if ( ! defined( 'YATOON_KDS_SCREEN' ) ) { define( 'YATOON_KDS_SCREEN', true ); }
+    nocache_headers();
+    add_filter( 'show_admin_bar', '__return_false' );
+    $board = do_shortcode( '[yatoon_kitchen]' );
+    ?><!doctype html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo( 'charset' ); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title><?php echo esc_html( sprintf( /* translators: %s: site name */ __( 'Kitchen – %s', 'yatoon-menu-online-ordering' ), get_bloginfo( 'name' ) ) ); ?></title>
+<?php wp_head(); ?>
+</head>
+<body class="yatoon-kds-screen">
+<?php echo $board; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is produced by the escaped kitchen shortcode. ?>
+<?php wp_footer(); ?>
+</body>
+</html>
+<?php
+    exit;
+}, 1 );

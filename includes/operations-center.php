@@ -1,7 +1,8 @@
 <?php
 /** Kitchen health, escalation and authenticated printer receipts. */
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live device health and notification states must use current custom-table rows; writes use the existing task and receipt locks.
 defined('ABSPATH') || exit;
-// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned custom tables; results are not cacheable.
+require_once __DIR__ . '/ordering-health.php';
 
 add_action('admin_menu',function(){
     add_submenu_page('yatoon-menu',__('Operations & health','yatoon-menu-online-ordering'),__('Operations & health','yatoon-menu-online-ordering'),'manage_options','yatoon-menu-operations','yatoon_operations_page');
@@ -11,26 +12,26 @@ function yatoon_operations_page() {
     if (!current_user_can('manage_options')) { return; }
     if (isset($_POST['yatoon_save_operations'])) {
         check_admin_referer('yatoon_save_operations');
+        $guard = yatoon_ordering_receiver_save(isset($_POST['guard_enabled']), absint($_POST['guard_minutes'] ?? 5), isset($_POST['guard_devices']) && is_array($_POST['guard_devices']) ? array_map('sanitize_text_field', (array) wp_unslash($_POST['guard_devices'])) : array());
+        if (is_wp_error($guard)) {
+            echo '<div class="notice notice-error"><p>'.esc_html($guard->get_error_message()).'</p></div>';
+        } else {
         update_option('yatoon_ops_enabled',isset($_POST['ops_enabled'])?1:0,false);
         update_option('yatoon_ops_minutes',max(2,min(60,absint($_POST['ops_minutes']??5))),false);
         update_option('yatoon_ops_email',sanitize_email(wp_unslash($_POST['ops_email']??'')),false);
         update_option('yatoon_ops_phone',sanitize_text_field(wp_unslash($_POST['ops_phone']??'')),false);
         echo '<div class="notice notice-success"><p>'.esc_html__('Settings saved.','yatoon-menu-online-ordering').'</p></div>';
+        }
     }
     echo '<div class="wrap"><h1>'.esc_html__('Operations & health','yatoon-menu-online-ordering').'</h1><form method="post">';
     wp_nonce_field('yatoon_save_operations');
     echo '<p><label><input type="checkbox" name="ops_enabled" value="1" '.checked(get_option('yatoon_ops_enabled',0),1,false).'> '.esc_html__('Escalate orders that have not been accepted and notifications that keep failing.','yatoon-menu-online-ordering').'</label></p>';
     echo '<p><label>'.esc_html__('Minutes before alert','yatoon-menu-online-ordering').' <input type="number" min="2" max="60" name="ops_minutes" value="'.esc_attr(get_option('yatoon_ops_minutes',5)).'"></label></p>';
     echo '<p><label>'.esc_html__('Alert email','yatoon-menu-online-ordering').' <input type="email" name="ops_email" value="'.esc_attr(get_option('yatoon_ops_email',yatoon_setting('restaurant_email',''))).'"></label> <label>'.esc_html__('Backup phone (SMS must be configured)','yatoon-menu-online-ordering').' <input name="ops_phone" value="'.esc_attr(get_option('yatoon_ops_phone','')).'"></label></p>';
+    yatoon_ordering_receiver_fields();
     echo '<button name="yatoon_save_operations" value="1" class="button button-primary">'.esc_html__('Save settings','yatoon-menu-online-ordering').'</button></form>';
     $last=(int)get_option('yatoon_worker_last_seen',0);
-    if ($last) {
-        /* translators: %s: date and time of the last background worker run. */
-        $last_run_text=sprintf(__('Last run: %s','yatoon-menu-online-ordering'),wp_date('Y-m-d H:i:s',$last));
-    } else {
-        $last_run_text=__('Not run yet.','yatoon-menu-online-ordering');
-    }
-    echo '<h2>'.esc_html__('Background worker','yatoon-menu-online-ordering').'</h2><p>'.esc_html($last_run_text).'</p>';
+    echo '<h2>'.esc_html__('Background worker','yatoon-menu-online-ordering').'</h2><p>'.esc_html($last?sprintf(/* translators: %s: restaurant, order, date or formatted value displayed in this message. */ __('Last run: %s','yatoon-menu-online-ordering'),wp_date('Y-m-d H:i:s',$last)):__('Not run yet.','yatoon-menu-online-ordering')).'</p>';
     if (!$last || time()-$last>300) { echo '<p role="alert">'.esc_html__('Background work is delayed. On low-traffic sites, ask your host to call WordPress cron every minute. Tasks remain saved and can resume.','yatoon-menu-online-ordering').'</p>'; }
     echo '<h2>'.esc_html__('Kitchen devices','yatoon-menu-online-ordering').'</h2><ul>';
     foreach ((array)get_option('yatoon_ops_devices',array()) as $device) {
@@ -57,15 +58,23 @@ add_action('wp_ajax_yatoon_device_heartbeat',function(){
     $lock=yatoon_acquire_lock('ops_devices',10);if(is_wp_error($lock)){wp_send_json_error(null,409);}
     try {
         $devices=(array)get_option('yatoon_ops_devices',array());
-        foreach ($devices as $key=>$device) { if (time()-(int)$device['seen']>DAY_IN_SECONDS) { unset($devices[$key]); } }
-        $devices[hash('sha256',get_current_user_id().'|'.$id)]=array('name'=>sanitize_text_field(wp_unslash($_POST['device_name']??'Kitchen')),'seen'=>time(),'user'=>get_current_user_id());
-        update_option('yatoon_ops_devices',array_slice($devices,-50,null,true),false);
+        $selected=array_filter((array)get_option('yatoon_ops_guard_devices',array()),'is_string');
+        foreach ($devices as $key=>$device) { if (!in_array($key,$selected,true) && time()-(int)($device['seen']??$device['order_seen']??0)>DAY_IN_SECONDS) { unset($devices[$key]); } }
+        $device_key=hash('sha256',get_current_user_id().'|'.$id);
+        $previous=(array)($devices[$device_key]??array());
+        $devices[$device_key]=array('name'=>sanitize_text_field(wp_unslash($_POST['device_name']??'Kitchen')),'seen'=>time(),'user'=>get_current_user_id(),'order_seen'=>!empty($_POST['order_poll'])?time():(int)($previous['order_seen']??0));
+        uasort($devices,static function($a,$b){return (int)($b['seen']??$b['order_seen']??0)<=>(int)($a['seen']??$a['order_seen']??0);});
+        $selected_keys=array_fill_keys($selected,true);
+        $devices=array_intersect_key($devices,$selected_keys)+array_diff_key($devices,$selected_keys);
+        update_option('yatoon_ops_devices',array_slice($devices,0,50,true),false);
     } finally { yatoon_release_lock($lock); }
-    wp_send_json_success(array('server_time'=>time()));
+    wp_send_json_success(array('server_time'=>time(),'device_key'=>hash('sha256',get_current_user_id().'|'.$id)));
 });
 
 add_action('yatoon_operations_tick',function(){
     if (!get_option('yatoon_ops_enabled',0)) { return; }
+    $health=yatoon_ordering_receiver_health();
+    if ($health['blocked']) { yatoon_task_enqueue('ops_alert',array('order_id'=>0,'reason'=>'device_offline'),'receiver-offline|'.$health['last_seen'].'|'.floor(time()/1800)); }
     global $wpdb;
     $cutoff=gmdate('Y-m-d H:i:s',time()-60*max(2,(int)get_option('yatoon_ops_minutes',5)));
     $orders=$wpdb->get_results($wpdb->prepare("SELECT id,pickup_slot FROM {$wpdb->prefix}yatoon_orders WHERE status='new' AND created_at<%s ORDER BY id DESC LIMIT 100",$cutoff));
@@ -79,14 +88,35 @@ add_action('yatoon_operations_tick',function(){
 
 add_filter('yatoon_task_handler',function($result,$type,$data){
     if ($type!=='ops_alert') { return $result; }
-    if (!get_option('yatoon_ops_enabled',0)) { return true; }
+    $reason=(string)($data['reason']??'');
+    // Direct-printer alerts have their own switch on the Printer page, so they do not depend on order escalation.
+    $printer_alert=($data['source']??'')==='cloudprnt' && in_array($reason,array('print','print_delayed'),true);
+    if (!get_option('yatoon_ops_enabled',0) && !$printer_alert) { return true; }
+    if ($printer_alert && (!function_exists('yatoon_cloudprnt_enabled') || !yatoon_cloudprnt_enabled() || !yatoon_cloudprnt_opt('alerts',1))) { return true; }
+    if ($printer_alert && $reason==='print_delayed' && !empty($data['ticket'])) {
+        $tickets=get_option('yatoon_menu_cloudprnt_queue',array());
+        $ticket=is_array($tickets) ? ($tickets[(string)$data['ticket']] ?? null) : null;
+        if (!$ticket || !in_array($ticket['state']??'',array('queued','sent'),true)) { return true; } // Printed or closed before the alert went out.
+    }
     $order=yatoon_get_order(absint($data['order_id']??0));
-    if (!$order || (in_array($data['reason'],array('unaccepted','notification'),true) && in_array($order->status,array('cancelled','done','payment_expired'),true)) || ($data['reason']==='unaccepted' && $order->status!=='new')) { return true; }
-    /* translators: %s: order number. */
-    $message=sprintf(__('Order #%s needs staff attention. Open the restaurant orders screen.','yatoon-menu-online-ordering'),$order->order_number);
-    $email=sanitize_email(get_option('yatoon_ops_email',yatoon_setting('restaurant_email','')));
+    $receiver_alert=$reason==='device_offline';
+    if ($receiver_alert && !yatoon_ordering_receiver_blocked()) { return true; }
+    if (!$receiver_alert && (!$order || (in_array($reason,array('unaccepted','notification'),true) && in_array($order->status,array('cancelled','done','payment_expired'),true)) || ($reason==='unaccepted' && $order->status!=='new'))) { return true; }
+    if (in_array($reason,array('print','print_delayed'),true) && in_array($order->status,array('cancelled','payment_expired'),true)) { return true; }
+    if ($reason==='print_delayed') {
+        /* translators: 1: order number, 2: minutes waiting. */
+        $message=sprintf(__('Order #%1$s has waited %2$d minutes for the kitchen printer and has not printed. Check paper, cover and connection; it prints automatically once the printer is ready.','yatoon-menu-online-ordering'),$order->order_number,max(1,(int)($data['minutes']??0)));
+    } elseif ($reason==='print') {
+        /* translators: %s: order number. */
+        $message=sprintf(__('The kitchen printer did not print order #%s. Check the printer, then reprint the order from the orders screen if needed.','yatoon-menu-online-ordering'),$order->order_number);
+    } else {
+        $message=$receiver_alert ? __('New orders are paused: reconnect a selected receiving device.','yatoon-menu-online-ordering') : sprintf(/* translators: %s: restaurant, order, date or formatted value displayed in this message. */ __('Order #%s needs staff attention. Open the restaurant orders screen.','yatoon-menu-online-ordering'),$order->order_number);
+    }
+    $email=sanitize_email(trim((string)get_option('yatoon_ops_email','')) ?: yatoon_setting('restaurant_email',''));
     $phone=(string)get_option('yatoon_ops_phone','');
-    $emailed=$email?wp_mail($email,__('Restaurant order needs attention','yatoon-menu-online-ordering'),$message."\n".admin_url('admin.php?page=yatoon-menu-orders')):false;
+    $subject=$printer_alert ? __('Kitchen printer needs attention','yatoon-menu-online-ordering') : __('Restaurant order needs attention','yatoon-menu-online-ordering');
+    $page=$receiver_alert ? 'yatoon-menu-operations' : ($printer_alert ? 'yatoon-menu-printer' : 'yatoon-menu-orders');
+    $emailed=$email?wp_mail($email,$subject,$message."\n".admin_url('admin.php?page='.$page)):false;
     $sms=$phone && yatoon_menu_is_pro() && yatoon_setting('sms_enabled',0) ? yatoon_send_sms($phone,$message) : false;
     return $emailed || $sms ? true : new WP_Error('alert_failed',__('No alert channel accepted the message. Check email or SMS settings.','yatoon-menu-online-ordering'));
 },10,3);
@@ -119,7 +149,7 @@ add_action('rest_api_init',function(){
 function yatoon_operations_assets() {
     if (!is_user_logged_in() || (!yatoon_menu_can_manage_kitchen() && !yatoon_menu_can_manage_orders())) { return; }
     wp_enqueue_script('yatoon-operations',YATOON_MENU_URL.'assets/js/operations-center.js',array('jquery'),YATOON_MENU_VERSION,true);
-    wp_localize_script('yatoon-operations','yatoonOps',array('url'=>admin_url('admin-ajax.php'),'nonce'=>wp_create_nonce('yatoon_admin_nonce')));
+    wp_localize_script('yatoon-operations','yatoonOps',array('url'=>admin_url('admin-ajax.php'),'nonce'=>wp_create_nonce('yatoon_admin_nonce'),'deviceLabel'=>__('Receiving device','yatoon-menu-online-ordering')));
 }
 add_action('admin_enqueue_scripts',function($hook){if(strpos($hook,'yatoon')!==false){yatoon_operations_assets();}});
 add_action('yatoon_menu_assets_enqueued','yatoon_operations_assets');

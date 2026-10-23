@@ -82,8 +82,16 @@ function yatoon_money_round($amount) {
 }
 
 function yatoon_money_label($amount, $currency = '') {
-    $currency = $currency ?: yatoon_currency_code();
-    return number_format((float) $amount, yatoon_currency_decimals($currency)) . ' ' . $currency;
+    $store    = strtoupper((string) yatoon_currency_code());
+    $currency = strtoupper((string) ($currency ?: $store));
+    $number   = number_format((float) $amount, yatoon_currency_decimals($currency));
+    if ($currency !== $store) {
+        // Foreign-currency amounts keep the ISO code so they cannot be mistaken for the store currency.
+        return $number . ' ' . $currency;
+    }
+    // Store-currency amounts use the same symbol as the public menu, so admin, kitchen and receipts read alike.
+    $symbol = yatoon_resolve_currency_symbol((string) yatoon_setting('currency_symbol', ''), $currency);
+    return 'right' === yatoon_setting('currency_position', 'left') ? $number . ' ' . $symbol : $symbol . $number;
 }
 
 /** Database-backed lease. The unique options key works with persistent object caches too. */

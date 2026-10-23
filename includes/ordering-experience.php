@@ -112,9 +112,15 @@ function yatoon_service_hours_label($at = null) {
     $midnight = $at->setTime(0, 0, 0);
     $windows = array_merge(yatoon_service_day_windows($at->modify('-1 day')->format('Y-m-d')), yatoon_service_day_windows($date));
     $time_format = (string) get_option('time_format', 'g:i a');
-    $format = static function ($from, $to) use ($time_format) {
+    // Compact 12-hour style for the header (11AM, 11:30AM); sites using a 24-hour time format keep their own format.
+    $compact_time = static function ($moment) use ($time_format) {
+        $timestamp = $moment->getTimestamp();
+        if (preg_match('/[GH]/', $time_format)) { return wp_date($time_format, $timestamp, wp_timezone()); }
+        return wp_date('00' === wp_date('i', $timestamp, wp_timezone()) ? 'gA' : 'g:iA', $timestamp, wp_timezone());
+    };
+    $format = static function ($from, $to) use ($compact_time) {
         if ($from->diff($to)->days >= 1) { return __('24 hours', 'yatoon-menu-online-ordering'); }
-        $range = wp_date($time_format, $from->getTimestamp(), wp_timezone()) . '–' . wp_date($time_format, $to->getTimestamp(), wp_timezone());
+        $range = $compact_time($from) . '–' . $compact_time($to);
         if ($from->format('Y-m-d') !== $to->format('Y-m-d')) { $range .= ' ' . __('(next day)', 'yatoon-menu-online-ordering'); }
         return $range;
     };
@@ -125,7 +131,7 @@ function yatoon_service_hours_label($at = null) {
         $ranges[] = $format($from, $window[1]);
     }
     if (!$ranges) { return ''; }
-    $label = sprintf(/* translators: %s: list of opening-hour ranges. */ __('Today’s pickup hours: %s', 'yatoon-menu-online-ordering'), implode(', ', array_unique($ranges)));
+    $label = sprintf(/* translators: %s: list of opening-hour ranges. */ __('Ordering hours: %s', 'yatoon-menu-online-ordering'), implode(', ', array_unique($ranges)));
     if ((int) yatoon_setting('acceptance_hours_enabled', 0)) {
         $from = (string) yatoon_setting('acceptance_start', '');
         $to = (string) yatoon_setting('acceptance_end', '');
@@ -133,7 +139,7 @@ function yatoon_service_hours_label($at = null) {
             $start = new DateTimeImmutable($date . ' ' . $from, wp_timezone());
             $end = new DateTimeImmutable($date . ' ' . $to, wp_timezone());
             if ($end <= $start) { $end = $end->modify('+1 day'); }
-            $label .= ' · ' . sprintf(/* translators: %s: time range during which online orders are accepted. */ __('Online orders: %s', 'yatoon-menu-online-ordering'), $format($start, $end));
+            $label = sprintf(/* translators: %s: list of order-taking hours. */ __('Ordering hours: %s', 'yatoon-menu-online-ordering'), $format($start, $end)); // Daily online-order window replaces the pickup hours when set.
         }
     }
     return $label;
@@ -249,6 +255,8 @@ function yatoon_service_pickup_date_label( $date, $now ) {
  */
 function yatoon_service_normalize_slot( $slot, $items = array(), $exclude_order_id = 0, $held_slot = '' ) {
 	$now = yatoon_service_now();
+    $receiver_error=function_exists('yatoon_ordering_receiver_error')?yatoon_ordering_receiver_error($exclude_order_id):null;
+    if (is_wp_error($receiver_error)) { return $receiver_error; }
 	if ( ! (int) yatoon_setting( 'ordering_enabled', 0 ) || yatoon_service_paused() ) {
 		return new WP_Error( 'ordering_paused', yatoon_ordering_closed_message() ); }
 	if (yatoon_kitchen_enabled()) { return yatoon_kitchen_normalize_slot($slot, $items, $exclude_order_id, $held_slot); }
@@ -299,9 +307,27 @@ function yatoon_service_normalize_slot( $slot, $items = array(), $exclude_order_
  * @param string $held_slot Existing owned pickup slot.
  * @return mixed Validated result.
  */
+/** Format the next pickup in the selected customer locale while keeping the restaurant timezone. */
+function yatoon_customer_format_pickup_datetime( $timestamp ) {
+    $locale = function_exists( 'yatoon_customer_effective_language' ) ? yatoon_customer_effective_language() : '';
+    $date_formats = array(
+        'en_GB' => 'd/m/Y',
+        'zh_CN' => 'Y年n月j日',
+        'zh_TW' => 'Y年n月j日',
+        'es_MX' => 'd/m/Y',
+        'es_ES' => 'd/m/Y',
+        'fr_FR' => 'd/m/Y',
+        'de_DE' => 'd.m.Y',
+    );
+    $date_format = isset( $date_formats[ $locale ] ) ? $date_formats[ $locale ] : get_option( 'date_format', 'M j, Y' );
+    if ( wp_date('Y-m-d',(int)$timestamp,wp_timezone()) === yatoon_service_now()->format('Y-m-d') ) { return __('Today','yatoon-menu-online-ordering') . ', ' . wp_date(get_option('time_format','g:i a'),(int)$timestamp,wp_timezone()); }
+    return wp_date( $date_format . ', ' . get_option( 'time_format', 'g:i a' ), (int) $timestamp, wp_timezone() );
+}
+
 function yatoon_service_availability( $items = array(), $exclude_order_id = 0, $held_slot = '' ) {
     $now=yatoon_service_now();
-    $enabled=(int)yatoon_setting('ordering_enabled',0)&&!yatoon_service_paused();
+    $receiver_blocked=function_exists('yatoon_ordering_receiver_error') && is_wp_error(yatoon_ordering_receiver_error($exclude_order_id));
+    $enabled=(int)yatoon_setting('ordering_enabled',0)&&!yatoon_service_paused()&&!$receiver_blocked;
     $asap=$enabled?yatoon_service_normalize_slot('ASAP',$items,$exclude_order_id,$held_slot):new WP_Error('closed',__('Ordering is paused.','yatoon-menu-online-ordering'));
     $today=$now->format('Y-m-d');
     $dates=array($today=>array('value'=>$today,'label'=>yatoon_service_pickup_date_label($today,$now),'times'=>array()));$first=null;
@@ -359,8 +385,13 @@ function yatoon_service_availability( $items = array(), $exclude_order_id = 0, $
     ksort($dates);
     foreach($dates as &$date){ksort($date['times']);$date['times']=array_values($date['times']);}unset($date);
     $pause_until=(int)yatoon_setting('pause_until',0);
-    $message=!$enabled?($pause_until>time()?sprintf(/* translators: %s: time when ordering resumes. */ __('Ordering paused until %s','yatoon-menu-online-ordering'),wp_date(get_option('time_format','g:i a'),$pause_until,wp_timezone())):__('Online ordering is temporarily paused.','yatoon-menu-online-ordering')):(!is_wp_error($asap)?__('Accepting orders','yatoon-menu-online-ordering'):($first?sprintf(/* translators: %s: next available pickup time. */ __('Next pickup: %s','yatoon-menu-online-ordering'),wp_date(get_option('date_format','M j').', '.get_option('time_format','g:i a'),$first->getTimestamp(),wp_timezone())):__('No pickup times available','yatoon-menu-online-ordering')));
-    return array('paused'=>yatoon_service_paused(),'asap'=>!is_wp_error($asap),'asap_time'=>is_wp_error($asap)?'':$asap,'message'=>$message,'no_pickup_times'=>$enabled && is_wp_error($asap) && null === $first,'today'=>$today,'allow_future'=>(bool)yatoon_setting('allow_scheduled_orders',0),'timezone'=>wp_timezone_string(),'hours_label'=>yatoon_service_hours_label(),'restaurant_logo'=>array('url'=>yatoon_menu_restaurant_logo_url(),'name'=>(string)yatoon_setting('restaurant_name',__( 'Your Restaurant', 'yatoon-menu-online-ordering' ))),'closed_today'=>yatoon_closed_message_for_today() !== '','prep_minutes'=>is_wp_error($asap) ? yatoon_service_prep_minutes($items) : max(1,(int)ceil(((new DateTimeImmutable($asap,wp_timezone()))->getTimestamp()-$now->getTimestamp())/60)),'dates'=>array_values($dates));
+    $message=!$enabled?($pause_until>time()?sprintf(/* translators: %s: time when ordering resumes. */ __('Ordering paused until %s','yatoon-menu-online-ordering'),wp_date(get_option('time_format','g:i a'),$pause_until,wp_timezone())):__('Online ordering is temporarily paused.','yatoon-menu-online-ordering')):(!is_wp_error($asap)?__('Accepting orders','yatoon-menu-online-ordering'):($first?sprintf(/* translators: %s: next available pickup time. */ __('Next pickup: %s','yatoon-menu-online-ordering'),yatoon_customer_format_pickup_datetime($first->getTimestamp())):__('No pickup times available','yatoon-menu-online-ordering')));
+    // Omit the redundant Today prefix only in the narrow header; retain dates for future pickups.
+    $message_compact = $message;
+    if (is_wp_error($asap) && $first && $first->format('Y-m-d') === $today) {
+        $message_compact = sprintf(/* translators: %s: next available pickup time. */ __('Next pickup: %s','yatoon-menu-online-ordering'),wp_date(get_option('time_format','g:i a'),$first->getTimestamp(),wp_timezone()));
+    }
+    return array('paused'=>yatoon_service_paused()||$receiver_blocked,'asap'=>!is_wp_error($asap),'asap_time'=>is_wp_error($asap)?'':$asap,'message'=>$message,'message_compact'=>$message_compact,'no_pickup_times'=>$enabled && is_wp_error($asap) && null === $first,'today'=>$today,'allow_future'=>(bool)yatoon_setting('allow_scheduled_orders',0),'timezone'=>wp_timezone_string(),'hours_label'=>yatoon_service_hours_label(),'restaurant_logo'=>array('url'=>yatoon_menu_restaurant_logo_url(),'name'=>(string)yatoon_setting('restaurant_name',__( 'Your Restaurant', 'yatoon-menu-online-ordering' ))),'closed_today'=>yatoon_closed_message_for_today() !== '','prep_minutes'=>is_wp_error($asap) ? yatoon_service_prep_minutes($items) : max(1,(int)ceil(((new DateTimeImmutable($asap,wp_timezone()))->getTimestamp()-$now->getTimestamp())/60)),'dates'=>array_values($dates));
 }
 
 add_action( 'wp_ajax_yatoon_available_times', 'yatoon_ajax_available_times' );

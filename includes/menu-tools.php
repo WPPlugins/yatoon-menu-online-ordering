@@ -192,6 +192,7 @@ add_action( 'admin_menu', function () {
 
 function yatoon_menu_tools_page() {
     if ( ! yatoon_menu_manager_allowed() ) { return; }
+    if ( current_user_can( 'manage_options' ) ) { echo '<p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=yatoon-menu-migration' ) ) . '">' . esc_html__( 'Import from another system / historical data', 'yatoon-menu-online-ordering' ) . '</a></p>'; }
     $message = ''; $error = ''; $templates = get_option( 'yatoon_menu_modifier_templates', array() ); $user_key = 'yatoon_import_' . get_current_user_id();
     if ( isset( $_POST['menu_tools_action'] ) ) {
         check_admin_referer( 'yatoon_menu_tools' );

@@ -21,7 +21,9 @@ function yatoon_translation_phrases($texts,$locale) {
     $targets=yatoon_menu_translation_google_targets();
     $key=trim((string)get_option('yatoon_menu_google_translate_api_key',''));
     if (!$key || !isset($targets[$locale])) { return new WP_Error('translation_setup',__('Configure the translation API key and target language first.','yatoon-menu-online-ordering')); }
-    $dictionary=(array)get_option('yatoon_translation_glossary_'.$locale,array());
+    // Prefer restaurant-aware defaults over a literal machine translation, while
+    // allowing each merchant's glossary to take precedence.
+    $dictionary=array_merge(function_exists('yatoon_menu_culinary_glossary')?yatoon_menu_culinary_glossary($locale):array(),(array)get_option('yatoon_translation_glossary_'.$locale,array()));
     $out=array();$unique=array();$mapping=array();
     foreach ($texts as $i=>$text) {
         $text=(string)$text;
@@ -118,7 +120,9 @@ function yatoon_translation_ui_ready($locale) {
 }
 function yatoon_translation_catalogue($locale) {
     static $bundled=array();if(!isset($bundled[$locale])){$bundled[$locale]=array();$file=YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-'.sanitize_file_name($locale).'.json';if(is_readable($file)){foreach((array)json_decode(file_get_contents($file),true)as $source=>$target){if($source!==''&&is_array($target)&&isset($target[0])){$bundled[$locale][$source]=$target[0];}}}}
-    return array_merge($bundled[$locale],(array)get_option('yatoon_ui_'.$locale,array()));
+    $catalogue=array_merge($bundled[$locale],(array)get_option('yatoon_ui_'.$locale,array()));
+    if($locale==='zh_CN'){$pickup_terms=array('Pickup time'=>array('接机时间','取餐时间'),'Pickup day'=>array('取货日','取餐日期'),'Refresh times'=>array('刷新次数','刷新可选时段'),'Checking available pickup times…'=>array('检查可用的接送时间...','正在查询可选取餐时段…'),'Choose a date first'=>array('先选择日期','请先选择日期'),'No pickup times available'=>array('没有可用的取货时间','暂无可选取餐时段'),'Choose pickup time'=>array('选择取货时间','选择取餐时间'));foreach($pickup_terms as $source=>$terms){if(isset($catalogue[$source])&&in_array($catalogue[$source],$terms,true)){$catalogue[$source]=end($terms);}}}
+    return $catalogue;
 }
 add_filter('gettext',function($translated,$source,$domain){
     if ($domain!=='yatoon-menu-online-ordering') { return $translated; }

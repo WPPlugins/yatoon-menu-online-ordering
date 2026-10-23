@@ -26,6 +26,34 @@ function yatoon_experience_hours_page() {
 		return; }
 	$message = '';
 	$error   = '';
+	if ( isset( $_POST['yatoon_external_load_action'] ) ) {
+		check_admin_referer( 'yatoon_external_load' );
+		$load_lock = yatoon_acquire_lock( 'checkout_inventory' );
+		if ( is_wp_error( $load_lock ) ) { wp_die( esc_html__( 'Checkout is busy. Please retry saving the kitchen load.', 'yatoon-menu-online-ordering' ) ); }
+		try {
+			$loads = array_values( array_filter( (array) get_option( 'yatoon_menu_external_kitchen_loads', array() ), 'is_array' ) );
+			$loads = array_values( array_filter( $loads, static function ( $row ) { return ! empty( $row['slot'] ) && strtotime( (string) $row['slot'] ) >= strtotime( '-1 day' ); } ) );
+			$action = sanitize_key( wp_unslash( $_POST['yatoon_external_load_action'] ) );
+			if ( 'remove' === $action ) {
+				$id = sanitize_key( wp_unslash( $_POST['load_id'] ?? '' ) );
+				$loads = array_values( array_filter( $loads, static function ( $row ) use ( $id ) { return ( $row['id'] ?? '' ) !== $id; } ) );
+				update_option( 'yatoon_menu_external_kitchen_loads', $loads, false );
+				$message = __( 'External kitchen load removed.', 'yatoon-menu-online-ordering' );
+			} elseif ( 'add' === $action ) {
+				$slot = str_replace( 'T', ' ', sanitize_text_field( wp_unslash( $_POST['external_slot'] ?? '' ) ) );
+				$units = max( 1, min( 10000, absint( wp_unslash( $_POST['external_units'] ?? 0 ) ) ) );
+				$source = sanitize_text_field( wp_unslash( $_POST['external_source'] ?? '' ) );
+				if ( ! yatoon_kitchen_external_slot_valid( $slot ) || '' === $source || count( $loads ) >= 100 ) {
+					$error = __( 'Choose an open pickup window in the next 31 days, enter a source and workload units, and keep fewer than 100 active external loads.', 'yatoon-menu-online-ordering' );
+				} else {
+					$loads[] = array( 'id' => strtolower( wp_generate_password( 12, false, false ) ), 'slot' => $slot, 'units' => $units, 'source' => $source, 'created' => time() );
+					usort( $loads, static function ( $a, $b ) { return strcmp( $a['slot'], $b['slot'] ); } );
+					update_option( 'yatoon_menu_external_kitchen_loads', $loads, false );
+					$message = __( 'External workload reserved. Online pickup estimates now include it.', 'yatoon-menu-online-ordering' );
+				}
+			} else { $error = __( 'Choose a valid kitchen load action.', 'yatoon-menu-online-ordering' ); }
+		} finally { yatoon_release_lock( $load_lock ); }
+	}
 	if ( isset( $_POST['yatoon_hours_save'] ) ) {
 		check_admin_referer( 'yatoon_hours' );
         $settings_lock = yatoon_acquire_lock('checkout_inventory');
@@ -46,9 +74,16 @@ function yatoon_experience_hours_page() {
 			}
 		}
         $accept_from=sanitize_text_field(wp_unslash($_POST['acceptance_start']??''));$accept_to=sanitize_text_field(wp_unslash($_POST['acceptance_end']??''));
+        $daily_from=sanitize_text_field(wp_unslash($_POST['ordering_start_time']??yatoon_setting('ordering_start_time','')));
+        $daily_to=sanitize_text_field(wp_unslash($_POST['ordering_end_time']??yatoon_setting('ordering_end_time','')));
+        if (($daily_from!=='' || $daily_to!=='') && (!yatoon_service_time_valid($daily_from) || !yatoon_service_time_valid($daily_to))) { $error=__('Enter both a valid opening and closing time for each period.','yatoon-menu-online-ordering'); }
         if(isset($_POST['acceptance_hours_enabled'])&&(!yatoon_service_time_valid($accept_from)||!yatoon_service_time_valid($accept_to))){$error=__('Choose both online opening and cutoff times.','yatoon-menu-online-ordering');}
         if(!$error){foreach(array('acceptance_start'=>$accept_from,'acceptance_end'=>$accept_to,'acceptance_hours_enabled'=>isset($_POST['acceptance_hours_enabled'])?1:0,'schedule_when_closed'=>isset($_POST['schedule_when_closed'])?1:0,'allow_scheduled_orders'=>isset($_POST['allow_scheduled_orders'])?1:0)as$key=>$value){update_option('yatoon_menu_'.$key,$value);}}
 		if ( ! $error ) {
+            update_option('yatoon_menu_ordering_start_time',$daily_from);
+            update_option('yatoon_menu_ordering_end_time',$daily_to);
+            update_option('yatoon_menu_closed_dates',sanitize_textarea_field(wp_unslash($_POST['closed_dates']??yatoon_setting('closed_dates',''))));
+            update_option('yatoon_menu_business_hours',sanitize_text_field(wp_unslash($_POST['business_hours']??yatoon_setting('business_hours',''))));
 			update_option( 'yatoon_menu_weekly_hours', $weekly );
 			update_option( 'yatoon_menu_weekly_hours_enabled', isset( $_POST['weekly_enabled'] ) ? 1 : 0 );
 			foreach ( array(
@@ -81,13 +116,13 @@ function yatoon_experience_hours_page() {
 		7 => 'Sunday',
 	);
 	?>
-	<div class="wrap yatoon-wrap yatoon-experience-admin"><h1>Hours &amp; availability</h1><p>Customers choose from available times in your restaurant timezone: <strong><?php echo esc_html( wp_timezone_string() ); ?></strong>. <a href="<?php echo esc_url( admin_url( 'options-general.php' ) ); ?>">Timezone settings</a></p>
+	<div class="wrap yatoon-wrap yatoon-experience-admin"><h1><?php esc_html_e('Hours & availability','yatoon-menu-online-ordering'); ?></h1><p><?php esc_html_e('Set pickup hours, closures, kitchen capacity and future pickup dates here.','yatoon-menu-online-ordering'); ?></p><p>Customers choose from available times in your restaurant timezone: <strong><?php echo esc_html( wp_timezone_string() ); ?></strong>. <a href="<?php echo esc_url( admin_url( 'options-general.php' ) ); ?>">Timezone settings</a></p>
 	<?php
 	if ( $message || $error ) :
 		?>
 		<div class="notice <?php echo $error ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $error ? $error : $message ); ?></p></div><?php endif; ?>
 	<form method="post"><?php wp_nonce_field( 'yatoon_hours' ); ?><input type="hidden" name="yatoon_hours_save" value="1">
-	<div class="yatoon-card"><h2>Weekly pickup hours</h2><label><input type="checkbox" name="weekly_enabled" value="1" <?php checked( is_array( $weekly ) && get_option( 'yatoon_menu_weekly_hours_enabled', true ) ); ?>> Use weekly hours</label><p class="description">Leave a day blank to close. Add a second period for lunch and dinner. An end time earlier than the start continues into the next day. Equal start and end means 24 hours. Holiday closed dates still apply. With weekly hours off, your existing daily hours remain in use.</p>
+	<div class="yatoon-card"><h2>Weekly pickup hours</h2><label><input type="checkbox" name="weekly_enabled" value="1" <?php checked( is_array( $weekly ) && get_option( 'yatoon_menu_weekly_hours_enabled', true ) ); ?>> Use weekly hours</label><p class="description">Leave a day blank to close. Add a second period for lunch and dinner. An end time earlier than the start continues into the next day. Equal start and end means 24 hours. Holiday closed dates still apply. <?php esc_html_e('When weekly hours are off, the daily pickup hours below apply.','yatoon-menu-online-ordering'); ?></p>
 	<div class="yatoon-weekly-hours">
 	<?php
 	foreach ( $names as $day => $name ) :
@@ -97,6 +132,13 @@ function yatoon_experience_hours_page() {
 		for ( $i = 0;$i < 2;$i++ ) :
 			?>
 	<div class="yatoon-hours-pair"><label><span class="screen-reader-text"><?php echo esc_html( $name . ' period ' . ( $i + 1 ) . ' opens' ); ?></span><input type="time" name="hours[<?php echo (int) $day; ?>][<?php echo (int) $i; ?>][0]" value="<?php echo esc_attr( $weekly[ $day ][ $i ][0] ?? '' ); ?>"></label><span>to</span><label><span class="screen-reader-text"><?php echo esc_html( $name . ' period ' . ( $i + 1 ) . ' closes' ); ?></span><input type="time" name="hours[<?php echo (int) $day; ?>][<?php echo (int) $i; ?>][1]" value="<?php echo esc_attr( $weekly[ $day ][ $i ][1] ?? '' ); ?>"></label></div><?php endfor; ?></fieldset><?php endforeach; ?></div></div>
+    <div class="yatoon-card" id="yatoon-daily-hours"><h2><?php esc_html_e('Daily fallback & holiday closures','yatoon-menu-online-ordering'); ?></h2>
+    <p><?php esc_html_e('Daily hours apply only when weekly hours are off. Leave both daily times blank for 24-hour pickup. Closure dates override both schedules.','yatoon-menu-online-ordering'); ?></p>
+    <div class="yatoon-form-grid"><label><?php esc_html_e('Daily pickup opens','yatoon-menu-online-ordering'); ?><input type="time" name="ordering_start_time" value="<?php echo esc_attr(yatoon_setting('ordering_start_time','')); ?>"></label><label><?php esc_html_e('Daily pickup closes','yatoon-menu-online-ordering'); ?><input type="time" name="ordering_end_time" value="<?php echo esc_attr(yatoon_setting('ordering_end_time','')); ?>"></label></div>
+    <p><label><?php esc_html_e('Closed dates','yatoon-menu-online-ordering'); ?><textarea class="large-text" name="closed_dates" rows="3" placeholder="2026-12-25|Closed for Christmas"><?php echo esc_textarea(yatoon_setting('closed_dates','')); ?></textarea></label></p>
+    <p class="description"><?php esc_html_e('One date per line: YYYY-MM-DD|Closure message.','yatoon-menu-online-ordering'); ?></p>
+    <p><label><?php esc_html_e('Additional hours note (display only)','yatoon-menu-online-ordering'); ?><input type="text" class="large-text" name="business_hours" value="<?php echo esc_attr(yatoon_setting('business_hours','')); ?>"></label></p>
+    <p class="description"><?php esc_html_e('This note does not control order availability.','yatoon-menu-online-ordering'); ?></p></div>
 	<div class="yatoon-card"><h2><?php esc_html_e( 'Kitchen timing & capacity', 'yatoon-menu-online-ordering' ); ?></h2><?php yatoon_kitchen_settings_fields(); ?><div class="yatoon-form-grid">
 	<?php
 	foreach ( array(
@@ -117,7 +159,10 @@ function yatoon_experience_hours_page() {
 		?>
 		<label><?php echo esc_html( $label ); ?><input type="number" min="0" max="120" name="<?php echo esc_attr( $key ); ?>" value="<?php echo (int) yatoon_setting( $key, 0 ); ?>"></label><?php endforeach; ?></div></details></div>
 <div class="yatoon-card"><h2><?php esc_html_e('When can customers submit orders?','yatoon-menu-online-ordering'); ?></h2><p><label><input type="checkbox" name="allow_scheduled_orders" value="1" <?php checked(yatoon_setting('allow_scheduled_orders',0)); ?>> <?php esc_html_e('Allow pickup on future dates','yatoon-menu-online-ordering'); ?></label></p><p class="description"><?php esc_html_e('Customers can always choose an available pickup time today. Leave future dates off to show Today only. When enabled, dates follow the customer language / region and the number of days above.','yatoon-menu-online-ordering'); ?></p><p><label><input type="checkbox" name="schedule_when_closed" value="1" <?php checked(yatoon_setting('schedule_when_closed',1)); ?>> <?php esc_html_e('Accept advance orders outside pickup / online hours','yatoon-menu-online-ordering'); ?></label></p><details><summary><?php esc_html_e('Separate online order window and cutoff','yatoon-menu-online-ordering'); ?></summary><p><?php esc_html_e('Pickup follows the weekly hours above. Optionally stop immediate online orders earlier each day. Advance orders outside this window follow the separate setting above. Overnight windows are supported.','yatoon-menu-online-ordering'); ?></p><p><label><input type="checkbox" name="acceptance_hours_enabled" value="1" <?php checked(yatoon_setting('acceptance_hours_enabled',0)); ?>> <?php esc_html_e('Use a separate daily online window','yatoon-menu-online-ordering'); ?></label></p><div class="yatoon-form-grid"><label><?php esc_html_e('Online opens','yatoon-menu-online-ordering'); ?><input type="time" name="acceptance_start" value="<?php echo esc_attr(yatoon_setting('acceptance_start','')); ?>"></label><label><?php esc_html_e('Online cutoff','yatoon-menu-online-ordering'); ?><input type="time" name="acceptance_end" value="<?php echo esc_attr(yatoon_setting('acceptance_end','')); ?>"></label></div></details></div>
-	<p><button class="button button-primary button-large">Save availability</button> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=yatoon-menu-setup' ) ); ?>">Setup guide</a></p></form></div>
+	<p><button class="button button-primary button-large">Save availability</button> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=yatoon-menu-setup' ) ); ?>">Setup guide</a></p></form>
+	<div class="yatoon-card"><h2><?php esc_html_e( 'Phone, dine-in & other kitchen workload', 'yatoon-menu-online-ordering' ); ?></h2><p><?php esc_html_e( 'Reserve workload for orders taken outside this online menu. The units reduce capacity in the selected pickup window and affect later online estimates. Use the same unit scale as the workload settings above. Remove a reservation when the external order is cancelled.', 'yatoon-menu-online-ordering' ); ?></p>
+	<form method="post"><?php wp_nonce_field( 'yatoon_external_load' ); ?><input type="hidden" name="yatoon_external_load_action" value="add"><div class="yatoon-form-grid"><label><?php esc_html_e( 'Pickup date and time', 'yatoon-menu-online-ordering' ); ?><input type="datetime-local" name="external_slot" step="<?php echo (int) yatoon_kitchen_interval() * 60; ?>" required></label><label><?php esc_html_e( 'Source (phone, dine-in, marketplace)', 'yatoon-menu-online-ordering' ); ?><input type="text" name="external_source" maxlength="80" required></label><label><?php esc_html_e( 'Kitchen workload units', 'yatoon-menu-online-ordering' ); ?><input type="number" name="external_units" min="1" max="10000" value="1" required></label></div><p><button class="button button-primary"><?php esc_html_e( 'Reserve external workload', 'yatoon-menu-online-ordering' ); ?></button></p></form>
+	<?php $external_loads = (array) get_option( 'yatoon_menu_external_kitchen_loads', array() ); if ( $external_loads ) : ?><table class="widefat striped"><thead><tr><th><?php esc_html_e( 'Pickup', 'yatoon-menu-online-ordering' ); ?></th><th><?php esc_html_e( 'Source', 'yatoon-menu-online-ordering' ); ?></th><th><?php esc_html_e( 'Workload units', 'yatoon-menu-online-ordering' ); ?></th><th><?php esc_html_e( 'Action', 'yatoon-menu-online-ordering' ); ?></th></tr></thead><tbody><?php foreach ( $external_loads as $load ) : if ( ! is_array( $load ) ) { continue; } ?><tr><td><?php echo esc_html( (string) ( $load['slot'] ?? '' ) ); ?></td><td><?php echo esc_html( (string) ( $load['source'] ?? '' ) ); ?></td><td><?php echo (int) ( $load['units'] ?? 0 ); ?></td><td><form method="post"><?php wp_nonce_field( 'yatoon_external_load' ); ?><input type="hidden" name="yatoon_external_load_action" value="remove"><input type="hidden" name="load_id" value="<?php echo esc_attr( (string) ( $load['id'] ?? '' ) ); ?>"><button class="button"><?php esc_html_e( 'Remove', 'yatoon-menu-online-ordering' ); ?></button></form></td></tr><?php endforeach; ?></tbody></table><?php else : ?><p class="description"><?php esc_html_e( 'No external workload is reserved.', 'yatoon-menu-online-ordering' ); ?></p><?php endif; ?></div></div>
 	<?php
 }
 
@@ -212,9 +257,10 @@ add_action(
 add_action(
 	'admin_notices',
 	function () {
+		// The Kitchen Display prints its own operations bar through [yatoon_kitchen]; showing it here as well duplicated the controls.
 		$screen = get_current_screen();
 // phpcs:ignore WordPress.WP.Capabilities.Unknown -- Existing capability registered by includes/roles.php.
-		if ( ! $screen || ! preg_match( '/yatoon-menu-(orders|kitchen)$/', $screen->id ) || ( ! yatoon_workflow_allowed() ) ) {
+		if ( ! $screen || ! preg_match( '/yatoon-menu-orders$/', $screen->id ) || ( ! yatoon_workflow_allowed() ) ) {
 			return; }
 		?>
 <?php yatoon_workflow_ops_bar(); ?>

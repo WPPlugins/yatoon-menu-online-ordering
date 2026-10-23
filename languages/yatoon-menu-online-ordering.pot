@@ -3743,7 +3743,7 @@ msgid "Today"
 msgstr ""
 
 #: includes/ordering-experience.php:126
-msgid "Today’s pickup hours: %s"
+msgid "Ordering hours: %s"
 msgstr ""
 
 #: includes/ai.php:204
@@ -5525,4 +5525,169 @@ msgid "No tickets in this view."
 msgstr ""
 
 msgid "Continue preparing"
+msgstr ""
+
+msgid "Order receiver protection"
+msgstr ""
+
+msgid "Pause new online orders when all selected receiving devices stop checking orders."
+msgstr ""
+
+msgid "Minutes without an order check"
+msgstr ""
+
+msgid "Keep Orders or Kitchen Display open on a selected device. New orders resume after a successful order check; manual pauses remain in effect. Existing orders and payments are preserved. This setting applies to this entire WordPress site."
+msgstr ""
+
+msgid "No receiving device yet. Open Orders or Kitchen Display, then refresh this page."
+msgstr ""
+
+msgid "New orders are paused: reconnect a selected receiving device."
+msgstr ""
+
+msgid "A selected device is checking orders."
+msgstr ""
+
+msgid "Receiver protection is off."
+msgstr ""
+
+msgid "Receiving device"
+msgstr ""
+
+msgid "Kitchen device"
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "No recent order check"
+msgstr ""
+
+msgid "Could not save receiver protection. Please retry."
+msgstr ""
+
+msgid "Open Orders or Kitchen Display on the receiving device, then refresh this page and select a connected device before enabling protection."
+msgstr ""
+
+msgid "Keep Orders or Kitchen Display open. Receiving a poll does not mean that a person accepted an order."
+msgstr ""
+
+msgid "Online ordering is temporarily paused. Please try again later or contact the restaurant."
+msgstr ""
+
+msgid "Manage hours, holidays & kitchen capacity"
+msgstr ""
+
+msgid "Pickup hours"
+msgstr ""
+
+msgid "All pickup times and closure dates are managed in Hours & availability."
+msgstr ""
+
+msgid "Set pickup hours, closures, kitchen capacity and future pickup dates here."
+msgstr ""
+
+msgid "When weekly hours are off, the daily pickup hours below apply."
+msgstr ""
+
+msgid "Daily fallback & holiday closures"
+msgstr ""
+
+msgid "Daily hours apply only when weekly hours are off. Leave both daily times blank for 24-hour pickup. Closure dates override both schedules."
+msgstr ""
+
+msgid "Daily pickup opens"
+msgstr ""
+
+msgid "Daily pickup closes"
+msgstr ""
+
+msgid "Closed dates"
+msgstr ""
+
+msgid "One date per line: YYYY-MM-DD|Closure message."
+msgstr ""
+
+msgid "Additional hours note (display only)"
+msgstr ""
+
+msgid "This note does not control order availability."
+msgstr ""
+
+msgid "Enter both a valid opening and closing time for each period."
+msgstr ""
+
+msgid "Category listed"
+msgstr ""
+
+msgid "Category unlisted"
+msgstr ""
+
+msgid "List category"
+msgstr ""
+
+msgid "Unlist category"
+msgstr ""
+
+msgid "Applies to every dish in this category. Listing the category keeps individually unlisted dishes unlisted."
+msgstr ""
+
+msgid "Manage prices, stock and menu listings."
+msgstr ""
+
+msgid "Listed dishes appear on the menu. Unlisted dishes cannot be seen or ordered. Sold-out dishes stay visible but cannot be ordered. Unlisting a category preserves individual dish listings."
+msgstr ""
+
+msgid "List on menu"
+msgstr ""
+
+msgid "Unlist from menu"
+msgstr ""
+
+msgid "Unlisted by category"
+msgstr ""
+
+msgid "Disable ordering (mark sold out)"
+msgstr ""
+
+msgid "Set unlimited stock"
+msgstr ""
+
+msgid "Order direct from us"
+msgstr ""
+
+#: includes/menu-appearance.php assets/js/menu.js
+msgid "Desktop dishes per row"
+msgstr ""
+
+#: includes/menu-appearance.php assets/js/menu.js
+msgid "1 column"
+msgstr ""
+
+#: includes/menu-appearance.php assets/js/menu.js
+msgid "Up to 2 columns"
+msgstr ""
+
+#: includes/menu-appearance.php assets/js/menu.js
+msgid "Up to 3 columns"
+msgstr ""
+
+#: includes/menu-appearance.php assets/js/menu.js
+msgid "Up to 4 columns"
+msgstr ""
+
+#: includes/menu-appearance.php assets/js/menu.js
+msgid "Automatic columns"
+msgstr ""
+
+#: includes/menu-appearance.php assets/js/menu.js
+msgid "Sets the maximum columns on large screens. Narrower menus reduce columns to keep dishes readable. Phones use one column."
+msgstr ""
+
+#: includes/menu-appearance.php assets/js/menu.js
+msgid "Order today"
+msgstr ""
+
+#: includes/menu-appearance.php assets/js/menu.js
+msgid "Pickup later today"
 msgstr ""

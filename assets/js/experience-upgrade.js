@@ -26,7 +26,7 @@
  $(function(){
   $('#yatoon-wrap').attr({lang:cfg.language.replace('_','-'),dir:cfg.language==='ar'?'rtl':'ltr'});if(cfg.language==='ar')$('#yatoon-modal-overlay,#yatoon-checkout-overlay,#yatoon-drawer').attr('dir','rtl');
   if(matchMedia('(max-width:640px)').matches){
-   var $hours=$('.yatoon-app-topbar .yatoon-order-hours-text');if($hours.length){var $details=$('<details class="yatoon-hours-details"><summary></summary></details>').insertBefore($hours);$details.find('summary').text(t('Ordering hours'));$details.append($hours);}
+   var $hours=$('.yatoon-app-topbar .yatoon-order-hours-text').filter(function(){return !$(this).closest('.yatoon-hours-details').length;});if($hours.length){var $details=$('<details class="yatoon-hours-details"><summary></summary></details>').insertBefore($hours);$details.find('summary').text(t('Ordering hours'));$details.append($hours);}
    var $nav=$('#yatoon-cat-nav'),$featured=$('#yatoon-featured-wrap'),$assistant=$('#yatoon-ai-food-helper'),$hero=$('.yatoon-hero-banner');if($assistant.length&&$nav.length)$assistant.insertAfter($featured.length?$featured:$nav);if($hero.length&&$assistant.length)$hero.insertAfter($assistant);
   }
   $('input[type=email]').attr({autocomplete:'email',inputmode:'email'});$('#yatoon-cust-name').attr('autocomplete','name');$('#yatoon-cust-phone').attr({autocomplete:'tel-national',inputmode:'tel'});

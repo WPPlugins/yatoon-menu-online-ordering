@@ -1,5 +1,7 @@
 <?php
 /** Staff reconciliation for current and historical kitchen tickets. */
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live kitchen review reads custom order rows and uses locked writes; stale cached data could misclassify current work.
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live kitchen review reads custom order rows and uses locked writes; stale cached data could misclassify current work.
 defined('ABSPATH') || exit;
 
 /** Scan bounded batches until 51 matching tickets are found; filter BEFORE deciding there is another page. */
@@ -74,7 +76,7 @@ add_action('admin_post_yatoon_kitchen_reconcile', function() {
     check_admin_referer('yatoon_kitchen_reconcile');
     $selected = isset($_POST['orders']) && is_array($_POST['orders']) ? array_map('sanitize_text_field', wp_unslash($_POST['orders'])) : array();
     $result = yatoon_kitchen_reconcile($selected, !empty($_POST['food_prepared']));
-    if (is_wp_error($result)) { wp_die(esc_html($result->get_error_message()), '', array('response' => yatoon_kitchen_http_error($result))); }
+    if (is_wp_error($result)) { wp_die(esc_html($result->get_error_message()), '', array('response' => (int) yatoon_kitchen_http_error($result))); }
     wp_safe_redirect(add_query_arg(array('kitchen_review_updated' => $result['updated'], 'kitchen_review_skipped' => $result['skipped']), wp_get_referer() ?: admin_url('admin.php?page=yatoon-menu-kitchen')));
     exit;
 });
@@ -84,7 +86,7 @@ add_action('admin_post_yatoon_kitchen_continue', function() {
     check_admin_referer('yatoon_kitchen_continue_' . $id);
     $token = isset($_POST['review_token']) && is_string($_POST['review_token']) ? sanitize_text_field(wp_unslash($_POST['review_token'])) : '';
     $result = yatoon_kitchen_continue($id, $token);
-    if (is_wp_error($result)) { wp_die(esc_html($result->get_error_message()), '', array('response' => yatoon_kitchen_http_error($result))); }
+    if (is_wp_error($result)) { wp_die(esc_html($result->get_error_message()), '', array('response' => (int) yatoon_kitchen_http_error($result))); }
     wp_safe_redirect(add_query_arg(array('kitchen_review_continued' => 1, 'kitchen_review_view' => 'current'), wp_get_referer() ?: admin_url('admin.php?page=yatoon-menu-kitchen')));
     exit;
 });

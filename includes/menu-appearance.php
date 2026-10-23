@@ -7,6 +7,22 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** Desktop maximum column counts; older saved layout values remain valid. */
+function yatoon_menu_layout_options() {
+    return array('single'=>__('1 column','yatoon-menu-online-ordering'),'auto2'=>__('Up to 2 columns','yatoon-menu-online-ordering'),'columns3'=>__('Up to 3 columns','yatoon-menu-online-ordering'),'columns4'=>__('Up to 4 columns','yatoon-menu-online-ordering'),'auto3'=>__('Automatic columns','yatoon-menu-online-ordering'));
+}
+function yatoon_menu_layout_value($value) {
+    return is_string($value) && isset(yatoon_menu_layout_options()[$value]) ? $value : 'single';
+}
+function yatoon_menu_desktop_grid($layout) {
+    $counts=array('single'=>1,'auto2'=>2,'columns3'=>3,'columns4'=>4);
+    $layout=yatoon_menu_layout_value($layout);
+    if(!isset($counts[$layout])){return 'repeat(auto-fill,minmax(min(100%,340px),1fr))';}
+    $count=$counts[$layout];$gap=($count-1)*14;
+    return 'repeat(auto-fit,minmax(min(100%,max(240px,calc((100% - '.$gap.'px) / '.$count.'))),1fr))';
+}
+
+
 /**
  * Get available colour palettes.
  *

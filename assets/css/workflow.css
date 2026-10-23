@@ -20,3 +20,19 @@
 .yatoon-operations-bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:16px 0;padding:12px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-sizing:border-box}.yatoon-operations-bar form{display:flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:100%}.yatoon-operations-bar label{max-width:100%}.yatoon-operations-bar button,.yatoon-kitchen-review button{min-height:40px;max-width:100%;white-space:normal}.yatoon-kitchen-review-list>div>label{flex:1 1 220px}.yatoon-kitchen-review-list button{flex:0 1 auto}
 
 .yatoon-kitchen-review-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.yatoon-kitchen-review-tabs a{padding:8px 12px;border:1px solid #c7b58e;border-radius:6px;color:#283444;text-decoration:none;background:#fff}.yatoon-kitchen-review-tabs a[aria-current=page]{background:#283444;color:#fff}.yatoon-kitchen-continue{display:none}
+/* Operations bar: grouped controls instead of a loose line of fields. */
+.yatoon-operations-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:12px 0;padding:12px 16px;background:#fff;border:1px solid #dfe4ec;border-left:4px solid #2563eb;border-radius:14px;color:#101828;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.yatoon-operations-bar>strong{font-size:15px}
+.yatoon-operations-bar>span{padding:3px 10px;border-radius:999px;background:#f2f4f7;color:#5b6678;font-size:13px}
+.yatoon-operations-bar form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding-left:14px;border-left:1px solid #e4e7ec}
+.yatoon-operations-bar label{display:inline-flex;align-items:center;gap:6px;color:#5b6678;font-size:12px}
+.yatoon-operations-bar input[type=number]{width:64px!important;min-height:36px;padding:0 8px;border-radius:8px}
+.yatoon-operations-bar select{min-height:36px;max-width:210px;border-radius:8px}
+.yatoon-operations-bar .button{min-height:36px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;line-height:34px}
+.yatoon-operations-bar small{flex-basis:100%;color:#5b6678;font-size:12px}
+@media(max-width:700px){.yatoon-operations-bar form{padding-left:0;border-left:0;width:100%}}
+.yatoon-operations-bar button:not(.button){min-height:36px;padding:0 12px;border:1px solid #2563eb;border-radius:8px;background:#fff;color:#1d4ed8;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}
+.yatoon-operations-bar button:not(.button):hover{background:#eff6ff}
+.yatoon-operations-bar input[type=number],.yatoon-operations-bar select{border:1px solid #d0d5dd;background:#fff;color:#101828;font:inherit;font-size:13px}
+.yatoon-operations-bar .button{border:1px solid #2563eb;background:#fff;color:#1d4ed8;cursor:pointer}
+.yatoon-operations-bar .button:hover{background:#eff6ff}

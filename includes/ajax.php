@@ -271,7 +271,7 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
         return new WP_Error('missing_table', __( 'Please add a table or pickup spot.', 'yatoon-menu-online-ordering' ));
     }
 
-    if (!yatoon_ordering_accepting_orders()) {
+    if (!yatoon_ordering_accepting_orders((int)($context['order_id'] ?? 0))) {
         return new WP_Error('ordering_paused', yatoon_ordering_closed_message());
     }
 
@@ -283,9 +283,13 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
 
     $delivery_zone = null;
     if ($fulfillment === 'delivery') {
-        $zones = yatoon_parse_delivery_zones();
-        if (!empty($zones)) {
-            $delivery_zone = yatoon_match_delivery_zone($delivery_addr, $delivery_postal);
+        $zones      = yatoon_parse_delivery_zones();
+        $use_radius = function_exists('yatoon_delivery_radius_enabled') && yatoon_delivery_radius_enabled();
+        if ($use_radius || !empty($zones)) {
+            $delivery_zone = $use_radius ? yatoon_match_delivery_radius($delivery_addr, $delivery_postal) : yatoon_match_delivery_zone($delivery_addr, $delivery_postal);
+            if (is_wp_error($delivery_zone)) {
+                return $delivery_zone;
+            }
             if (!$delivery_zone) {
                 return new WP_Error('delivery_zone_unavailable', __( 'Delivery is not available for that address. Please choose pickup or contact the restaurant.', 'yatoon-menu-online-ordering' ));
             }
@@ -358,6 +362,8 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
             'delivery_address' => $delivery_addr,
             'delivery_postal_code' => $delivery_postal,
             'delivery_zone'    => $delivery_zone['name'] ?? '',
+            'delivery_distance' => isset($delivery_zone['distance']) ? (float) $delivery_zone['distance'] : 0,
+            'delivery_distance_unit' => $delivery_zone['unit'] ?? '',
             'delivery_eta'     => $delivery_zone['eta'] ?? '',
             'delivery_minimum' => $delivery_zone['minimum'] ?? 0,
             'table_label'      => $table_label,
@@ -695,7 +701,7 @@ function yatoon_estimated_prep_minutes($items = []) { return yatoon_service_prep
 function yatoon_normalize_pickup_slot($slot, $items = []) { return yatoon_service_normalize_slot($slot, $items); }
 
 
-function yatoon_ordering_accepting_orders() { return (bool) yatoon_setting('ordering_enabled', 0) && !yatoon_service_paused(); }
+function yatoon_ordering_accepting_orders($existing_order_id = 0) { return (bool) yatoon_setting('ordering_enabled', 0) && !yatoon_service_paused() && !is_wp_error(yatoon_ordering_receiver_error($existing_order_id)); }
 
 
 function yatoon_ordering_closed_message() {
@@ -929,6 +935,9 @@ function yatoon_ajax_kitchen_orders() {
             'kitchen_review' => yatoon_kitchen_enabled() && yatoon_kitchen_needs_review($prepared),
             'payment_method'=>$prepared->payment_method,'payment_status'=>$prepared->payment_status,
             'fulfillment_type'=> $prepared->fulfillment_type,
+            'fulfillment_label'=> yatoon_fulfillment_label($prepared->fulfillment_type),
+            'due_ts'          => yatoon_kitchen_order_due_ts($prepared),
+            'is_asap'         => stripos((string) $prepared->pickup_slot, 'ASAP') === 0,
             'delivery_address'=> $prepared->order_meta['delivery_address'] ?? '',
             'delivery_zone'   => $prepared->order_meta['delivery_zone'] ?? '',
             'delivery_eta'    => $prepared->order_meta['delivery_eta'] ?? '',
@@ -1030,6 +1039,7 @@ function yatoon_ajax_refresh_nonce() {
         'orderStatusNonce' => wp_create_nonce('yatoon_order_status_nonce'),
         'adminNonce'=>yatoon_workflow_allowed()?wp_create_nonce('yatoon_admin_nonce'):'',
         'restNonce'=>yatoon_workflow_allowed()?wp_create_nonce('wp_rest'):'',
+        'adminNonce'=>yatoon_workflow_allowed()?wp_create_nonce('yatoon_admin_nonce'):'',
     ]);
 }
 
