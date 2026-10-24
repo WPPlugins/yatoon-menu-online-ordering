@@ -18,9 +18,18 @@ add_action('yatoon_after_modifier_field',function(){
 /** Return Jed JSON for every registered Yatoon handle, independent of hashed file names. */
 add_filter('pre_load_script_translations',function($value,$file,$handle,$domain){
     if($domain!=='yatoon-menu-online-ordering'||strpos($handle,'yatoon')!==0){return $value;}
+    // Inspect handles actually printed by WP, rather than marking speculative reads as printed.
+    $scripts = wp_scripts();
+    foreach ($scripts->done as $printed) {
+        if ($printed !== $handle && strpos($printed, 'yatoon') === 0
+            && isset($scripts->registered[$printed]->textdomain)
+            && $scripts->registered[$printed]->textdomain === $domain) {
+            return ''; // wp-i18n already owns this complete domain catalogue.
+        }
+    }
     $locale=is_admin()&&!wp_doing_ajax()?get_user_locale():(yatoon_customer_effective_language()?:get_locale());
-    $path=YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-'.sanitize_file_name($locale).'.json';$map=is_readable($path)?json_decode(file_get_contents($path),true):array();if(!is_array($map)){$map=array();}
-    foreach(yatoon_translation_catalogue($locale)as $source=>$target){$map[$source]=array($target);}
+    $map=yatoon_translation_bundled_catalogue($locale);
+    foreach(yatoon_translation_catalogue($locale) as $source=>$target){$map[$source]=array($target);}
     if(!$map){return $value;}
     if(empty($map[''])){$map['']=array('domain'=>$domain,'lang'=>$locale,'plural-forms'=>'nplurals=2; plural=(n != 1);');}
     $map=yatoon_translation_jed($locale,$map);

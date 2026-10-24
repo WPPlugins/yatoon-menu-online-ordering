@@ -226,7 +226,7 @@ function yatoon_menu_polish_assets() {
 	wp_enqueue_style( 'yatoon-refresh', YATOON_MENU_URL . 'assets/css/refresh.css', array( 'yatoon-menu', 'yatoon-polish' ), filemtime( YATOON_MENU_PATH . 'assets/css/refresh.css' ) );
 	wp_set_script_translations( 'yatoon-menu', 'yatoon-menu-online-ordering', YATOON_MENU_PATH . 'languages' );
 	$allergens = array();
-	$items     = yatoon_get_menu_items();
+	$items     = yatoon_get_display_menu_items();
 	if ( function_exists( 'wp_prime_option_caches' ) ) {
 		wp_prime_option_caches(
 			array_map(

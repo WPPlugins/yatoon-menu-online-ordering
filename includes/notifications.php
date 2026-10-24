@@ -226,6 +226,7 @@ function yatoon_send_restaurant_notification( $order, $items_text ) {
 
 function yatoon_reservation_vars( $reservation ) {
     return [
+        '{reservation_manage_url}' => yatoon_reservation_manage_url( $reservation ),
         '{reservation_number}' => $reservation->reservation_number ?? '',
         '{customer_name}'      => $reservation->customer_name ?? '',
         '{customer_phone}'     => $reservation->customer_phone ?? '',
@@ -260,9 +261,14 @@ function yatoon_send_reservation_email( $reservation, $type = 'request' ) {
         ],
     ];
 
+    $defaults['change'] = ['subject'=>'Reservation time change requested #{reservation_number}','body'=>"Hi {customer_name},\n\nWe received your new time request for {reservation_date} at {reservation_time}. The restaurant will confirm it.\n\n{restaurant_name}"];
+    $defaults['expire'] = ['subject'=>'Reservation request expired #{reservation_number}','body'=>"Hi {customer_name},\n\nYour reservation request expired before confirmation and its seats have been released. Please contact us or make a new request.\n\n{restaurant_name}"];
+    $defaults['remind'] = ['subject'=>'Reservation reminder #{reservation_number}','body'=>"Hi {customer_name},\n\nWe look forward to welcoming {party_size} guests on {reservation_date} at {reservation_time}.\n\n{restaurant_name}"];
     $config = $defaults[ $type ] ?? $defaults['request'];
     $subject = yatoon_setting( 'reservation_' . $type . '_subject', $config['subject'] );
     $body    = yatoon_setting( 'reservation_' . $type . '_body', $config['body'] );
+    if ('' === trim((string)$subject)) { $subject = $config['subject']; }
+    if ('' === trim((string)$body)) { $body = $config['body']; }
     $vars    = yatoon_reservation_vars( $reservation );
     $footer  = yatoon_setting( 'email_footer', '' );
 
@@ -271,6 +277,8 @@ function yatoon_send_reservation_email( $reservation, $type = 'request' ) {
         $message .= "\n\n---\n{$footer}";
     }
 
+    $manage_url = yatoon_reservation_manage_url( $reservation );
+    if (false === strpos($message,$manage_url)) { $message .= "\n\n" . __('Manage reservation','yatoon-menu-online-ordering') . ': ' . $manage_url; }
     return wp_mail( $to, yatoon_fill_template( $subject, $vars ), $message );
 }
 

@@ -5,6 +5,17 @@ add_action('wp_ajax_yatoon_menu_ai_recommendations', 'yatoon_menu_ai_recommendat
 add_action('wp_ajax_nopriv_yatoon_menu_ai_recommendations', 'yatoon_menu_ai_recommendations');
 add_action('admin_post_yatoon_menu_save_ai_settings', 'yatoon_menu_save_ai_settings');
 
+add_action('wp_ajax_yatoon_menu_ai_status', 'yatoon_menu_ai_status');
+add_action('wp_ajax_nopriv_yatoon_menu_ai_status', 'yatoon_menu_ai_status');
+function yatoon_menu_ai_status() {
+    check_ajax_referer('yatoon_order_nonce', 'nonce');
+    if (!yatoon_security_rate_limit('ai_status', 60, MINUTE_IN_SECONDS)) {
+        wp_send_json_error(array('message' => __('Please try again later.', 'yatoon-menu-online-ordering')), 429);
+    }
+    $enabled = get_option('yatoon_menu_ai_helper_enabled', '1') === '1';
+    wp_send_json_success(array('available' => $enabled && yatoon_menu_ai_text_available(), 'status' => $enabled ? yatoon_menu_ai_status_message() : ''));
+}
+
 function yatoon_menu_ai_text_available() {
     static $available = null; // Resolved once per request; the menu, script config and status message all ask.
     if (null !== $available) {

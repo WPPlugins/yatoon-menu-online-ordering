@@ -3,7 +3,7 @@ Contributors: yatoon, freemius
 Tags: restaurant menu, online ordering, pickup, ai, reservations
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 3.4.5
+Stable tag: 3.4.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -83,6 +83,21 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 
 == Changelog ==
 
+= 3.4.6 performance revision =
+* Isolate restaurant nonce refresh from Booking on the same site.
+* Reuse display menu data and output one complete language catalogue.
+* Move AI capability checks and social SDK loading off the initial page path.
+* Reduce frontend option queries and unnecessary admin media assets.
+* Resolve the customer language once per request, removing a long page-generation delay on hosts with slow file systems.
+* Preserve the 3.4.6 seat reservation fixes.
+
+= 3.4.6 =
+* Keep queued confirmation emails and reminder deduplication intact when staff change only the table.
+* Prevent overlapping table reservations, add dining/cleanup times, version-checked table changes, signed guest cancellation/rescheduling, pending expiry and arrival reminders.
+* Synchronize shared reservation and header components between Free and Pro.
+* Configure bookable tables and guest services in Reservations; see docs/reservations.md.
+
+
 = 3.4.5 =
 * Center mobile next pickup beneath the language selector using matching column widths.
 * Refined mobile header alignment into two paired rows while retaining the desktop layout.
@@ -157,6 +172,10 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 = 3.3.1 =
 * Improved payment and notification reliability, account security, checkout protection and mobile administration.
 == Upgrade Notice ==
+
+= 3.4.6 =
+Review Reservations > Tables, dining time & guest services. Existing pending requests receive the configured expiry grace period; confirmed bookings remain confirmed. Back up before updating.
+
 
 = 3.4.5 =
 Adds menu migration and private order/customer archives. Imported dishes stay hidden for review. Desktop columns now follow Appearance settings. Future dates off still permits pickup later today. See docs/migration.md. Theme CSS may need the #yatoon-app prefix.

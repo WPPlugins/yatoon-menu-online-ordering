@@ -83,10 +83,18 @@ function yatoon_menu_create_tables() {
         table_label VARCHAR(120) DEFAULT '',
         seated_at DATETIME NULL,
         updated_at DATETIME NULL,
+        duration_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 90,
+        buffer_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 15,
+        hold_expires_at DATETIME NULL,
+        booking_version BIGINT UNSIGNED NOT NULL DEFAULT 1,
+        notification_version BIGINT UNSIGNED NULL,
+        notification_updated_at DATETIME NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY  (id),
         KEY reservation_number (reservation_number),
         KEY reservation_date (reservation_date),
+        KEY reservation_window (location_key,reservation_date,status),
+        KEY reservation_expiry (status,hold_expires_at),
         KEY status (status)
     ) ENGINE=InnoDB {$charset};";
 
@@ -375,6 +383,27 @@ function yatoon_get_menu_items($include_hidden = false) {
     }
 
     return $prepared;
+}
+
+/** A request-local display snapshot; callers receive independent mutable objects. */
+function yatoon_get_display_menu_items() {
+    if (is_admin() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST)) {
+        return yatoon_get_menu_items();
+    }
+    static $snapshots = array();
+    $key = get_current_blog_id() . '|' . yatoon_current_location_key();
+    if (!isset($snapshots[$key])) {
+        $snapshots[$key] = yatoon_get_menu_items();
+        if (function_exists('wp_prime_option_caches')) {
+            $options = array();
+            foreach ($snapshots[$key] as $item) {
+                if (!empty($item->image_url)) { $options[] = 'yatoon_menu_image_focus_' . (int) $item->id; }
+            }
+            wp_prime_option_caches($options);
+        }
+    }
+    // Prepared modifiers/translations are arrays; PHP copies them on write after cloning.
+    return array_map(static function ($item) { return clone $item; }, $snapshots[$key]);
 }
 
 function yatoon_get_all_items() {

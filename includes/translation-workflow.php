@@ -95,7 +95,9 @@ add_filter('yatoon_task_handler',function($result,$type,$data){
 },10,3);
 
 function yatoon_translation_ui_source() {
-    $file=YATOON_MENU_PATH.'languages/source-ui.json';return is_readable($file)?(array)json_decode(file_get_contents($file),true):array();
+    static $source=null;
+    if(null!==$source){return $source;}
+    $file=YATOON_MENU_PATH.'languages/source-ui.json';$source=is_readable($file)?(array)json_decode(file_get_contents($file),true):array();return $source;
 }
 function yatoon_translation_queue_ui($locale) {
     $source=yatoon_translation_ui_source();$existing=(array)get_option('yatoon_ui_'.$locale,array());
@@ -114,12 +116,24 @@ add_filter('yatoon_task_handler',function($result,$type,$data){
 },10,3);
 
 function yatoon_translation_ui_ready($locale) {
-    if (is_readable(YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-'.$locale.'.json')) { return true; }
+    static $memo=array();
+    $key=(function_exists('yatoon_language_cache_generation')?yatoon_language_cache_generation():0).'|'.$locale;
+    if(isset($memo[$key])){return $memo[$key];}
+    if (is_readable(YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-'.$locale.'.json')) { return $memo[$key]=true; }
     $all=yatoon_translation_ui_source();$ready=(array)get_option('yatoon_ui_'.$locale,array());
-    return count($all)>0 && !array_diff($all,array_keys($ready));
+    return $memo[$key]=count($all)>0 && !array_diff($all,array_keys($ready));
+}
+/** Immutable bundled JSON, decoded once per language and request. */
+function yatoon_translation_bundled_catalogue($locale) {
+    static $catalogues = array();
+    if (!array_key_exists($locale, $catalogues)) {
+        $file = YATOON_MENU_PATH . 'languages/js/yatoon-menu-online-ordering-' . sanitize_file_name($locale) . '.json';
+        $catalogues[$locale] = is_readable($file) ? (array) json_decode(file_get_contents($file), true) : array();
+    }
+    return $catalogues[$locale];
 }
 function yatoon_translation_catalogue($locale) {
-    static $bundled=array();if(!isset($bundled[$locale])){$bundled[$locale]=array();$file=YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-'.sanitize_file_name($locale).'.json';if(is_readable($file)){foreach((array)json_decode(file_get_contents($file),true)as $source=>$target){if($source!==''&&is_array($target)&&isset($target[0])){$bundled[$locale][$source]=$target[0];}}}}
+    static $bundled=array();if(!isset($bundled[$locale])){$bundled[$locale]=array();foreach(yatoon_translation_bundled_catalogue($locale) as $source=>$target){if($source!==''&&is_array($target)&&isset($target[0])){$bundled[$locale][$source]=$target[0];}}}
     $catalogue=array_merge($bundled[$locale],(array)get_option('yatoon_ui_'.$locale,array()));
     if($locale==='zh_CN'){$pickup_terms=array('Pickup time'=>array('接机时间','取餐时间'),'Pickup day'=>array('取货日','取餐日期'),'Refresh times'=>array('刷新次数','刷新可选时段'),'Checking available pickup times…'=>array('检查可用的接送时间...','正在查询可选取餐时段…'),'Choose a date first'=>array('先选择日期','请先选择日期'),'No pickup times available'=>array('没有可用的取货时间','暂无可选取餐时段'),'Choose pickup time'=>array('选择取货时间','选择取餐时间'));foreach($pickup_terms as $source=>$terms){if(isset($catalogue[$source])&&in_array($catalogue[$source],$terms,true)){$catalogue[$source]=end($terms);}}}
     return $catalogue;
@@ -232,8 +246,8 @@ function yatoon_translation_align($source,$translated){$out=array();foreach((arr
 
 /** Keep bundled plural forms, and build complete Jed entries for generated locales. */
 function yatoon_translation_jed($locale,$map){
-    $file=YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-'.sanitize_file_name($locale).'.json';$static=is_readable($file)?(array)json_decode(file_get_contents($file),true):array();
-    $english=(array)json_decode(file_get_contents(YATOON_MENU_PATH.'languages/js/yatoon-menu-online-ordering-en_US.json'),true);$generated=(array)get_option('yatoon_ui_'.$locale,array());
+    $static=yatoon_translation_bundled_catalogue($locale);
+    $english=yatoon_translation_bundled_catalogue('en_US');$generated=(array)get_option('yatoon_ui_'.$locale,array());
     foreach($english as $single=>$forms){
         if($single===''||!is_array($forms)||count($forms)<2){continue;}$plural=$forms[1];
         if(isset($static[$single])&&!isset($generated[$single])&&!isset($generated[$plural])){$map[$single]=$static[$single];continue;}
@@ -248,6 +262,9 @@ function yatoon_translation_jed($locale,$map){
 }
 add_filter('ngettext',function($translated,$single,$plural,$number,$domain){
     if($domain!=='yatoon-menu-online-ordering'){return $translated;}$locale=$GLOBALS['yatoon_email_language']??((is_admin()&&!wp_doing_ajax())?get_user_locale():yatoon_customer_effective_language());
-    if(!$locale){return $translated;}$map=(array)get_option('yatoon_ui_'.$locale,array());return $map[$number==1?$single:$plural]??$map[$single]??$translated;
+    if(!$locale){return $translated;}
+    static $maps=array();$map_key=(function_exists('yatoon_language_cache_generation')?yatoon_language_cache_generation():0).'|'.$locale;
+    if(!isset($maps[$map_key])){$maps[$map_key]=(array)get_option('yatoon_ui_'.$locale,array());}
+    $map=$maps[$map_key];return $map[$number==1?$single:$plural]??$map[$single]??$translated;
 },20,5);
 

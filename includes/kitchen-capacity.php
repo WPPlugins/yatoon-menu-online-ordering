@@ -186,7 +186,8 @@ function yatoon_kitchen_calendar($items, $exclude_order_id = 0) {
         if ($overdue > 0) { $used = min($overdue, $slot['free']); $slot['free'] -= $used; $overdue -= $used; }
     }
     unset($slot);
-    return array('slots' => $slots, 'keys' => array_keys($slots), 'counts' => $counts, 'interval' => $interval, 'capacity' => $capacity);
+    $keys = array_keys($slots);
+    return array('slots' => $slots, 'keys' => $keys, 'indexes' => array_flip($keys), 'counts' => $counts, 'interval' => $interval, 'capacity' => $capacity);
 }
 
 /** Validate a manually entered external workload pickup window. */
@@ -204,7 +205,7 @@ function yatoon_kitchen_external_slot_valid($slot) {
 
 /** Allocate backwards from pickup, within one continuous opening period and at most 24 hours. */
 function yatoon_kitchen_plan_at($key, $items, $calendar) {
-    $index = array_search($key, $calendar['keys'], true);
+    $index = isset($calendar['indexes']) ? ($calendar['indexes'][$key] ?? false) : array_search($key, $calendar['keys'], true);
     if ($index === false) { return new WP_Error('kitchen_time', __('Choose an available pickup time.', 'yatoon-menu-online-ordering')); }
     $limit = max(0, (int) yatoon_setting('max_orders_per_slot', 0));
     if ($limit && ($calendar['counts'][$key] ?? 0) >= $limit) { return new WP_Error('slot_full', __('That pickup window is full. Choose a later time.', 'yatoon-menu-online-ordering')); }

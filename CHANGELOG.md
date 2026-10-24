@@ -1,4 +1,20 @@
+# 3.4.6 performance revision — Performance and same-site compatibility
+
+* Isolate restaurant nonce refresh from Booking and update customer/staff clients.
+* Share a clone-safe, request-local display menu snapshot; keep checkout reads live.
+* Print one complete locale catalogue and reuse parsed bundled JSON.
+* Resolve AI provider support after the page is interactive; load social SDKs on account-panel demand.
+* Index kitchen slot lookups and limit media assets to image-editing admin screens.
+* Resolve the customer language once per request, removing a long page-generation delay on hosts with slow file systems.
+* Preserve 3.4.6 reservation transitions, notification revisions, and seat allocation behavior.
+
 # Changelog
+
+## 3.4.6
+* Preserve pending confirmation emails and reminder deduplication across table-only changes; keep notification revisions and reminder timing separate from staff edit revisions.
+* Prevent overlapping table confirmations, enforce whole-visit capacity and cleanup buffers, and add explicit conflict-safe table reassignment.
+* Add private guest cancel/reschedule links, versioned reservation emails, pending expiry and arrival reminders.
+* Share reservation resources and header components across Free and Pro.
 
 ## 3.4.5
 * Header: centre the restaurant name on phones; on wider screens move the language selector beside the account button, right-align the ordering hours and drop the redundant "Today," from next pickup; show today's ordering hours directly as "Ordering hours: 11AM–9PM" (compact times) instead of an expandable summary on phones.

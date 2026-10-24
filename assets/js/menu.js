@@ -279,7 +279,7 @@
     if (nonceRefreshTask) { if (done) nonceRefreshTask.always(done); return nonceRefreshTask; }
     if (!force && !nonceIsStale() && Date.now() - nonceLastRefresh < 5000) { if (done) done(); return; }
     nonceRefreshing = true;
-    var task = $.ajax({url:window.yatoonMenu.ajaxurl,type:'POST',dataType:'json',timeout:8000,data:{action:'yatoon_refresh_nonce'}});
+    var task = $.ajax({url:window.yatoonMenu.ajaxurl,type:'POST',dataType:'json',timeout:8000,data:{action:'yatoon_menu_refresh_nonce'}});
     nonceRefreshTask = task;
     task.done(function (res) {
       if (res && res.success && res.data && res.data.nonce) {
@@ -302,7 +302,7 @@
     });
     $(document).ajaxComplete(function (e, xhr, settings) {
       var sent = String((settings && settings.data) || '') + String((settings && settings.url) || '');
-      if (!xhr || !/action=yatoon_/.test(sent) || /action=yatoon_refresh_nonce/.test(sent)) return;
+      if (!xhr || !/action=yatoon_/.test(sent) || /action=yatoon_menu_refresh_nonce/.test(sent)) return;
       if (xhr.responseText === '-1' || xhr.status === 403) refreshNonce();
     });
   }
@@ -2096,11 +2096,36 @@
     lockBody('auth');
     renderAuthPanels();
     focusFirst($('#yatoon-auth-overlay'));
+    initGoogleSignIn();
+    if (window.yatoonMenu.apple_client_id) loadAppleSdk();
   }
 
+  var authSdkLoads = {};
+  function loadAuthSdk(name, url, ready) {
+    if (ready()) return $.Deferred().resolve().promise();
+    if (authSdkLoads[name]) return authSdkLoads[name];
+    var task = $.Deferred(), script = document.createElement('script');
+    authSdkLoads[name] = task.promise();
+    var timer = window.setTimeout(function () { finish(false); }, 15000);
+    function finish(ok) {
+      if (task.state() !== 'pending') return;
+      window.clearTimeout(timer); script.onload = script.onerror = null;
+      if (ok && ready()) task.resolve();
+      else { delete authSdkLoads[name]; script.remove(); task.reject(); }
+    }
+    script.async = true; script.src = url;
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+    return task.promise();
+  }
+  function appleSdkReady() { return !!(window.AppleID && window.AppleID.auth); }
+  function loadAppleSdk() {
+    return loadAuthSdk('apple', 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js', appleSdkReady);
+  }
+  var googleSignInInitialized = false;
   function initGoogleSignIn() {
     var clientId = (window.yatoonMenu && window.yatoonMenu.google_client_id) || '';
-    if (!clientId || !$('.yatoon-google-login').length) return;
+    if (!clientId || !$('.yatoon-google-login').length || !$('#yatoon-auth-overlay').hasClass('open') || googleSignInInitialized) return;
 
     function onCredential(response) {
       if (!response || !response.credential) {
@@ -2139,8 +2164,16 @@
       });
     }
 
-    renderGoogleButtons();
-    $(window).on('resize', throttle(renderGoogleButtons, 300));
+    loadAuthSdk('google', 'https://accounts.google.com/gsi/client', function () {
+      return !!(window.google && window.google.accounts && window.google.accounts.id);
+    }).done(function () {
+      if (googleSignInInitialized) return;
+      googleSignInInitialized = true;
+      renderGoogleButtons();
+      $(window).on('resize', throttle(renderGoogleButtons, 300));
+    }).fail(function () {
+      showAuthMessage(wp.i18n.__("Google sign-in is still loading. Please try again in a moment.","yatoon-menu-online-ordering"), true);
+    });
   }
 
   function initFacebookSignIn() {
@@ -2213,6 +2246,7 @@
       e.preventDefault();
       var $btn = $(this);
       if (!configureApple()) {
+        loadAppleSdk();
         showAuthMessage(wp.i18n.__("Apple Sign In is still loading. Please try again in a moment.","yatoon-menu-online-ordering"), true);
         return;
       }
@@ -2800,7 +2834,7 @@
       var script = document.querySelector('script[src*="/assets/js/menu."]');
       if (script) {
         var link = document.createElement('link'); link.id = 'yatoon-restaurant-header-css'; link.rel = 'stylesheet';
-        link.href = script.src.replace(/assets\/js\/menu(?:\.min)?\.js(?:\?.*)?$/, 'assets/css/restaurant-header.css?ver=service-header-345-2');
+        link.href = script.src.replace(/assets\/js\/menu(?:\.min)?\.js(?:\?.*)?$/, 'assets/css/restaurant-header.css?ver=service-header-346-1');
         document.head.appendChild(link);
       }
     }
@@ -2814,11 +2848,27 @@
     }
   }
 
+  var aiStatusRequest = null;
+  function refreshAiStatus() {
+    var ai = window.yatoonMenu.ai || {}, $helper = $('#yatoon-ai-food-helper');
+    if (!$helper.length || !ai.pending || aiStatusRequest) return;
+    $helper.prop('hidden', true);
+    aiStatusRequest = $.ajax({url:window.yatoonMenu.ajaxurl,type:'POST',dataType:'json',timeout:60000,
+      data:{action:'yatoon_menu_ai_status',nonce:window.yatoonMenu.nonce}})
+      .done(function (response) {
+        if (!response || !response.success || !response.data) return;
+        ai.available = !!response.data.available; ai.status = response.data.status || ''; ai.pending = false;
+        $helper.prop('hidden', !ai.available);
+      }).always(function () { aiStatusRequest = null; });
+  }
+  $(document).on('visibilitychange', function () { if (!document.hidden) refreshAiStatus(); });
+  $(function () { window.setTimeout(refreshAiStatus, 0); });
+
   function initCompactMenu(){
     var cfg=window.yatoonMenu,$wrap=$('#yatoon-wrap');
     if(cfg.compact_menu){$wrap.addClass('yatoon-compact-menu');$('.yatoon-menu-header').hide();
     }
-    var $assistant=$('#yatoon-ai-food-helper');if($assistant.length&&!(cfg.ai||{}).available){$assistant.remove();}
+    var $assistant=$('#yatoon-ai-food-helper');if($assistant.length&&(cfg.ai||{}).available===false&&!(cfg.ai||{}).pending){$assistant.remove();}
   }
 
   function initExperience() {

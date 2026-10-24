@@ -33,7 +33,7 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
     return Promise.resolve(lease());
   }
   function flash(n){if(flashTimer)clearInterval(flashTimer);var count=0;flashTimer=setInterval(function(){document.title=count++%2?origTitle:n+' '+t('orders waiting');if(count>10){clearInterval(flashTimer);document.title=origTitle;}},900);}
-  function refreshAuth(){return $.getJSON(cfg.ajaxUrl,{action:'yatoon_refresh_nonce'}).then(function(res){if(!res.success||!res.data.restNonce)throw Error(t(wp.i18n.__("Sign in again to restore order alerts.","yatoon-menu-online-ordering")));cfg.nonce=res.data.restNonce;if(window.yatoonKitchenData&&res.data.adminNonce)window.yatoonKitchenData.nonce=res.data.adminNonce;if(window.yatoonWorkflow&&res.data.adminNonce)window.yatoonWorkflow.nonce=res.data.adminNonce;});}
+  function refreshAuth(){return $.getJSON(cfg.ajaxUrl,{action:'yatoon_menu_refresh_nonce'}).then(function(res){if(!res.success||!res.data.restNonce)throw Error(t(wp.i18n.__("Sign in again to restore order alerts.","yatoon-menu-online-ordering")));cfg.nonce=res.data.restNonce;if(window.yatoonKitchenData&&res.data.adminNonce)window.yatoonKitchenData.nonce=res.data.adminNonce;if(window.yatoonWorkflow&&res.data.adminNonce)window.yatoonWorkflow.nonce=res.data.adminNonce;});}
   function poll(afterId){
     afterId=typeof afterId==='number'?afterId:0;if(polling||!navigator.onLine)return;polling=true;if(!afterId)active={};
     $.ajax({url:cfg.restUrl,timeout:12000,headers:{'X-WP-Nonce':cfg.nonce},data:{since:last,include_waiting:!bootstrap,after_id:afterId}}).done(function(res){

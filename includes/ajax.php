@@ -32,8 +32,8 @@ add_action('wp_ajax_yatoon_toggle_favorite', 'yatoon_ajax_toggle_favorite');
 add_action('wp_ajax_nopriv_yatoon_toggle_favorite', 'yatoon_ajax_toggle_favorite');
 add_action('wp_ajax_yatoon_submit_reservation', 'yatoon_ajax_submit_reservation');
 add_action('wp_ajax_nopriv_yatoon_submit_reservation', 'yatoon_ajax_submit_reservation');
-add_action('wp_ajax_yatoon_refresh_nonce', 'yatoon_ajax_refresh_nonce');
-add_action('wp_ajax_nopriv_yatoon_refresh_nonce', 'yatoon_ajax_refresh_nonce');
+add_action('wp_ajax_yatoon_menu_refresh_nonce', 'yatoon_ajax_refresh_nonce');
+add_action('wp_ajax_nopriv_yatoon_menu_refresh_nonce', 'yatoon_ajax_refresh_nonce');
 
 function yatoon_bot_config() {
     $provider = sanitize_key((string) get_option('yatoon_menu_bot_provider', ''));
@@ -417,17 +417,18 @@ function yatoon_ajax_submit_reservation() {
         wp_send_json_error($valid_slot->get_error_message());
     }
 
+    if (!yatoon_reservation_install_schema()) { wp_send_json_error(__( 'Reservation services are unavailable. Please try again.', 'yatoon-menu-online-ordering' )); }
     $lock = yatoon_acquire_lock('reservation_capacity');
     if (is_wp_error($lock)) { wp_send_json_error($lock->get_error_message()); }
     global $wpdb;
     $reservation_id = 0;
     $number = '';
     try {
-        $capacity = (int) yatoon_setting('reservation_capacity_per_slot', 0);
-        if ($capacity > 0 && yatoon_reservation_slot_guest_count($date, $time, $location['key'] ?? '') + $party > $capacity) {
-            yatoon_release_lock($lock); $lock = null;
-            wp_send_json_error(__( 'That reservation time is full. Please choose another time.', 'yatoon-menu-online-ordering' ));
-        }
+        if (!yatoon_reservation_expire_locked()) { yatoon_release_lock($lock); $lock=null; wp_send_json_error(__( 'Could not refresh reservation availability.', 'yatoon-menu-online-ordering' )); }
+        $reservation_fields = yatoon_reservation_request_fields();
+        $candidate = (object) array_merge($reservation_fields, ['reservation_date'=>$date,'reservation_time'=>$time,'location_key'=>$location['key']??'','party_size'=>$party,'table_label'=>'']);
+        $assignment = yatoon_reservation_allocate($candidate);
+        if (is_wp_error($assignment)) { yatoon_release_lock($lock); $lock=null; wp_send_json_error($assignment->get_error_message()); }
 
         // A double tap or retry must not hold two tables for one guest.
         $res_table = $wpdb->prefix . 'yatoon_reservations';
@@ -443,7 +444,8 @@ function yatoon_ajax_submit_reservation() {
         $number = yatoon_generate_reservation_number();
         $saved = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->prefix . 'yatoon_reservations',
-            [
+            array_merge($reservation_fields, [
+                'table_label' => $assignment,
                 'reservation_number' => $number,
                 'customer_name'      => $name,
                 'customer_phone'     => $phone,
@@ -456,30 +458,20 @@ function yatoon_ajax_submit_reservation() {
                 'notes'              => $notes,
                 'status'             => 'pending',
                 'created_at'         => current_time('mysql', true),
-            ]
+            ])
         );
         $reservation_id = (int)$wpdb->insert_id;
         if (!$saved) { $wpdb->query('ROLLBACK'); yatoon_release_lock($lock); $lock = null; wp_send_json_error(__( 'Could not save your reservation. Please try again.', 'yatoon-menu-online-ordering' )); }
         if (!yatoon_queue_reservation_notifications($reservation_id, 'request') || false === $wpdb->query('COMMIT')) { $wpdb->query('ROLLBACK'); yatoon_release_lock($lock); $lock = null; wp_send_json_error(__( 'Could not save the reservation and its notification. Please try again.', 'yatoon-menu-online-ordering' )); }
     } finally { yatoon_release_lock($lock); }
 
-    wp_send_json_success(['reservation_number' => $number]);
+    wp_send_json_success(['reservation_number' => $number, 'manage_url' => yatoon_reservation_manage_url(yatoon_get_reservation($reservation_id))]);
 }
 
 function yatoon_reservation_slot_guest_count($date, $time, $location_key, $exclude_id = 0) {
-    global $wpdb;
-    $table = esc_sql($wpdb->prefix . 'yatoon_reservations');
-    // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Custom reservation capacity check.
-    return (int) $wpdb->get_var(
-        $wpdb->prepare(
-            'SELECT COALESCE(SUM(party_size),0) FROM `' . $table . "` WHERE reservation_date=%s AND reservation_time=%s AND location_key=%s AND id<>%d AND status IN ('pending','confirmed','seated','completed')",
-            $date,
-            $time,
-            $location_key,
-            (int) $exclude_id
-        )
-    ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
-    // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+    $candidate = (object) array_merge(yatoon_reservation_request_fields(), ['reservation_date'=>$date,'reservation_time'=>$time,'location_key'=>$location_key,'party_size'=>0]);
+    $rows = yatoon_reservation_occupants($candidate,$exclude_id);
+    return is_wp_error($rows) ? PHP_INT_MAX : yatoon_reservation_peak_guests($candidate,$rows);
 }
 
 function yatoon_decode_request_json($raw) {

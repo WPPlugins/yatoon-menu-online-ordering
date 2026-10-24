@@ -75,7 +75,7 @@
       .then(readJson)
       .then(function (res) {
         if (res === -1 && isRetry !== true) {
-          return fetch(window.yatoonMenu.ajaxurl + '?action=yatoon_refresh_nonce').then(readJson).then(function (n) {
+          return fetch(window.yatoonMenu.ajaxurl + '?action=yatoon_menu_refresh_nonce').then(readJson).then(function (n) {
             if (n && n.success && n.data && n.data.orderStatusNonce) { window.yatoonMenu.orderStatusNonce = n.data.orderStatusNonce; }
             return fetchStatus(true, silent);
           });

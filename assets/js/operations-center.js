@@ -18,7 +18,7 @@
       .fail(function(xhr){
         if(xhr.status!==403||refreshing)return;
         refreshing=true;
-        $.ajax({url:cfg.url,type:'POST',timeout:8000,data:{action:'yatoon_refresh_nonce'}}).done(function(res){if(res&&res.success&&res.data.adminNonce)cfg.nonce=res.data.adminNonce;}).always(function(){refreshing=false;});
+        $.ajax({url:cfg.url,type:'POST',timeout:8000,data:{action:'yatoon_menu_refresh_nonce'}}).done(function(res){if(res&&res.success&&res.data.adminNonce)cfg.nonce=res.data.adminNonce;}).always(function(){refreshing=false;});
       }).always(function(){sending=false;});
   }
   // A connected tab alone cannot keep a receiver alive if reading orders fails.

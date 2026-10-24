@@ -5,6 +5,10 @@ defined('ABSPATH') || exit;
 
 /** Store-wide currency choices; the ISO code is the authoritative money setting. */
 function yatoon_currency_catalog() {
+    static $catalogues = array();
+    $locale = $GLOBALS['yatoon_email_language'] ?? ((is_admin() && !wp_doing_ajax()) ? get_user_locale() : yatoon_customer_effective_language());
+    $locale = $locale ?: get_locale();
+    if (isset($catalogues[$locale])) { return $catalogues[$locale]; }
     $named = [
         'USD'=>['US Dollar','$'], 'EUR'=>[__( 'Euro', 'yatoon-menu-online-ordering' ),'€'], 'GBP'=>[__( 'British Pound', 'yatoon-menu-online-ordering' ),'£'],
         'CAD'=>[__( 'Canadian Dollar', 'yatoon-menu-online-ordering' ),'$'], 'AUD'=>[__( 'Australian Dollar', 'yatoon-menu-online-ordering' ),'$'], 'NZD'=>[__( 'New Zealand Dollar', 'yatoon-menu-online-ordering' ),'$'],
@@ -23,6 +27,7 @@ function yatoon_currency_catalog() {
     foreach ($codes as $code) {
         $out[$code] = ['name'=>$named[$code][0] ?? $code, 'symbol'=>$named[$code][1] ?? $code, 'decimals'=>yatoon_currency_decimals($code)];
     }
+    $catalogues[$locale] = $out;
     return $out;
 }
 

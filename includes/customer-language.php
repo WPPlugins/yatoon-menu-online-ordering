@@ -24,8 +24,40 @@ function yatoon_customer_language_catalog() {
 	);
 }
 
+/**
+ * Request-local cache generation for language lookups. Language resolution runs inside the gettext filter, i.e. once for
+ * every translatable string, so the results are computed once per request and rebuilt only when a related setting changes.
+ *
+ * @param bool $bump Invalidate the caches.
+ * @return int Current generation.
+ */
+function yatoon_language_cache_generation( $bump = false ) {
+	static $generation = 0;
+	if ( $bump ) { ++$generation; }
+	return $generation;
+}
+
+/** Invalidate cached language lookups when a setting that affects them changes. */
+function yatoon_language_cache_option_changed( $option ) {
+	if ( is_string( $option ) && ( 'yatoon_translation_locales' === $option || 'yatoon_menu_customer_language_switcher' === $option || 0 === strpos( $option, 'yatoon_ui_' ) ) ) {
+		yatoon_language_cache_generation( true );
+	}
+}
+add_action( 'added_option', 'yatoon_language_cache_option_changed' );
+add_action( 'updated_option', 'yatoon_language_cache_option_changed' );
+add_action( 'deleted_option', 'yatoon_language_cache_option_changed' );
+
 /** Only enabled, complete customer interface languages appear in the selector. */
 function yatoon_customer_languages() {
+	static $memo = null;
+	$generation = yatoon_language_cache_generation();
+	if ( is_array( $memo ) && $memo[0] === $generation ) { return $memo[1]; }
+	$memo = array( $generation, yatoon_customer_languages_build() );
+	return $memo[1];
+}
+
+/** Uncached list builder behind yatoon_customer_languages(). */
+function yatoon_customer_languages_build() {
  $all=yatoon_customer_language_catalog();$out=array('en_US'=>$all['en_US'],'en_GB'=>$all['en_GB']);
  $enabled=function_exists('yatoon_translation_locales')?yatoon_translation_locales():array_intersect_key($all,array_flip(array('zh_CN','zh_TW','es_MX','es_ES','fr_FR','de_DE')));
  foreach($enabled as $locale=>$label){if(!function_exists('yatoon_translation_ui_ready')||yatoon_translation_ui_ready($locale)){$out[$locale]=$label;}}return $out;
@@ -60,12 +92,20 @@ function yatoon_customer_language() {
 
 /** Resolve an explicit preference, then use the WordPress locale when it is bundled. */
 function yatoon_customer_effective_language() {
+	static $memo = array();
+	// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- Only builds a cache key; every value is cast to a string and validated against the allowlist in yatoon_customer_language().
+	$text = static function ( $value ) { return is_scalar( $value ) ? (string) $value : ''; };
+	$key  = yatoon_language_cache_generation() . '|' . get_locale() . '|' . $text( $_GET['yatoon_language'] ?? '' ) . '|' . $text( $_POST['yatoon_language'] ?? '' ) . '|' . $text( $_COOKIE['yatoon_customer_language'] ?? '' ) . '|' . ( wp_doing_ajax() ? $text( $_REQUEST['action'] ?? '' ) : '-' );
+	// phpcs:enable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
+	if ( isset( $memo[ $key ] ) ) {
+		return $memo[ $key ];
+	}
 	$selected = yatoon_customer_language();
 	if ( '' !== $selected ) {
-		return $selected;
+		return $memo[ $key ] = $selected;
 	}
 	$site_locale = get_locale();
-	return isset( yatoon_customer_languages()[ $site_locale ] ) ? $site_locale : '';
+	return $memo[ $key ] = isset( yatoon_customer_languages()[ $site_locale ] ) ? $site_locale : '';
 }
 
 /** Persist a customer's choice and load only this plugin's translations. */
@@ -137,18 +177,10 @@ function yatoon_customer_language_selector() {
 
 /** Apply the selected message catalogue to the ordering JavaScript without changing site-wide locale. */
 function yatoon_customer_language_script_data() {
-	if ( ! (bool) yatoon_setting( 'customer_language_switcher', 1 ) || ! wp_script_is( 'yatoon-menu', 'enqueued' ) ) {
-		return;
-	}
-	$locale = yatoon_customer_effective_language();
-	if ( '' === $locale ) { return; }
-	$file = YATOON_MENU_PATH . 'languages/js/yatoon-menu-online-ordering-' . sanitize_file_name( $locale ) . '.json';
-	$catalogue = is_readable($file)?json_decode((string)file_get_contents($file),true):array(); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read the bundled static translation catalogue.
-	if(function_exists('yatoon_translation_catalogue')){foreach(yatoon_translation_catalogue($locale)as $source=>$target){$catalogue[$source]=array($target);}if(empty($catalogue[''])){$catalogue['']=array('domain'=>'yatoon-menu-online-ordering','lang'=>$locale,'plural-forms'=>'nplurals=2; plural=(n != 1);');}}
-	$catalogue=yatoon_translation_jed($locale,$catalogue);
-	if ( is_array( $catalogue ) ) {
-		wp_add_inline_script( 'yatoon-menu', 'wp.i18n.setLocaleData(' . wp_json_encode( $catalogue ) . ', "yatoon-menu-online-ordering");', 'before' );
-	}
+    if (wp_script_is('yatoon-menu', 'enqueued')) {
+        // The shared translation loader resolves the customer locale for every handle.
+        wp_set_script_translations('yatoon-menu', 'yatoon-menu-online-ordering', YATOON_MENU_PATH . 'languages');
+    }
 }
 add_action( 'wp_enqueue_scripts', 'yatoon_customer_language_script_data', 100 );
 

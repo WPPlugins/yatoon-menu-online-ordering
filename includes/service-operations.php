@@ -21,12 +21,13 @@ function yatoon_reservation_status_labels() {
 		'completed' => __( 'Completed', 'yatoon-menu-online-ordering' ),
 		'cancelled' => __( 'Cancelled', 'yatoon-menu-online-ordering' ),
 		'no_show'   => __( 'No-show', 'yatoon-menu-online-ordering' ),
+        'expired' => __( 'Expired', 'yatoon-menu-online-ordering' ),
 	);
 }
 
 /** Statuses that hold seats in a time slot. Cancelled and no-show bookings release them. */
 function yatoon_reservation_counted_statuses() {
-	return array( 'pending', 'confirmed', 'seated', 'completed' );
+	return array( 'pending', 'confirmed', 'seated' );
 }
 
 /** The only moves staff may make from each status. */
@@ -38,6 +39,7 @@ function yatoon_reservation_allowed_moves() {
 		'completed' => array(),
 		'cancelled' => array( 'pending' ),
 		'no_show'   => array( 'pending' ),
+        'expired' => array( 'pending' ),
 	);
 }
 
@@ -128,121 +130,7 @@ function yatoon_reservation_validate_slot( $date, $time ) {
  * @return array|WP_Error
  */
 function yatoon_reservation_apply_transition( $id, $status, $args = array() ) {
-	$id       = absint( $id );
-	$status   = sanitize_key( $status );
-	$labels   = yatoon_reservation_status_labels();
-	$expected = sanitize_key( $args['expected'] ?? '' );
-	$table_in = array_key_exists( 'table_label', $args ) ? (string) $args['table_label'] : null;
-	if ( ! $id || ! isset( $labels[ $status ] ) ) {
-		return new WP_Error( 'invalid', __( 'Invalid reservation update.', 'yatoon-menu-online-ordering' ) );
-	}
-	$lock = yatoon_acquire_lock( 'reservation_capacity' );
-	if ( is_wp_error( $lock ) ) {
-		return $lock;
-	}
-	global $wpdb;
-	$table   = $wpdb->prefix . 'yatoon_reservations';
-	$outcome = null;
-	$committed = false;
-	$transaction = false;
-	try {
-		$res = yatoon_get_reservation( $id );
-		if ( ! $res ) {
-			return new WP_Error( 'missing', __( 'Reservation not found.', 'yatoon-menu-online-ordering' ) );
-		}
-		$from = (string) $res->status;
-		if ( '' !== $expected && $expected !== $from ) {
-			/* translators: %s: current reservation status */
-			return new WP_Error( 'conflict', sprintf( __( 'Someone else just changed this reservation to “%s”. The list was refreshed; check it and try again.', 'yatoon-menu-online-ordering' ), $labels[ $from ] ?? $from ), array( 'status' => $from ) );
-		}
-		if ( $from === $status ) {
-			// Repeat click, double tap or second terminal: nothing changes and nobody is emailed again.
-			return array(
-				'status'      => $status,
-				'label'       => $labels[ $status ],
-				'table_label' => (string) ( $res->table_label ?? '' ),
-				'unchanged'   => true,
-			);
-		}
-		$moves = yatoon_reservation_allowed_moves();
-		if ( ! in_array( $status, $moves[ $from ] ?? array(), true ) ) {
-			/* translators: 1: current status, 2: requested status */
-			return new WP_Error( 'transition', sprintf( __( 'A %1$s reservation cannot be changed to %2$s.', 'yatoon-menu-online-ordering' ), strtolower( $labels[ $from ] ?? $from ), strtolower( $labels[ $status ] ) ), array( 'status' => $from ) );
-		}
-
-		// Reopening a released booking takes seats again, so the slot must still exist and have room.
-		$counted  = yatoon_reservation_counted_statuses();
-		$entering = ! in_array( $from, $counted, true ) && in_array( $status, $counted, true );
-		if ( $entering ) {
-			$valid = yatoon_reservation_validate_slot( (string) $res->reservation_date, (string) $res->reservation_time );
-			if ( is_wp_error( $valid ) ) { return $valid; }
-			$slot = yatoon_reservation_slot_time( $res );
-			if ( ! $slot || $slot < yatoon_service_now()->modify( '-30 minutes' ) ) {
-				return new WP_Error( 'slot_past', __( 'This reservation time has already passed. Ask the guest to book a new time.', 'yatoon-menu-online-ordering' ) );
-			}
-			if ( '' !== yatoon_closed_message_on_date( (string) $res->reservation_date ) ) {
-				return new WP_Error( 'slot_closed', __( 'The restaurant is closed on this date, so the booking cannot be reopened.', 'yatoon-menu-online-ordering' ) );
-			}
-			$capacity = (int) yatoon_setting( 'reservation_capacity_per_slot', 0 );
-			if ( $capacity > 0 && yatoon_reservation_slot_guest_count( $res->reservation_date, $res->reservation_time, $res->location_key, $id ) + (int) $res->party_size > $capacity ) {
-				/* translators: %d: guests per time slot limit */
-				return new WP_Error( 'slot_full', sprintf( __( 'That time is now full (limit %d guests). Cancel or move another booking first.', 'yatoon-menu-online-ordering' ), $capacity ) );
-			}
-		}
-
-		$data = array(
-			'status'     => $status,
-			'updated_at' => gmdate( 'Y-m-d H:i:s' ),
-		);
-		if ( in_array( $status, array( 'confirmed', 'seated' ), true ) ) {
-			$label = null === $table_in ? (string) ( $res->table_label ?? '' ) : $table_in;
-			$label = yatoon_resolve_table_label( $label );
-			if ( is_wp_error( $label ) ) {
-				return $label;
-			}
-			if ( 'seated' === $status && '' !== $label ) {
-				// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name is built from $wpdb->prefix; all values are bound with placeholders.
-				$default_location = (string) array_key_first( yatoon_parse_locations() );
-				$location_key = $res->location_key ?: $default_location;
-				$clash = $wpdb->get_var( $wpdb->prepare( "SELECT reservation_number FROM `{$table}` WHERE status='seated' AND id<>%d AND (location_key=%s OR (%s=%s AND location_key='')) AND LOWER(table_label)=LOWER(%s) LIMIT 1", $id, $location_key, $location_key, $default_location, $label ) ); // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				if ( $clash ) {
-					/* translators: 1: table name, 2: reservation number */
-					return new WP_Error( 'table_busy', sprintf( __( '%1$s is already taken by seated reservation #%2$s. Choose another table or complete that booking first.', 'yatoon-menu-online-ordering' ), $label, $clash ) );
-				}
-			}
-			$data['table_label'] = $label;
-			if ( 'seated' === $status ) {
-				$data['seated_at'] = gmdate( 'Y-m-d H:i:s' );
-			} elseif ( 'seated' === $from ) {
-				$data['seated_at'] = null;
-			}
-		} elseif ( 'completed' !== $status ) {
-			$data['table_label'] = '';
-			$data['seated_at']   = null;
-		}
-
-		if ( false === $wpdb->query( 'START TRANSACTION' ) ) { return new WP_Error( 'save', __( 'Could not save your reservation. Please try again.', 'yatoon-menu-online-ordering' ) ); }
-		$transaction = true;
-		$saved = $wpdb->update( $table, $data, array( 'id' => $id, 'status' => $from ) );
-		if ( 1 !== $saved ) {
-			$now = yatoon_get_reservation( $id );
-			return new WP_Error( 'conflict', __( 'The reservation changed while you were saving. The list was refreshed; check it and try again.', 'yatoon-menu-online-ordering' ), array( 'status' => $now ? (string) $now->status : $from ) );
-		}
-		$notice = 'confirmed' === $status ? 'confirm' : ( 'cancelled' === $status ? 'cancel' : '' );
-		if ( ( $notice && ! yatoon_queue_reservation_notifications( $id, $notice ) ) || false === $wpdb->query( 'COMMIT' ) ) { return new WP_Error( 'save', __( 'Could not save the reservation and its notification. Please try again.', 'yatoon-menu-online-ordering' ) ); }
-		$committed = true;
-		$outcome = array(
-			'notification_queued' => (bool) $notice,
-			'status'      => $status,
-			'label'       => $labels[ $status ],
-			'table_label' => (string) ( $data['table_label'] ?? ( $res->table_label ?? '' ) ),
-			'unchanged'   => false,
-		);
-	} finally {
-		if ( $transaction && ! $committed ) { $wpdb->query( 'ROLLBACK' ); }
-		yatoon_release_lock( $lock );
-	}
-	return $outcome;
+    return yatoon_reservation_change_state( $id, $status, $args );
 }
 
 /** Staff-facing wrapper that enforces the reservation capability. */
@@ -255,17 +143,13 @@ function yatoon_reservation_transition( $id, $status, $args = array() ) {
 
 /** Guests already booked per slot for a date and location, keyed by HH:MM. */
 function yatoon_reservation_slot_loads( $date, $location_key ) {
-	global $wpdb;
-	$table  = $wpdb->prefix . 'yatoon_reservations';
-	$counts = array_map( 'sanitize_key', yatoon_reservation_counted_statuses() );
-	$in     = "'" . implode( "','", $counts ) . "'";
-	// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name is built from $wpdb->prefix; all values are bound with placeholders.
-	$rows   = $wpdb->get_results( $wpdb->prepare( "SELECT reservation_time, COALESCE(SUM(party_size),0) AS guests FROM `{$table}` WHERE reservation_date=%s AND location_key=%s AND status IN ({$in}) GROUP BY reservation_time", $date, $location_key ) ); // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	$loads  = array();
-	foreach ( (array) $rows as $row ) {
-		$loads[ (string) $row->reservation_time ] = (int) $row->guests;
-	}
-	return $loads;
+    $loads = array();
+    foreach ( array_filter( array_map( 'trim', explode( ',', (string) yatoon_setting( 'reservation_slots', '17:00,17:30,18:00,18:30,19:00,19:30,20:00' ) ) ) ) as $slot ) {
+        $candidate = (object) array_merge( yatoon_reservation_request_fields(), array( 'reservation_date' => $date, 'reservation_time' => $slot, 'location_key' => $location_key, 'party_size' => 0 ) );
+        $rows = yatoon_reservation_occupants( $candidate );
+        $loads[ $slot ] = is_wp_error( $rows ) ? 0 : yatoon_reservation_peak_guests( $candidate, $rows );
+    }
+    return $loads;
 }
 
 /** Public: which configured times can still take this party. Exposes availability only, never counts. */
@@ -286,9 +170,10 @@ function yatoon_ajax_reservation_slots() {
 	$out      = array();
 	foreach ( $slots as $slot ) {
 		$ok = true === yatoon_reservation_validate_slot( $date, $slot );
-		if ( $ok && $capacity > 0 && ( $loads[ $slot ] ?? 0 ) + $party > $capacity ) {
-			$ok = false;
-		}
+        if ( $ok ) {
+            $candidate = (object) array_merge( yatoon_reservation_request_fields(), array( 'reservation_date' => $date, 'reservation_time' => $slot, 'location_key' => (string) ( $location['key'] ?? '' ), 'party_size' => $party, 'table_label' => '' ) );
+            $ok = $party <= max( 1, (int) yatoon_setting( 'reservation_max_party', 12 ) ) && ! is_wp_error( yatoon_reservation_allocate( $candidate ) );
+        }
 		$out[] = array( 'time' => $slot, 'available' => $ok );
 	}
 	wp_send_json_success( array( 'slots' => $out ) );
@@ -304,9 +189,10 @@ function yatoon_reservation_notify_staff( $reservation ) {
 	}
 	$when    = wp_date( get_option( 'date_format', 'M j' ), strtotime( $reservation->reservation_date . ' 12:00:00' ), wp_timezone() ) . ' ' . $reservation->reservation_time;
 	/* translators: 1: reservation number, 2: guests, 3: date and time */
-	$subject = sprintf( __( 'New reservation request #%1$s: %2$d guests, %3$s', 'yatoon-menu-online-ordering' ), $reservation->reservation_number, (int) $reservation->party_size, $when );
+	$subject = sprintf( __( 'Reservation #%1$s: %2$d guests, %3$s', 'yatoon-menu-online-ordering' ), $reservation->reservation_number, (int) $reservation->party_size, $when );
 	$lines   = array(
 		$subject,
+        yatoon_reservation_status_labels()[ $reservation->status ] ?? $reservation->status,
 		'',
 		__( 'Name: ', 'yatoon-menu-online-ordering' ) . $reservation->customer_name,
 		__( 'Phone: ', 'yatoon-menu-online-ordering' ) . $reservation->customer_phone,
@@ -336,7 +222,7 @@ function yatoon_get_reservations_for_view( $view = 'upcoming', $limit = 300 ) {
 			$sql = $wpdb->prepare( "SELECT * FROM `{$table}` WHERE reservation_date=%s ORDER BY reservation_time ASC, id ASC LIMIT %d", $today, $limit ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			break;
 		case 'closed':
-			$sql = $wpdb->prepare( "SELECT * FROM `{$table}` WHERE reservation_date<%s OR status IN ('completed','cancelled','no_show') ORDER BY reservation_date DESC, reservation_time DESC LIMIT %d", $today, $limit ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$sql = $wpdb->prepare( "SELECT * FROM `{$table}` WHERE reservation_date<%s OR status IN ('completed','cancelled','no_show','expired') ORDER BY reservation_date DESC, reservation_time DESC LIMIT %d", $today, $limit ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			break;
 		case 'all':
 			$sql = $wpdb->prepare( "SELECT * FROM `{$table}` ORDER BY reservation_date DESC, reservation_time DESC LIMIT %d", $limit ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -362,6 +248,7 @@ function yatoon_ajax_update_reservation_status() {
 		sanitize_key( wp_unslash( $_POST['status'] ?? '' ) ),
 		array(
 			'expected'    => sanitize_key( wp_unslash( $_POST['from'] ?? '' ) ),
+            'expected_version' => isset( $_POST['booking_version'] ) ? absint( $_POST['booking_version'] ) : null,
 			'table_label' => isset( $_POST['table_label'] ) ? sanitize_text_field( wp_unslash( $_POST['table_label'] ) ) : null,
 		)
 	);
@@ -377,6 +264,7 @@ function yatoon_admin_reservations_page() {
 	if ( ! yatoon_reservation_can_manage() ) {
 		return;
 	}
+    yatoon_reservation_maintenance();
 	$view = sanitize_key( wp_unslash( $_GET['view'] ?? 'upcoming' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	if ( ! in_array( $view, array( 'today', 'upcoming', 'closed', 'all' ), true ) ) {
 		$view = 'upcoming';
@@ -399,11 +287,13 @@ function yatoon_admin_reservations_page() {
 		'completed' => array(),
 		'cancelled' => array( 'pending' => __( 'Reopen', 'yatoon-menu-online-ordering' ) ),
 		'no_show'   => array( 'pending' => __( 'Reopen', 'yatoon-menu-online-ordering' ) ),
+        'expired' => array( 'pending' => __( 'Reopen', 'yatoon-menu-online-ordering' ) ),
 	);
 	$loads_cache  = array();
 	?>
 	<div class="wrap yatoon-wrap yatoon-reservations-admin">
 	  <h1><?php esc_html_e( 'Reservations', 'yatoon-menu-online-ordering' ); ?></h1>
+      <?php yatoon_reservation_settings_panel(); ?>
 	  <?php yatoon_reservation_notification_panel(); ?>
 	  <nav class="yatoon-manager-tabs" aria-label="<?php esc_attr_e( 'Reservation views', 'yatoon-menu-online-ordering' ); ?>">
 		<?php foreach ( $views as $slug => $text ) : ?>
@@ -427,9 +317,10 @@ function yatoon_admin_reservations_page() {
 				$loads_cache[ $key ] = yatoon_reservation_slot_loads( $day, (string) $reservation->location_key );
 			}
 			$load = $capacity > 0 ? ( $loads_cache[ $key ][ $reservation->reservation_time ] ?? 0 ) : 0;
-			$status = (string) $reservation->status;
+			$status = yatoon_reservation_hold_expired( $reservation ) ? 'expired' : (string) $reservation->status;
+            $tables = yatoon_reservation_table_choices( (string) $reservation->location_key );
 			?>
-		  <div class="yatoon-res-row yatoon-res-<?php echo esc_attr( sanitize_html_class( $status ) ); ?>" data-id="<?php echo (int) $reservation->id; ?>" data-status="<?php echo esc_attr( $status ); ?>">
+		  <div class="yatoon-res-row yatoon-res-<?php echo esc_attr( sanitize_html_class( $status ) ); ?>" data-id="<?php echo (int) $reservation->id; ?>" data-status="<?php echo esc_attr( $status ); ?>" data-version="<?php echo (int) ( $reservation->booking_version ?? 1 ); ?>">
 			<div>
 			  <strong>#<?php echo esc_html( $reservation->reservation_number ); ?></strong>
 			  <span class="yatoon-status-<?php echo esc_attr( $status ); ?>"><?php echo esc_html( $labels[ $status ] ?? ucfirst( $status ) ); ?></span>
@@ -437,7 +328,7 @@ function yatoon_admin_reservations_page() {
 				<strong><?php echo esc_html( $reservation->reservation_time ); ?></strong> ·
 				<?php echo esc_html( sprintf( /* translators: %d: guests */ _n( '%d guest', '%d guests', (int) $reservation->party_size, 'yatoon-menu-online-ordering' ), (int) $reservation->party_size ) ); ?>
 				<?php if ( $reservation->location_name ) : ?> | <?php echo esc_html( $reservation->location_name ); ?><?php endif; ?>
-				<?php if ( $capacity > 0 ) : ?> | <small><?php echo esc_html( sprintf( /* translators: 1: booked guests, 2: limit */ __( 'Slot load %1$d/%2$d', 'yatoon-menu-online-ordering' ), $load, $capacity ) ); ?></small><?php endif; ?>
+				<?php if ( $capacity > 0 ) : ?> | <small><?php echo esc_html( sprintf( /* translators: 1: booked guests, 2: limit */ __( 'Peak guests %1$d/%2$d', 'yatoon-menu-online-ordering' ), $load, $capacity ) ); ?></small><?php endif; ?>
 				<?php if ( ! empty( $reservation->table_label ) ) : ?> | <strong><?php echo esc_html( yatoon_format_table_label( $reservation->table_label ) ); ?></strong><?php endif; ?>
 			  </div>
 			  <div><?php echo esc_html( $reservation->customer_name ); ?>
@@ -447,7 +338,7 @@ function yatoon_admin_reservations_page() {
 			  <?php if ( $reservation->notes ) : ?><em><?php echo esc_html( $reservation->notes ); ?></em><?php endif; ?>
 			</div>
 			<div class="yatoon-order-actions">
-			  <?php if ( in_array( $status, array( 'pending', 'confirmed' ), true ) ) : ?>
+			  <?php if ( in_array( $status, array( 'pending', 'confirmed', 'seated' ), true ) ) : ?>
 				<?php if ( $tables ) : ?>
 				  <label class="screen-reader-text" for="yatoon-res-table-<?php echo (int) $reservation->id; ?>"><?php esc_html_e( 'Table', 'yatoon-menu-online-ordering' ); ?></label>
 				  <select class="yatoon-res-table" id="yatoon-res-table-<?php echo (int) $reservation->id; ?>"><option value=""><?php esc_html_e( 'Table…', 'yatoon-menu-online-ordering' ); ?></option><?php foreach ( $tables as $label ) : ?><option value="<?php echo esc_attr( $label ); ?>" <?php selected( strtolower( (string) $reservation->table_label ), strtolower( $label ) ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select>
@@ -455,6 +346,7 @@ function yatoon_admin_reservations_page() {
 				  <input type="text" class="yatoon-res-table" maxlength="120" placeholder="<?php echo esc_attr__( 'Table (optional)', 'yatoon-menu-online-ordering' ); ?>" value="<?php echo esc_attr( (string) $reservation->table_label ); ?>" aria-label="<?php echo esc_attr__( 'Table', 'yatoon-menu-online-ordering' ); ?>">
 				<?php endif; ?>
 			  <?php endif; ?>
+              <?php if ( in_array( $status, array( 'confirmed', 'seated' ), true ) ) : ?><button type="button" class="button yatoon-res-status-btn" data-reassign="1" data-status="<?php echo esc_attr( $status ); ?>"><?php esc_html_e( 'Save table', 'yatoon-menu-online-ordering' ); ?></button><?php endif; ?>
 			  <?php foreach ( ( $actions[ $status ] ?? array() ) as $next => $text ) : ?>
 				<button type="button" class="button <?php echo 'confirmed' === $next && 'pending' === $status ? 'button-primary ' : ( 'cancelled' === $next ? 'yatoon-del-btn ' : '' ); ?>yatoon-res-status-btn" data-status="<?php echo esc_attr( $next ); ?>"><?php echo esc_html( $text ); ?></button>
 			  <?php endforeach; ?>
@@ -471,7 +363,7 @@ function yatoon_admin_reservations_page() {
 		var btn = $(this), row = btn.closest('.yatoon-res-row'), next = btn.data('status');
 		if (next === 'cancelled' && !window.confirm(<?php echo wp_json_encode( __( 'Cancel this reservation? The guest will be emailed.', 'yatoon-menu-online-ordering' ) ); ?>)) { return; }
 		if (next === 'no_show' && !window.confirm(<?php echo wp_json_encode( __( 'Mark this booking as a no-show? Its seats are released.', 'yatoon-menu-online-ordering' ) ); ?>)) { return; }
-		var data = {action:'yatoon_update_reservation_status', nonce:yatoonAdmin.nonce, reservation_id:row.data('id'), status:next, from:row.data('status')};
+		var data = {action:btn.data('reassign')?'yatoon_reassign_reservation_table':'yatoon_update_reservation_status', nonce:yatoonAdmin.nonce, reservation_id:row.data('id'), status:next, from:row.data('status'), booking_version:row.data('version')};
 		var table = row.find('.yatoon-res-table');
 		if (table.length && (next === 'seated' || next === 'confirmed')) { data.table_label = table.val(); }
 		row.find('button').prop('disabled', true);

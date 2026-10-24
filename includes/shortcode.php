@@ -114,6 +114,31 @@ function yatoon_frontend_contrast_color($hex) {
 }
 
 function yatoon_menu_frontend_assets() {
+    static $options_primed = false;
+    if (!$options_primed && function_exists('wp_prime_option_caches')) {
+        $options_primed = true;
+        wp_prime_option_caches(array(
+            'yatoon_menu_ai_display_mode', 'yatoon_menu_ai_frontend_bg_color', 'yatoon_menu_ai_frontend_font_size', 'yatoon_menu_ai_frontend_text_color',
+            'yatoon_menu_ai_frontend_title', 'yatoon_menu_ai_helper_enabled', 'yatoon_menu_ai_privacy_note', 'yatoon_menu_allow_scheduled_orders',
+            'yatoon_menu_apple_login_client_id', 'yatoon_menu_bilingual_display', 'yatoon_menu_bilingual_primary', 'yatoon_menu_bilingual_secondary',
+            'yatoon_menu_btn_bg', 'yatoon_menu_btn_color', 'yatoon_menu_btn_radius', 'yatoon_menu_business_hours',
+            'yatoon_menu_busy_delay_minutes', 'yatoon_menu_busy_window', 'yatoon_menu_category_order', 'yatoon_menu_closed_dates',
+            'yatoon_menu_compact_menu', 'yatoon_menu_currency_code', 'yatoon_menu_currency_position', 'yatoon_menu_currency_symbol',
+            'yatoon_menu_customer_accounts_enabled', 'yatoon_menu_customer_language_switcher', 'yatoon_menu_delivery_fee', 'yatoon_menu_email_policy',
+            'yatoon_menu_facebook_login_app_id', 'yatoon_menu_google_login_client_id', 'yatoon_menu_heading_color', 'yatoon_menu_heading_line',
+            'yatoon_menu_hero_bg', 'yatoon_menu_hero_enabled', 'yatoon_menu_hero_subtitle', 'yatoon_menu_hero_tag',
+            'yatoon_menu_hero_title', 'yatoon_menu_hidden_categories', 'yatoon_menu_industry_template', 'yatoon_menu_menu_layout',
+            'yatoon_menu_nav_bg', 'yatoon_menu_ordering_enabled', 'yatoon_menu_ordering_end_time', 'yatoon_menu_ordering_pause_message',
+            'yatoon_menu_ordering_start_time', 'yatoon_menu_phone_policy', 'yatoon_menu_postal_required', 'yatoon_menu_prep_extra_same_minutes',
+            'yatoon_menu_prep_extra_unique_minutes', 'yatoon_menu_prep_model', 'yatoon_menu_prep_time_minutes', 'yatoon_menu_price_color',
+            'yatoon_menu_require_login_checkout', 'yatoon_menu_reservation_max_party', 'yatoon_menu_reservation_slots', 'yatoon_menu_restaurant_logo_id',
+            'yatoon_menu_restaurant_name', 'yatoon_menu_schedule_interval_minutes', 'yatoon_menu_schedule_max_days', 'yatoon_menu_service_fee',
+            'yatoon_menu_show_account_floating_button', 'yatoon_menu_show_hours', 'yatoon_menu_sms_enabled', 'yatoon_menu_special_instructions_enabled',
+            'yatoon_menu_tab_active_bg', 'yatoon_menu_tab_color', 'yatoon_menu_tab_fontsize', 'yatoon_menu_tax_rate',
+            'yatoon_menu_temporary_soldout', 'yatoon_menu_tip_option_1', 'yatoon_menu_tip_option_2', 'yatoon_menu_tip_option_3',
+            'yatoon_menu_visual_theme', 'yatoon_menu_weekly_hours', 'yatoon_menu_weekly_hours_enabled',
+        ));
+    }
     wp_enqueue_style('yatoon-experience', YATOON_MENU_URL . 'assets/css/experience.css', ['yatoon-menu'], filemtime(YATOON_MENU_PATH . 'assets/css/experience.css'));
     wp_enqueue_style('yatoon-restaurant-header', YATOON_MENU_URL . 'assets/css/restaurant-header.css', ['yatoon-experience'], filemtime(YATOON_MENU_PATH . 'assets/css/restaurant-header.css'));
     static $done = false;
@@ -134,14 +159,7 @@ function yatoon_menu_frontend_assets() {
     $facebook_login_app_id  = trim((string) yatoon_setting('facebook_login_app_id', ''));
     $apple_login_client_id  = trim((string) yatoon_setting('apple_login_client_id', ''));
     $accounts_enabled       = (int) yatoon_setting('customer_accounts_enabled', 1) === 1 || (int) yatoon_setting('require_login_checkout', 0) === 1;
-    if ($google_login_client_id !== '') {
-        wp_enqueue_script('google-identity-services', 'https://accounts.google.com/gsi/client', [], YATOON_MENU_VERSION, true);
-        $script_dependencies[] = 'google-identity-services';
-    }
-    if ($apple_login_client_id !== '') {
-        wp_enqueue_script('apple-signin-js', 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js', [], YATOON_MENU_VERSION, true);
-        $script_dependencies[] = 'apple-signin-js';
-    }
+    // Social SDKs load asynchronously when the customer opens the account panel.
 
     wp_enqueue_script('yatoon-menu', YATOON_MENU_URL . $menu_js_rel, $script_dependencies, $menu_js_ver, true);
 
@@ -201,8 +219,9 @@ function yatoon_menu_frontend_assets() {
         'apple_redirect_uri'=> home_url('/'),
         'ai'                => [
             'helperEnabled' => get_option('yatoon_menu_ai_helper_enabled', '1') === '1',
-            'available'     => function_exists('yatoon_menu_ai_text_available') ? yatoon_menu_ai_text_available() : false,
-            'status'        => function_exists('yatoon_menu_ai_status_message') ? yatoon_menu_ai_status_message() : __('AI requires WordPress 7.0 or newer.', 'yatoon-menu-online-ordering'),
+            'available'     => null,
+            'pending'       => true,
+            'status'        => '',
         ],
         'tip_options'       => [
             (float) yatoon_setting('tip_option_1', 15),
@@ -275,8 +294,10 @@ function yatoon_menu_shortcode() {
         return yatoon_order_status_shortcode();
     }
 
-    $items        = yatoon_menu_localize_items(yatoon_get_menu_items());
-    $featured     = array_slice(yatoon_menu_localize_items(yatoon_get_featured_items()), 0, 10);
+    $items        = yatoon_menu_localize_items(yatoon_get_display_menu_items());
+    $featured     = array_slice(array_values(array_filter($items, static function ($item) {
+        return !empty($item->featured);
+    })), 0, 10);
     $ordering     = (bool) yatoon_setting('ordering_enabled', 0);
     $closed_msg   = yatoon_closed_message_for_today();
     $paused       = yatoon_service_paused() || !yatoon_service_accepting_at(yatoon_service_now());
@@ -424,10 +445,10 @@ function yatoon_menu_shortcode() {
         </form>
       </div>
 
-      <?php if (get_option('yatoon_menu_ai_helper_enabled', '1') === '1' && function_exists('yatoon_menu_ai_text_available') && yatoon_menu_ai_text_available()) : ?>
+      <?php if (get_option('yatoon_menu_ai_helper_enabled', '1') === '1' && function_exists('wp_ai_client_prompt')) : ?>
         <?php
-        $yatoon_menu_ai_available = function_exists('yatoon_menu_ai_text_available') && yatoon_menu_ai_text_available();
-        $yatoon_menu_ai_status    = function_exists('yatoon_menu_ai_status_message') ? yatoon_menu_ai_status_message() : __('AI requires WordPress 7.0 or newer.', 'yatoon-menu-online-ordering');
+        $yatoon_menu_ai_available = true; // Resolved asynchronously after the menu is interactive.
+        $yatoon_menu_ai_status    = '';
         $yatoon_menu_ai_display_mode = get_option('yatoon_menu_ai_display_mode', 'collapsed');
         $yatoon_menu_ai_frontend_title = trim((string) get_option('yatoon_menu_ai_frontend_title', __('AI Food Assistant', 'yatoon-menu-online-ordering')));
         if ($yatoon_menu_ai_frontend_title === '') { $yatoon_menu_ai_frontend_title = __('AI Food Assistant', 'yatoon-menu-online-ordering'); }

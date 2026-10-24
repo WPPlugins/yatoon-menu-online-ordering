@@ -5,7 +5,7 @@
  * Plugin Name: Yatoon Restaurant Menu & Online Ordering with AI Assistant
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
  * Description: Restaurant photo menus, pickup ordering, customer accounts, kitchen display, reservations and an optional AI food assistant.
- * Version:     3.4.5
+ * Version:     3.4.6
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -27,10 +27,21 @@ if ( defined( 'YATOON_MENU_PATH' ) || function_exists( 'yatoon_menu_create_table
     } );
     return;
 }
-define( 'YATOON_MENU_VERSION', '3.4.5' );
+define( 'YATOON_MENU_VERSION', '3.4.6' );
 define( 'YATOON_MENU_PATH', plugin_dir_path( __FILE__ ) );
 define( 'YATOON_MENU_URL', plugin_dir_url( __FILE__ ) );
 define( 'YATOON_MENU_EDITION', 'free' );
+
+// Preserve the public release number while invalidating assets from earlier 3.4.6 builds.
+function yatoon_menu_performance_asset_url($src) {
+    if (is_string($src) && strpos($src, YATOON_MENU_URL . 'assets/') === 0) {
+        return add_query_arg('yatoon_build', '346-perf2', $src);
+    }
+    return $src;
+}
+add_filter('script_loader_src', 'yatoon_menu_performance_asset_url', 9);
+add_filter('style_loader_src', 'yatoon_menu_performance_asset_url', 9);
+
 // Freemius integration.
 if ( !function_exists( 'yatoon_menu_fs' ) ) {
     function yatoon_menu_fs() {
@@ -118,7 +129,7 @@ if ( !function_exists( 'yatoon_menu_uninstall_cleanup' ) ) {
         }
         $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", 'yatoon\_%' ) );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-        foreach ( array('yatoon_operations_tick', 'yatoon_task_tick', 'yatoon_task_wakeup', 'yatoon_run_notification_jobs', 'yatoon_expire_payment', 'yatoon_send_followup_email') as $hook ) {
+        foreach ( array('yatoon_operations_tick', 'yatoon_task_tick', 'yatoon_task_wakeup', 'yatoon_run_notification_jobs', 'yatoon_reservation_tick', 'yatoon_expire_payment', 'yatoon_send_followup_email') as $hook ) {
             wp_unschedule_hook( $hook );
         }
         foreach ( array('yatoon_manager', 'yatoon_counter_staff', 'yatoon_kitchen_staff') as $role ) {
@@ -206,6 +217,11 @@ require_once YATOON_MENU_PATH . 'includes/ajax.php';
 require_once YATOON_MENU_PATH . 'includes/service-operations.php';
 require_once YATOON_MENU_PATH . 'includes/notifications.php';
 require_once YATOON_MENU_PATH . 'includes/reservation-notifications.php';
+require_once YATOON_MENU_PATH . 'includes/reservation-core.php';
+require_once YATOON_MENU_PATH . 'includes/reservation-transitions.php';
+require_once YATOON_MENU_PATH . 'includes/reservation-events.php';
+require_once YATOON_MENU_PATH . 'includes/reservation-settings.php';
+require_once YATOON_MENU_PATH . 'includes/reservation-guest.php';
 require_once YATOON_MENU_PATH . 'includes/cooking-prefs.php';
 require_once YATOON_MENU_PATH . 'includes/push-notify.php';
 // Activation.
@@ -243,4 +259,4 @@ require_once YATOON_MENU_PATH . 'includes/translation-workflow.php';
 require_once YATOON_MENU_PATH . 'includes/operations-center.php';
 require_once YATOON_MENU_PATH . 'includes/experience-upgrade.php';
 
-register_deactivation_hook(__FILE__, function(){foreach(array('yatoon_task_tick','yatoon_task_wakeup','yatoon_operations_tick') as $hook){wp_clear_scheduled_hook($hook);}});
+register_deactivation_hook(__FILE__, function(){foreach(array('yatoon_task_tick','yatoon_task_wakeup','yatoon_operations_tick','yatoon_reservation_tick') as $hook){wp_clear_scheduled_hook($hook);}});

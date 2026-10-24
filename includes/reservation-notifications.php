@@ -1,85 +1,7 @@
 <?php
-/**
- * Durable reservation emails, isolated from order notifications by channel.
- *
- * @package Yatoon_Menu
- */
-
-// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Live queue rows are protected by notification locks.
+/** Reservation notification status and retry UI. @package Yatoon_Menu */
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Live notification states and explicit retries use custom tables.
 defined( 'ABSPATH' ) || exit;
-
-/**
- * Queue the latest real reservation event inside the caller's database transaction.
- *
- * @param int    $reservation_id Reservation ID.
- * @param string $event Request, confirm or cancel.
- * @return bool Whether the queue was saved.
- */
-function yatoon_queue_reservation_notifications( $reservation_id, $event ) {
-	$reservation = yatoon_get_reservation( $reservation_id );
-	if ( ! $reservation || ! in_array( $event, array( 'request', 'confirm', 'cancel' ), true ) ) {
-		return false; }
-	if ( ! yatoon_setting( 'email_enabled', 1 ) ) {
-		return true; }
-	$channels = array();
-	if ( is_email( $reservation->customer_email ) ) {
-		$channels[] = 'reservation_' . $event; }
-	if ( 'request' === $event && is_email( yatoon_setting( 'restaurant_email', '' ) ) && apply_filters( 'yatoon_reservation_staff_alert', true, $reservation ) ) {
-		$channels[] = 'reservation_staff'; }
-	global $wpdb;
-	foreach ( $channels as $channel ) {
-		$key  = hash( 'sha256', 'reservation|' . $reservation_id . '|' . $channel );
-		$lock = yatoon_acquire_lock( 'notification|' . $key, 600 );
-		if ( is_wp_error( $lock ) ) {
-			return false; }
-		try {
-			// Real state changes refresh the pending message; repeat clicks never reach this function.
-			$saved = $wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->prefix}yatoon_notification_jobs (job_key,order_id,channel,state,attempts,next_attempt,last_error) VALUES (%s,%d,%s,'pending',0,%s,'') ON DUPLICATE KEY UPDATE state='pending',attempts=0,next_attempt=VALUES(next_attempt),last_error=''", $key, $reservation_id, $channel, gmdate( 'Y-m-d H:i:s' ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			if ( false === $saved ) {
-				return false; }
-		} finally {
-			yatoon_release_lock( $lock ); }
-	}
-	if ( $channels && ! wp_next_scheduled( 'yatoon_run_notification_jobs' ) ) {
-		wp_schedule_single_event( time() + 5, 'yatoon_run_notification_jobs' ); }
-	return true;
-}
-
-/**
- * Suppress obsolete emails after a newer staff decision.
- *
- * @param object|null $reservation Current reservation.
- * @param string      $channel Queue channel.
- * @return bool Whether delivery is applicable.
- */
-function yatoon_reservation_notification_applicable( $reservation, $channel ) {
-	if ( ! $reservation || ! yatoon_setting( 'email_enabled', 1 ) ) {
-		return false; }
-	if ( 'reservation_staff' === $channel ) {
-		return 'pending' === $reservation->status && is_email( yatoon_setting( 'restaurant_email', '' ) ) && apply_filters( 'yatoon_reservation_staff_alert', true, $reservation );
-	}
-	if ( ! is_email( $reservation->customer_email ) ) {
-		return false; }
-	$allowed = array(
-		'reservation_request' => array( 'pending', 'confirmed', 'seated', 'completed' ),
-		'reservation_confirm' => array( 'confirmed', 'seated', 'completed' ),
-		'reservation_cancel'  => array( 'cancelled' ),
-	);
-	return isset( $allowed[ $channel ] ) && in_array( $reservation->status, $allowed[ $channel ], true );
-}
-
-/**
- * Deliver using the existing merchant templates and settings.
- *
- * @param object $reservation Current reservation.
- * @param string $channel Queue channel.
- * @return bool Whether the mail service accepted the message.
- */
-function yatoon_deliver_reservation_notification( $reservation, $channel ) {
-	if ( 'reservation_staff' === $channel ) {
-		return yatoon_reservation_notify_staff( $reservation ); }
-	return yatoon_send_reservation_email( $reservation, substr( $channel, strlen( 'reservation_' ) ) );
-}
 
 /**
  * Retry a failed email without changing the reservation.
@@ -159,6 +81,9 @@ function yatoon_reservation_notification_panel() {
 		'reservation_staff'   => __( 'Restaurant alert', 'yatoon-menu-online-ordering' ),
 		'reservation_confirm' => __( 'Guest confirmation', 'yatoon-menu-online-ordering' ),
 		'reservation_cancel'  => __( 'Guest cancellation', 'yatoon-menu-online-ordering' ),
+        'reservation_change' => __( 'Guest time change', 'yatoon-menu-online-ordering' ),
+        'reservation_expire' => __( 'Expired request', 'yatoon-menu-online-ordering' ),
+        'reservation_remind' => __( 'Arrival reminder', 'yatoon-menu-online-ordering' ),
 	);
 	?>
 	<details class="yatoon-card yatoon-reservation-notifications" <?php echo $failed ? 'open' : ''; ?>><summary><?php esc_html_e( 'Reservation emails', 'yatoon-menu-online-ordering' ); ?>
@@ -171,7 +96,7 @@ function yatoon_reservation_notification_panel() {
 	<?php
 	foreach ( $jobs as $job ) :
 		?>
-		<p><strong>#<?php echo esc_html( $job->reservation_number ); ?></strong> · <?php echo esc_html( $channels[ $job->channel ] ?? $job->channel ); ?> · <?php echo esc_html( $states[ $job->state ] ?? $job->state ); ?>
+		<p><strong>#<?php echo esc_html( $job->reservation_number ); ?></strong> · <?php echo esc_html( $channels[ 'reservation_' . yatoon_reservation_notification_event( $job->channel )[0] ] ?? $job->channel ); ?> · <?php echo esc_html( $states[ $job->state ] ?? $job->state ); ?>
 		<?php
 		if ( $job->last_error ) :
 			?>

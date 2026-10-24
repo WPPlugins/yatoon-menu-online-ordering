@@ -55,7 +55,9 @@ function yatoon_menu_admin_scripts($hook) {
         return;
     }
 
-    wp_enqueue_media();
+    if ($hook === 'toplevel_page_yatoon-menu' || strpos($hook, 'yatoon-menu-add') !== false || strpos($hook, 'yatoon-menu-appearance') !== false || strpos($hook, 'yatoon-menu-setup') !== false) {
+        wp_enqueue_media();
+    }
     $admin_css_version = YATOON_MENU_VERSION . '.' . filemtime(YATOON_MENU_PATH . 'assets/css/admin.css');
     $admin_js_version = YATOON_MENU_VERSION . '.' . filemtime(YATOON_MENU_PATH . 'assets/js/admin.js');
     wp_enqueue_style('yatoon-admin', YATOON_MENU_URL . 'assets/css/admin.css', [], $admin_css_version);
@@ -210,7 +212,7 @@ function yatoon_free_settings_fields() {
         'google_login_client_id'=>['Google login client ID','text',''], 'facebook_login_app_id'=>['Facebook login app ID','text',''],
         'facebook_login_app_secret'=>['Facebook login app secret','password',''], 'apple_login_client_id'=>['Apple login client ID','text',''],
         'special_instructions_enabled'=>['Allow item instructions','checkbox',1], 'reservation_slots'=>['Reservation times, comma separated','text','17:00,17:30,18:00,18:30,19:00,19:30,20:00'],
-        'reservation_max_party'=>['Maximum reservation party','number',12], 'reservation_capacity_per_slot'=>['Reservation guests per slot (0 = unlimited)','number',0],
+        'reservation_max_party'=>['Maximum reservation party','number',12], 'reservation_capacity_per_slot'=>['Maximum concurrent reservation guests (0 = unlimited)','number',0],
         'coupon_rules'=>['Coupons: CODE|percent or fixed|amount|minimum|label|max uses|expires YYYY-MM-DD, one per line (last three optional)','textarea',''],
         'trusted_proxy_header'=>['Visitor IP header behind a proxy/CDN (blank, cf-connecting-ip, x-real-ip or x-forwarded-for). Leave blank unless your site is behind Cloudflare or a reverse proxy','text',''],
         'bot_provider'=>['Order spam check (pickup orders)','select','','options'],

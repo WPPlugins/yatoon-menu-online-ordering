@@ -5691,3 +5691,251 @@ msgstr ""
 #: includes/menu-appearance.php assets/js/menu.js
 msgid "Pickup later today"
 msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "A current or future booking uses one of these tables. Reassign or finish that booking before removing the table or reducing its seats."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "A reservation needs staff review before this time can be booked."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "An existing reservation uses a table outside this location’s bookable list. Please contact the restaurant."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Arrival reminder"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Bookable tables"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Cancel this reservation"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Cancelling releases your table. This cannot be undone online."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Changing the time sends a new request for restaurant confirmation. Your current time is kept if the new time is unavailable."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Check the reservation settings and try again."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Choose a bookable table for this location."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Choose a different reservation time."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Choose a valid reservation action."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Choose a valid reservation time."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Cleanup buffer (minutes)"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Confirm cancellation"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Could not check reservation availability. Please try again."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Could not check table availability. Please try again."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Could not refresh reservation availability."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Could not save settings. Please try again."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Dining time (minutes)"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Existing reservations keep their saved dining time and cleanup buffer. New expiry settings apply to new or rescheduled requests. Confirmed bookings do not expire automatically. Reminders require email delivery and WordPress scheduled tasks; expired pending requests stop consuming capacity even if scheduled tasks are delayed."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Expired"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Expired request"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "For further changes, please contact the restaurant."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Guest change/cancel cutoff before arrival (minutes)"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Guest time change"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Location keys:"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Manage reservation"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Maximum concurrent reservation guests (0 = unlimited)"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "New date"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "New time"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "No table large enough for your party is free for the full visit. Please choose another time or contact us."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Not enough seats are available for the full dining period. Choose another time."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "One line per physical table: location key | table name | seats. A party must fit at one table. Do not list overlapping combinations of the same tables."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Online changes are closed for this reservation. Please contact the restaurant."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Only confirmed or seated reservations can change tables."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Pending request expiry (minutes, 0 = disabled)"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Please wait a moment and try again."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Please wait before changing this reservation again."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Refresh the list before changing tables."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Refresh this page before making a change."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Reminder before arrival (minutes, 0 = disabled)"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Request new time"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Reservation services are unavailable. Please try again."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Reservation settings saved."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Save reservation settings"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Save table"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Tables, dining time & guest services"
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "That reservation status change is not allowed."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "That table is already reserved or occupied during this visit."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "The reservation changed. Refresh the list before trying again."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "The table list is too long."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "This private link controls your reservation. Keep it safe."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "This request expired. Refresh the list and reopen it if seats are still available."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "This reservation changed. Refresh the page before trying again."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "This reservation link is invalid or expired."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Use location key | table name | seats for each table."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Use unique table names per location and at most 200 tables."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "When tables are configured for a location, new requests automatically hold an available table for dining plus cleanup. Without tables, only the concurrent guest limit and explicitly assigned table conflicts are enforced. Zero guest limit with no tables means unlimited reservations."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "You already have a reservation at that time. Please contact the restaurant to combine or change your bookings."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Your new time has been requested. The restaurant will confirm it."
+msgstr ""
+
+#: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
+msgid "Your reservation has been cancelled."
+msgstr ""

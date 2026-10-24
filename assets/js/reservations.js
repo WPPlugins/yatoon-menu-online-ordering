@@ -62,6 +62,7 @@
       if (res && res.success) {
         /* translators: %s: reservation number. */
         say(wp.i18n.sprintf(wp.i18n.__("Request sent. Your reservation number is %s. We will confirm shortly.","yatoon-menu-online-ordering"), res.data.reservation_number), true);
+        if (res.data.manage_url) { var link = document.createElement('a'); link.href = res.data.manage_url; link.textContent = wp.i18n.__('Manage reservation','yatoon-menu-online-ordering'); link.rel = 'noreferrer'; statusBox.appendChild(document.createElement('br')); statusBox.appendChild(link); }
         ['yr-name', 'yr-phone', 'yr-email', 'yr-date', 'yr-notes'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
         slotRequest++;
       } else {
@@ -70,7 +71,7 @@
     }).fail(function (xhr) {
       // An expired nonce on a cached page comes back as plain -1 (HTTP 403): refresh it and retry once.
       if (!retried && xhr && xhr.status === 403 && String(xhr.responseText || '').trim() === '-1') {
-        window.jQuery.get(window.yatoonMenu.ajaxurl, { action: 'yatoon_refresh_nonce' }).done(function (n) {
+        window.jQuery.get(window.yatoonMenu.ajaxurl, { action: 'yatoon_menu_refresh_nonce' }).done(function (n) {
           if (n && n.success && n.data && n.data.nonce) { window.yatoonMenu.nonce = n.data.nonce; }
           send(true);
         }).fail(function () { done(); say(wp.i18n.__("Could not send the request. Please try again.","yatoon-menu-online-ordering"), false); });
