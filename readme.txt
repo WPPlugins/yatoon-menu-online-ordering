@@ -3,7 +3,7 @@ Contributors: yatoon, freemius
 Tags: restaurant menu, online ordering, pickup, ai, reservations
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 3.4.6
+Stable tag: 3.4.7
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -64,6 +64,8 @@ Anthropic terms/privacy: https://www.anthropic.com/legal/commercial-terms and ht
 Optional translation: after the owner saves a Google Cloud Translation API key, explicit translation jobs and enabled automatic menu updates send dish names, descriptions, categories, option labels and fixed interface phrases to translation.googleapis.com. Tasks run through WordPress cron, continue after the browser closes, and retry on failure. Customer contact details and actual order records are not sent to this translation endpoint. The service may charge by translated character; the connection test translates one short phrase. A Google account sign-in does not automatically provision a billed Cloud project or API key.
 Google Cloud terms/privacy: https://cloud.google.com/terms/ and https://policies.google.com/privacy
 
+
+Optional GloriaFood menu import: when an administrator submits a Fetch Menu integration key, the plugin sends that key to GloriaFood's API at pos.globalfoodsoft.com to retrieve the restaurant menu for a private preview. The key is used for that request and is not saved; customer and order records are not sent. This requires a GloriaFood account and Fetch Menu integration. Terms: https://www.gloriafood.com/terms-of-use Privacy: https://www.oracle.com/legal/privacy/
 Optional order spam check: when a site owner enables Cloudflare Turnstile or hCaptcha in the plugin settings, the customer's browser loads that provider's script on the checkout, and the one-time check token plus the visitor's IP address are sent to the provider by the server to verify it. Nothing is sent unless a provider and its keys are configured.
 Cloudflare terms/privacy: https://www.cloudflare.com/website-terms/ and https://www.cloudflare.com/privacypolicy/
 hCaptcha terms/privacy: https://www.hcaptcha.com/terms and https://www.hcaptcha.com/privacy
@@ -83,12 +85,22 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 
 == Changelog ==
 
+= 3.4.7 =
+* Refresh the language picker with local country flags and a compact account icon.
+* Reduce and center the mobile sign-in sheet while keeping longer forms scrollable.
+* Make Log out visible beside the signed-in customer name.
+* Fix the Sign in button showing no feedback and the clipped "Continue with Google" button.
+* Sign-in, Create account and account pages now follow the active menu theme.
+* New Checkout & language > Customer sign-up: phone number on sign-up can be off, optional or required.
+* New accounts are confirmed with a 6-digit email code and signed in automatically.
+* Google, Facebook and Apple sign-in ask for a phone number first when it is required.
+* Administrators who sign in on the storefront form are now told to use wp-admin.
+
 = 3.4.6 performance revision =
 * Isolate restaurant nonce refresh from Booking on the same site.
 * Reuse display menu data and output one complete language catalogue.
 * Move AI capability checks and social SDK loading off the initial page path.
 * Reduce frontend option queries and unnecessary admin media assets.
-* Resolve the customer language once per request, removing a long page-generation delay on hosts with slow file systems.
 * Preserve the 3.4.6 seat reservation fixes.
 
 = 3.4.6 =
@@ -172,6 +184,10 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 = 3.3.1 =
 * Improved payment and notification reliability, account security, checkout protection and mobile administration.
 == Upgrade Notice ==
+
+= 3.4.7 =
+
+New accounts are now confirmed with a 6-digit code instead of the password-setup link. Review Checkout & language > Customer sign-up. Existing customers are not affected.
 
 = 3.4.6 =
 Review Reservations > Tables, dining time & guest services. Existing pending requests receive the configured expiry grace period; confirmed bookings remain confirmed. Back up before updating.

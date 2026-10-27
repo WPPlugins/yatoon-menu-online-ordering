@@ -1,3 +1,15 @@
+# 3.4.7 — Account sign-in fixes and customer sign-up options
+
+* Refresh the language picker with local country flags and a compact account icon.
+* Fix the Sign in button appearing to do nothing: messages were hidden; validation and server errors now show.
+* Fix the clipped "Continue with Google" button (also on Midnight, and when switching tabs or resizing).
+* Sign-in, Create account and signed-in account pages now follow the active theme.
+* New Checkout & language > Customer sign-up: phone number on sign-up can be off, optional or required.
+* New accounts are confirmed with a 6-digit email code (replaces the password-setup link) and are signed in automatically; includes resend timer and attempt limits.
+* Google, Facebook and Apple sign-in ask for a phone number first when it is required.
+* Administrator accounts that enter the right password on the storefront form are told to sign in at wp-admin (wrong passwords still show the generic error).
+* Unconfirmed sign-ups are removed after 3 days. Existing customers are never locked out.
+
 # 3.4.6 performance revision — Performance and same-site compatibility
 
 * Isolate restaurant nonce refresh from Booking and update customer/staff clients.
@@ -5,7 +17,6 @@
 * Print one complete locale catalogue and reuse parsed bundled JSON.
 * Resolve AI provider support after the page is interactive; load social SDKs on account-panel demand.
 * Index kitchen slot lookups and limit media assets to image-editing admin screens.
-* Resolve the customer language once per request, removing a long page-generation delay on hosts with slow file systems.
 * Preserve 3.4.6 reservation transitions, notification revisions, and seat allocation behavior.
 
 # Changelog

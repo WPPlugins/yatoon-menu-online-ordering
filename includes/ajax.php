@@ -1079,58 +1079,6 @@ function yatoon_ajax_auth_session() {
     wp_send_json_success(yatoon_auth_payload());
 }
 
-function yatoon_ajax_auth_register() {
-    check_ajax_referer('yatoon_order_nonce', 'nonce');
-    if (!yatoon_setting('customer_accounts_enabled', 1)) {
-        wp_send_json_error(__( 'Customer accounts are disabled.', 'yatoon-menu-online-ordering' ));
-    }
-
-    $name     = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
-    $email    = sanitize_email(wp_unslash($_POST['email'] ?? ''));
-    $password = (string) wp_unslash($_POST['password'] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Passwords must not be sanitized before hashing/authentication.
-    $phone    = sanitize_text_field(wp_unslash($_POST['phone'] ?? ''));
-
-    if ($name === '' || !$email || strlen($password) < 6) {
-        wp_send_json_error(__( 'Please provide name, email, and a password with at least 6 characters.', 'yatoon-menu-online-ordering' ));
-    }
-
-    if (!yatoon_rate_limit_ok('register_' . yatoon_get_request_ip(), 5, HOUR_IN_SECONDS)) {
-        wp_send_json_error(__( 'Too many registration attempts. Please try again later.', 'yatoon-menu-online-ordering' ));
-    }
-
-    if (email_exists($email)) {
-        wp_send_json_error(__( 'We could not create that account. Please sign in or use another email.', 'yatoon-menu-online-ordering' ));
-    }
-
-    $username = sanitize_user(current(explode('@', $email)), true);
-    $base     = $username ?: 'yatoonuser';
-    $username = $base;
-    $suffix   = 1;
-    while (username_exists($username)) {
-        $username = $base . $suffix;
-        $suffix++;
-    }
-
-    $user_id = wp_insert_user(['user_login'=>$username,'user_pass'=>$password,'user_email'=>$email,'role'=>'subscriber']);
-    if (is_wp_error($user_id)) {
-        wp_send_json_error($user_id->get_error_message());
-    }
-
-    wp_update_user([
-        'ID'           => $user_id,
-        'display_name' => $name,
-        'first_name'   => $name,
-    ]);
-
-    if ($phone) {
-        update_user_meta($user_id, 'yatoon_phone', $phone);
-    }
-
-    update_user_meta($user_id, 'yatoon_email_unverified', 1);
-    wp_new_user_notification($user_id, null, 'user');
-    wp_send_json_success(['verificationRequired'=>true,'message'=>__( 'Check your email and follow the password setup link to verify your account, then sign in.', 'yatoon-menu-online-ordering' )]);
-}
-
 function yatoon_ajax_auth_login() {
     check_ajax_referer('yatoon_order_nonce', 'nonce');
     if (!yatoon_setting('customer_accounts_enabled', 1)) {
@@ -1145,8 +1093,18 @@ function yatoon_ajax_auth_login() {
         wp_send_json_error(__( 'Too many sign-in attempts. Please wait a few minutes and try again.', 'yatoon-menu-online-ordering' ));
     }
 
-    if (!$user || (user_can($user, 'manage_options') && apply_filters('yatoon_block_admin_password_login', true, $user))) {
+    if (!$user) {
         wp_send_json_error(__( 'Incorrect email or password.', 'yatoon-menu-online-ordering' ));
+    }
+    if (user_can($user, 'manage_options') && apply_filters('yatoon_block_admin_password_login', true, $user)) {
+        // Only someone who already knows the password is told why; a wrong password stays generic so admin emails cannot be probed.
+        wp_send_json_error(wp_check_password($password, $user->user_pass, $user->ID)
+            ? __( 'Administrator accounts cannot sign in here. Please sign in at wp-admin, then return to this page.', 'yatoon-menu-online-ordering' )
+            : __( 'Incorrect email or password.', 'yatoon-menu-online-ordering' ));
+    }
+
+    if (function_exists('yatoon_account_is_pending_user') && yatoon_account_is_pending_user($user) && wp_check_password($password, $user->user_pass, $user->ID)) {
+        yatoon_account_resume_verification($user);
     }
 
     $signed_in = wp_signon([
@@ -1206,21 +1164,13 @@ function yatoon_ajax_auth_google() {
         wp_send_json_error(__( 'Google did not provide an email address.', 'yatoon-menu-online-ordering' ));
     }
 
-    $result = yatoon_auth_login_or_create_social_user($email, [
+    yatoon_social_finish($email, [
         'name'       => sanitize_text_field($body['name'] ?? $email),
         'first_name' => sanitize_text_field($body['given_name'] ?? ''),
         'last_name'  => sanitize_text_field($body['family_name'] ?? ''),
         'provider'   => 'google',
         'sub'        => sanitize_text_field($body['sub'] ?? ''),
     ]);
-    if (is_wp_error($result)) {
-        wp_send_json_error($result->get_error_message());
-    }
-    $user_id = (int) $result;
-
-    wp_set_current_user($user_id);
-    wp_set_auth_cookie($user_id, true);
-    wp_send_json_success(yatoon_auth_payload($user_id));
 }
 
 function yatoon_ajax_auth_facebook() {
@@ -1273,21 +1223,13 @@ function yatoon_ajax_auth_facebook() {
         wp_send_json_error(__( 'Facebook did not provide an email address. Please use email sign-in.', 'yatoon-menu-online-ordering' ));
     }
 
-    $result = yatoon_auth_login_or_create_social_user($email, [
+    yatoon_social_finish($email, [
         'name'       => sanitize_text_field($profile_body['name'] ?? $email),
         'first_name' => sanitize_text_field($profile_body['first_name'] ?? ''),
         'last_name'  => sanitize_text_field($profile_body['last_name'] ?? ''),
         'provider'   => 'facebook',
         'sub'        => sanitize_text_field($profile_body['id'] ?? ''),
     ]);
-    if (is_wp_error($result)) {
-        wp_send_json_error($result->get_error_message());
-    }
-    $user_id = (int) $result;
-
-    wp_set_current_user($user_id);
-    wp_set_auth_cookie($user_id, true);
-    wp_send_json_success(yatoon_auth_payload($user_id));
 }
 
 function yatoon_ajax_auth_apple() {
@@ -1329,28 +1271,17 @@ function yatoon_ajax_auth_apple() {
                 'fields'     => 'all',
             ]);
             if (!empty($users)) {
-                $user_id = (int) $users[0]->ID;
-                wp_set_current_user($user_id);
-                wp_set_auth_cookie($user_id, true);
-                wp_send_json_success(yatoon_auth_payload($user_id));
+                yatoon_social_finish_existing_user((int) $users[0]->ID);
             }
         }
         wp_send_json_error(__( 'Apple did not provide an email address. Please use email sign-in.', 'yatoon-menu-online-ordering' ));
     }
 
-    $result = yatoon_auth_login_or_create_social_user($email, [
+    yatoon_social_finish($email, [
         'name'       => $full_name ?: $email,
         'provider'   => 'apple',
         'sub'        => $sub,
     ]);
-    if (is_wp_error($result)) {
-        wp_send_json_error($result->get_error_message());
-    }
-    $user_id = (int) $result;
-
-    wp_set_current_user($user_id);
-    wp_set_auth_cookie($user_id, true);
-    wp_send_json_success(yatoon_auth_payload($user_id));
 }
 
 function yatoon_auth_login_or_create_social_user($email, $args = []) {
@@ -1362,6 +1293,11 @@ function yatoon_auth_login_or_create_social_user($email, $args = []) {
     $provider = sanitize_key($args['provider'] ?? 'social');
     $sub      = sanitize_text_field($args['sub'] ?? '');
     $user     = get_user_by('email', $email);
+    if ($user && function_exists('yatoon_account_is_pending_user') && yatoon_account_is_pending_user($user)) {
+        // A sign-up that was never confirmed; the provider has verified this email, so the stale record is replaced.
+        yatoon_account_discard_pending_user($user);
+        $user = false;
+    }
 
     if (!$user) {
         $base = sanitize_user(current(explode('@', $email)), true) ?: 'yatoonuser';
@@ -1702,4 +1638,9 @@ function yatoon_require_verified_customer_email($user, $password) {
     return $user;
 }
 add_action('after_password_reset', 'yatoon_customer_email_verified', 10, 2);
-function yatoon_customer_email_verified($user, $password) { delete_user_meta($user->ID,'yatoon_email_unverified'); }
+function yatoon_customer_email_verified($user, $password) {
+    if ('sms' === get_user_meta($user->ID,'yatoon_pending_verify',true)) { return; } // Phone confirmation still outstanding.
+    delete_user_meta($user->ID,'yatoon_email_unverified');
+    delete_user_meta($user->ID,'yatoon_pending_verify');
+    delete_user_meta($user->ID,'yatoon_pending_since');
+}

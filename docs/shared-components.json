@@ -2,10 +2,10 @@
   "version": "3.4.6",
   "canonical_source": "yatoon-shared-components-3.4.6.zip",
   "files": {
-    "assets/css/restaurant-header.css": "c664eb6c62f4b7ded2903285739f490d90df4570a2a9ba381d5ae9ee66ed04b4",
-    "assets/js/reservations.js": "68870c8dd9760eda1f14767285767bf988ca344e912e790766166b2be477263d",
+    "assets/css/restaurant-header.css": "89284f5ac0420c19b0515a9a0f2253592c9145c6eec07ee5a213ce61d7308229",
+    "assets/js/reservations.js": "b6ee9c5571713b9f70ea7a7e17a44b29844239d1430869d3383cf4c82f18dddf",
     "docs/reservations.md": "6e79ea31f8a499195d95986abfb7dabf4afcf22be4f2102b787cfeb53b7bcb9f",
-    "includes/customer-language.php": "a11a34ed51921cf14692198d2ec0c1621da4cb9e6bcef9b42ca922621d6f8183",
+    "includes/customer-language.php": "021a9af7256a3333461f72700303ff63996b349a9572cbdffe6b6038d7bae6d4",
     "includes/reservation-core.php": "451bf5e2177f400af30e3dc3f5410e24d5b1e8e796fc9f14dfded69911970371",
     "includes/reservation-events.php": "7b4efa2861bf782933998517a47a1d3ce37e329975962f5329f095f1d2f902f3",
     "includes/reservation-guest.php": "ebf4ab004b85d4532dd8882be5158fff5f13d96f5274e31b8db3d62c3a4a340d",
@@ -14,7 +14,9 @@
     "includes/reservation-transitions.php": "cf0f6fe50d40f9e65b41503e9f78597dc6e904cf5a407499919629e7ec25780d"
   },
   "fragments": {
-    "header-normalize.js": "d3290ee9758fe8ade869973d8d65bccbbf6f5ca0c14fc5a6964ce20243237166",
-    "header-template.php.txt": "d28c8081178fddd7b5a1da26aa94d8a5f61fe6706760449201ee0a9583badb2c"
-  }
+    "header-normalize.js": "1fa9f4f847d78c10d3f57cf15a08bed1965074877a16d743f25dd726e0b9118b",
+    "header-template.php.txt": "17b1b57d122a91c572c20c0069286dd94d4ecd6b340428d7361f126337af4765"
+  },
+  "local_update": "compact-header-spacing-2026-10-25",
+  "local_fragment_definition": "UTF-8 source slice: normalizeRestaurantHeader through before aiStatusRequest; header div through before compact_menu note."
 }

@@ -1133,12 +1133,6 @@
   min-height: 44px;
   margin: 0 0 12px;
 }
-#yatoon-app#yatoon-app .yatoon-google-login > div {
-  width: 100%;
-}
-#yatoon-app#yatoon-app .yatoon-google-login iframe {
-  width: 100%;
-}
 #yatoon-app#yatoon-app .yatoon-google-login.is-loading {
   opacity: .72;
   pointer-events: none;
@@ -1193,7 +1187,7 @@
   padding: 10px 14px;
   border-radius: 8px;
   font-size: 14px; font-weight: 600;
-  margin-bottom: 14px; display: none !important;
+  margin-bottom: 14px; display: none;
 }
 #yatoon-app#yatoon-app .yatoon-auth-msg.is-visible { display: block; }
 #yatoon-app#yatoon-app .yatoon-auth-msg.error   { background: #fff5f5; color: #e53e3e; border: 1px solid #fed7d7; }
@@ -5617,3 +5611,5 @@ body.yatoon-layer-open {
   display: block;
   margin-top: 5px;
 }
+/* Keep logout visible in the signed-in account summary. */
+#yatoon-app#yatoon-app .yatoon-dash-info .yatoon-logout-btn{display:inline-flex;width:auto;min-height:0;margin-top:6px;padding:3px 0;border:0;border-radius:0;background:none;color:var(--ya-danger,#b42318);text-align:left;text-decoration:underline;text-underline-offset:2px;font-family:inherit}

@@ -1,0 +1,8 @@
+Yatoon Restaurant Menu & Online Ordering 3.4.6 optimized2 — Header 间距修复版
+
+保留上一版的两行 Header、语言按钮、账户头像及 Open/Closed 圆角徽标。
+顶部栏与下方搜索/菜单区域的留白：手机 18px，桌面 24px。
+间距使用高优先级的组件样式，避免被页面布局中的默认 margin 覆盖。
+
+验证：Free / Premium、Safari/WebKit / Chrome、320–1440px，共 84 项检查通过；CSS 解析与 ZIP 完整性检查通过。
+按当前已安装版本上传对应 ZIP 替换插件，然后清理站点/CDN/浏览器缓存。本次没有修改生产站文件。

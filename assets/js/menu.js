@@ -6,6 +6,7 @@
   }
 
   if(document.querySelector('#yatoon-wrap[data-yatoon-theme="dark"]')){jQuery('#yatoon-modal-overlay,#yatoon-checkout-overlay,#yatoon-drawer,#yatoon-auth-overlay,#yatoon-success-overlay,#yatoon-confirm-overlay,#yatoon-cat-panel').addClass('yatoon-dark');}
+  (function(){var wrap=document.getElementById('yatoon-wrap'),key=wrap&&wrap.getAttribute('data-yatoon-theme');if(key){jQuery('#yatoon-modal-overlay,#yatoon-checkout-overlay,#yatoon-drawer,#yatoon-auth-overlay,#yatoon-success-overlay,#yatoon-confirm-overlay,#yatoon-cat-panel').attr('data-yatoon-theme',key);}})();
   $.ajaxPrefilter(function(options){if(options.url===window.yatoonMenu.ajaxurl && typeof options.data==='string' && options.data.indexOf('yatoon_language=')===-1){options.data+='&yatoon_language='+encodeURIComponent(window.yatoonMenu.customer_language||'');}});
   var state = {
     cart: [],
@@ -2011,6 +2012,8 @@
       $('.yatoon-auth-tab').removeClass('active');
       $(this).addClass('active');
       $('.yatoon-auth-panel').removeClass('active').filter('[data-panel="' + tab + '"]').addClass('active');
+      showAuthMessage('', false, true);
+      initGoogleSignIn();
     });
 
     $(document).on('click', '.yatoon-dash-tab', function () {
@@ -2024,8 +2027,12 @@
       e.preventDefault();
       var email = $('#yatoon-login-email').val().trim();
       var password = $('#yatoon-login-password').val();
-      if (!isValidEmail(email) || !password) {
+      if (!email || !password) {
         showAuthMessage(wp.i18n.__("Please enter your email and password.","yatoon-menu-online-ordering"), true);
+        return;
+      }
+      if (!isValidEmail(email)) {
+        showAuthMessage(wp.i18n.__("Please enter a valid email address, for example name@example.com.","yatoon-menu-online-ordering"), true);
         return;
       }
       submitAuth($(this), wp.i18n.__("Signing in...","yatoon-menu-online-ordering"), {
@@ -2040,10 +2047,14 @@
       e.preventDefault();
       var name = $('#yatoon-register-name').val().trim();
       var email = $('#yatoon-register-email').val().trim();
-      var phone = $('#yatoon-register-phone').val().trim();
+      var phone = authPhoneValue('#yatoon-register-phone');
       var password = $('#yatoon-register-password').val();
       if (!name || !isValidEmail(email) || password.length < 6) {
         showAuthMessage(wp.i18n.__("Enter your name, a valid email, and a password with at least 6 characters.","yatoon-menu-online-ordering"), true);
+        return;
+      }
+      if (accountConfig().phone_mode === 'required' && !phone) {
+        showAuthMessage(wp.i18n.__("Please enter your phone number.","yatoon-menu-online-ordering"), true);
         return;
       }
       submitAuth($(this), wp.i18n.__("Creating account...","yatoon-menu-online-ordering"), {
@@ -2055,6 +2066,8 @@
         password: password
       });
     });
+
+    initAuthSteps();
 
     $(document).on('keydown', '#yatoon-login-email, #yatoon-login-password', function (e) {
       if (e.key === 'Enter') {
@@ -2122,55 +2135,68 @@
   function loadAppleSdk() {
     return loadAuthSdk('apple', 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js', appleSdkReady);
   }
-  var googleSignInInitialized = false;
+  var googleSdkReady = false;
+  function googleButtonWidth($el) {
+    var width = $el.is(':visible') ? Math.floor($el[0].getBoundingClientRect().width) : 0;
+    if (!width) {
+      var $sheet = $('.yatoon-auth-sheet').first();
+      width = Math.floor(($sheet.innerWidth() || 0) - (parseFloat($sheet.css('padding-left')) || 0) - (parseFloat($sheet.css('padding-right')) || 0));
+    }
+    /* Google accepts 200–400px; stay a little inside the container so the border is never clipped. */
+    return Math.max(200, Math.min(400, (width || 280) - 2));
+  }
+  function renderGoogleButtons() {
+    if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+    var dark = $('#yatoon-auth-overlay').hasClass('yatoon-dark');
+    $('.yatoon-google-login').each(function () {
+      var $el = $(this);
+      if (!$el.is(':visible')) return;
+      var width = googleButtonWidth($el);
+      if ($el.data('gsiWidth') === width && $el.data('gsiDark') === dark && $el.children().length) return;
+      $el.empty();
+      window.google.accounts.id.renderButton(this, {
+        type: 'standard',
+        theme: dark ? 'filled_black' : 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        logo_alignment: 'left',
+        width: width
+      });
+      $el.data('gsiWidth', width).data('gsiDark', dark);
+    });
+  }
   function initGoogleSignIn() {
     var clientId = (window.yatoonMenu && window.yatoonMenu.google_client_id) || '';
-    if (!clientId || !$('.yatoon-google-login').length || !$('#yatoon-auth-overlay').hasClass('open') || googleSignInInitialized) return;
+    if (!clientId || !$('.yatoon-google-login').length || !$('#yatoon-auth-overlay').hasClass('open')) return;
+    if (googleSdkReady) { renderGoogleButtons(); return; }
 
     function onCredential(response) {
       if (!response || !response.credential) {
         showAuthMessage(wp.i18n.__("Google sign-in did not return a credential.","yatoon-menu-online-ordering"), true);
         return;
       }
-      submitAuth($('.yatoon-google-login').first(), wp.i18n.__("Signing in with Google...","yatoon-menu-online-ordering"), {
+      submitAuth($('.yatoon-google-login:visible').first(), wp.i18n.__("Signing in with Google...","yatoon-menu-online-ordering"), {
         action: 'yatoon_auth_google',
         nonce: window.yatoonMenu.nonce,
         credential: response.credential
       });
     }
 
-    function renderGoogleButtons() {
-      if (!window.google || !window.google.accounts || !window.google.accounts.id) {
-        showAuthMessage(wp.i18n.__("Google sign-in is still loading. Please try again in a moment.","yatoon-menu-online-ordering"), true);
-        return;
-      }
-      window.google.accounts.id.initialize({
-        client_id: clientId,
-        callback: onCredential,
-        auto_select: false,
-        cancel_on_tap_outside: true
-      });
-      $('.yatoon-google-login').each(function () {
-        if ($(this).data('rendered')) return;
-        window.google.accounts.id.renderButton(this, {
-          type: 'standard',
-          theme: 'outline',
-          size: 'large',
-          text: 'continue_with',
-          shape: 'pill',
-          width: Math.min(400, Math.max(260, $(this).outerWidth() || 320))
-        });
-        $(this).data('rendered', true);
-      });
-    }
-
     loadAuthSdk('google', 'https://accounts.google.com/gsi/client', function () {
       return !!(window.google && window.google.accounts && window.google.accounts.id);
     }).done(function () {
-      if (googleSignInInitialized) return;
-      googleSignInInitialized = true;
+      if (!googleSdkReady) {
+        googleSdkReady = true;
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: onCredential,
+          auto_select: false,
+          cancel_on_tap_outside: true
+        });
+        $(window).on('resize', throttle(function () { if ($('#yatoon-auth-overlay').hasClass('open')) renderGoogleButtons(); }, 300));
+      }
       renderGoogleButtons();
-      $(window).on('resize', throttle(renderGoogleButtons, 300));
     }).fail(function () {
       showAuthMessage(wp.i18n.__("Google sign-in is still loading. Please try again in a moment.","yatoon-menu-online-ordering"), true);
     });
@@ -2338,7 +2364,188 @@
       $msg.removeClass('is-visible error success').text('');
       return;
     }
-    $msg.text(message).addClass('is-visible').toggleClass('error', !!isError).toggleClass('success', !isError);
+    $msg.attr('role', isError ? 'alert' : 'status').text(message).addClass('is-visible').toggleClass('error', !!isError).toggleClass('success', !isError);
+    var sheet = $msg.closest('.yatoon-auth-sheet')[0];
+    if (sheet) { $(sheet).stop(true); sheet.scrollTop = 0; }
+  }
+
+  // ── Account sign-up steps: email/SMS code and the social "one more step" phone panel ──
+  var authFlow = { email: '', ticket: '', method: 'email', timer: 0 };
+
+  function accountConfig() {
+    return $.extend({ phone_mode: 'optional', verify: 'email', resend_seconds: 45 }, (window.yatoonMenu && window.yatoonMenu.account) || {});
+  }
+
+  // Canonical international number from a country selector plus a national number field.
+  function authPhoneValue(inputSelector) {
+    var value = ($(inputSelector).val() || '').trim();
+    if (!value || !/^\+?[0-9\s().-]+$/.test(value)) return value;
+    if (value.indexOf('00') === 0) value = '+' + value.slice(2);
+    var digits = value.replace(/\D/g, '');
+    if (value[0] === '+') return '+' + digits;
+    var country = $(inputSelector + '-country').val();
+    var entry = ((window.yatoonMenu.contact || {}).phone_countries || {})[country];
+    if (!entry || !entry[1]) return digits;
+    if (entry[1] === '1' && digits.length === 11 && digits[0] === '1') digits = digits.slice(1);
+    if (['IT', 'US', 'CA'].indexOf(country) === -1) digits = digits.replace(/^0+/, '');
+    return '+' + entry[1] + digits;
+  }
+
+  function showAuthStep(panel) {
+    $('.yatoon-auth-tabs').hide();
+    $('.yatoon-auth-panel').removeClass('active').filter('[data-panel="' + panel + '"]').addClass('active');
+  }
+
+  function leaveAuthStep(tab) {
+    clearInterval(authFlow.timer);
+    authFlow.ticket = '';
+    $('.yatoon-auth-tabs').show();
+    $('.yatoon-auth-tab').removeClass('active').filter('[data-tab="' + tab + '"]').addClass('active');
+    $('.yatoon-auth-panel').removeClass('active').filter('[data-panel="' + tab + '"]').addClass('active');
+    showAuthMessage('', false, true);
+    initGoogleSignIn();
+  }
+
+  function startResendTimer($btn, seconds) {
+    var baseLabel = wp.i18n.__("Resend code","yatoon-menu-online-ordering");
+    clearInterval(authFlow.timer);
+    seconds = parseInt(seconds, 10) || 0;
+    function paint() {
+      if (seconds > 0) {
+        $btn.prop('disabled', true).text(baseLabel + ' (' + seconds + 's)');
+      } else {
+        clearInterval(authFlow.timer);
+        $btn.prop('disabled', false).text(baseLabel);
+      }
+    }
+    paint();
+    if (seconds > 0) authFlow.timer = setInterval(function () { seconds -= 1; paint(); }, 1000);
+  }
+
+  function focusCode(selector) {
+    var el = $(selector)[0];
+    if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+  }
+
+  function showVerifyStep(data) {
+    authFlow.email = data.email || authFlow.email;
+    authFlow.method = data.method === 'sms' ? 'sms' : 'email';
+    showAuthStep('verify');
+    $('#yatoon-verify-code').val('');
+    $('#yatoon-verify-sub').text((data.message || '') + ' ' + (data.destination ? wp.i18n.__("Sent to","yatoon-menu-online-ordering") + ' ' + data.destination + '.' : ''));
+    startResendTimer($('#yatoon-verify-resend'), data.resendIn);
+    showAuthMessage('', false, true);
+    focusCode('#yatoon-verify-code');
+  }
+
+  function showSocialPhoneStep(data) {
+    authFlow.ticket = data.ticket || '';
+    authFlow.method = data.method === 'sms' ? 'sms' : 'email';
+    showAuthStep('social-phone');
+    var sms = authFlow.method === 'sms';
+    $('#yatoon-social-sub').text(sms
+      ? wp.i18n.__("Add your mobile number. We will text you a code to confirm it.","yatoon-menu-online-ordering")
+      : wp.i18n.__("Add your phone number so the restaurant can reach you about your orders.","yatoon-menu-online-ordering"));
+    $('#yatoon-social-phone').val(data.phone || '');
+    $('#yatoon-social-code').val('');
+    $('#yatoon-social-code-field, #yatoon-social-resend').prop('hidden', true);
+    $('#yatoon-social-submit').text(sms ? wp.i18n.__("Send code","yatoon-menu-online-ordering") : wp.i18n.__("Continue","yatoon-menu-online-ordering")).data('stage', 'phone');
+    showAuthMessage('', false, true);
+  }
+
+  function initAuthSteps() {
+    $(document).on('click', '#yatoon-verify-submit', function (e) {
+      e.preventDefault();
+      var code = ($('#yatoon-verify-code').val() || '').replace(/\D/g, '');
+      if (code.length !== 6) {
+        showAuthMessage(wp.i18n.__("Please enter the 6-digit verification code.","yatoon-menu-online-ordering"), true);
+        return;
+      }
+      submitAuth($(this), wp.i18n.__("Verifying...","yatoon-menu-online-ordering"), {
+        action: 'yatoon_auth_verify_code',
+        nonce: window.yatoonMenu.nonce,
+        email: authFlow.email,
+        code: code
+      });
+    });
+
+    $(document).on('click', '#yatoon-verify-resend', function (e) {
+      e.preventDefault();
+      var $btn = $(this);
+      $btn.prop('disabled', true);
+      $.post(window.yatoonMenu.ajaxurl, { action: 'yatoon_auth_resend_code', nonce: window.yatoonMenu.nonce, email: authFlow.email }).done(function (res) {
+        if (!res || !res.success) {
+          showAuthMessage((res && res.data) || wp.i18n.__("Could not send the code. Please try again.","yatoon-menu-online-ordering"), true);
+          startResendTimer($btn, 0);
+          return;
+        }
+        startResendTimer($btn, res.data.resendIn);
+        showAuthMessage(res.data.resent ? wp.i18n.__("A new code is on its way.","yatoon-menu-online-ordering") : wp.i18n.__("A code was just sent. Please wait a moment before requesting another.","yatoon-menu-online-ordering"), !res.data.resent);
+      }).fail(function (xhr) {
+        showAuthMessage(ajaxFailureMessage(xhr, wp.i18n.__("Could not reach account services. Please try again.","yatoon-menu-online-ordering")), true);
+        startResendTimer($btn, 0);
+      });
+    });
+
+    $(document).on('click', '#yatoon-verify-back', function (e) { e.preventDefault(); leaveAuthStep('register'); });
+    $(document).on('click', '#yatoon-social-back', function (e) { e.preventDefault(); leaveAuthStep('login'); });
+
+    $(document).on('click', '#yatoon-social-submit', function (e) {
+      e.preventDefault();
+      var phone = authPhoneValue('#yatoon-social-phone');
+      var stage = $(this).data('stage') || 'phone';
+      var payload = { action: 'yatoon_auth_social_phone', nonce: window.yatoonMenu.nonce, ticket: authFlow.ticket, phone: phone };
+      if (!phone) {
+        showAuthMessage(wp.i18n.__("Please enter your phone number.","yatoon-menu-online-ordering"), true);
+        return;
+      }
+      if (stage === 'code') {
+        payload.code = ($('#yatoon-social-code').val() || '').replace(/\D/g, '');
+        if (payload.code.length !== 6) {
+          showAuthMessage(wp.i18n.__("Please enter the 6-digit verification code.","yatoon-menu-online-ordering"), true);
+          return;
+        }
+      }
+      var $btn = $(this);
+      var original = $btn.text();
+      $btn.prop('disabled', true);
+      showAuthMessage('', false, true);
+      $.post(window.yatoonMenu.ajaxurl, payload).done(function (res) {
+        if (res && res.success && res.data && res.data.codeSent) {
+          $('#yatoon-social-code-field').prop('hidden', false);
+          $('#yatoon-social-resend').prop('hidden', false);
+          $btn.data('stage', 'code').text(wp.i18n.__("Verify and continue","yatoon-menu-online-ordering"));
+          startResendTimer($('#yatoon-social-resend'), res.data.resendIn);
+          showAuthMessage(wp.i18n.__("We sent a verification code by text message.","yatoon-menu-online-ordering") + ' ' + (res.data.destination || ''), false);
+          focusCode('#yatoon-social-code');
+          return;
+        }
+        if (res && !res.success) $btn.text(original);
+        handleAuthResponse(res);
+      }).fail(function (xhr) {
+        $btn.text(original);
+        showAuthMessage(ajaxFailureMessage(xhr, wp.i18n.__("Could not reach account services. Please try again.","yatoon-menu-online-ordering")), true);
+      }).always(function () { $btn.prop('disabled', false); });
+    });
+
+    $(document).on('click', '#yatoon-social-resend', function (e) {
+      e.preventDefault();
+      var phone = authPhoneValue('#yatoon-social-phone');
+      var $btn = $(this);
+      $btn.prop('disabled', true);
+      $.post(window.yatoonMenu.ajaxurl, { action: 'yatoon_auth_social_phone', nonce: window.yatoonMenu.nonce, ticket: authFlow.ticket, phone: phone }).done(function (res) {
+        if (!res || !res.success) {
+          showAuthMessage((res && res.data) || wp.i18n.__("Could not send the code. Please try again.","yatoon-menu-online-ordering"), true);
+          startResendTimer($btn, 0);
+          return;
+        }
+        startResendTimer($btn, res.data.resendIn);
+      }).fail(function () { startResendTimer($btn, 0); });
+    });
+
+    $(document).on('keydown', '#yatoon-verify-code', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#yatoon-verify-submit').trigger('click'); } });
+    $(document).on('keydown', '#yatoon-social-phone, #yatoon-social-code', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#yatoon-social-submit').trigger('click'); } });
+    $(document).on('input', '.yatoon-auth-code', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); });
   }
 
   function handleAuthResponse(res) {
@@ -2346,7 +2553,8 @@
       showAuthMessage((res && res.data) || wp.i18n.__("Could not sign you in.","yatoon-menu-online-ordering"), true);
       return;
     }
-    if (res.data && res.data.verificationRequired) { showAuthMessage(res.data.message, false); return; }
+    if (res.data && res.data.verificationRequired) { showVerifyStep(res.data); return; }
+    if (res.data && res.data.phoneRequired) { showSocialPhoneStep(res.data); return; }
     saveCart();
     saveCustomerDraft();
     window.location.reload();
@@ -2767,10 +2975,79 @@
     syncContactFields();
   }
 
+  // Header controls share Booking's compact flag/code and account styling.
+  // The GET form and cart persistence continue to use the existing menu logic.
+  function enhanceRestaurantLanguagePicker($language) {
+    var $picker = $language.find('.yatoon-language-picker').first();
+    if (!$picker.length) {
+      // Also upgrade a native selector from older cached page markup.
+      var $select = $language.find('select').first();
+      if (!$select.length) return;
+      var shortLabels = {en_US:'EN',en_GB:'EN',zh_CN:'简',zh_TW:'繁',es_MX:'ES',es_ES:'ES',fr_FR:'FR',de_DE:'DE',vi_VN:'VI',ko_KR:'KO',ja_JP:'JA',pt_BR:'PT',tl:'TL',ar:'AR'};
+      var countries = {en_US:'us',en_GB:'gb',zh_CN:'cn',zh_TW:'tw',es_MX:'mx',es_ES:'es',fr_FR:'fr',de_DE:'de',vi_VN:'vn',ko_KR:'kr',ja_JP:'jp',pt_BR:'br',tl:'ph',ar:'sa'};
+      var flagsUrl = $language.attr('data-yatoon-flags-url') || window.yatoonMenu.header_flags_url || '';
+      if (!flagsUrl) {
+        var script = document.querySelector('script[src*="/assets/js/menu."]');
+        if (script) flagsUrl = script.src.replace(/assets\/js\/menu(?:\.min)?\.js(?:\?.*)?$/, 'assets/flags/');
+      }
+      function flag(locale, lazy) {
+        var $flag = $('<span class="yatoon-language-flag" aria-hidden="true"></span>');
+        if (countries[locale] && flagsUrl) $('<img alt="" width="24" height="24" decoding="async">').attr({src:flagsUrl + countries[locale] + '.svg',loading:lazy?'lazy':'eager'}).appendTo($flag);
+        return $flag;
+      }
+      var selected = String($select.val() || ''), fullLabel = $select.find('option:selected').text();
+      $picker = $('<details class="yatoon-language-picker"></details>').attr('data-current-language', selected);
+      var $trigger = $('<summary class="yatoon-language-trigger"></summary>').attr({'aria-label':wp.i18n.__('Menu language','yatoon-menu-online-ordering') + ': ' + fullLabel,title:fullLabel});
+      $trigger.append(flag(selected), $('<span class="yatoon-language-code"></span>').text(shortLabels[selected] || selected), '<svg class="yatoon-language-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      var $panel = $('<div class="yatoon-language-panel" role="group"></div>').attr('aria-label', wp.i18n.__('Menu language','yatoon-menu-online-ordering'));
+      $select.find('option').each(function () {
+        var locale = this.value;
+        var $choice = $('<button type="submit" class="yatoon-language-choice" name="yatoon_language"></button>').val(locale).attr('lang', locale.replace(/_/g,'-'));
+        if (locale === selected) $choice.attr('aria-current','true');
+        $choice.append(flag(locale, true), $('<span class="yatoon-language-name"></span>').text($(this).text()), $('<span class="yatoon-language-check" aria-hidden="true"></span>').text(locale === selected ? '✓' : ''));
+        $panel.append($choice);
+      });
+      $language.children(':not(input[type="hidden"])').remove();
+      $language.append($picker.append($trigger, $panel));
+    }
+    if ($language.data('yatoon-flag-picker')) return;
+    $language.data('yatoon-flag-picker', true);
+    var picker = $picker[0], summary = $picker.find('summary')[0];
+    function positionPanel() {
+      if (!picker.open) return;
+      var panel = $picker.find('.yatoon-language-panel')[0];
+      panel.style.transform = '';
+      var bounds = panel.getBoundingClientRect();
+      var shift = Math.max(0, 16 - bounds.left) - Math.max(0, bounds.right - document.documentElement.clientWidth + 16);
+      if (shift) panel.style.transform = 'translateX(' + shift + 'px)';
+    }
+    picker.addEventListener('toggle', function () {
+      if (!picker.open) return;
+      document.querySelectorAll('.yatoon-language-picker[open]').forEach(function (other) { if (other !== picker) other.open = false; });
+      positionPanel();
+    });
+    window.addEventListener('resize', positionPanel);
+    $language.on('submit.yatoonFlagPicker', function (event) {
+      var submitter = event.originalEvent && event.originalEvent.submitter;
+      if (submitter && submitter.name === 'yatoon_language' && submitter.value === picker.dataset.currentLanguage) {
+        event.preventDefault(); picker.open = false; summary.focus();
+      }
+    });
+    $(document).on('click.yatoonFlagPicker', function (event) { if (picker.open && !picker.contains(event.target)) picker.open = false; });
+    $(document).on('keydown.yatoonFlagPicker', function (event) {
+      if (event.key !== 'Escape' || !picker.open) return;
+      var focused = picker.contains(document.activeElement);
+      picker.open = false;
+      if (focused) { summary.focus(); event.preventDefault(); }
+    });
+  }
+
+
   // Upgrade cached markup as well as the current PHP output to the same real layout tree.
   function normalizeRestaurantHeader() {
     var $header = $('.yatoon-app-topbar').first();
     if (!$header.length) return;
+    $header.find('.yatoon-header-account').empty().append("<svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"7.5\" r=\"3.25\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M4.5 20a7.5 7.5 0 0 1 15 0h-15Z\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>");
     if ($header.attr('data-yatoon-header') !== 'clean') {
       var $language = $header.find('.yatoon-language-switcher').detach();
       var $mark = $header.find('.yatoon-app-mark').first().detach();
@@ -2819,10 +3096,10 @@
         }
         var $language = $header.find('.yatoon-language-switcher').first();
         if ($language.length) {
-          $language.attr('title',$language.find('option:selected').text());
-          // Phones keep the selector in the service row; wider screens put it beside the account button.
+          enhanceRestaurantLanguagePicker($language);
           var $headerActions = $header.find('.yatoon-app-actions').first();
-          if (query.matches || !$headerActions.length) $language.appendTo($service); else $language.prependTo($headerActions);
+          if ($headerActions.length) $language.prependTo($headerActions);
+          else $language.appendTo($service);
         }
         $info.find('.yatoon-hours-details').prop('open',!query.matches);
       }
@@ -2834,7 +3111,7 @@
       var script = document.querySelector('script[src*="/assets/js/menu."]');
       if (script) {
         var link = document.createElement('link'); link.id = 'yatoon-restaurant-header-css'; link.rel = 'stylesheet';
-        link.href = script.src.replace(/assets\/js\/menu(?:\.min)?\.js(?:\?.*)?$/, 'assets/css/restaurant-header.css?ver=service-header-346-1');
+        link.href = script.src.replace(/assets\/js\/menu(?:\.min)?\.js(?:\?.*)?$/, 'assets/css/restaurant-header.css?ver=347-booking-flags');
         document.head.appendChild(link);
       }
     }

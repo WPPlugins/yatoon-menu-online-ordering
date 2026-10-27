@@ -5939,3 +5939,155 @@ msgstr ""
 #: includes/reservation-core.php includes/reservation-guest.php includes/reservation-settings.php
 msgid "Your reservation has been cancelled."
 msgstr ""
+
+#: includes/account-verification.php
+msgid "A code was just sent. Please wait a moment before requesting another."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "%1$s: your verification code is %2$s. It expires in 10 minutes."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "%1$s is your %2$s verification code"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Could not send the verification code. Please check the phone number or try again later."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Could not send the verification email. Please check the address or try again later."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "We sent a verification code by text message."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "We sent a verification code to your email."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "We could not create that account. Please sign in or use a different email or phone number."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "This verification has expired. Please create your account again."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "That phone number is already linked to another account."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Your sign-in session expired. Please sign in again."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Customer sign-up"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Applies when customers create an account, including their first sign-in with Google, Facebook or Apple. Existing customers are never locked out; checkout keeps its own phone rule."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Phone number on sign-up"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Do not ask"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Ask, but optional"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Confirm new accounts with"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Email code"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Text message (SMS) code"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Email code: customers receive a 6-digit code by email. Text message code: customers receive the code by SMS instead, the phone number becomes required, and a verified number can belong to one account only. A number confirmed this way is not asked for again at checkout."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "SMS is not available yet: it needs Yatoon Pro with Twilio SMS switched on and filled in under Settings. Until then new accounts are confirmed by email code, and a phone number can still be collected without verification."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "We will text you a verification code."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Enter your code"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Verification code"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Verify and continue"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Resend code"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Back"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "One more step"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Continue"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "A new code is on its way."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Add your mobile number. We will text you a code to confirm it."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Add your phone number so the restaurant can reach you about your orders."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Could not send the code. Please try again."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Send code"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Sent to"
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Verifying..."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Please enter a valid email address, for example name@example.com."
+msgstr ""
+
+#: includes/account-verification.php
+msgid "Administrator accounts cannot sign in here. Please sign in at wp-admin, then return to this page."
+msgstr ""

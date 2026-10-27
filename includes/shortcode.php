@@ -141,6 +141,7 @@ function yatoon_menu_frontend_assets() {
     }
     wp_enqueue_style('yatoon-experience', YATOON_MENU_URL . 'assets/css/experience.css', ['yatoon-menu'], filemtime(YATOON_MENU_PATH . 'assets/css/experience.css'));
     wp_enqueue_style('yatoon-restaurant-header', YATOON_MENU_URL . 'assets/css/restaurant-header.css', ['yatoon-experience'], filemtime(YATOON_MENU_PATH . 'assets/css/restaurant-header.css'));
+    wp_enqueue_style('yatoon-auth-theme', YATOON_MENU_URL . 'assets/css/auth-theme.css', ['yatoon-menu', 'yatoon-experience'], filemtime(YATOON_MENU_PATH . 'assets/css/auth-theme.css'));
     static $done = false;
     if ($done) {
         return;
@@ -177,6 +178,7 @@ function yatoon_menu_frontend_assets() {
 
     wp_localize_script('yatoon-menu', 'yatoonMenu', [
         'locale'=>str_replace('_','-',yatoon_customer_effective_language()?:get_locale()),
+        'header_flags_url' => YATOON_MENU_URL . 'assets/flags/',
         'customer_language'=>yatoon_customer_effective_language(),
         'compact_menu'=>(bool)yatoon_setting('compact_menu',1),
         'contact'=>['phone_policy'=>yatoon_setting('phone_policy','required'),'email_policy'=>yatoon_setting('email_policy','optional'),'phone_country'=>yatoon_default_phone_country(),'phone_countries'=>yatoon_phone_countries(),'postal_required'=>(bool)yatoon_setting('postal_required',1)],
@@ -238,13 +240,14 @@ function yatoon_menu_frontend_assets() {
             'search'      => yatoon_frontend_text_setting('text_search_placeholder', 'Search menu...'),
         ],
         'auth'              => yatoon_auth_payload(),
+        'account'           => yatoon_account_config(),
     ]);
 
     $template       = yatoon_menu_template_key();
     $active_tab_bg  = sanitize_hex_color(yatoon_setting('tab_active_bg', '#111111')) ?: '#111111';
     $active_tab_fg  = yatoon_frontend_contrast_color($active_tab_bg);
     $css = "
-    #yatoon-cat-panel { --yatoon-accent: " . $active_tab_bg . "; --yatoon-accent-contrast: " . $active_tab_fg . "; }
+    #yatoon-cat-panel, #yatoon-auth-overlay { --yatoon-accent: " . $active_tab_bg . "; --yatoon-accent-contrast: " . $active_tab_fg . "; }
     #yatoon-wrap {
         --yatoon-accent: " . $active_tab_bg . ";
         --yatoon-accent-contrast: " . $active_tab_fg . ";
@@ -350,7 +353,8 @@ function yatoon_menu_shortcode() {
           </span>
           <div class="yatoon-app-title"><strong><?php echo esc_html($restaurant); ?></strong></div>
           <div class="yatoon-app-actions">
-            <?php if ($accounts && !(bool)yatoon_setting('show_account_floating_button',0)) : ?><button type="button" class="yatoon-header-account" id="yatoon-account-btn" aria-label="<?php echo esc_attr__( 'Your account', 'yatoon-menu-online-ordering' ); ?>" title="<?php echo esc_attr__( 'Your account', 'yatoon-menu-online-ordering' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></button><?php endif; ?>
+            <?php yatoon_customer_language_selector(); ?>
+            <?php if ($accounts && !(bool)yatoon_setting('show_account_floating_button',0)) : ?><button type="button" class="yatoon-header-account" id="yatoon-account-btn" aria-label="<?php echo esc_attr__( 'Your account', 'yatoon-menu-online-ordering' ); ?>" title="<?php echo esc_attr__( 'Your account', 'yatoon-menu-online-ordering' ); ?>"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="3.25" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0h-15Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><?php endif; ?>
           </div>
         </div>
         <?php if ($ordering || $order_hours_label !== '' || (bool) yatoon_setting('customer_language_switcher', 1)) : ?>
@@ -366,7 +370,6 @@ function yatoon_menu_shortcode() {
             <?php if ($ordering) : ?><span class="yatoon-ordering-status yatoon-header-pickup" role="status" aria-live="polite" aria-atomic="true" hidden><span></span></span><?php endif; ?>
             <?php if ($order_hours_label !== '') : ?><details class="yatoon-hours-details" open><summary><span class="yatoon-hours-label"><?php echo esc_html($order_hours_label); ?></span></summary><span class="yatoon-mobile-hours yatoon-order-hours-text"><?php echo esc_html($order_hours_label); ?></span></details><?php endif; ?>
           </div>
-          <?php yatoon_customer_language_selector(); ?>
         </div>
         <?php endif; ?>
       </div>
@@ -863,7 +866,8 @@ function yatoon_render_auth_markup($show_button = true) {
       </button>
     </div>
     <?php endif; ?>
-    <div id="yatoon-auth-overlay" class="yatoon-auth-overlay" aria-hidden="true">
+    <?php $yatoon_auth_theme = function_exists('yatoon_menu_visual_theme_key') ? yatoon_menu_visual_theme_key() : 'custom'; ?>
+    <div id="yatoon-auth-overlay" class="yatoon-auth-overlay<?php echo 'dark' === $yatoon_auth_theme ? ' yatoon-dark' : ''; ?>" data-yatoon-theme="<?php echo esc_attr($yatoon_auth_theme); ?>" aria-hidden="true">
       <div class="yatoon-auth-sheet" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr__('Your account', 'yatoon-menu-online-ordering'); ?>">
         <button id="yatoon-auth-close" class="yatoon-auth-close" type="button" aria-label="<?php echo esc_attr__( 'Close account', 'yatoon-menu-online-ordering' ); ?>">&times;</button>
         <div id="yatoon-auth-guest">
@@ -912,12 +916,11 @@ function yatoon_render_auth_markup($show_button = true) {
             <?php endif; ?>
             <div class="yatoon-auth-field"><label><?php esc_html_e( 'Name', 'yatoon-menu-online-ordering' ); ?></label><input id="yatoon-register-name" type="text"></div>
             <div class="yatoon-auth-field"><label><?php esc_html_e( 'Email', 'yatoon-menu-online-ordering' ); ?></label><input id="yatoon-register-email" type="email"></div>
-            <div class="yatoon-auth-2col">
-              <div class="yatoon-auth-field"><label><?php esc_html_e( 'Phone', 'yatoon-menu-online-ordering' ); ?></label><input id="yatoon-register-phone" type="text"></div>
-              <div class="yatoon-auth-field"><label><?php esc_html_e( 'Password', 'yatoon-menu-online-ordering' ); ?></label><input id="yatoon-register-password" type="password"></div>
-            </div>
+            <?php $yatoon_phone_mode = yatoon_account_phone_mode(); if ('off' !== $yatoon_phone_mode) { yatoon_account_phone_field('yatoon-register-phone', 'required' === $yatoon_phone_mode); } ?>
+            <div class="yatoon-auth-field"><label><?php esc_html_e( 'Password', 'yatoon-menu-online-ordering' ); ?></label><input id="yatoon-register-password" type="password" autocomplete="new-password"></div>
             <button id="yatoon-register-submit" class="yatoon-auth-submit" type="button"><?php esc_html_e( 'Create account', 'yatoon-menu-online-ordering' ); ?></button>
           </div>
+          <?php yatoon_account_step_panels(); ?>
         </div>
         <div id="yatoon-account-dash" class="yatoon-account-dash">
           <!-- Stats bar -->
@@ -928,6 +931,7 @@ function yatoon_render_auth_markup($show_button = true) {
             <div class="yatoon-dash-info">
               <p id="yatoon-dash-name" class="yatoon-dash-name"></p>
               <p id="yatoon-dash-email" class="yatoon-dash-email"></p>
+            <button id="yatoon-logout-btn" class="yatoon-logout-btn" type="button"><?php esc_html_e( 'Log out', 'yatoon-menu-online-ordering' ); ?></button>
             </div>
             <div class="yatoon-dash-stat-cols">
               <div class="yatoon-dash-stat-col"><span id="yatoon-stat-spend"><?php echo esc_html(yatoon_frontend_money(0)); ?></span><small><?php esc_html_e( 'Spent', 'yatoon-menu-online-ordering' ); ?></small></div>
@@ -972,7 +976,7 @@ function yatoon_render_auth_markup($show_button = true) {
             </div>
             <button id="yatoon-addr-save" class="button" type="button">+ Save address</button>
 
-            <button id="yatoon-logout-btn" class="yatoon-logout-btn" type="button" style="margin-top:20px"><?php esc_html_e( 'Log out', 'yatoon-menu-online-ordering' ); ?></button>
+
           </div>
         </div>
       </div>
