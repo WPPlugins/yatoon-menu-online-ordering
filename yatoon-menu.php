@@ -5,7 +5,7 @@
  * Plugin Name: Yatoon Restaurant Menu & Online Ordering with AI Assistant
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
  * Description: Restaurant photo menus, pickup ordering, customer accounts, kitchen display, reservations and an optional AI food assistant.
- * Version:     3.4.7
+ * Version:     3.4.8
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -27,15 +27,15 @@ if ( defined( 'YATOON_MENU_PATH' ) || function_exists( 'yatoon_menu_create_table
     } );
     return;
 }
-define( 'YATOON_MENU_VERSION', '3.4.7' );
+define( 'YATOON_MENU_VERSION', '3.4.8' );
 define( 'YATOON_MENU_PATH', plugin_dir_path( __FILE__ ) );
 define( 'YATOON_MENU_URL', plugin_dir_url( __FILE__ ) );
 define( 'YATOON_MENU_EDITION', 'free' );
 
-// Preserve the public release number while invalidating assets from earlier 3.4.6 builds.
+// Preserve the public release number while invalidating assets from earlier builds.
 function yatoon_menu_performance_asset_url($src) {
     if (is_string($src) && strpos($src, YATOON_MENU_URL . 'assets/') === 0) {
-        return add_query_arg('yatoon_build', '347', $src);
+        return add_query_arg('yatoon_build', '348', $src);
     }
     return $src;
 }
@@ -60,8 +60,9 @@ if ( !function_exists( 'yatoon_menu_fs' ) ) {
                     'has_addons'       => false,
                     'has_paid_plans'   => true,
                     'menu'             => [
-                        'slug'    => 'yatoon-menu',
-                        'support' => false,
+                        'slug'       => 'yatoon-menu',
+                        'first-path' => 'admin.php?page=yatoon-menu-setup',
+                        'support'    => false,
                     ],
                     'is_live'          => true,
                     'is_org_compliant' => true,
@@ -208,6 +209,7 @@ require_once YATOON_MENU_PATH . 'includes/menu-translations.php';
 require_once YATOON_MENU_PATH . 'includes/menu-tools.php';
 require_once YATOON_MENU_PATH . 'includes/data-import.php';
 require_once YATOON_MENU_PATH . 'includes/setup-wizard.php';
+require_once YATOON_MENU_PATH . 'includes/onboarding.php';
 require_once YATOON_MENU_PATH . 'includes/menu-appearance.php';
 require_once YATOON_MENU_PATH . 'includes/menu-polish.php';
 require_once YATOON_MENU_PATH . 'includes/admin.php';

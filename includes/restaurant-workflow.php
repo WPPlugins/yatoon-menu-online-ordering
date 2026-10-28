@@ -453,7 +453,7 @@ add_action('admin_notices',function(){
     $page=sanitize_key(wp_unslash($_GET['page']??'')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin page detection.
     if(strpos($page,'yatoon-menu')!==0||!current_user_can('manage_options')){return;}
     $nav=array('yatoon-menu-overview'=>__('Overview','yatoon-menu-online-ordering'),'yatoon-menu'=>__('Settings','yatoon-menu-online-ordering'),'yatoon-menu-hours'=>__('Hours & availability','yatoon-menu-online-ordering'),'yatoon-menu-experience'=>__('Checkout & language','yatoon-menu-online-ordering'),'yatoon-menu-operations'=>__('Operations & health','yatoon-menu-online-ordering'),'yatoon-menu-checks'=>__('Launch checks','yatoon-menu-online-ordering'),'yatoon-menu-setup'=>__('Setup guide','yatoon-menu-online-ordering'),'yatoon-menu-ai'=>__('AI assistant','yatoon-menu-online-ordering'),'yatoon-menu-qr-tables'=>__('QR tables','yatoon-menu-online-ordering'));
-    if(!array_key_exists($page,$nav)){return;}
+    if(!array_key_exists($page,$nav)||function_exists('yatoon_admin_group_nav')){return;}
     echo '<nav class="yatoon-workflow-nav" aria-label="'.esc_attr__('Restaurant administration','yatoon-menu-online-ordering').'">';
     foreach($nav as$slug=>$label){echo '<a '.($page===$slug?'aria-current="page"':'').' href="'.esc_url(admin_url('admin.php?page='.$slug)).'">'.esc_html($label).'</a>';}
     echo '</nav>';

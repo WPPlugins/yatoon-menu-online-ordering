@@ -322,7 +322,7 @@ add_action(
 		}
 		if ( preg_match( '/yatoon-(menu-categories|cooking-prefs)$/', $screen->id ) ) {
 			yatoon_workflow_menu_tabs();}
-		if ( preg_match( '/(?:toplevel_page_|yatoon_page_)yatoon-menu$/', $screen->id ) && current_user_can( 'manage_options' ) ) {
+		if ( preg_match( '/(?:toplevel_page_|yatoon_page_)yatoon-menu$/', $screen->id ) && current_user_can( 'manage_options' ) && get_option( 'yatoon_menu_setup_completed', 0 ) ) {
 			echo '<div class="notice notice-info"><p><a href="' . esc_url( admin_url( 'admin.php?page=yatoon-menu-hours' ) ) . '">Hours &amp; availability</a> · <a href="' . esc_url( admin_url( 'admin.php?page=yatoon-menu-checks' ) ) . '">Launch checks</a> — ' . ( yatoon_verified_test_order() ? 'Staff order check recorded.' : 'Staff order check has not been recorded for this setup.' ) . '</p></div>';}
 	}
 );

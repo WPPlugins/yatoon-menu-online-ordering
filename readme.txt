@@ -3,7 +3,7 @@ Contributors: yatoon, freemius
 Tags: restaurant menu, online ordering, pickup, ai, reservations
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 3.4.7
+Stable tag: 3.4.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -28,11 +28,39 @@ Optional receiver protection is configured in Operations & health. It applies to
 
 == Installation ==
 
-1. Upload and activate this Free plugin. Deactivate any other Yatoon edition first.
-2. Open Yatoon Restaurant Menu > Setup Wizard and create pages.
-3. Add menu items and configure pickup, currency, email, hours and closed dates.
-4. Place a test pickup order and verify the staff kitchen screen and emails.
-5. If upgrading to Pro, install the separate Pro ZIP and activate the license there.
+1. Install and activate the plugin. Deactivate any other Yatoon edition first.
+2. The setup guide opens automatically: enter your restaurant name, order email and currency.
+3. Add a few dishes (name, price, category). Photos and options can be added later.
+4. Click "Save & create my pages". An "Order Online" page is created and pickup ordering is turned on.
+5. Open the ordering page on your phone and place a test order. It appears under Orders and Kitchen Display.
+
+You can reopen the guide at any time from Yatoon Menu > Settings > Setup Wizard.
+
+== Frequently Asked Questions ==
+
+= Do I need WooCommerce? =
+
+No. Menus, cart, checkout and orders are built in.
+
+= How long does setup take? =
+
+Most restaurants have a working ordering page in about five minutes with the setup guide. Three sample dishes are included so you can preview the page; the guide can remove them once your own dishes are added.
+
+= Customers can see my menu but there is no Add button. Why? =
+
+Online ordering is turned off. Go to Yatoon Menu > Settings > Ordering & pickup and tick "Enable pickup orders", or use the "Turn on pickup ordering" button shown in the admin.
+
+= How do customers pay? =
+
+The free version takes pickup orders paid at the restaurant. Pro adds online payments such as Square, Stripe and PayPal.
+
+= Do you charge commission on orders? =
+
+No. Orders go directly to your restaurant.
+
+= Can I use it with my page builder or theme? =
+
+Yes. Add the [yatoon_menu] shortcode to any page or shortcode block.
 
 == Shortcodes ==
 
@@ -84,6 +112,15 @@ Analytics & integrations offers an optional ecommerce event bridge for your exis
 The Appearance screen offers everyday and seasonal menu themes, including Christmas. You can switch themes at any time; theme selection does not change prices or ordering settings.
 
 == Changelog ==
+
+= 3.4.8 =
+* Open the setup guide automatically after activation.
+* Turn on pickup ordering by default in the setup guide and warn the owner when ordering is off.
+* Offer to remove the sample dishes and preselect a category for the first dish.
+* Remove a duplicate admin navigation row, including a QR tables link that was not available in Free.
+* Make the front-end Kitchen Display page optional in setup.
+* Let menu-only restaurants hide the ordering-off reminder.
+* Remove internal build notes from the plugin package.
 
 = 3.4.7 =
 * Refresh the language picker with local country flags and a compact account icon.
@@ -184,6 +221,10 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 = 3.3.1 =
 * Improved payment and notification reliability, account security, checkout protection and mobile administration.
 == Upgrade Notice ==
+
+= 3.4.8 =
+
+New installs open the setup guide automatically and start with pickup ordering on. Existing settings are not changed.
 
 = 3.4.7 =
 

@@ -1,3 +1,13 @@
+# 3.4.8 — Easier first-time setup
+
+* Open the setup guide automatically after activation.
+* Turn on pickup ordering by default in the setup guide and warn the owner when ordering is off.
+* Offer to remove the sample dishes and preselect a category for the first dish.
+* Remove a duplicate admin navigation row, including a QR tables link that was not available in Free.
+* Make the front-end Kitchen Display page optional in setup.
+* Let menu-only restaurants hide the ordering-off reminder.
+* Remove internal build notes from the plugin package.
+
 # 3.4.7 — Account sign-in fixes and customer sign-up options
 
 * Refresh the language picker with local country flags and a compact account icon.

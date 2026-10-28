@@ -71,6 +71,7 @@ function yatoon_setup_wizard_save() {
     if (isset($_POST['setup_menu_step']) && !isset($_POST['setup_skip_menu']) && !$dishes && !yatoon_get_menu_items(true)) { return '<div class="notice notice-error"><p>Add your first dish or choose to add dishes later. Your settings were not changed.</p></div>'; }
     $added = yatoon_setup_save_dishes($dishes, sanitize_text_field(wp_unslash($_POST['setup_dish_batch'] ?? '')));
     if (is_wp_error($added)) { return '<div class="notice notice-error"><p>' . esc_html($added->get_error_message()) . '</p></div>'; }
+    $samples_note = isset($_POST['setup_remove_samples']) ? yatoon_onboarding_remove_samples() : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above by check_admin_referer().
     $settings = [
         'restaurant_name'=>$name,'restaurant_email'=>$email,
         'restaurant_country'=>yatoon_sanitize_phone_country(sanitize_text_field(wp_unslash($_POST['restaurant_country'] ?? yatoon_setting('restaurant_country',yatoon_setting('phone_country',''))))),
@@ -109,7 +110,9 @@ function yatoon_setup_wizard_save() {
     update_option('yatoon_menu_setup_completed', $ready && $has_items && !$failed ? 1 : 0);
     $message = $failed ? 'Settings saved. Some pages could not be created: ' . implode(', ', $failed) . '. Try again or create them under Pages.' : ($ready ? 'Setup saved. Your ordering page is ready.' : 'Settings saved. Create or connect an ordering page to finish setup.');
     if ($added) { $message .= ' ' . count($added) . ' dishes saved. Add photos and options under Menu Items.'; }
+    if ($samples_note) { $message .= ' ' . $samples_note; }
     if (!$has_items) { $message .= ' Add your first menu item before taking orders.'; }
+    if ($ready && !(int) yatoon_setting('ordering_enabled', 0)) { $message .= ' Pickup ordering is off, so customers cannot order yet. Turn it on under Settings → Ordering & pickup.'; }
     $links = '<a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=yatoon-menu-add')) . '">Add a menu item</a>';
     if ($ready) { $links .= ' <a class="button" href="' . esc_url(get_permalink($menu)) . '" target="_blank" rel="noopener noreferrer">Preview ordering page</a> <a class="button" href="' . esc_url(get_edit_post_link($menu)) . '">Edit page</a>'; }
     return '<div class="notice ' . ($failed || !$ready ? 'notice-warning' : 'notice-success') . ' yatoon-setup-result"><p>' . esc_html($message) . '</p><p>' . $links . '</p></div>';
@@ -133,8 +136,11 @@ function yatoon_admin_setup_wizard_page() {
     <div class="wrap yatoon-wrap yatoon-setup-wizard">
       <h1>Set up your restaurant</h1><p>Choose your currency, add your restaurant details and create a page customers can order from.</p>
       <?php echo wp_kses_post($message); ?>
-      <ol class="yatoon-setup-progress" aria-label="Setup steps"><li>Restaurant</li><li>Ordering</li><li>Your dishes</li><li>Your pages</li><li>Review &amp; finish</li></ol>
+      <?php if (strpos($message, 'notice-success') === false || !empty($_GET['edit'])) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view switch. ?><ol class="yatoon-setup-progress" aria-label="Setup steps"><li>Restaurant</li><li>Ordering</li><li>Your dishes</li><li>Your pages</li><li>Review &amp; finish</li></ol><?php endif; ?>
       <?php if($page_ready): ?><div class="yatoon-card yatoon-setup-handoff"><h2><?php esc_html_e('Your ordering page & launch steps','yatoon-menu-online-ordering'); ?></h2><p><a class="button button-primary" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url(get_permalink($menu_id)); ?>"><?php esc_html_e('Open ordering page','yatoon-menu-online-ordering'); ?></a> <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-checks')); ?>"><?php esc_html_e('Run launch checks','yatoon-menu-online-ordering'); ?></a></p><ol class="yatoon-share-steps"><li><?php esc_html_e('Review three dishes, their categories, prices and options on your phone.','yatoon-menu-online-ordering'); ?></li><li><?php esc_html_e('Place an order using pickup payment or your payment provider sandbox. A live order affects live stock and notifications.','yatoon-menu-online-ordering'); ?></li><li><?php esc_html_e('Check Orders, accept it in Kitchen Display, verify notes and tracking, then record staff verification under Launch checks.','yatoon-menu-online-ordering'); ?></li><li><?php esc_html_e('Confirm email receipt and printer output separately before sharing the page.','yatoon-menu-online-ordering'); ?></li></ol><div data-yatoon-share-url="<?php echo esc_attr(get_permalink($menu_id)); ?>"></div></div><?php endif; ?>
+      <?php $setup_done_now = strpos($message, 'notice-success') !== false; if ($setup_done_now && empty($_GET['edit'])) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view switch. ?>
+      <p><a class="button" href="<?php echo esc_url(add_query_arg('edit', '1', admin_url('admin.php?page=yatoon-menu-setup'))); ?>">Change setup answers</a> <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu-items')); ?>">Add photos to dishes</a></p>
+      <?php else : ?>
       <form method="post" class="yatoon-setup-form">
       <?php wp_nonce_field('yatoon_setup_wizard'); ?>
       <section class="yatoon-card" data-setup-step="1"><h2>1. Your restaurant</h2><table class="form-table">
@@ -146,7 +152,7 @@ function yatoon_admin_setup_wizard_page() {
         <tr><th>Currency</th><td><?php yatoon_render_currency_picker(); ?></td></tr>
       </table></section>
       <section class="yatoon-card" data-setup-step="2"><h2>2. Start with pickup ordering</h2><p>Customers can pay at the restaurant. You can add online payments and other options later.</p>
-        <label class="yatoon-setup-check"><input type="checkbox" name="ordering_enabled" value="1" <?php checked(yatoon_setting('ordering_enabled',0),1); ?>><span>Enable pickup checkout after setup</span></label>
+        <label class="yatoon-setup-check"><input type="checkbox" name="ordering_enabled" value="1" <?php checked(get_option('yatoon_menu_setup_completed',0) ? (int) yatoon_setting('ordering_enabled',0) : 1,1); ?>><span>Accept pickup orders when setup is finished</span></label><p class="description">If this is off, customers can see your menu but cannot order.</p>
         <label class="yatoon-setup-check"><input type="checkbox" name="email_enabled" value="1" <?php checked(yatoon_setting('email_enabled',1),1); ?>><span>Send order emails to your team and customers</span></label>
         <table class="form-table"><tr><th>Preparation time</th><td><input type="number" name="prep_time_minutes" min="5" max="480" value="<?php echo esc_attr(yatoon_setting('prep_time_minutes',20)); ?>"> minutes</td></tr>
         <tr><th>Ordering hours</th><td><div class="yatoon-fields yatoon-fields-2"><label class="yatoon-field"><span>Open</span><input type="time" name="ordering_start_time" value="<?php echo esc_attr(yatoon_setting('ordering_start_time','')); ?>"></label><label class="yatoon-field"><span>Close</span><input type="time" name="ordering_end_time" value="<?php echo esc_attr(yatoon_setting('ordering_end_time','')); ?>"></label></div><p class="description">Uses your WordPress timezone: <?php echo esc_html(wp_timezone_string()); ?>. Leave both blank if you do not want to limit ordering hours.</p></td></tr></table>
@@ -155,6 +161,7 @@ function yatoon_admin_setup_wizard_page() {
         <?php $setup_has_items = count(yatoon_get_menu_items(true)) > 0; ?>
         <input type="hidden" name="setup_menu_step" value="1"><input type="hidden" name="setup_dish_batch" value="<?php echo esc_attr($setup_batch); ?>">
         <?php if ($setup_has_items) : ?><p>Your existing menu is kept. Add more dishes below or continue with your current menu.</p><?php endif; ?>
+        <?php yatoon_onboarding_render_sample_choice(); ?>
         <label class="yatoon-setup-check"><input type="checkbox" name="setup_skip_menu" value="1"><span>I will add dishes later</span></label>
         <div class="yatoon-setup-dishes" data-has-items="<?php echo $setup_has_items ? '1' : '0'; ?>">
           <div data-setup-dish-list><?php foreach ($setup_draft_rows as $index=>$row) { yatoon_render_setup_dish($index, $row); } ?></div>
@@ -166,7 +173,7 @@ function yatoon_admin_setup_wizard_page() {
         <label class="yatoon-setup-check"><input type="checkbox" name="create_pages" value="1" checked><span>Create or connect an ordering page and an order-tracking page</span></label>
         <p class="description">Matching pages are reused. New pages are published with the correct content; existing page content is kept.</p>
         <p><label>Ordering page title <input type="text" name="ordering_page_title" class="regular-text" maxlength="120" value="<?php echo esc_attr($page_ready ? get_the_title($menu_id) : 'Order Online'); ?>"></label></p>
-        <label class="yatoon-setup-check"><input type="checkbox" name="create_kitchen_page" value="1" checked><span>Also create a kitchen display for logged-in staff</span></label>
+        <label class="yatoon-setup-check"><input type="checkbox" name="create_kitchen_page" value="1" <?php checked((bool)get_option('yatoon_menu_kitchen_page_id',0)); ?>><span>Also create a front-end kitchen display page for a staff tablet</span></label><p class="description">Optional. Staff can always use Kitchen Display inside WordPress admin. Some themes add every new page to the site menu.</p>
         <label class="yatoon-setup-check"><input type="checkbox" name="create_reservations_page" value="1" <?php checked((bool)get_option('yatoon_menu_reservations_page_id',0)); ?>><span>Also create a table-reservation page</span></label>
         <?php if ($page_ready) : ?><p><a href="<?php echo esc_url(get_permalink($menu_id)); ?>" target="_blank" rel="noopener noreferrer">Preview your existing ordering page</a></p><?php endif; ?>
       </section>
@@ -176,6 +183,7 @@ function yatoon_admin_setup_wizard_page() {
       </section>
       <div class="yatoon-setup-actions"><button type="button" class="button" data-setup-back hidden>Back</button><button type="button" class="button button-primary" data-setup-next hidden>Continue</button><button type="submit" name="yatoon_setup_save" value="1" class="button button-primary button-large">Save &amp; create my pages</button><a href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu')); ?>">Full settings</a></div>
       </form>
+      <?php endif; ?>
     </div>
     <?php
 }

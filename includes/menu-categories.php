@@ -307,6 +307,10 @@ function yatoon_render_setup_dish($index, $row = []) {
     $price = sanitize_text_field(wp_unslash($row['price'] ?? ''));
     $category = sanitize_text_field(wp_unslash($row['category_choice'] ?? ''));
     $custom = sanitize_text_field(wp_unslash($row['category'] ?? ''));
+    if ($category === '' && $custom === '' && !$row) {
+        $existing = array_column(yatoon_menu_categories(), 'name');
+        if ($existing) { $category = (string) $existing[0]; } else { $custom = 'Main dishes'; }
+    }
     $prefix = 'setup_dishes[' . $index . ']';
     ?>
     <div class="yatoon-setup-dish">
