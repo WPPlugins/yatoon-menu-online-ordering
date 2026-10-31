@@ -1404,9 +1404,9 @@
     return cfg.provider === 'hcaptcha' ? window.hcaptcha : window.turnstile;
   }
 
+  // Pay at pickup and every online payment (cards, wallets, PayPal) need the check.
   function botNeeded() {
-    var method = $('input[name="yatoon_payment"]:checked').val() || 'cash';
-    return !!botConfig() && (method === 'cash' || method === 'manual');
+    return !!botConfig();
   }
 
   function loadBotScript(done, failed) {
@@ -1445,7 +1445,11 @@
       try {
         bot.widgetId = api.render($box.find('.yatoon-bot-widget')[0], {
           sitekey: cfg.siteKey,
-          callback: function (t) { bot.token = t; bot.failed = false; },
+          callback: function (t) {
+            bot.token = t; bot.failed = false; $('#yatoon-bot-box .yatoon-bot-retry').remove();
+            // The card form was waiting for this check: load it now.
+            if (state.stripe && state.stripe.waitingForBot && $('input[name="yatoon_payment"]:checked').val() === 'card') { state.stripe.waitingForBot = false; initStripePaymentElement(); }
+          },
           'expired-callback': function () { bot.token = ''; },
           'error-callback': function () { botUnavailable(); }
         });
@@ -1453,12 +1457,17 @@
     }, function () { bot.rendered = false; botUnavailable(); });
   }
 
-  // The check could not load (blocked script, misconfigured keys): let the customer order anyway.
+  // Configured verification is required, including when its script fails to load.
   function botUnavailable() {
     bot.token = '';
     if (!bot.failed) {
       bot.failed = true;
-      showCheckoutAlert(wp.i18n.__("The security check could not load, but you can still place your order.","yatoon-menu-online-ordering"), true);
+      var $retry = $('#yatoon-bot-box .yatoon-bot-retry');
+      if (!$retry.length) {
+        $retry = $('<button type="button" class="yatoon-bot-retry">').text(wp.i18n.__('Retry security check','yatoon-menu-online-ordering')).appendTo('#yatoon-bot-box');
+        $retry.on('click',function(){ var api=botApi(); try { if(api&&api.remove&&bot.widgetId!==null)api.remove(bot.widgetId); } catch(err){} $('#yatoon-bot-box .yatoon-bot-widget').empty(); bot.widgetId=null; bot.rendered=false; bot.scriptAdded=false; bot.failed=false; $retry.remove(); syncBotBox(); });
+      }
+      showCheckoutAlert(wp.i18n.__("The security check could not load. Retry the check or contact the restaurant before ordering.","yatoon-menu-online-ordering"), true);
     }
   }
 
@@ -1597,7 +1606,6 @@
       location_key: window.yatoonMenu.location_key || '',
       payment_method: $('input[name="yatoon_payment"]:checked').val() || 'cash',
       bot_token: bot.token,
-      bot_unavailable: (botNeeded() && !bot.token && bot.failed) ? 1 : 0,
       yt_website: $('#yatoon-hp-website').val() || '',
       tip_amount: selectedTipAmount(),
       coupon_code: state.appliedCoupon,
@@ -1828,16 +1836,256 @@
     $('#yatoon-express-checkout-wrap').hide();
   }
 
-  function storePendingStripePayment() { return false; }
+  function storePendingStripePayment(method) {
+    return $.post(window.yatoonMenu.ajaxurl, $.extend({
+      action: 'yatoon_store_pending_payment',
+      payment_intent_id: state.stripe.paymentIntent,
+      payment_method: method || 'card'
+    }, buildOrderPayload()));
+  }
 
+  var paymentSdkLoads={};
+  function loadPaymentSdk(name){
+    if((name==='stripe'&&window.Stripe)||(name==='square'&&window.Square))return $.Deferred().resolve().promise();
+    if(paymentSdkLoads[name])return paymentSdkLoads[name];
+    var deferred=$.Deferred(),url=(window.yatoonMenu.payment_sdks||{})[name];paymentSdkLoads[name]=deferred.promise();
+    if(!url){deferred.reject(new Error(wp.i18n.__("The selected payment service is unavailable.","yatoon-menu-online-ordering")));return paymentSdkLoads[name];}
+    var script=document.createElement('script'),done=false,timer=setTimeout(function(){finish(new Error(wp.i18n.__("Payment service timed out. Please retry.","yatoon-menu-online-ordering")));},20000);
+    function finish(err){if(done)return;done=true;clearTimeout(timer);if(err){delete paymentSdkLoads[name];deferred.reject(err);}else deferred.resolve();}
+    script.src=url;script.async=true;script.onload=function(){finish();};script.onerror=function(){finish(new Error(wp.i18n.__("Payment service could not load. Please retry.","yatoon-menu-online-ordering")));};document.head.appendChild(script);return paymentSdkLoads[name];
+  }
 
-  function initStripePaymentElement() { return $.Deferred().reject().promise(); }
+  function initStripePaymentElement() {
+    if ($('input[name="yatoon_payment"]:checked').val() !== 'card') {
+      return $.Deferred().reject().promise();
+    }
+    if (!window.yatoonMenu.stripe_pub_key) {
+      $('#yatoon-stripe-status').text(wp.i18n.__("Stripe is not configured yet.","yatoon-menu-online-ordering")).css('color', '#e53e3e');
+      return $.Deferred().reject().promise();
+    }
+    if (!paymentContactReady()) {
+      $('#yatoon-stripe-status').text(wp.i18n.__("Enter your contact details and complete phone verification to load secure payment.","yatoon-menu-online-ordering"));
+      return $.Deferred().reject().promise();
+    }
+    if (botNeeded() && !bot.token) {
+      state.stripe.waitingForBot = true;
+      $('#yatoon-stripe-status').text(wp.i18n.__("Complete the security check below to load secure payment.","yatoon-menu-online-ordering")).css('color', '#64748b');
+      syncBotBox();
+      return $.Deferred().reject().promise();
+    }
+    if(!window.Stripe){return loadPaymentSdk('stripe').then(initStripePaymentElement,function(error){$('#yatoon-stripe-status').text(error.message);return $.Deferred().reject(error).promise();});}
+    if (state.stripe.elements && state.stripe.paymentElement) {
+      return $.Deferred().resolve().promise();
+    }
+    if (state.stripe.loading) return state.stripe.loading;
 
+    var deferred = $.Deferred();
+    state.stripe.loading = deferred.promise();
+    $('#yatoon-stripe-status').text(wp.i18n.__("Loading secure payment...","yatoon-menu-online-ordering")).css('color', '#64748b');
+    state.stripe.client = state.stripe.client || window.Stripe(window.yatoonMenu.stripe_pub_key);
 
-  function finishPaidOrder() { return false; }
+    $.post(window.yatoonMenu.ajaxurl, $.extend({ action: 'yatoon_stripe_intent' }, buildOrderPayload()))
+      .done(function (res) {
+        if (!res || !res.success) {
+          $('#yatoon-stripe-status').text((res && res.data) || wp.i18n.__("Could not load secure payment.","yatoon-menu-online-ordering")).css('color', '#e53e3e');
+          // The check may have expired: get one fresh token and retry once, never in a loop.
+          if (botNeeded() && !state.stripe.botRetried) { state.stripe.botRetried = true; state.stripe.waitingForBot = true; resetBot(); }
+          deferred.reject();
+          return;
+        }
+        state.stripe.botRetried = false;
+        resetStripePaymentElement();
+        state.stripe.clientSecret = res.data.client_secret;
+        state.stripe.paymentIntent = res.data.payment_intent;
+        state.stripe.elements = state.stripe.client.elements({
+          clientSecret: state.stripe.clientSecret,
+          appearance: {
+            theme: 'stripe',
+            variables: {
+              colorPrimary: '#111827',
+              borderRadius: '14px',
+              fontFamily: wp.i18n.__("Nunito, system-ui, sans-serif","yatoon-menu-online-ordering")
+            }
+          }
+        });
+        state.stripe.paymentElement = state.stripe.elements.create('payment', {
+          layout: 'accordion',
+          wallets: {
+            applePay: parseInt(window.yatoonMenu.stripe_wallets, 10) === 0 ? 'never' : 'auto',
+            googlePay: parseInt(window.yatoonMenu.stripe_wallets, 10) === 0 ? 'never' : 'auto'
+          },
+          defaultValues: {
+            billingDetails: {
+              name: fieldVal('#yatoon-cust-name'),
+              email: fieldVal('#yatoon-cust-email'),
+              phone: contactPhoneValue()
+            }
+          }
+        });
+        if ($('#yatoon-express-checkout-element').length && state.stripe.elements.create) {
+          state.stripe.expressElement = state.stripe.elements.create('expressCheckout', {
+            buttonTheme: {
+              applePay: 'black',
+              googlePay: 'black'
+            },
+            buttonType: {
+              applePay: 'plain',
+              googlePay: 'plain'
+            },
+            wallets: {
+              applePay: 'auto',
+              googlePay: 'auto'
+            }
+          });
+          state.stripe.expressElement.on('ready', function (event) {
+            if (event && event.availablePaymentMethods) {
+              $('#yatoon-express-checkout-wrap').show();
+            }
+          });
+          state.stripe.expressElement.on('confirm', function (event) {
+            var walletMethod = (event && event.expressPaymentType) || 'card';
+            $('#yatoon-stripe-status').text(wp.i18n.__("Processing secure wallet payment...","yatoon-menu-online-ordering")).css('color', '#64748b');
+            storePendingStripePayment(walletMethod).done(function (res) {
+              if (!res || !res.success) {
+                var prepMessage = (res && res.data) || wp.i18n.__("Could not prepare your order for payment.","yatoon-menu-online-ordering");
+                $('#yatoon-stripe-status').text(prepMessage).css('color', '#e53e3e');
+                showCheckoutAlert(prepMessage);
+                return;
+              }
+              state.stripe.client.confirmPayment({
+                elements: state.stripe.elements,
+                confirmParams: {
+                  return_url: window.location.href
+                },
+                redirect: 'if_required'
+              }).then(function (result) {
+                if (result.error) {
+                  var paymentMessage = result.error.message || wp.i18n.__("Payment was not completed.","yatoon-menu-online-ordering");
+                  $('#yatoon-stripe-status').text(paymentMessage).css('color', '#e53e3e');
+                  showCheckoutAlert(paymentMessage);
+                  return;
+                }
+                var intent = result.paymentIntent || {};
+                if (intent.status === 'succeeded') {
+                  finishPaidOrder(intent.id, walletMethod, $('#yatoon-place-btn'), wp.i18n.__("Pay & Place Order","yatoon-menu-online-ordering"));
+                } else {
+                  $('#yatoon-stripe-status').text(wp.i18n.__("Payment status: ","yatoon-menu-online-ordering") + (intent.status || wp.i18n.__("processing","yatoon-menu-online-ordering")) + wp.i18n.__(". Please wait a moment.","yatoon-menu-online-ordering")).css('color', '#64748b');
+                }
+              });
+            }).fail(function (xhr) {
+              var message = ajaxFailureMessage(xhr, wp.i18n.__("Could not prepare your order for payment.","yatoon-menu-online-ordering"));
+              $('#yatoon-stripe-status').text(message).css('color', '#e53e3e');
+              showCheckoutAlert(message);
+            });
+          });
+          state.stripe.expressElement.mount('#yatoon-express-checkout-element');
+        }
+        state.stripe.paymentElement.mount('#yatoon-stripe-payment-element');
+        $('#yatoon-stripe-status').text('').css('color', '');
+        deferred.resolve();
+      })
+      .fail(function (xhr) {
+        $('#yatoon-stripe-status').text(ajaxFailureMessage(xhr, wp.i18n.__("Could not load secure payment.","yatoon-menu-online-ordering"))).css('color', '#e53e3e');
+        deferred.reject();
+      })
+      .always(function () {
+        state.stripe.loading = null;
+      });
 
+    return deferred.promise();
+  }
 
-  function placeStripeOrder() { return false; }
+  function finishPaidOrder(paymentIntentId, method, $btn, placeText) {
+    $.post(window.yatoonMenu.ajaxurl, {
+      action: 'yatoon_stripe_confirm',
+      nonce: window.yatoonMenu.nonce,
+      payment_intent_id: paymentIntentId,
+      payment_method: method || 'card'
+    })
+      .done(function (res) {
+        if (!res || !res.success) {
+          var confirmMessage = (res && res.data) || wp.i18n.__("Payment completed, but order confirmation failed. Please contact the restaurant.","yatoon-menu-online-ordering");
+          $('#yatoon-stripe-status').text(confirmMessage).css('color', '#e53e3e');
+          showCheckoutAlert(confirmMessage);
+          return;
+        }
+        showOrderSuccess(res.data, wp.i18n.__("Payment received. Estimated pickup: ","yatoon-menu-online-ordering") + (res.data.pickup_time || wp.i18n.__('ASAP','yatoon-menu-online-ordering')));
+        state.cart = [];
+        state.appliedCoupon = '';
+        resetStripePaymentElement();
+        updateCartUI();
+        if (state.auth.loggedIn) fetchAccountData();
+      })
+      .fail(function (xhr) {
+        var message = ajaxFailureMessage(xhr, wp.i18n.__("Payment completed, but order confirmation failed. Please contact the restaurant.","yatoon-menu-online-ordering"));
+        $('#yatoon-stripe-status').text(message).css('color', '#e53e3e');
+        showCheckoutAlert(message);
+      })
+      .always(function () {
+        $btn.prop('disabled', false).text(placeText);
+      });
+  }
+
+  function placeStripeOrder() {
+    var payload = buildOrderPayload();
+    if (!validateCheckoutPayload(payload)) return;
+    if ($('input[name="yt_pickup_mode"]:checked').val() === 'later' && !$('#yatoon-time-val').val()) {
+      $('#yatoon-coupon-status').text(wp.i18n.__("Please choose a requested time.","yatoon-menu-online-ordering")).css('color', '#e53e3e');
+      showCheckoutAlert(wp.i18n.__("Please choose a requested time before placing the order.","yatoon-menu-online-ordering"));
+      return;
+    }
+    if (parseInt(window.yatoonMenu.otp_enabled, 10) === 1 && !state.phoneVerified) {
+      $('#yatoon-otp-status').text(wp.i18n.__("Please verify your phone number first.","yatoon-menu-online-ordering")).css('color', '#e53e3e');
+      showCheckoutAlert(wp.i18n.__("Please verify your phone number first.","yatoon-menu-online-ordering"));
+      return;
+    }
+
+    var placeText = wp.i18n.__("Pay & Place Order","yatoon-menu-online-ordering");
+    var $btn = $('#yatoon-place-btn').prop('disabled', true).text(wp.i18n.__("Processing payment...","yatoon-menu-online-ordering"));
+    initStripePaymentElement().done(function () {
+      storePendingStripePayment('card')
+        .done(function (res) {
+          if (!res || !res.success) {
+            var prepMessage = (res && res.data) || wp.i18n.__("Could not prepare your order for payment.","yatoon-menu-online-ordering");
+            $('#yatoon-stripe-status').text(prepMessage).css('color', '#e53e3e');
+            showCheckoutAlert(prepMessage);
+            $btn.prop('disabled', false).text(placeText);
+            return;
+          }
+          state.stripe.client.confirmPayment({
+            elements: state.stripe.elements,
+            confirmParams: {
+              return_url: window.location.href
+            },
+            redirect: 'if_required'
+          }).then(function (result) {
+            if (result.error) {
+              var paymentMessage = result.error.message || wp.i18n.__("Payment was not completed.","yatoon-menu-online-ordering");
+              $('#yatoon-stripe-status').text(paymentMessage).css('color', '#e53e3e');
+              showCheckoutAlert(paymentMessage);
+              $btn.prop('disabled', false).text(placeText);
+              return;
+            }
+            var intent = result.paymentIntent || {};
+            if (intent.status === 'succeeded') {
+              finishPaidOrder(intent.id, 'card', $btn, placeText);
+            } else {
+              $('#yatoon-stripe-status').text(wp.i18n.__("Payment status: ","yatoon-menu-online-ordering") + (intent.status || wp.i18n.__("processing","yatoon-menu-online-ordering")) + wp.i18n.__(". Please wait a moment.","yatoon-menu-online-ordering")).css('color', '#64748b');
+              $btn.prop('disabled', false).text(placeText);
+            }
+          });
+        })
+        .fail(function (xhr) {
+          var message = ajaxFailureMessage(xhr, wp.i18n.__("Could not prepare your order for payment.","yatoon-menu-online-ordering"));
+          $('#yatoon-stripe-status').text(message).css('color', '#e53e3e');
+          showCheckoutAlert(message);
+          $btn.prop('disabled', false).text(placeText);
+        });
+    }).fail(function () {
+      $btn.prop('disabled', false).text(placeText);
+    });
+  }
+
 
 
   function squareRequestKey() { return false; }
@@ -1942,7 +2190,7 @@
       showCheckoutAlert(wp.i18n.__("Checkout is not ready. Please refresh the page and try again.","yatoon-menu-online-ordering"));
       return;
     }
-    if (botNeeded() && !bot.token && !bot.failed) {
+    if (botNeeded() && !bot.token) {
       showCheckoutAlert(wp.i18n.__("Please complete the security check above before placing your order.","yatoon-menu-online-ordering"));
       return;
     }
@@ -2925,6 +3173,13 @@
     if (!times.length) $('<option>').val('').text(wp.i18n.__("No available times","yatoon-menu-online-ordering")).appendTo('#yatoon-slot-time');
   }
   function contactRequirements(){var c=window.yatoonMenu.contact||{},payment=$('input[name=yatoon_payment]:checked').val()||'cash';return {phone:c.phone_policy!=='optional'||currentFulfillment()==='delivery'||parseInt(window.yatoonMenu.otp_enabled,10)===1,email:c.email_policy!=='optional'||['cash','manual'].indexOf(payment)===-1};}
+  // Reuse the same service/payment requirements as the checkout validation.
+  function paymentContactReady() {
+    var req = contactRequirements(), phone = fieldVal('#yatoon-cust-phone'), email = fieldVal('#yatoon-cust-email');
+    return !!fieldVal('#yatoon-cust-name') && (!req.phone || !!phone)
+      && (!req.email || isValidEmail(email)) && (!email || isValidEmail(email))
+      && (parseInt(window.yatoonMenu.otp_enabled, 10) !== 1 || state.phoneVerified);
+  }
   function syncContactFields(){var req=contactRequirements(),c=window.yatoonMenu.contact||{};$('#yatoon-cust-phone').prop('required',req.phone);$('#yatoon-cust-email').prop('required',req.email);$('label[for=yatoon-cust-phone]').text(req.phone?wp.i18n.__("Phone *","yatoon-menu-online-ordering"):wp.i18n.__("Phone (optional)","yatoon-menu-online-ordering"));$('label[for=yatoon-cust-email]').text(req.email?wp.i18n.__("Email *","yatoon-menu-online-ordering"):wp.i18n.__("Email (optional)","yatoon-menu-online-ordering"));$('#yatoon-delivery-postal').prop('required',!!c.postal_required&&currentFulfillment()==='delivery');}
   // Keep the visible number national; the submitted value remains canonical international form.
   function contactPhoneValue() {

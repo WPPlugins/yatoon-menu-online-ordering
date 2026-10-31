@@ -263,7 +263,7 @@ add_action(
 		if ( ! $screen || ! preg_match( '/yatoon-menu-orders$/', $screen->id ) || ( ! yatoon_workflow_allowed() ) ) {
 			return; }
 		?>
-<?php yatoon_workflow_ops_bar(); ?>
+<?php /* The workspace renders compact service controls next to its heading. */ if (!function_exists('yatoon_staff_orders_page')) { yatoon_workflow_ops_bar(); } ?>
 		<?php
 	}
 );

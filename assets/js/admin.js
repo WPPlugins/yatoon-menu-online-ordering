@@ -664,3 +664,12 @@ jQuery(function ($) {
   revealFreeSettings();
   $(window).on('hashchange', revealFreeSettings);
 });
+jQuery(function($){
+  $(document).on('click','.yatoon-review-payment',function(){
+    var button=$(this).prop('disabled',true);
+    $.post(yatoonAdmin.ajaxurl,{action:'yatoon_accept_reviewed_payment',nonce:yatoonAdmin.nonce,order_id:button.data('id')}).done(function(r){
+      if(r.success) window.location.reload();
+      else button.after($('<p role="alert">').text(r.data || 'Review could not be saved.'));
+    }).always(function(){button.prop('disabled',false);});
+  });
+});

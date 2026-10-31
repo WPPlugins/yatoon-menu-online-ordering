@@ -79,8 +79,7 @@ function yatoon_menu_ai_model_choices() {
             'label'   => __('Google Gemini', 'yatoon-menu-online-ordering'),
             'default' => 'gemini-3.8-flash',
             'models'  => [
-                'gemini-3.8-flash'      => 'Gemini 3.8 Flash (recommended)',
-                'gemini-4-argon'        => __( 'Gemini 4 Argon (flagship)', 'yatoon-menu-online-ordering' ),
+                'gemini-3.8-flash'      => __( 'Gemini 3.8 Flash (recommended)', 'yatoon-menu-online-ordering' ),
                 'gemini-3.6-flash'      => __( 'Gemini 3.6 Flash', 'yatoon-menu-online-ordering' ),
                 'gemini-3.5-flash-lite' => __( 'Gemini 3.5 Flash-Lite (low cost)', 'yatoon-menu-online-ordering' ),
             ],
@@ -89,18 +88,17 @@ function yatoon_menu_ai_model_choices() {
             'label'   => __('OpenAI GPT', 'yatoon-menu-online-ordering'),
             'default' => 'gpt-6-luna',
             'models'  => [
-                'gpt-6-luna'   => 'GPT-6 Luna (recommended, low cost)',
-                'gpt-6.1-sol'  => 'GPT-6.1 Sol (balanced)',
-                'gpt-6-astra'  => 'GPT-6 Astra (flagship)',
+                'gpt-6-luna'    => __( 'GPT-6 Luna (recommended, lowest cost)', 'yatoon-menu-online-ordering' ),
+                'gpt-6.1-terra' => __( 'GPT-6.1 Terra (low cost, stronger)', 'yatoon-menu-online-ordering' ),
+                'gpt-6.1-sol'   => __( 'GPT-6.1 Sol (balanced)', 'yatoon-menu-online-ordering' ),
             ],
         ],
         'anthropic' => [
             'label'   => __('Anthropic Claude', 'yatoon-menu-online-ordering'),
-            'default' => 'claude-haiku-4-5-20251001',
+            'default' => 'claude-haiku-5-5',
             'models'  => [
-                'claude-haiku-4-5-20251001' => __( 'Claude Haiku 4.5 (recommended)', 'yatoon-menu-online-ordering' ),
-                'claude-sonnet-5-5'           => __( 'Claude Sonnet 5.5 (balanced)', 'yatoon-menu-online-ordering' ),
-                'claude-opus-5'             => __( 'Claude Opus 5 (flagship)', 'yatoon-menu-online-ordering' ),
+                'claude-haiku-5-5'  => __( 'Claude Haiku 5.5 (recommended, low cost)', 'yatoon-menu-online-ordering' ),
+                'claude-sonnet-5-5' => __( 'Claude Sonnet 5.5 (balanced)', 'yatoon-menu-online-ordering' ),
             ],
         ],
     ];

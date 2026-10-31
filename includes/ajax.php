@@ -52,24 +52,20 @@ function yatoon_bot_public_config() {
 
 /**
  * Built-in checkout bot protection: a hidden honeypot field for every order/payment request,
- * plus an optional Cloudflare Turnstile or hCaptcha check for pay-at-pickup (cash) orders.
+ * plus an optional Cloudflare Turnstile or hCaptcha check before any order or online payment.
  */
 function yatoon_builtin_checkout_challenge($pass, $context = '') {
     if (is_wp_error($pass)) { return $pass; }
     if (!empty($_POST['yt_website'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by the calling AJAX handler.
         return new WP_Error('yatoon_bot', __( 'We could not verify this order. Please reload the page and try again.', 'yatoon-menu-online-ordering' ));
     }
-    if ($context !== 'place_order') { return $pass; }
+    // Pay at pickup and every online payment (cards, wallets, PayPal) use the same check.
+    if ($context !== 'place_order' && strpos((string) $context, 'payment_') !== 0) { return $pass; }
     $c = yatoon_bot_config();
     if ($c['provider'] === '') { return $pass; }
+    if (yatoon_bot_use_pass()) { return $pass; }
     $token = isset($_POST['bot_token']) ? sanitize_text_field(wp_unslash($_POST['bot_token'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-    if ($token === '' && !empty($_POST['bot_unavailable'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-        // The customer's browser could not load the check. Allow it, but only a few times per visitor.
-        if (!yatoon_security_rate_limit('place_order_no_check', 3, 30 * MINUTE_IN_SECONDS)) {
-            return new WP_Error('yatoon_bot', __( 'Too many orders without the security check. Please wait a few minutes or reload the page and complete the check.', 'yatoon-menu-online-ordering' ));
-        }
-        return $pass;
-    }
+    // No token means the customer's browser did not complete the check. That claim cannot be trusted, so never skip it.
     if ($token === '' || strlen($token) > 4096) {
         return new WP_Error('yatoon_bot', __( 'Please complete the security check before placing your order.', 'yatoon-menu-online-ordering' ));
     }
@@ -79,17 +75,54 @@ function yatoon_builtin_checkout_challenge($pass, $context = '') {
         'timeout' => 8,
         'body'    => ['secret' => $c['secret'], 'response' => $token, 'remoteip' => yatoon_get_request_ip()],
     ]);
-    if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) >= 500) {
-        // The verification service is unreachable: let a real customer order rather than lose the sale.
-        return $pass;
+    $code  = is_wp_error($res) ? 0 : (int) wp_remote_retrieve_response_code($res);
+    $body  = $code === 200 ? json_decode((string) wp_remote_retrieve_body($res), true) : null;
+    $codes = is_array($body) && isset($body['error-codes']) ? (array) $body['error-codes'] : [];
+    // This site could not reach the provider (outage or blocked outbound request). Visitors cannot fake that,
+    // so allow limited attempts per checkout session, subject to an IP-wide ceiling.
+    if ($code === 0 || $code >= 500 || in_array('internal-error', $codes, true)) {
+        if (yatoon_bot_provider_outage_allowed()) { return $pass; }
+        return new WP_Error('yatoon_bot_unavailable', __( 'The security check is temporarily unavailable. Please try again in a few minutes or contact the restaurant.', 'yatoon-menu-online-ordering' ));
     }
-    $body = json_decode((string) wp_remote_retrieve_body($res), true);
     if (!is_array($body) || empty($body['success'])) {
         return new WP_Error('yatoon_bot', __( 'The security check failed or expired. Please try it again.', 'yatoon-menu-online-ordering' ));
     }
+    yatoon_bot_grant_pass();
     return $pass;
 }
 add_filter('yatoon_checkout_challenge', 'yatoon_builtin_checkout_challenge', 10, 2);
+
+/** Limit fallback verification attempts by session and IP, with an IP-wide ceiling. */
+function yatoon_bot_provider_outage_allowed() {
+    $ip = yatoon_get_request_ip();
+    $lock = yatoon_acquire_lock('bot_provider_down|' . $ip, 10);
+    if (is_wp_error($lock)) { return false; }
+    try {
+        $visitor = substr(yatoon_checkout_owner_hash(), 0, 40);
+        if (!yatoon_security_rate_limit('bot_down_visitor_' . $visitor, 3, 30 * MINUTE_IN_SECONDS)) { return false; }
+        return yatoon_security_rate_limit('bot_down_ip', 30, 30 * MINUTE_IN_SECONDS);
+    } finally {
+        yatoon_release_lock($lock);
+    }
+}
+
+function yatoon_bot_pass_key() {
+    return 'yatoon_botpass_' . substr(yatoon_checkout_owner_hash(), 0, 40);
+}
+
+/** A solved check covers this visitor's next few checkout steps (card form reloads, switching payment method). */
+function yatoon_bot_grant_pass() {
+    set_transient(yatoon_bot_pass_key(), ['left' => 5, 'until' => time() + 20 * MINUTE_IN_SECONDS], 20 * MINUTE_IN_SECONDS);
+}
+
+function yatoon_bot_use_pass() {
+    $key  = yatoon_bot_pass_key();
+    $pass = get_transient($key);
+    if (!is_array($pass) || (int) ($pass['left'] ?? 0) < 1 || (int) ($pass['until'] ?? 0) <= time()) { return false; }
+    $pass['left'] = (int) $pass['left'] - 1;
+    set_transient($key, $pass, max(1, (int) $pass['until'] - time()));
+    return true;
+}
 
 function yatoon_ajax_place_order() {
     check_ajax_referer('yatoon_order_nonce','nonce');
@@ -246,8 +279,8 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
         $fulfillment = 'dinein';
     }
 
-    if (in_array($fulfillment, ['delivery', 'dinein'], true) && !yatoon_security_feature_allowed('advanced_fulfillment')) {
-        return new WP_Error('pro_fulfillment', ucfirst($fulfillment) . ' ordering requires an active Yatoon Pro license.');
+    if ($fulfillment === 'dinein' && !yatoon_security_feature_allowed('advanced_fulfillment')) {
+        return new WP_Error('pro_fulfillment', 'Dine-in ordering requires an active Yatoon Pro license.');
     }
 
     // Dine-in needs the dine-in switch, or a table that really came from this restaurant's QR list.
@@ -300,6 +333,14 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
 
             if ($subtotal_for_zone < (float) $delivery_zone['minimum']) {
                 return new WP_Error('delivery_minimum', sprintf('%s delivery requires a minimum order of %s.', $delivery_zone['name'], yatoon_money_label($delivery_zone['minimum'])));
+            }
+        } elseif ((float) yatoon_setting('delivery_minimum', 0) > 0) {
+            $subtotal_for_zone = array_sum(array_map(static function ($item) {
+                return (float) $item['line_total'];
+            }, $normalized));
+            if ($subtotal_for_zone < (float) yatoon_setting('delivery_minimum', 0)) {
+                /* translators: %s: minimum order amount. */
+                return new WP_Error('delivery_minimum', sprintf(__( 'Delivery requires a minimum order of %s.', 'yatoon-menu-online-ordering' ), yatoon_money_label((float) yatoon_setting('delivery_minimum', 0))));
             }
         }
     }
@@ -816,7 +857,7 @@ function yatoon_restore_stock_for_order($items) {
         }
 
         // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Stock update targets a fixed plugin table derived from $wpdb->prefix.
-        $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom stock table update.
+        $restored = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom stock table update.
             $wpdb->prepare(
                 'UPDATE `' . $table . '` SET stock_qty = stock_qty + %d WHERE id = %d AND stock_qty >= 0',
                 $qty,
@@ -824,7 +865,9 @@ function yatoon_restore_stock_for_order($items) {
             )
         ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is derived from $wpdb->prefix.
         // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+        if ($restored === false) { return new WP_Error('stock_restore', __( 'Could not restore stock. The order has been kept.', 'yatoon-menu-online-ordering' )); }
     }
+    return true;
 }
 
 function yatoon_reduce_stock_for_order($items) {
@@ -833,7 +876,16 @@ function yatoon_reduce_stock_for_order($items) {
 
 // yatoon_generate_unique_order_number() is defined in includes/db.php
 
-function yatoon_enabled_fulfillment_types() { return ['pickup']; }
+function yatoon_enabled_fulfillment_types() {
+    $types = ['pickup'];
+    if (yatoon_setting('allow_delivery', 0)) {
+        $types[] = 'delivery';
+    }
+    if (yatoon_setting('allow_dinein', 0)) {
+        $types[] = 'dinein';
+    }
+    return $types;
+}
 
 // OTP / SMS verification handlers are Pro-only and live in the Pro version.
 // In the free build, yatoon_validate_otp_token() is a stub that always passes
@@ -852,16 +904,9 @@ function yatoon_ajax_update_order_status() {
 
 function yatoon_ajax_delete_order() {
     check_ajax_referer('yatoon_admin_nonce', 'nonce');
-
-    if (!current_user_can('manage_options')) {
-        wp_send_json_error(__( 'Unauthorized', 'yatoon-menu-online-ordering' ));
-    }
-
-    global $wpdb;
-    $order = yatoon_get_order(absint(wp_unslash($_POST['order_id'] ?? 0)));
-    if ($order && ($order->payment_status === 'paid' || !empty($order->order_meta['payment_attempt']))) { wp_send_json_error(__( 'Payment records must be retained for reconciliation. Complete the order instead.', 'yatoon-menu-online-ordering' )); }
-    $wpdb->delete($wpdb->prefix . 'yatoon_orders', ['id' => isset($_POST['order_id']) ? (int) $_POST['order_id'] : 0]); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-    wp_send_json_success();
+    $result = yatoon_delete_cancelled_order(absint($_POST['order_id'] ?? 0));
+    if (is_wp_error($result)) { wp_send_json_error($result->get_error_message()); }
+    wp_send_json_success($result);
 }
 
 function yatoon_ajax_toggle_featured() {

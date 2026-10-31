@@ -39,7 +39,7 @@ jQuery(function ($) {
       $row.find('.yatoon-category-picker').attr('data-category-required',needed?'1':'0').each(function(){initCategoryPicker($(this));});
       if(skip)$row.find('input,select').prop('disabled',true);
     });
-    $form.find('[data-setup-add-dish]').prop('disabled',skip || $rows.length>=20);
+    $form.find('[data-setup-add-dish]').prop('disabled',skip || $rows.length>=200);
     updateDishCurrency();
   }
   function updateDishCurrency() {
@@ -49,7 +49,7 @@ jQuery(function ($) {
     $form.find('.yatoon-setup-dish-price').attr('step',parseInt(option.getAttribute('data-decimals'),10)===0?'1':'0.01');
   }
   function addDish() {
-    if($dishList.children().length>=20)return;
+    if($dishList.children().length>=200)return;
     var template=document.getElementById('yatoon-setup-dish-template');
     if(!template)return;
     $dishList.append(template.innerHTML.replace(/__INDEX__/g,String(dishIndex++)));

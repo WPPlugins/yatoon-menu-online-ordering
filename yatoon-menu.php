@@ -2,10 +2,10 @@
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- The plugin stores orders, reservations and jobs in its own tables; they must be read and written live, so object caching would serve stale data.
 
 /**
- * Plugin Name: Yatoon Restaurant Menu & Online Ordering with AI Assistant
+ * Plugin Name: Yatoon Restaurant Menu & Online Ordering
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
- * Description: Restaurant photo menus, pickup ordering, customer accounts, kitchen display, reservations and an optional AI food assistant.
- * Version:     3.4.8
+ * Description: Commission-free restaurant ordering: photo menus, pickup and delivery, card payments with Stripe, kitchen display, reservations and AI menu import.
+ * Version:     4.0.0
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -27,7 +27,7 @@ if ( defined( 'YATOON_MENU_PATH' ) || function_exists( 'yatoon_menu_create_table
     } );
     return;
 }
-define( 'YATOON_MENU_VERSION', '3.4.8' );
+define( 'YATOON_MENU_VERSION', '4.0.0' );
 define( 'YATOON_MENU_PATH', plugin_dir_path( __FILE__ ) );
 define( 'YATOON_MENU_URL', plugin_dir_url( __FILE__ ) );
 define( 'YATOON_MENU_EDITION', 'free' );
@@ -35,7 +35,7 @@ define( 'YATOON_MENU_EDITION', 'free' );
 // Preserve the public release number while invalidating assets from earlier builds.
 function yatoon_menu_performance_asset_url($src) {
     if (is_string($src) && strpos($src, YATOON_MENU_URL . 'assets/') === 0) {
-        return add_query_arg('yatoon_build', '348', $src);
+        return add_query_arg('yatoon_build', '400-workspace-' . YATOON_MENU_EDITION, $src);
     }
     return $src;
 }
@@ -210,8 +210,11 @@ require_once YATOON_MENU_PATH . 'includes/menu-tools.php';
 require_once YATOON_MENU_PATH . 'includes/data-import.php';
 require_once YATOON_MENU_PATH . 'includes/setup-wizard.php';
 require_once YATOON_MENU_PATH . 'includes/onboarding.php';
+require_once YATOON_MENU_PATH . 'includes/menu-ai-import.php';
 require_once YATOON_MENU_PATH . 'includes/menu-appearance.php';
 require_once YATOON_MENU_PATH . 'includes/menu-polish.php';
+require_once YATOON_MENU_PATH . 'includes/order-actions.php';
+require_once YATOON_MENU_PATH . 'includes/staff-workspace.php';
 require_once YATOON_MENU_PATH . 'includes/admin.php';
 require_once YATOON_MENU_PATH . 'includes/ai.php';
 require_once YATOON_MENU_PATH . 'includes/shortcode.php';
@@ -227,9 +230,16 @@ require_once YATOON_MENU_PATH . 'includes/reservation-settings.php';
 require_once YATOON_MENU_PATH . 'includes/reservation-guest.php';
 require_once YATOON_MENU_PATH . 'includes/cooking-prefs.php';
 require_once YATOON_MENU_PATH . 'includes/push-notify.php';
+// Online card payments (Stripe) share the Pro payment engine.
+require_once YATOON_MENU_PATH . 'includes/payment-core.php';
+require_once YATOON_MENU_PATH . 'includes/paid-orders.php';
+require_once YATOON_MENU_PATH . 'includes/stripe.php';
 // Activation.
 register_activation_hook( __FILE__, 'yatoon_menu_activate' );
 function yatoon_menu_activate() {
+    if ( ! get_option( 'yatoon_menu_schema_version', '' ) ) {
+        add_option( 'yatoon_menu_fresh_install', YATOON_MENU_VERSION );
+    }
     yatoon_menu_create_tables();
     yatoon_menu_seed_defaults();
     yatoon_menu_enable_free_customer_accounts();

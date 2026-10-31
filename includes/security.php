@@ -3,13 +3,6 @@ defined('ABSPATH') || exit;
 
 function yatoon_security_protected_settings() {
     return [
-        'stripe_enabled',
-        'stripe_test_mode',
-        'stripe_pub_key',
-        'stripe_secret_key',
-        'stripe_test_pub',
-        'stripe_test_secret',
-        'stripe_webhook_secret',
         'square_enabled',
         'square_test_mode',
         'square_application_id',
@@ -44,10 +37,7 @@ function yatoon_security_protected_settings() {
         'followup_email_subject',
         'followup_email_body',
         'abandoned_cart_enabled',
-        'allow_delivery',
         'allow_dinein',
-        'delivery_fee',
-        'delivery_zones',
         'cloud_print_webhook',
         'cloud_print_token',
         'locations',
@@ -60,8 +50,6 @@ function yatoon_security_is_protected_setting($key) {
 
 function yatoon_security_default_for_locked_setting($key, $default = '') {
     $bools = [
-        'stripe_enabled',
-        'stripe_test_mode',
         'square_enabled',
         'square_test_mode',
         'paypal_enabled',
@@ -72,7 +60,6 @@ function yatoon_security_default_for_locked_setting($key, $default = '') {
         'loyalty_enabled',
         'followup_email_enabled',
         'abandoned_cart_enabled',
-        'allow_delivery',
         'allow_dinein',
     ];
 

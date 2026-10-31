@@ -113,19 +113,133 @@ add_action(
 	2
 );
 
-/** Owners viewing their own ordering page see why there are no "add" buttons. Customers never see this. */
+/** Owners can see why ordering is off without shifting the customer menu or language selector. */
 add_filter(
 	'do_shortcode_tag',
 	function ( $output, $tag ) {
 		if ( 'yatoon_menu' !== $tag || ! is_user_logged_in() || ! current_user_can( 'manage_options' ) || (int) yatoon_setting( 'ordering_enabled', 0 ) || get_option( 'yatoon_menu_ordering_off_ack', 0 ) ) {
 			return $output;
 		}
-		$link   = admin_url( 'admin.php?page=yatoon-menu#yatoon-settings-ordering' );
-		$banner = '<div class="yatoon-owner-notice" role="note" style="margin:0 0 16px;padding:12px 16px;border:1px solid #f0c36d;border-radius:12px;background:#fff8e5;color:#4a3500;font-size:14px;line-height:1.5">'
+		$link = admin_url( 'admin.php?page=yatoon-menu#yatoon-settings-ordering' );
+		$hide = wp_nonce_url( admin_url( 'admin-post.php?action=yatoon_menu_only' ), 'yatoon_menu_only' );
+		$style = 'position:fixed;left:16px;bottom:16px;z-index:999999;box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);margin:0;padding:10px 14px;border:1px solid #f0c36d;border-radius:12px;background:#fff8e5;color:#4a3500;font:500 13px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 4px 18px rgba(40,30,10,.16)';
+		$banner = '<div class="yatoon-owner-notice" role="note" style="' . esc_attr( $style ) . '">'
 			. '<strong>Only you can see this:</strong> online ordering is off, so customers can browse but cannot order. '
-			. '<a href="' . esc_url( $link ) . '" style="color:inherit;text-decoration:underline">Turn on pickup ordering</a></div>';
+			. '<a href="' . esc_url( $link ) . '" style="color:#754000;font-weight:700;text-decoration:underline">Turn on pickup ordering</a> '
+			. '<span aria-hidden="true">·</span> <a href="' . esc_url( $hide ) . '" style="color:#654b20;text-decoration:underline">Dismiss</a></div>';
 		return $banner . $output;
 	},
 	10,
 	2
+);
+/* ---------------------------------------------------------------- Simple admin view */
+
+/** Pages kept out of the navigation in the simple view. They still open from a direct link. */
+function yatoon_admin_simple_hidden_pages() {
+	return apply_filters( 'yatoon_admin_simple_hidden_pages', array( 'yatoon-menu-operations', 'yatoon-cooking-prefs', 'yatoon-menu-translation', 'yatoon-menu-marketing', 'yatoon-menu-insights' ) );
+}
+
+/** New installs start in the simple view until setup is finished; existing sites keep every page. */
+function yatoon_admin_simple_view() {
+	$choice = get_option( 'yatoon_menu_admin_view', '' );
+	if ( 'full' === $choice ) {
+		return false;
+	}
+	if ( 'simple' === $choice ) {
+		return true;
+	}
+	return (bool) get_option( 'yatoon_menu_fresh_install', '' ) && ! get_option( 'yatoon_menu_setup_completed', 0 );
+}
+
+add_action(
+	'admin_menu',
+	function () {
+		if ( ! yatoon_admin_simple_view() ) {
+			return;
+		}
+		foreach ( yatoon_admin_simple_hidden_pages() as $slug ) {
+			remove_submenu_page( 'yatoon-menu', $slug );
+		}
+	},
+	102
+);
+
+function yatoon_admin_view_toggle_link() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return '';
+	}
+	$simple = yatoon_admin_simple_view();
+	$url    = wp_nonce_url( add_query_arg( array( 'action' => 'yatoon_admin_view', 'view' => $simple ? 'full' : 'simple' ), admin_url( 'admin-post.php' ) ), 'yatoon_admin_view' );
+	$label  = $simple ? __( 'Show all features', 'yatoon-menu-online-ordering' ) : __( 'Simple view', 'yatoon-menu-online-ordering' );
+	return '<a class="yatoon-adminnav-view" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
+}
+
+add_action(
+	'admin_post_yatoon_admin_view',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You cannot change this view.', 'yatoon-menu-online-ordering' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'yatoon_admin_view' );
+		$view = isset( $_GET['view'] ) && 'simple' === sanitize_key( wp_unslash( $_GET['view'] ) ) ? 'simple' : 'full';
+		update_option( 'yatoon_menu_admin_view', $view, false );
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=yatoon-menu-overview' ) );
+		exit;
+	}
+);
+
+/* ---------------------------------------------------------------- Review request */
+
+function yatoon_review_prompt_due() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return false;
+	}
+	$state = get_option( 'yatoon_menu_review_prompt', array() );
+	$state = is_array( $state ) ? $state : array();
+	if ( ! empty( $state['done'] ) || ( ! empty( $state['snooze'] ) && (int) $state['snooze'] > time() ) ) {
+		return false;
+	}
+	$count = get_transient( 'yatoon_menu_completed_orders' );
+	if ( false === $count ) {
+		global $wpdb;
+		$count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_orders WHERE status='done'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached in a transient for 12 hours.
+		set_transient( 'yatoon_menu_completed_orders', $count, 12 * HOUR_IN_SECONDS );
+	}
+	return (int) $count >= 10;
+}
+
+add_action(
+	'admin_notices',
+	function () {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || false === strpos( (string) $screen->id, 'yatoon' ) || ! yatoon_review_prompt_due() ) {
+			return;
+		}
+		$review = wp_nonce_url( add_query_arg( array( 'action' => 'yatoon_review_prompt', 'choice' => 'review' ), admin_url( 'admin-post.php' ) ), 'yatoon_review_prompt' );
+		$later = wp_nonce_url( add_query_arg( array( 'action' => 'yatoon_review_prompt', 'choice' => 'later' ), admin_url( 'admin-post.php' ) ), 'yatoon_review_prompt' );
+		$never = wp_nonce_url( add_query_arg( array( 'action' => 'yatoon_review_prompt', 'choice' => 'done' ), admin_url( 'admin-post.php' ) ), 'yatoon_review_prompt' );
+		echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'Your restaurant has completed 10 online orders.', 'yatoon-menu-online-ordering' ) . '</strong> ' . esc_html__( 'If Yatoon Menu is helping, a short review on WordPress.org helps other restaurants find it.', 'yatoon-menu-online-ordering' ) . '</p><p>'
+			. '<a class="button button-primary" target="_blank" rel="noopener noreferrer" href="' . esc_url( $review ) . '">' . esc_html__( 'Leave a review', 'yatoon-menu-online-ordering' ) . '</a> '
+			. '<a class="button" href="' . esc_url( $later ) . '">' . esc_html__( 'Maybe later', 'yatoon-menu-online-ordering' ) . '</a> '
+			. '<a href="' . esc_url( $never ) . '">' . esc_html__( 'Don\'t ask again', 'yatoon-menu-online-ordering' ) . '</a></p></div>';
+	}
+);
+
+add_action(
+	'admin_post_yatoon_review_prompt',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You cannot change this setting.', 'yatoon-menu-online-ordering' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'yatoon_review_prompt' );
+		$choice = isset( $_GET['choice'] ) ? sanitize_key( wp_unslash( $_GET['choice'] ) ) : '';
+		update_option( 'yatoon_menu_review_prompt', 'later' === $choice ? array( 'snooze' => time() + 30 * DAY_IN_SECONDS ) : array( 'done' => 1 ), false );
+		if ( 'review' === $choice ) {
+			add_filter( 'allowed_redirect_hosts', static function ( $hosts ) { $hosts[] = 'wordpress.org'; return $hosts; } );
+			wp_safe_redirect( 'https://wordpress.org/support/plugin/yatoon-menu-online-ordering/reviews/#new-post' );
+			exit;
+		}
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=yatoon-menu-overview' ) );
+		exit;
+	}
 );

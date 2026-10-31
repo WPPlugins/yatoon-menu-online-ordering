@@ -63,6 +63,8 @@ function yatoon_menu_create_tables() {
         KEY order_number (order_number),
         KEY customer_id (customer_id),
         KEY status (status),
+        KEY status_created (status,created_at,id),
+        KEY created_id (created_at,id),
         KEY payment_intent_id (payment_intent_id),
         KEY tracking_token (tracking_token)
     ) ENGINE=InnoDB {$charset};";
@@ -279,11 +281,65 @@ function yatoon_setting($key, $default = '') {
     return get_option('yatoon_menu_' . $key, $default);
 }
 
-function yatoon_parse_delivery_zones($raw = null) { return []; }
+function yatoon_parse_delivery_zones($raw = null) {
+    $raw   = $raw === null ? yatoon_setting('delivery_zones', '') : $raw;
+    $lines = preg_split('/\r\n|\r|\n/', trim((string) $raw));
+    $zones = [];
 
-function yatoon_delivery_zones_to_text($zones) { return ''; }
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '') {
+            continue;
+        }
 
-function yatoon_match_delivery_zone($address,$postal_code = '') { return null; }
+        $parts   = array_map('trim', explode('|', $line));
+        $name    = sanitize_text_field($parts[0] ?? '');
+        $matches = array_filter(array_map('sanitize_text_field', array_map('trim', explode(',', $parts[1] ?? ''))));
+
+        if ($name === '' || empty($matches)) {
+            continue;
+        }
+
+        $zones[] = [
+            'name'    => $name,
+            'matches' => array_values($matches),
+            'minimum' => max(0, (float) ($parts[2] ?? 0)),
+            'fee'     => max(0, (float) ($parts[3] ?? yatoon_setting('delivery_fee', 0))),
+            'eta'     => sanitize_text_field($parts[4] ?? ''),
+        ];
+    }
+
+    return $zones;
+}
+
+function yatoon_delivery_zones_to_text($zones) {
+    $lines = [];
+
+    foreach ((array) $zones as $zone) {
+        $lines[] = implode('|', [
+            sanitize_text_field($zone['name'] ?? ''),
+            implode(',', array_map('sanitize_text_field', (array) ($zone['matches'] ?? []))),
+            max(0, (float) ($zone['minimum'] ?? 0)),
+            max(0, (float) ($zone['fee'] ?? 0)),
+            sanitize_text_field($zone['eta'] ?? ''),
+        ]);
+    }
+
+    return implode("\n", array_filter($lines));
+}
+
+function yatoon_match_delivery_zone($address, $postal_code = '') {
+    $postal = strtoupper(preg_replace('/[\s-]+/','',trim((string)$postal_code)));
+    if ($postal === '' || !preg_match('/^[A-Z0-9]{2,12}$/',$postal)) { return null; }
+    foreach (yatoon_parse_delivery_zones() as $zone) {
+        foreach ($zone['matches'] as $match) {
+            $rule = strtoupper(preg_replace('/[\s-]+/','',trim($match)));
+            if ($rule === $postal) { return $zone; }
+            if (substr($rule,-1) === '*' && strlen($rule) >= 3 && strpos($postal,substr($rule,0,-1)) === 0) { return $zone; }
+        }
+    }
+    return null;
+}
 
 function yatoon_get_table_labels() { return []; }
 

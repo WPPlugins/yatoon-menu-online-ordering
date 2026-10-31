@@ -9,8 +9,8 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
   try{seen=JSON.parse(localStorage.getItem(key+':seen')||'{}')||{};last=parseInt(localStorage.getItem(key+':last')||'0',10);}catch(e){}
   var $bar,$state,$stamp,$audioState,$badge,origTitle=document.title,flashTimer;
   function save(name,value){try{localStorage.setItem(key+':'+name,JSON.stringify(value));}catch(e){}}
-  function connection(ok,message){if(!$bar)return;$bar.toggleClass('is-offline',!ok);$state.text(message);}
-  function badge(){var count=Object.keys(pending).length;if(cfg.isAdmin){if(!$badge){var $link=$('a[href*="yatoon-menu-orders"]').first();$badge=$('<span class="awaiting-mod"><span class="pending-count"></span></span>').appendTo($link);}$badge.find('.pending-count').text(count);$badge.toggle(count>0);}return count;}
+  function connection(ok,message){if(!$bar)return;$bar.toggleClass('is-offline',!ok);$state.text(message);var $summary=$('#yatoon-staff-orders .ys-alert-summary');$summary.text(message+(cfg.soundEnabled&&!audioReady?' · '+t('Test sound before service'):''));$summary.closest('details').toggleClass('is-offline',!ok);}
+  function badge(){var count=Object.keys(pending).length;if(cfg.isAdmin){if(!$badge){var $link=$('.ys-primary-nav a[href*="yatoon-menu-orders"]').first();if(!$link.length)$link=$('a[href*="yatoon-menu-orders"]').first();$badge=$('<span class="awaiting-mod"><span class="pending-count"></span></span>').appendTo($link);}$badge.find('.pending-count').text(count);$badge.toggle(count>0);}return count;}
   function kitchenMuted(){try{return localStorage.getItem('yatoon-kitchen-muted')==='1';}catch(e){return false;}}
   function playSound(force){
     if(!force&&kitchenMuted())return Promise.resolve(false);
@@ -59,7 +59,7 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
   $(function(){
     $bar=$('<div class="yatoon-connection-bar" role="status"><strong></strong><small class="yatoon-alert-stamp"></small><small class="yatoon-audio-state"></small></div>');
     $state=$bar.find('strong').text(t(wp.i18n.__("Connecting order alerts…","yatoon-menu-online-ordering")));$stamp=$bar.find('.yatoon-alert-stamp');$audioState=$bar.find('.yatoon-audio-state').text(cfg.soundEnabled?t(wp.i18n.__("Test sound on this device before service.","yatoon-menu-online-ordering")):t(wp.i18n.__("Sound disabled in restaurant settings.","yatoon-menu-online-ordering")));
-    var $target=cfg.isAdmin?$('#wpbody-content .wrap').first():$('#yk-wrap');if(!$target.length)$target=$('body');$bar.insertBefore($target);
+    var $target=cfg.isAdmin?$('#wpbody-content .wrap').first():$('#yk-wrap');if(!$target.length)$target=$('body');var $host=$('#yatoon-staff-orders .ys-alert-host');if($host.length){$bar.appendTo($host);}else{$bar.insertBefore($target);}
     $('<button class="button" type="button">').text(t(wp.i18n.__("Test sound","yatoon-menu-online-ordering"))).prop('disabled',!cfg.soundEnabled).appendTo($bar).on('click',function(){playSound(true);});
     $('<button class="button" type="button">').text(t(wp.i18n.__("Check now","yatoon-menu-online-ordering"))).appendTo($bar).on('click',function(){poll();});
     $('<button class="button" type="button">').text(t(wp.i18n.__("Mark alerts seen","yatoon-menu-online-ordering"))).appendTo($bar).on('click',acknowledge);

@@ -1,3 +1,24 @@
+# 4.0.0 — Restaurant workspace
+
+- Shared order workspace, staff navigation, live list refresh, filters and server-side pagination.
+- Audited unpaid-order cancellation, stock decisions and cancellation notifications.
+- Cash collection available to order staff in both editions.
+- Correct optional-phone validation and require configured bot verification on every checkout, including card, wallet and PayPal payments.
+- If the site cannot reach the verification provider, limited checkout attempts may be allowed per browser session, subject to a shared IP limit.
+- Preserve existing payment verification, licensing and edition boundaries.
+
+# 4.0.0 — Card payments, delivery and AI menu import (feature history)
+
+* New: Debit and credit card payments with Stripe in the free plugin. Pay in person stays available.
+* New: Delivery in the free plugin with a flat fee, minimum order and postal-code list.
+* New: AI menu import in the setup guide. Upload a menu photo or PDF and the dishes, prices and categories are filled in for review (WordPress 7.0+ with an AI provider).
+* New: Import links for GloriaFood, Orderable, WPCafe and RestroPress menus in the setup guide.
+* New: Simple admin view for new installs until setup is finished, with a "Show all features" switch.
+* New: A one-time, dismissible review request after 10 completed orders.
+* Setup can add up to 200 dishes and keeps dish descriptions.
+* Shorter plugin name and updated WordPress.org tags.
+* AI model lists updated: Claude Haiku 5.5 (new default) and Sonnet 5.5; GPT-6.1 Terra added. Flagship models are not listed because ordering help does not need them. Saved models that are no longer listed switch to the provider's recommended model.
+
 # 3.4.8 — Easier first-time setup
 
 * Open the setup guide automatically after activation.

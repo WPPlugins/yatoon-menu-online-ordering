@@ -215,7 +215,7 @@ function yatoon_free_settings_fields() {
         'reservation_max_party'=>['Maximum reservation party','number',12], 'reservation_capacity_per_slot'=>['Maximum concurrent reservation guests (0 = unlimited)','number',0],
         'coupon_rules'=>['Coupons: CODE|percent or fixed|amount|minimum|label|max uses|expires YYYY-MM-DD, one per line (last three optional)','textarea',''],
         'trusted_proxy_header'=>['Visitor IP header behind a proxy/CDN (blank, cf-connecting-ip, x-real-ip or x-forwarded-for). Leave blank unless your site is behind Cloudflare or a reverse proxy','text',''],
-        'bot_provider'=>['Order spam check (pickup orders)','select','','options'],
+        'bot_provider'=>['Order spam check (all checkouts)','select','','options'],
         'bot_site_key'=>['Spam check site key (Cloudflare Turnstile or hCaptcha)','text',''],
         'bot_secret_key'=>['Spam check secret key','password',''],
         'delete_data_on_uninstall'=>['Delete all Yatoon Menu orders, customer data and settings when the plugin is deleted (leave off when switching between Free and Pro)','checkbox',0],
@@ -223,9 +223,39 @@ function yatoon_free_settings_fields() {
         'hero_enabled'=>['Show promo banner above the menu (off by default)','checkbox',0], 'hero_title'=>['Hero title','text','Order direct from us'],
         'btn_bg'=>['Button background','color','#111111'], 'btn_color'=>['Button text','color','#ffffff'],
         'email_from_addr'=>['Sender email','email',''], 'email_from_name'=>['Sender name','text',''], 'email_footer'=>['Email footer','textarea',''],
+        'allow_delivery'=>['Offer delivery','checkbox',0],
+        'delivery_fee'=>['Delivery fee','number',0],
+        'delivery_minimum'=>['Minimum order for delivery (0 = no minimum)','number',0],
+        'delivery_postal_codes'=>['Delivery postal codes, comma separated. Use 460* for every code starting with 460. Leave blank to accept any address','text',''],
+        'postal_required'=>['Ask customers for a postal code','checkbox',1],
+        'stripe_enabled'=>['Accept debit and credit cards with Stripe','checkbox',0],
+        'stripe_test_mode'=>['Test mode (uses your Stripe test keys; no real charges)','checkbox',1],
+        'stripe_test_pub'=>['Test publishable key (pk_test_...)','text',''],
+        'stripe_test_secret'=>['Test secret key (sk_test_...)','password',''],
+        'stripe_pub_key'=>['Live publishable key (pk_live_...)','text',''],
+        'stripe_secret_key'=>['Live secret key (sk_live_...)','password',''],
+        'stripe_webhook_url'=>['Stripe webhook URL','info',''],
+        'stripe_webhook_secret'=>['Live webhook signing secret (whsec_..., optional)','password',''],
+        'stripe_test_webhook_secret'=>['Test webhook signing secret (whsec_..., optional)','password',''],
     ];
     return array_diff_key($fields,array_fill_keys(['business_hours', 'ordering_start_time', 'ordering_end_time', 'closed_dates', 'allow_scheduled_orders', 'prep_time_minutes', 'prep_extra_unique_minutes', 'prep_extra_same_minutes', 'schedule_interval_minutes', 'schedule_max_days', 'max_orders_per_slot'],true));
 }
+/** The simple postal-code list becomes one delivery zone; zones written by Pro are left alone. */
+function yatoon_free_sync_delivery_zones() {
+    $current = (string) get_option('yatoon_menu_delivery_zones', '');
+    if ($current !== '' && !get_option('yatoon_menu_delivery_zones_simple', 0)) { return; }
+    $codes = array_filter(array_map('trim', explode(',', (string) get_option('yatoon_menu_delivery_postal_codes', ''))));
+    $codes = array_values(array_filter($codes, static function ($code) { return (bool) preg_match('/^[A-Za-z0-9 -]{2,12}\*?$/', $code); }));
+    if (!$codes) {
+        update_option('yatoon_menu_delivery_zones', '');
+        update_option('yatoon_menu_delivery_zones_simple', 1);
+        return;
+    }
+    $line = implode('|', [__('Delivery', 'yatoon-menu-online-ordering'), implode(',', $codes), (float) get_option('yatoon_menu_delivery_minimum', 0), (float) get_option('yatoon_menu_delivery_fee', 0), '']);
+    update_option('yatoon_menu_delivery_zones', $line);
+    update_option('yatoon_menu_delivery_zones_simple', 1);
+}
+
 function yatoon_free_settings_groups() {
     return [
         'restaurant' => ['Restaurant', 'Name and contact details shown to customers.', ['restaurant_name', 'restaurant_logo_id', 'restaurant_email', 'restaurant_phone', 'restaurant_address', 'restaurant_country', 'restaurant_website', 'restaurant_yelp_url', 'business_hours'], true],
@@ -234,6 +264,8 @@ function yatoon_free_settings_groups() {
         'emails'     => ['Order emails', 'Confirmation emails sent to customers.', ['email_enabled', 'email_from_name', 'email_from_addr', 'email_footer'], false],
         'reserve'    => ['Reservations', 'Time slots and party size for table requests.', ['reservation_slots', 'reservation_max_party', 'reservation_capacity_per_slot'], false],
         'accounts'   => ['Customer accounts & login', 'Optional sign-in so customers can reorder faster.', ['customer_accounts_enabled', 'require_login_checkout', 'google_login_client_id', 'facebook_login_app_id', 'facebook_login_app_secret', 'apple_login_client_id'], false],
+        'payments'   => ['Online payments', 'Let customers pay by card with Stripe. Pay at pickup stays available.', ['stripe_enabled', 'stripe_test_mode', 'stripe_test_pub', 'stripe_test_secret', 'stripe_pub_key', 'stripe_secret_key', 'stripe_webhook_url', 'stripe_webhook_secret', 'stripe_test_webhook_secret'], false],
+        'delivery'   => ['Delivery', 'Deliver to nearby customers for a flat fee.', ['allow_delivery', 'delivery_fee', 'delivery_minimum', 'delivery_postal_codes', 'postal_required'], false],
         'look'       => ['Appearance', 'Choose a complete menu theme or customize the menu layout and colors.', ['menu_layout', 'hero_enabled', 'hero_title', 'btn_bg', 'btn_color'], false],
         'security'   => ['Security & data', 'Spam protection, proxy settings and uninstall behaviour.', ['bot_provider', 'bot_site_key', 'bot_secret_key', 'trusted_proxy_header', 'delete_data_on_uninstall'], false],
     ];
@@ -244,6 +276,10 @@ function yatoon_free_render_field($key, $field) {
             <tr><th><?php esc_html_e('Desktop dishes per row','yatoon-menu-online-ordering'); ?></th><td><select name="menu_layout"><?php foreach(yatoon_menu_layout_options() as $value=>$label): ?><option value="<?php echo esc_attr($value); ?>" <?php selected(yatoon_menu_layout_value(yatoon_setting('menu_layout','single')),$value); ?>><?php echo esc_html($label); ?></option><?php endforeach; ?></select><p class="description"><?php esc_html_e('Sets the maximum columns on large screens. Narrower menus reduce columns to keep dishes readable. Phones use one column.','yatoon-menu-online-ordering'); ?></p></td></tr>
 <?php return; }
     if ($key === 'currency_symbol') { return; }
+    if ($field[1] === 'info' && $key === 'stripe_webhook_url') {
+        echo '<tr><th>' . esc_html($field[0]) . '</th><td><code>' . esc_html(rest_url('yatoon/v1/stripe/webhook')) . '</code><p class="description">' . esc_html__('Optional but recommended. In Stripe, add this endpoint for the payment_intent.succeeded event, then paste its signing secret below. It confirms payments even if a customer closes the page early.', 'yatoon-menu-online-ordering') . '</p></td></tr>';
+        return;
+    }
     if ($field[1] === 'media') {
         $logo_id = absint(yatoon_setting($key, 0));
         $logo_url = $logo_id ? wp_get_attachment_image_url($logo_id, 'medium') : false;
@@ -257,7 +293,7 @@ function yatoon_free_render_field($key, $field) {
     $is_check = $field[1] === 'checkbox';
     echo '<tr class="' . ($is_check ? 'yatoon-row-check' : '') . '"><th><label for="' . esc_attr($key) . '">' . esc_html($field[0]) . '</label></th><td>';
     if ($field[1] === 'select') {
-        echo '<select id="' . esc_attr($key) . '" name="' . esc_attr($key) . '"><option value=""' . selected($value, '', false) . '>Off (hidden honeypot only)</option><option value="turnstile"' . selected($value, 'turnstile', false) . '>Cloudflare Turnstile</option><option value="hcaptcha"' . selected($value, 'hcaptcha', false) . '>hCaptcha</option></select>';
+        echo '<select id="' . esc_attr($key) . '" name="' . esc_attr($key) . '"><option value=""' . selected($value, '', false) . '>Off (hidden honeypot only)</option><option value="turnstile"' . selected($value, 'turnstile', false) . '>Cloudflare Turnstile</option><option value="hcaptcha"' . selected($value, 'hcaptcha', false) . '>hCaptcha</option></select><p class="description">' . esc_html__('Customers must pass the check before any order or card payment. If it cannot load in a customer\'s browser, they are asked to retry. If your site cannot reach the provider, limited checkout attempts may be allowed per browser session, subject to a shared IP limit. Place a test order after saving the keys.', 'yatoon-menu-online-ordering') . '</p>';
     } elseif ($field[1] === 'textarea') {
         echo '<textarea class="large-text" rows="3" id="' . esc_attr($key) . '" name="' . esc_attr($key) . '">' . esc_textarea($value) . '</textarea>';
     } else {
@@ -276,6 +312,7 @@ function yatoon_admin_page() {
         $currency = yatoon_currency_selection(sanitize_text_field(wp_unslash($_POST['currency_code'] ?? yatoon_currency_code())));
         if (is_wp_error($currency)) { wp_die(esc_html($currency->get_error_message())); }
         foreach ($fields as $key=>$field) {
+            if ($field[1] === 'info') { continue; }
             $raw = wp_unslash($_POST[$key] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Every declared field is sanitized by its type below.
             if ($field[1] === 'checkbox') { $value = isset($_POST[$key]) ? 1 : 0; }
             elseif ($field[1] === 'number') { $value = max(0,min(999999,(float)sanitize_text_field($raw))); }
@@ -301,9 +338,13 @@ function yatoon_admin_page() {
         if ((bool)yatoon_setting('ordering_paused',0)!==$yatoon_previous_pause) { update_option('yatoon_menu_pause_until',0); }
         // Saving the same logo also refreshes an already-stale page cache.
         yatoon_menu_logo_cache_changed('yatoon_menu_restaurant_logo_id');
-        echo '<div class="notice notice-success"><p>Pickup settings saved.</p></div>';
+        yatoon_free_sync_delivery_zones();
+        echo '<div class="notice notice-success"><p>' . esc_html__('Settings saved.', 'yatoon-menu-online-ordering') . '</p></div>';
+        if ((int) get_option('yatoon_menu_stripe_enabled', 0) && (!get_option('yatoon_menu_' . (get_option('yatoon_menu_stripe_test_mode', 1) ? 'stripe_test_pub' : 'stripe_pub_key'), '') || !get_option('yatoon_menu_' . (get_option('yatoon_menu_stripe_test_mode', 1) ? 'stripe_test_secret' : 'stripe_secret_key'), ''))) {
+            echo '<div class="notice notice-warning"><p>' . esc_html__('Stripe is on, but the publishable or secret key for the selected mode is missing. Customers will only see Pay at pickup until both keys are added.', 'yatoon-menu-online-ordering') . '</p></div>';
+        }
     }
-    echo '<div class="wrap yatoon-wrap"><h1>Yatoon Restaurant Menu — Pickup Ordering</h1>';
+    echo '<div class="wrap yatoon-wrap"><h1>Yatoon Restaurant Menu — Settings</h1>';
     yatoon_admin_launch_panel();
     echo '<p><a class="button button-primary" href="'.esc_url(admin_url('admin.php?page=yatoon-menu-hours')).'">'.esc_html__('Manage hours, holidays & kitchen capacity','yatoon-menu-online-ordering').'</a></p>';
     echo '<form method="post" class="yatoon-settings-form">'; wp_nonce_field('yatoon_free_settings');
@@ -329,7 +370,7 @@ function yatoon_admin_page() {
     }
     echo '<p class="description">Currency precision is derived from the currency code. Pickup is paid at the restaurant.</p>';
     echo '<div class="yatoon-savebar"><button class="button button-primary button-large" name="yatoon_free_settings_save" value="1">Save settings</button></div></form>';
-    echo '<p class="description">Online payments, SMS and advanced fulfillment are available in the separately installed <a href="' . esc_url(yatoon_menu_upgrade_url()) . '">Yatoon Pro plugin</a>.</p></div>';
+    echo '<p class="description">Apple Pay, Google Pay, Square, PayPal, SMS alerts, delivery pricing by distance, tips and QR table ordering are available in the separately installed <a href="' . esc_url(yatoon_menu_upgrade_url()) . '">Yatoon Pro plugin</a>.</p></div>';
 }
 
 function yatoon_admin_item_tag_labels() {
@@ -525,94 +566,8 @@ function yatoon_admin_payment_badge($order) {
 }
 
 function yatoon_admin_orders_page() {
-    if (!yatoon_menu_can_manage_orders()) {
-        return;
-    }
-
-    $view = sanitize_key(wp_unslash($_GET['view'] ?? 'active')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter.
-    $views = [
-        'active' => __( 'Active', 'yatoon-menu-online-ordering' ),
-        'done'   => __( 'Completed', 'yatoon-menu-online-ordering' ),
-        'all'    => __( 'All', 'yatoon-menu-online-ordering' ),
-    ];
-    if (!isset($views[$view])) { $view = 'active'; }
-    // Read-only deep link from the table board, including completed orders outside the first page.
-    $focus_id = absint($_GET['order_id'] ?? 0); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only staff order filter.
-    $focused_order = $focus_id ? yatoon_get_order($focus_id) : null;
-    if ($focus_id) { $view = 'all'; }
-    $orders = $focus_id ? ($focused_order ? [$focused_order] : []) : yatoon_get_orders_for_view($view, 100);
-    ?>
-    <div class="wrap yatoon-wrap">
-      <h1>Orders</h1>
-      <nav class="yatoon-manager-tabs" aria-label="<?php esc_attr_e( 'Order views', 'yatoon-menu-online-ordering' ); ?>">
-        <?php foreach ($views as $slug => $text) : ?>
-          <a class="<?php echo $slug === $view ? 'is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg(['page' => 'yatoon-menu-orders', 'view' => $slug], admin_url('admin.php'))); ?>"><?php echo esc_html($text); ?></a>
-        <?php endforeach; ?>
-      </nav>
-      <div class="yatoon-orders-toolbar">
-      </div>
-      <?php if (!$orders) : ?><p><?php echo esc_html('active' === $view ? __( 'No active orders right now.', 'yatoon-menu-online-ordering' ) : __( 'No orders in this view.', 'yatoon-menu-online-ordering' )); ?></p><?php endif; ?>
-      <div class="yatoon-orders-list">
-      <?php foreach ($orders as $order) : ?>
-        <div class="yatoon-order-card yatoon-oc-<?php echo esc_attr(sanitize_html_class($order->status)); ?>" data-order-id="<?php echo (int)$order->id; ?>">
-          <div class="yatoon-order-head">
-            <div>
-              <span class="yatoon-order-number">#<?php echo esc_html($order->order_number); ?></span>
-              <span class="yatoon-status-<?php echo esc_attr($order->status); ?>"><?php echo esc_html(ucwords(str_replace('_', ' ', $order->status))); ?></span> <?php yatoon_admin_payment_badge($order); ?>
-            </div>
-            <div class="yatoon-order-meta">
-              <?php echo esc_html(get_date_from_gmt($order->created_at, 'M j, g:i a')); ?> | <?php echo esc_html(yatoon_fulfillment_label($order->fulfillment_type)); ?><?php if (!empty($order->order_meta['table_label'])) : ?> | <strong><?php echo esc_html(yatoon_format_table_label($order->order_meta['table_label'])); ?></strong><?php endif; ?> | <strong><?php echo esc_html(yatoon_admin_money($order->total,yatoon_order_currency($order))); ?></strong>
-            </div>
-          </div>
-          <div class="yatoon-order-body">
-            <div>
-              <strong><?php echo esc_html($order->customer_name); ?></strong><br>
-              <?php if ($order->customer_phone) : ?><a class="yatoon-tel" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', (string) $order->customer_phone)); ?>"><?php echo esc_html($order->customer_phone); ?></a><br><?php endif; ?>
-              <?php if ($order->customer_email) : ?><a href="mailto:<?php echo esc_attr($order->customer_email); ?>"><?php echo esc_html($order->customer_email); ?></a><br><?php endif; ?>
-              <?php if ($order->pickup_slot) : ?><span><?php echo esc_html($order->pickup_slot); ?></span><br><?php endif; ?>
-              <?php if (!empty($order->order_meta['delivery_address'])) : ?><em><?php echo esc_html($order->order_meta['delivery_address']); ?></em><br><?php if (!empty($order->order_meta['delivery_distance'])) : ?><small class="yatoon-delivery-dist"><?php echo esc_html(sprintf('%s %s', $order->order_meta['delivery_distance'], $order->order_meta['delivery_distance_unit'] ?? '')); ?><?php if (!empty($order->order_meta['delivery_zone'])) : ?> &middot; <?php echo esc_html($order->order_meta['delivery_zone']); ?><?php endif; ?></small><br><?php endif; ?><?php endif; ?>
-              <?php if (!empty($order->order_meta['table_label'])) : ?><em><?php echo esc_html(yatoon_format_table_label($order->order_meta['table_label'])); ?></em><br><?php endif; ?>
-              <?php if ($order->notes) : ?><p><em><?php echo esc_html($order->notes); ?></em></p><?php endif; ?><?php if (!empty($order->order_meta['payment_problem'])) : ?><p class="yatoon-pay-alert yatoon-pay-alert-bad"><?php echo esc_html($order->order_meta['payment_problem']); ?></p><?php endif; ?><?php if (!empty($order->order_meta['payment_alert'])) : ?><p class="yatoon-pay-alert<?php echo in_array((string) $order->payment_status, ['disputed', 'chargeback'], true) ? ' yatoon-pay-alert-bad' : ''; ?>"><?php echo esc_html($order->order_meta['payment_alert']); ?></p><?php endif; ?>
-            </div>
-            <div class="yatoon-order-items">
-              <ul class="yatoon-oi-list">
-              <?php foreach ($order->items as $item) : ?>
-                <?php
-                  $yatoon_mod_bits = [];
-                  foreach ((array) ($item['modifiers'] ?? []) as $yatoon_mod_group) {
-                      $yatoon_opt_names = array_map(static function ($opt) { return (string) ($opt['name'] ?? ''); }, (array) ($yatoon_mod_group['options'] ?? []));
-                      $yatoon_mod_bits[] = trim((string) ($yatoon_mod_group['group'] ?? '')) . ': ' . implode(', ', array_filter($yatoon_opt_names));
-                  }
-                ?>
-                <li class="yatoon-oi">
-                  <span class="yatoon-oi-qty"><?php echo esc_html($item['qty']); ?>&times;</span>
-                  <span class="yatoon-oi-body">
-                    <strong class="yatoon-oi-name"><?php echo esc_html($item['name']); ?></strong>
-                    <?php if ($yatoon_mod_bits) : ?><small class="yatoon-oi-mods"><?php echo esc_html(implode(' &middot; ', $yatoon_mod_bits)); ?></small><?php endif; ?>
-                    <?php if (!empty($item['special_instructions'])) : ?><span class="yatoon-oi-note"><?php echo esc_html($item['special_instructions']); ?></span><?php endif; ?>
-                  </span>
-                </li>
-              <?php endforeach; ?>
-              </ul>
-            </div>
-          </div>
-          <div class="yatoon-order-actions">
-            <?php if ($order->status === 'new') : ?><button class="button yatoon-status-btn" data-id="<?php echo esc_attr($order->id); ?>" data-from="new" data-status="preparing">Mark Preparing</button><?php endif; ?>
-            <?php if ($order->status === 'preparing') : ?><button class="button button-primary yatoon-ready-btn" data-id="<?php echo esc_attr($order->id); ?>" data-from="preparing">Mark Ready</button><?php endif; ?>
-            <?php if ($order->status === 'ready') : ?><button class="button yatoon-status-btn" data-id="<?php echo esc_attr($order->id); ?>" data-from="ready" data-status="done">Complete</button><?php endif; ?>
-            <a class="button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=yatoon_print_order_ticket&order_id=' . absint($order->id)), 'yatoon_print_order_ticket_' . absint($order->id))); ?>" target="_blank" rel="noopener noreferrer">Print Ticket</a>
-            <details class="yatoon-more"><summary class="button"><?php esc_html_e( 'More', 'yatoon-menu-online-ordering' ); ?></summary><div class="yatoon-more-menu">
-              <?php if (current_user_can('manage_options')) : ?><button type="button" class="button yatoon-delete-order-btn" data-id="<?php echo esc_attr($order->id); ?>"><?php esc_html_e( 'Delete order', 'yatoon-menu-online-ordering' ); ?></button><?php endif; ?>
-            </div></details>
-          </div>
-        </div>
-      <?php endforeach; ?>
-      </div>
-    </div>
-    <?php
+    yatoon_staff_orders_page();
 }
-
-
 
 function yatoon_admin_print_order_ticket() {
     $order_id = absint($_GET['order_id'] ?? 0);

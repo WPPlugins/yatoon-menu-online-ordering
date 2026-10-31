@@ -128,7 +128,7 @@ function yatoon_admin_setup_wizard_page() {
     $menu_id = (int) get_option('yatoon_menu_ordering_page_id', 0);
     $page_ready = yatoon_setup_page_ready($menu_id, 'yatoon_menu');
     $setup_keep_draft = strpos($message, 'notice-error') !== false;
-    $setup_draft_rows = $setup_keep_draft && is_array($_POST['setup_dishes'] ?? null) ? array_values(array_filter(array_slice(map_deep(wp_unslash($_POST['setup_dishes']), 'sanitize_textarea_field'),0,20),'is_array')) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only refills the form after a handler that verified the nonce.
+    $setup_draft_rows = $setup_keep_draft && is_array($_POST['setup_dishes'] ?? null) ? array_values(array_filter(array_slice(map_deep(wp_unslash($_POST['setup_dishes']), 'sanitize_textarea_field'),0,200),'is_array')) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only refills the form after a handler that verified the nonce.
     if (!$setup_draft_rows) { $setup_draft_rows = [[]]; }
     $setup_batch = $setup_keep_draft ? sanitize_text_field(wp_unslash($_POST['setup_dish_batch'] ?? '')) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only refills the form after a handler that verified the nonce.
     if (!preg_match('/^[A-Za-z0-9_-]{20,64}$/',$setup_batch)) { $setup_batch = wp_generate_password(32,false,false); }
@@ -151,7 +151,7 @@ function yatoon_admin_setup_wizard_page() {
         <tr><th><label for="setup-country"><?php esc_html_e('Country / region','yatoon-menu-online-ordering'); ?></label></th><td><?php yatoon_render_restaurant_country('setup-country',true); ?></td></tr>
         <tr><th>Currency</th><td><?php yatoon_render_currency_picker(); ?></td></tr>
       </table></section>
-      <section class="yatoon-card" data-setup-step="2"><h2>2. Start with pickup ordering</h2><p>Customers can pay at the restaurant. You can add online payments and other options later.</p>
+      <section class="yatoon-card" data-setup-step="2"><h2>2. Start with pickup ordering</h2><p>Customers can pay at the restaurant. Card payments (Stripe) and delivery can be turned on in Settings after setup.</p>
         <label class="yatoon-setup-check"><input type="checkbox" name="ordering_enabled" value="1" <?php checked(get_option('yatoon_menu_setup_completed',0) ? (int) yatoon_setting('ordering_enabled',0) : 1,1); ?>><span>Accept pickup orders when setup is finished</span></label><p class="description">If this is off, customers can see your menu but cannot order.</p>
         <label class="yatoon-setup-check"><input type="checkbox" name="email_enabled" value="1" <?php checked(yatoon_setting('email_enabled',1),1); ?>><span>Send order emails to your team and customers</span></label>
         <table class="form-table"><tr><th>Preparation time</th><td><input type="number" name="prep_time_minutes" min="5" max="480" value="<?php echo esc_attr(yatoon_setting('prep_time_minutes',20)); ?>"> minutes</td></tr>
@@ -161,12 +161,13 @@ function yatoon_admin_setup_wizard_page() {
         <?php $setup_has_items = count(yatoon_get_menu_items(true)) > 0; ?>
         <input type="hidden" name="setup_menu_step" value="1"><input type="hidden" name="setup_dish_batch" value="<?php echo esc_attr($setup_batch); ?>">
         <?php if ($setup_has_items) : ?><p>Your existing menu is kept. Add more dishes below or continue with your current menu.</p><?php endif; ?>
+        <?php yatoon_ai_import_render_card(); ?>
         <?php yatoon_onboarding_render_sample_choice(); ?>
         <label class="yatoon-setup-check"><input type="checkbox" name="setup_skip_menu" value="1"><span>I will add dishes later</span></label>
         <div class="yatoon-setup-dishes" data-has-items="<?php echo $setup_has_items ? '1' : '0'; ?>">
           <div data-setup-dish-list><?php foreach ($setup_draft_rows as $index=>$row) { yatoon_render_setup_dish($index, $row); } ?></div>
           <template id="yatoon-setup-dish-template"><?php yatoon_render_setup_dish('__INDEX__'); ?></template>
-          <button type="button" class="button" data-setup-add-dish>Add another dish</button><p class="description">Up to 20 dishes here. Create more anytime in Menu Items.</p>
+          <button type="button" class="button" data-setup-add-dish>Add another dish</button><p class="description">Up to 200 dishes here. Photos and options can be added later in Menu Items.</p>
         </div>
       </section>
       <section class="yatoon-card" data-setup-step="4"><h2>4. Give customers a place to order</h2>
@@ -179,7 +180,7 @@ function yatoon_admin_setup_wizard_page() {
       </section>
       <section class="yatoon-card" data-setup-step="5"><h2>5. Review &amp; finish</h2><ul id="yatoon-setup-review"></ul><p>After saving, review your dishes and place a test order to check that it reaches Orders and your kitchen.</p>
         <ul><?php yatoon_setup_status_item($page_ready,'Ordering page', $page_ready ? 'A matching published page is connected.' : 'The selected pages will be created when you finish.'); yatoon_setup_status_item(count(yatoon_get_menu_items(true))>0,'Menu items', '<a href="'.esc_url(admin_url('admin.php?page=yatoon-menu-items')).'">Manage your menu</a>'); ?></ul>
-        <?php if (yatoon_setup_wizard_is_pro()) : ?><p>Online payments are optional. Connect your provider under <a href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu#yatoon-settings-payments')); ?>">Settings → Payments</a>, match the store currency to your merchant account, and complete a sandbox test before taking live payments.</p><?php endif; ?>
+        <p>Card payments are optional. Add your Stripe keys under <a href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu#yatoon-settings-payments')); ?>">Settings → Online payments</a>, keep test mode on for a test order, then switch to your live keys.</p>
       </section>
       <div class="yatoon-setup-actions"><button type="button" class="button" data-setup-back hidden>Back</button><button type="button" class="button button-primary" data-setup-next hidden>Continue</button><button type="submit" name="yatoon_setup_save" value="1" class="button button-primary button-large">Save &amp; create my pages</button><a href="<?php echo esc_url(admin_url('admin.php?page=yatoon-menu')); ?>">Full settings</a></div>
       </form>

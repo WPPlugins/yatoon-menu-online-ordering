@@ -1,40 +1,73 @@
-=== Yatoon Restaurant Menu & Online Ordering with AI Assistant ===
+=== Yatoon Restaurant Menu & Online Ordering ===
 Contributors: yatoon, freemius
-Tags: restaurant menu, online ordering, pickup, ai, reservations
+Tags: restaurant menu, online ordering, food ordering, restaurant, takeout
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 3.4.8
+Stable tag: 4.0.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Restaurant photo menus and commission-free pickup ordering, with a kitchen display, customer accounts, reservations and optional AI.
+Commission-free restaurant ordering: photo menus, pickup and delivery, card payments with Stripe, kitchen display and AI menu import.
 
 == Description ==
 
-Create a branded restaurant photo menu and accept commission-free pickup orders paid directly to the restaurant. WooCommerce is not required.
+Create a branded restaurant photo menu and take commission-free pickup and delivery orders on your own website. Customers pay by card with Stripe or pay in person, and the money goes straight to your restaurant. WooCommerce is not required.
 
-Organize dishes with categories, photos, options, modifiers, allergen notes, stock limits and special instructions. Set prices and currency, restaurant hours and closures, scheduled pickup, customer accounts, email notifications, reservations and a staff kitchen display. The checkout phone country code follows the restaurant country selected in settings.
+**Set up in minutes.** The setup guide opens when you activate the plugin. Upload a photo or PDF of your menu and AI fills in the dishes, prices and categories for you to check (requires WordPress 7.0 or newer with an AI provider connected). You can also type dishes in, or import a CSV.
+
+**Moving from GloriaFood?** Import your GloriaFood menu with a Fetch Menu key or JSON file, and your customer and order history from GloriaFood report CSVs, under Yatoon Menu > Import & migration. Menus from Orderable, WPCafe, WooCommerce and RestroPress CSV exports can be imported too. Imported dishes stay hidden until you review them.
+
+**Included free:**
+
+* Photo menu with categories, options and modifiers, allergen notes, stock limits and sold-out marks
+* Pickup ordering with ASAP or scheduled times, opening hours, holidays and kitchen capacity
+* Delivery with a flat fee, minimum order and a postal-code list
+* Debit and credit card payments with Stripe, plus pay in person
+* Kitchen Display with sound alerts, order tracking page and email notifications
+* Customer accounts, coupons, table reservations and an 8-language ordering interface
+
+**Free and Pro.** The free plugin covers pickup and delivery ordering, Stripe card payments and pay in person. Yatoon Pro adds Apple Pay and Google Pay, Square, PayPal, Alipay and WeChat Pay, SMS alerts, delivery pricing by distance, tips, dine-in and table QR ordering, multi-location ordering, sales reports, loyalty campaigns, cloud printing and refund and dispute tracking.
+
+Set prices and currency, restaurant hours and closures, and scheduled pickup. The checkout phone country code follows the restaurant country selected in settings.
 
 The optional AI Food Assistant can suggest dishes from your menu when a WordPress AI provider is connected. Normal menu browsing and ordering work without AI. Customers can switch the ordering interface between English (US and UK), Simplified Chinese, Traditional Chinese, Spanish (Mexico and Spain), French and German when the restaurant enables the language selector in Checkout & language settings. Dish names, descriptions, categories and modifier labels can be translated in the background using a configured Google Cloud Translation key. Vietnamese, Korean, Japanese, Portuguese (Brazil), Filipino and Arabic become selectable after their interface catalogue has been generated; Arabic uses a right-to-left layout. Manual translations are protected. Some newer interface labels require the initial translation run even in bundled languages. Optional menu structured data and consent-based analytics help customers discover the menu while leaving analytics under the site's consent setup.
+
+Optional receiver protection is configured in Operations & health. It applies to the entire WordPress site, not separate branch kitchens. Select at least one device currently checking Orders or Kitchen Display. If all selected devices stop successfully polling for the configured 2–30 minutes, new checkouts pause on the next server request without waiting for cron. A successful poll restores availability subject to manual pauses and other ordering rules. Existing paid orders and owned payment recovery are not automatically cancelled or refunded. Browser sleep, closing the receiving tab, logging out or a lost connection may trigger this protection. It does not prove a person accepted an order; retain unaccepted-order escalation and a backup contact channel.
+
+== Screenshots ==
+
+1. Restaurant menu with featured dishes, categories and food photos.
+2. Customers can switch the menu between supported languages.
+3. Customer sign-in for saved favorites and faster reordering.
+4. Customer account creation with email and an optional phone number.
+5. Mobile cart with selected items, quantities and order total.
+6. Pickup checkout with an order summary and ASAP option.
+7. Scheduled pickup time and customer contact details.
+8. Yatoon Pro checkout payment and tip options.
+9. Yatoon Pro express payments and secure card entry.
+10. Order confirmation with number, pickup time and total.
+11. Customer order tracking from received through pickup.
+12. Restaurant orders list with status, pickup details and order summary.
+13. Kitchen controls and new, preparing and ready order lanes.
+14. Restaurant menu management for dishes, prices and availability.
+15. Restaurant setup dashboard and launch readiness checklist.
 
 == Translation notes ==
 
 Translations are provided as a convenience. Google Translate machine translation was used as a starting point for non-English catalogues. English (UK) adapts English (US) spelling and ordering terms; Mexican Spanish uses the Mexico locale, with common customer-facing ordering and checkout text reviewed. The catalogues have not received complete professional native-speaker review and may need local proofreading. Restaurant-written menu content is translated only after the owner configures and runs the translation service or enables automatic updates.
 
-Free includes pickup ordering and pay-at-pickup. It does not include online payment gateways, SMS, delivery or dine-in ordering, table QR ordering, multi-location ordering, sales reports, loyalty campaigns or cloud printing; these are available in Yatoon Pro.
-
-Optional receiver protection is configured in Operations & health. It applies to the entire WordPress site, not separate branch kitchens. Select at least one device currently checking Orders or Kitchen Display. If all selected devices stop successfully polling for the configured 2–30 minutes, new checkouts pause on the next server request without waiting for cron. A successful poll restores availability subject to manual pauses and other ordering rules. Existing paid orders and owned payment recovery are not automatically cancelled or refunded. Browser sleep, closing the receiving tab, logging out or a lost connection may trigger this protection. It does not prove a person accepted an order; retain unaccepted-order escalation and a backup contact channel.
-
 == Installation ==
 
 1. Install and activate the plugin. Deactivate any other Yatoon edition first.
 2. The setup guide opens automatically: enter your restaurant name, order email and currency.
-3. Add a few dishes (name, price, category). Photos and options can be added later.
+3. Upload a photo or PDF of your menu for AI to read, or add dishes by hand (name, price, category). Photos and options can be added later.
 4. Click "Save & create my pages". An "Order Online" page is created and pickup ordering is turned on.
 5. Open the ordering page on your phone and place a test order. It appears under Orders and Kitchen Display.
 
 You can reopen the guide at any time from Yatoon Menu > Settings > Setup Wizard.
+
+To take card payments, add your Stripe keys under Yatoon Menu > Settings > Online payments. Keep test mode on and place a test order with a Stripe test card before switching to live keys. To offer delivery, open Settings > Delivery.
 
 == Frequently Asked Questions ==
 
@@ -52,7 +85,27 @@ Online ordering is turned off. Go to Yatoon Menu > Settings > Ordering & pickup 
 
 = How do customers pay? =
 
-The free version takes pickup orders paid at the restaurant. Pro adds online payments such as Square, Stripe and PayPal.
+By debit or credit card with Stripe, or in person when they pick up or receive the order. Connect Stripe under Settings > Online payments. Pro adds Apple Pay, Google Pay, Square, PayPal, Alipay and WeChat Pay.
+
+= Can I offer delivery? =
+
+Yes. Turn on delivery under Settings > Delivery, set a flat fee and an optional minimum order, and list the postal codes you deliver to. Pro adds pricing by distance.
+
+= How do I import my menu from GloriaFood or another system? =
+
+Go to Yatoon Menu > Import & migration and choose GloriaFood, Orderable, WPCafe, WooCommerce, RestroPress or a universal CSV/JSON file. You can also upload a photo or PDF of your menu in the setup guide for AI to read.
+
+= Does the AI menu import need an account? =
+
+It uses the AI provider connected to WordPress (WordPress 7.0 or newer, Settings > Connectors). The menu file is sent to that provider to be read and is not stored on your site.
+
+= Can I take Apple Pay or Google Pay? =
+
+Apple Pay and Google Pay are part of Yatoon Pro. The free plugin takes debit and credit cards with Stripe.
+
+= How do I refund an order? =
+
+Refunds are made in your Stripe Dashboard. Yatoon does not issue refunds itself. Yatoon Pro records refunds and disputes reported by Stripe on the order and in its reports.
 
 = Do you charge commission on orders? =
 
@@ -70,6 +123,11 @@ Yes. Add the [yatoon_menu] shortcode to any page or shortcode block.
 * [yatoon_reservations] - reservation requests
 
 == External Services ==
+
+Stripe processes card payments when the restaurant turns on Online payments and adds its own Stripe keys. At checkout the customer's browser loads Stripe.js from js.stripe.com to collect card details, and the site sends the order amount, currency and the customer's email to api.stripe.com to create and confirm the payment. Card numbers never reach the restaurant's site.
+Terms: https://stripe.com/legal/ssa Privacy: https://stripe.com/privacy
+
+The setup guide's AI menu import sends the menu photo or PDF chosen by the administrator to the AI provider connected in WordPress Settings > Connectors (for example OpenAI, Google or Anthropic), only when the administrator uploads a file. The provider's own terms and privacy policy apply.
 
 Freemius provides optional account connection, licensing and updates. Its SDK controls the opt-in connection flow.
 Terms: https://freemius.com/terms/ Privacy: https://freemius.com/privacy/
@@ -112,6 +170,21 @@ Analytics & integrations offers an optional ecommerce event bridge for your exis
 The Appearance screen offers everyday and seasonal menu themes, including Christmas. You can switch themes at any time; theme selection does not change prices or ordering settings.
 
 == Changelog ==
+
+= 4.0.0 =
+* New restaurant workspace with order status counters, search, date and location filters, pagination, order details and a kitchen board.
+* Shared cash collection and audited cancellation in both editions.
+* Fix hidden order filters, truncated order lists, unsafe deletion, optional phone validation and security-check bypasses.
+* The optional spam check (Turnstile or hCaptcha) now also protects card, wallet and PayPal payments. If the site cannot reach the provider, limited checkout attempts may be allowed per browser session, subject to a shared IP limit.
+* New: Debit and credit card payments with Stripe in the free plugin. Pay in person stays available.
+* New: Delivery in the free plugin with a flat fee, minimum order and postal-code list.
+* New: AI menu import in the setup guide. Upload a menu photo or PDF and the dishes, prices and categories are filled in for review (WordPress 7.0+ with an AI provider).
+* New: Import links for GloriaFood, Orderable, WPCafe and RestroPress menus in the setup guide.
+* New: Simple admin view for new installs until setup is finished, with a "Show all features" switch.
+* New: A one-time, dismissible review request after 10 completed orders.
+* Setup can add up to 200 dishes and keeps dish descriptions.
+* Shorter plugin name and updated WordPress.org tags.
+* AI model lists updated: Claude Haiku 5.5 (new default) and Sonnet 5.5; GPT-6.1 Terra added. Flagship models are not listed because ordering help does not need them. Saved models that are no longer listed switch to the provider's recommended model.
 
 = 3.4.8 =
 * Open the setup guide automatically after activation.
@@ -221,6 +294,10 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 = 3.3.1 =
 * Improved payment and notification reliability, account security, checkout protection and mobile administration.
 == Upgrade Notice ==
+
+= 4.0.0 =
+
+Stripe card payments and delivery are now in the free plugin, plus AI menu import in the setup guide. Existing settings and orders are kept.
 
 = 3.4.8 =
 

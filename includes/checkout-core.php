@@ -219,6 +219,15 @@ function yatoon_run_notification_jobs() {
 }
 
 function yatoon_deliver_order_notification_base($order, $channel) {
+    if (in_array($channel,array('cancelled_email','cancelled_restaurant'),true)) {
+        $to = $channel === 'cancelled_email' ? $order->customer_email : yatoon_setting('restaurant_email','');
+        if (!$to || ($channel === 'cancelled_email' && !yatoon_setting('email_enabled',1))) { return true; }
+        /* translators: 1: order number, 2: order tracking link. */
+        $message = sprintf(__('Order #%1$s has been cancelled. %2$s', 'yatoon-menu-online-ordering'), $order->order_number, yatoon_order_tracking_url($order->order_number,$order->tracking_token));
+        /* translators: %s: order number. */
+        return wp_mail($to,sprintf(__('Order #%s cancelled', 'yatoon-menu-online-ordering'),$order->order_number),$message);
+    }
+
     if(strpos($channel,'status_')===0||$channel==='eta_update'){return yatoon_deliver_workflow_email($order,$channel);}
     if ($order->status === 'cancelled') { return true; }
     $items = yatoon_render_items_text($order->items,yatoon_order_currency($order));

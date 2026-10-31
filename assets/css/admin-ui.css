@@ -67,3 +67,15 @@
 @media(max-width:782px){.yatoon-wrap .yatoon-category-list,.yatoon-wrap .yatoon-setup-dish { grid-template-columns:minmax(0,1fr); }.yatoon-wrap .yatoon-setup-dish .yatoon-setup-remove-dish{justify-self:start;}.yatoon-wrap .yatoon-category-card h2{overflow-wrap:anywhere;}}
 
 .yatoon-categories-page .yatoon-card h2::after { content:none !important; }
+
+/* Setup: AI menu import card */
+.yatoon-ai-import{border:1px dashed #94a3b8;border-radius:12px;padding:16px 18px;margin:0 0 16px;background:#f8fafc}
+.yatoon-ai-import h3{margin:0 0 6px;font-size:15px}
+.yatoon-ai-import p{margin:6px 0}
+.yatoon-ai-import-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.yatoon-ai-import-status{font-weight:600;color:#0f5132}
+.yatoon-ai-import-status.is-error{color:#b42318}
+.yatoon-ai-import label.disabled{opacity:.6;pointer-events:none}
+.yatoon-ai-import-migrate{font-size:13px;color:#475569}
+
+.yatoon-adminnav-view{margin-left:auto;align-self:center;font-size:12px;color:#475569;text-decoration:underline;white-space:nowrap}

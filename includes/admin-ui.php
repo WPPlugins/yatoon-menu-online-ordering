@@ -66,12 +66,13 @@ add_action( 'admin_menu', 'yatoon_admin_collapse_submenu', 101 );
 
 function yatoon_admin_menu_head_css() {
     $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation state.
-    $nav  = ( 0 === strpos( $page, 'yatoon-menu' ) || 'yatoon-cooking-prefs' === $page ) ? '.yatoon-manager-tabs{display:none!important}' : '';
+    $nav = ''; // Local order filters must remain visible.
     echo '<style id="yatoon-admin-menu-css">#adminmenu .wp-submenu li.yatoon-sub-secondary:not(.current){display:none}' . $nav . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static CSS only.
 }
 add_action( 'admin_head', 'yatoon_admin_menu_head_css' );
 
 function yatoon_admin_group_nav() {
+    if (function_exists('yatoon_staff_is_page') && yatoon_staff_is_page()) { yatoon_staff_sidebar(); return; }
     global $submenu;
     $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation state.
     if ( '' === $page || empty( $submenu['yatoon-menu'] ) || ( 0 !== strpos( $page, 'yatoon-menu' ) && 'yatoon-cooking-prefs' !== $page ) ) {
@@ -107,6 +108,9 @@ function yatoon_admin_group_nav() {
             continue;
         }
         printf( '<a class="yatoon-adminnav-group%s" href="%s"%s>%s</a>', $gkey === $current ? ' is-active' : '', esc_url( admin_url( 'admin.php?page=' . $pages[0] ) ), $gkey === $current ? ' aria-current="true"' : '', esc_html( $group['label'] ) );
+    }
+    if ( function_exists( 'yatoon_admin_view_toggle_link' ) ) {
+        echo yatoon_admin_view_toggle_link(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper.
     }
     echo '</div>';
     $pages = array_values( array_filter( $groups[ $current ]['pages'], static function ( $slug ) use ( $available ) { return isset( $available[ $slug ] ); } ) );

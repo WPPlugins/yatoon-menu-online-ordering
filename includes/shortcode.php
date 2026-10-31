@@ -154,7 +154,7 @@ function yatoon_menu_frontend_assets() {
     $menu_js_ver   = file_exists($menu_js_file) ? YATOON_MENU_VERSION . '.' . filemtime($menu_js_file) : YATOON_MENU_VERSION;
     wp_enqueue_style('yatoon-menu', YATOON_MENU_URL . (defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ? 'assets/css/menu.css' : 'assets/css/menu.min.css'), [], $menu_css_ver);
 
-    $stripe_publishable_key = '';
+    $stripe_publishable_key = yatoon_primary_card_provider() === 'stripe' && function_exists('yatoon_get_stripe_publishable_key') ? yatoon_get_stripe_publishable_key() : '';
     $script_dependencies = ['jquery','wp-i18n'];
     $google_login_client_id = trim((string) yatoon_setting('google_login_client_id', ''));
     $facebook_login_app_id  = trim((string) yatoon_setting('facebook_login_app_id', ''));
@@ -194,6 +194,9 @@ function yatoon_menu_frontend_assets() {
         'tax_rate'          => (float) yatoon_setting('tax_rate', 0),
         'service_fee'       => (float) yatoon_setting('service_fee', 0),
         'delivery_fee'      => (float) yatoon_setting('delivery_fee', 0),
+        'payment_sdks'      => ['stripe' => $stripe_publishable_key ? 'https://js.stripe.com/v3/' : ''],
+        'stripe_pub_key'    => $stripe_publishable_key,
+        'stripe_wallets'    => 0,
         'currency'          => [
             'symbol'   => yatoon_setting('currency_symbol', '$'),
             'position' => yatoon_setting('currency_position', 'left'),
@@ -634,7 +637,7 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
     }
 
     $sms_enabled  = (bool) yatoon_setting('sms_enabled', 0);
-    $stripe_on = false;
+    $stripe_on = yatoon_primary_card_provider() === 'stripe';
     $square_on = false;
     $paypal_on = false;
     $accounts     = (bool) yatoon_setting('customer_accounts_enabled', 1) || (int) yatoon_setting('require_login_checkout', 0) === 1;
@@ -817,15 +820,19 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
         <div class="yatoon-form-row" id="yatoon-payment-section">
           <label><?php esc_html_e( 'Payment', 'yatoon-menu-online-ordering' ); ?></label>
           <div class="yatoon-time-row">
-            <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="cash" checked><span><?php esc_html_e( 'Pay at pickup', 'yatoon-menu-online-ordering' ); ?></span></label>
-            
-            
-            
+            <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="cash" checked><span><?php echo esc_html( yatoon_setting('allow_delivery', 0) ? __( 'Pay in person', 'yatoon-menu-online-ordering' ) : __( 'Pay at pickup', 'yatoon-menu-online-ordering' ) ); ?></span></label>
+            <?php if ($stripe_on) : ?>
+            <label class="yatoon-time-opt"><input type="radio" name="yatoon_payment" value="card"><span><?php esc_html_e( 'Debit or credit card', 'yatoon-menu-online-ordering' ); ?></span></label>
+            <?php endif; ?>
           </div>
         </div>
-        
-        
-        
+        <?php if ($stripe_on) : ?>
+        <div id="yatoon-stripe-payment-wrap" class="yatoon-stripe-payment-wrap" style="display:none">
+          <div class="yatoon-wallet-note"><?php esc_html_e( 'Secure card payment by Stripe.', 'yatoon-menu-online-ordering' ); ?></div>
+          <div id="yatoon-stripe-payment-element"></div>
+          <div id="yatoon-stripe-status" class="yatoon-stripe-status" role="status" aria-live="polite"></div>
+        </div>
+        <?php endif; ?>
         <div id="yatoon-bot-box" class="yatoon-bot-box" style="display:none"><div class="yatoon-bot-widget"></div></div>
         <div class="yatoon-hp" aria-hidden="true"><label><?php esc_html_e( 'Website', 'yatoon-menu-online-ordering' ); ?> <input type="text" id="yatoon-hp-website" name="yt_website" tabindex="-1" autocomplete="off"></label></div>
         <button id="yatoon-place-btn" class="yatoon-checkout-btn" type="button"><?php echo esc_html(yatoon_frontend_text_setting('text_place_order', 'Place Order')); ?></button>

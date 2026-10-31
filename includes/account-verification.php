@@ -131,7 +131,7 @@ function yatoon_account_sign_in( $user_id ) {
 	wp_clear_auth_cookie();
 	wp_set_current_user( $user->ID );
 	wp_set_auth_cookie( $user->ID, true );
-	do_action( 'wp_login', $user->user_login, $user );
+	do_action( 'wp_login', $user->user_login, $user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress hook, fired so security and logging plugins see this sign-in.
 	return true;
 }
 
@@ -356,7 +356,7 @@ function yatoon_ajax_auth_verify_code() {
 
 	$method = 'sms' === get_user_meta( $user->ID, 'yatoon_pending_verify', true ) ? 'sms' : 'email';
 	$target = 'sms' === $method ? (string) get_user_meta( $user->ID, 'yatoon_phone', true ) : $user->user_email;
-	$result = yatoon_account_check_code( $method, $target, wp_unslash( $_POST['code'] ?? '' ) );
+	$result = yatoon_account_check_code( $method, $target, sanitize_text_field( wp_unslash( $_POST['code'] ?? '' ) ) );
 	if ( is_wp_error( $result ) ) {
 		wp_send_json_error( $result->get_error_message() );
 	}
@@ -530,7 +530,7 @@ function yatoon_ajax_auth_social_phone() {
 		if ( yatoon_account_phone_taken( $phone, $user_id ) ) {
 			wp_send_json_error( __( 'That phone number is already linked to another account.', 'yatoon-menu-online-ordering' ) );
 		}
-		$code = preg_replace( '/\D+/', '', (string) wp_unslash( $_POST['code'] ?? '' ) );
+		$code = preg_replace( '/\D+/', '', sanitize_text_field( wp_unslash( $_POST['code'] ?? '' ) ) );
 		if ( '' === $code ) {
 			$issued = yatoon_account_issue_code( 'sms', $phone );
 			if ( is_wp_error( $issued ) && 'yatoon_cooldown' !== $issued->get_error_code() ) {

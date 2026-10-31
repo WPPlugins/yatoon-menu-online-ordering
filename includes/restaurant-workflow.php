@@ -218,11 +218,11 @@ add_action('wp_ajax_yatoon_workflow_practice',function(){
     if(is_wp_error($result)){wp_send_json_error($result->get_error_message());}wp_send_json_success($result);
 });
 
-function yatoon_workflow_ops_bar() {
+function yatoon_workflow_ops_bar($show_receiver = true) {
     if(!yatoon_workflow_allowed()){return;}
     $until=(int)yatoon_setting('pause_until',0);
     $busy_window=(array)get_option('yatoon_menu_busy_window',array());
-    if (function_exists('yatoon_ordering_receiver_notice')) { yatoon_ordering_receiver_notice(); }
+    if ($show_receiver && function_exists('yatoon_ordering_receiver_notice')) { yatoon_ordering_receiver_notice(); }
     ?><div class="yatoon-operations-bar"><strong><?php echo esc_html(yatoon_service_paused()?__('Ordering paused','yatoon-menu-online-ordering'):__('Kitchen controls','yatoon-menu-online-ordering')); ?></strong><span><?php echo esc_html(sprintf(/* translators: %d: number of minutes added to preparation time. */ __('Busy delay: %d minutes','yatoon-menu-online-ordering'),yatoon_kitchen_busy_minutes())); ?><?php if($until>time()){echo ' · '.esc_html(sprintf(__('Resumes at %s','yatoon-menu-online-ordering'),wp_date(get_option('time_format','g:i a'),$until,wp_timezone())));} ?><?php if((int)($busy_window['until']??0)>time()){echo ' · '.esc_html(sprintf(/* translators: %s: local time when temporary busy delay expires. */ __('Temporary busy delay ends at %s','yatoon-menu-online-ordering'),wp_date(get_option('time_format','g:i a'),$busy_window['until'],wp_timezone())));} ?></span><form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><?php wp_nonce_field('yatoon_quick_operations'); ?><input type="hidden" name="action" value="yatoon_quick_operations"><label><?php esc_html_e('Busy mode duration (minutes)','yatoon-menu-online-ordering'); ?> <input type="number" name="busy_minutes" value="60" min="5" max="240" style="width:80px"></label><button class="button" name="operation" value="busy"><?php esc_html_e('Busy +15 min','yatoon-menu-online-ordering'); ?></button><button class="button" name="operation" value="normal"><?php esc_html_e('Normal wait','yatoon-menu-online-ordering'); ?></button><?php if(yatoon_service_paused()): ?><button class="button" name="operation" value="resume"><?php esc_html_e('Resume now','yatoon-menu-online-ordering'); ?></button><?php else: ?><label><?php esc_html_e('Pause minutes','yatoon-menu-online-ordering'); ?> <input type="number" name="pause_minutes" value="30" min="5" max="1440" style="width:80px"></label><button class="button" name="operation" value="pause"><?php esc_html_e('Pause & auto-resume','yatoon-menu-online-ordering'); ?></button><?php endif; ?></form>
     <?php if(yatoon_menu_manager_allowed()): ?><form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><?php wp_nonce_field('yatoon_temporary_soldout'); ?><input type="hidden" name="action" value="yatoon_temporary_soldout"><label><span class="screen-reader-text"><?php esc_html_e('Dish availability','yatoon-menu-online-ordering'); ?></span><select name="dish_id" required><option value=""><?php esc_html_e('Choose dish…','yatoon-menu-online-ordering'); ?></option><?php foreach(yatoon_get_all_items()as$dish): ?><option value="<?php echo (int)$dish->id; ?>"><?php echo esc_html($dish->name); ?></option><?php endforeach; ?></select></label><button class="button" name="soldout_action" value="today"><?php esc_html_e('Sold out today','yatoon-menu-online-ordering'); ?></button><button class="button" name="soldout_action" value="restore"><?php esc_html_e('Clear temporary sold out','yatoon-menu-online-ordering'); ?></button></form><small><?php esc_html_e('Temporary sold out resets at restaurant-local midnight and keeps tracked stock.','yatoon-menu-online-ordering'); ?></small><?php endif; ?></div><?php yatoon_kitchen_review_panel();
 }
@@ -427,7 +427,10 @@ add_action('wp_ajax_yatoon_workflow_reprint',function(){
 
 /** A disabled destination is a skipped job, not a successful delivery. */
 function yatoon_notification_applicable( $order, $channel ) {
-    if(!$order||$order->status==='cancelled'){return false;}
+    if (!$order) { return false; }
+    if ($channel === 'cancelled_email') { return $order->status === 'cancelled' && (bool)yatoon_setting('email_enabled',1) && (bool)$order->customer_email; }
+    if ($channel === 'cancelled_restaurant') { return $order->status === 'cancelled' && (bool)yatoon_setting('restaurant_email',''); }
+    if ($order->status === 'cancelled') { return false; }
     if($channel==='customer_email'||strpos($channel,'status_')===0||$channel==='eta_update'){return (bool)yatoon_setting('email_enabled',1)&&(bool)$order->customer_email;}
     if($channel==='restaurant_email'){return (bool)yatoon_setting('restaurant_email','');}
     if($channel==='cloud_print'){return yatoon_menu_is_pro()&&(bool)yatoon_setting('cloud_print_webhook','')&&$order->status!=='payment_attention';}

@@ -249,7 +249,7 @@ function yatoon_admin_categories_page() {
 }
 
 function yatoon_setup_parse_dishes($rows, $currency) {
-    if (!is_array($rows) || count($rows) > 20) { return new WP_Error('setup_dishes', 'Add up to 20 dishes in setup. You can add more under Menu Items.'); }
+    if (!is_array($rows) || count($rows) > 200) { return new WP_Error('setup_dishes', 'Add up to 200 dishes in setup. You can add more under Menu Items.'); }
     $dishes = [];
     foreach ($rows as $row) {
         if (!is_array($row)) { return new WP_Error('setup_dishes', 'Check the dish details and try again.'); }
@@ -261,7 +261,8 @@ function yatoon_setup_parse_dishes($rows, $currency) {
         $category = yatoon_menu_category_from_request($row, 'category_choice', 'category');
         if ($name === '' || !preg_match('/^.{1,255}$/us',$name) || !is_numeric($price) || !is_finite((float)$price) || (float)$price < 0 || (float)$price > 999999 || is_wp_error($category)) { return new WP_Error('setup_dishes', 'Each dish needs a name, a valid price and a category.'); }
         if (abs((float)$price-round((float)$price,(int)$currency['decimals'])) > 0.000001) { return new WP_Error('setup_dishes', 'Dish prices must use the decimal places of your selected currency.'); }
-        $dishes[] = ['name'=>$name,'price'=>(float)$price,'category'=>$category];
+        $description = mb_substr(sanitize_textarea_field(wp_unslash($row['description'] ?? '')), 0, 1000);
+        $dishes[] = ['name'=>$name,'price'=>(float)$price,'category'=>$category,'description'=>$description];
     }
     return $dishes;
 }
@@ -286,7 +287,7 @@ function yatoon_setup_save_dishes($dishes, $batch) {
         $started = true;
         $ids = [];
         foreach ($dishes as $dish) {
-            $data = ['name'=>$dish['name'],'description'=>'','price'=>$dish['price'],'category'=>$dish['category'],'image_url'=>'','sort_order'=>0,'active'=>1,'featured'=>0,'modifiers_json'=>'[]','availability_json'=>'[]','stock_qty'=>-1,'max_per_order'=>10,'tags'=>'','location_keys'=>''];
+            $data = ['name'=>$dish['name'],'description'=>(string)($dish['description'] ?? ''),'price'=>$dish['price'],'category'=>$dish['category'],'image_url'=>'','sort_order'=>0,'active'=>1,'featured'=>0,'modifiers_json'=>'[]','availability_json'=>'[]','stock_qty'=>-1,'max_per_order'=>10,'tags'=>'','location_keys'=>''];
             if ($wpdb->insert($wpdb->prefix.'yatoon_menu_items',$data,['%s','%s','%f','%s','%s','%d','%d','%d','%s','%s','%d','%d','%s','%s']) === false || !$wpdb->insert_id) { return new WP_Error('setup_dishes','Dishes could not be saved. No new dishes were kept; please retry.'); }
             $ids[] = (int)$wpdb->insert_id;
             $names[] = $dish['category'];
@@ -317,6 +318,7 @@ function yatoon_render_setup_dish($index, $row = []) {
       <label>Dish name <input type="text" name="<?php echo esc_attr($prefix); ?>[name]" maxlength="255" class="yatoon-setup-dish-name" autocomplete="off" value="<?php echo esc_attr($name); ?>"></label>
       <label><span>Price (<span class="yatoon-setup-price-symbol"><?php echo esc_html(yatoon_setting('currency_symbol','$')); ?></span>)</span><input type="number" name="<?php echo esc_attr($prefix); ?>[price]" min="0" max="999999" step="0.01" class="yatoon-setup-dish-price" value="<?php echo esc_attr($price); ?>"></label>
       <div><span class="yatoon-field-label">Category</span><?php yatoon_render_category_picker($category, $prefix.'[category_choice]', $prefix.'[category]', 'setup-category-'.$index, false, $custom); ?></div>
+      <input type="hidden" class="yatoon-setup-dish-description" name="<?php echo esc_attr($prefix); ?>[description]" value="<?php echo esc_attr(sanitize_textarea_field(wp_unslash($row['description'] ?? ''))); ?>">
       <button type="button" class="button yatoon-setup-remove-dish">Remove dish</button>
     </div>
     <?php
