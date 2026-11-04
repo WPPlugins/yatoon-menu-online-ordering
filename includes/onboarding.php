@@ -70,7 +70,6 @@ add_action(
 			return;
 		}
 		$url  = wp_nonce_url( admin_url( 'admin-post.php?action=yatoon_enable_ordering' ), 'yatoon_enable_ordering' );
-		$hide = wp_nonce_url( admin_url( 'admin-post.php?action=yatoon_menu_only' ), 'yatoon_menu_only' );
 		echo '<div class="notice notice-warning"><p><strong>Online ordering is off.</strong> Customers can see your menu but cannot add dishes or check out. <a class="button button-primary" href="' . esc_url( $url ) . '">Turn on pickup ordering</a> <a class="button" href="' . esc_url( $hide ) . '">I only show the menu — hide this</a></p></div>';
 	}
 );
@@ -121,12 +120,11 @@ add_filter(
 			return $output;
 		}
 		$link = admin_url( 'admin.php?page=yatoon-menu#yatoon-settings-ordering' );
-		$hide = wp_nonce_url( admin_url( 'admin-post.php?action=yatoon_menu_only' ), 'yatoon_menu_only' );
-		$style = 'position:fixed;left:16px;bottom:16px;z-index:999999;box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);margin:0;padding:10px 14px;border:1px solid #f0c36d;border-radius:12px;background:#fff8e5;color:#4a3500;font:500 13px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 4px 18px rgba(40,30,10,.16)';
+		$style = 'position:fixed;top:calc(var(--wp-admin--admin-bar--height,32px) + 8px);left:16px;z-index:999999;box-sizing:border-box;width:max-content;max-width:min(440px,calc(100vw - 32px));margin:0;padding:12px 16px;border:1px solid #f0c36d;border-radius:12px;background:#fff8e5;color:#4a3500;font:500 14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 4px 18px rgba(40,30,10,.16)';
 		$banner = '<div class="yatoon-owner-notice" role="note" style="' . esc_attr( $style ) . '">'
 			. '<strong>Only you can see this:</strong> online ordering is off, so customers can browse but cannot order. '
 			. '<a href="' . esc_url( $link ) . '" style="color:#754000;font-weight:700;text-decoration:underline">Turn on pickup ordering</a> '
-			. '<span aria-hidden="true">·</span> <a href="' . esc_url( $hide ) . '" style="color:#654b20;text-decoration:underline">Dismiss</a></div>';
+			. '</div>';
 		return $banner . $output;
 	},
 	10,

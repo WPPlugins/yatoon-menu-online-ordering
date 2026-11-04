@@ -1074,6 +1074,7 @@ function yatoon_ajax_refresh_nonce() {
     wp_send_json_success([
         'nonce'            => wp_create_nonce('yatoon_order_nonce'),
         'orderStatusNonce' => wp_create_nonce('yatoon_order_status_nonce'),
+        'kitchenLanguageNonce' => is_user_logged_in() ? wp_create_nonce('yatoon_kitchen_language') : '',
         'adminNonce'=>yatoon_workflow_allowed()?wp_create_nonce('yatoon_admin_nonce'):'',
         'restNonce'=>yatoon_workflow_allowed()?wp_create_nonce('wp_rest'):'',
         'adminNonce'=>yatoon_workflow_allowed()?wp_create_nonce('yatoon_admin_nonce'):'',

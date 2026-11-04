@@ -20,7 +20,7 @@ add_filter('admin_body_class', function($classes) {
 });
 add_action('admin_enqueue_scripts', function() {
     if (!yatoon_staff_is_page()) { return; }
-    wp_enqueue_style('yatoon-staff-workspace',YATOON_MENU_URL.'assets/css/staff-workspace.css',array('yatoon-admin-refresh'),YATOON_MENU_VERSION);
+    wp_enqueue_style('yatoon-staff-workspace',YATOON_MENU_URL.'assets/css/staff-workspace.css',array('yatoon-admin-refresh'),YATOON_MENU_VERSION.'.'.filemtime(YATOON_MENU_PATH.'assets/css/staff-workspace.css'));
     if (sanitize_key(wp_unslash($_GET['page'] ?? '')) !== 'yatoon-menu-orders') { return; }
     wp_enqueue_script('yatoon-staff-workspace',YATOON_MENU_URL.'assets/js/staff-workspace.js',array('jquery','wp-i18n'),YATOON_MENU_VERSION,true);
     wp_set_script_translations('yatoon-staff-workspace','yatoon-menu-online-ordering',YATOON_MENU_PATH.'languages');
@@ -59,6 +59,7 @@ function yatoon_staff_sidebar() {
       <a class="ys-wordpress" href="<?php echo esc_url(admin_url()); ?>"><span class="dashicons dashicons-wordpress" aria-hidden="true"></span><?php esc_html_e('WordPress dashboard','yatoon-menu-online-ordering'); ?></a>
     </aside>
     <?php
+    yatoon_staff_breadcrumb($page,$group_key,$links);
     global $submenu;
     if (!current_user_can('manage_options') || empty($submenu['yatoon-menu']) || in_array($page,array('yatoon-menu-orders','yatoon-menu-kitchen'),true)) { return; }
     // Preserve every secondary feature and SDK account link in the appropriate section.
@@ -77,6 +78,21 @@ function yatoon_staff_sidebar() {
         }
         echo '</nav>';
     }
+}
+
+/** Navigation trail uses registered, accessible page labels. */
+function yatoon_staff_breadcrumb($page,$group_key,$links) {
+    global $submenu, $title;
+    $available=array(); foreach(array('yatoon-menu','yatoon-menu-items') as $parent){foreach((array)($submenu[$parent]??array()) as $item){if(isset($item[1],$item[2]) && current_user_can($item[1]))$available[$item[2]]=wp_strip_all_tags($item[0]);}}
+    $root=''; foreach($links as $link){if($link[3]){$root='yatoon-menu'.($link[0]?'-'.$link[0]:'');break;}} if(!$root)return;
+    $parents=array('operate'=>'yatoon-menu-orders','menu'=>'yatoon-menu-items','grow'=>'yatoon-menu-reports','settings'=>'yatoon-menu','overview'=>'yatoon-menu');
+    $parent=$parents[$group_key]??''; if(in_array($page,array('yatoon-menu-orders','yatoon-menu-kitchen','yatoon-menu-reservations','yatoon-menu-items','yatoon-menu-reports','yatoon-menu'),true))$parent=$page;
+    $labels=array(); foreach($links as $link){if($link[3])$labels['yatoon-menu'.($link[0]?'-'.$link[0]:'')]=$link[1];}
+    $current=$available[$page]??($labels[$page]??wp_strip_all_tags((string)$title));
+    echo '<nav class="ys-breadcrumb" aria-label="'.esc_attr__('Breadcrumb','yatoon-menu-online-ordering').'"><a href="'.esc_url(admin_url('admin.php?page='.$root)).'">'.esc_html__('Yatoon','yatoon-menu-online-ordering').'</a>';
+    if($parent && $parent!==$page && isset($labels[$parent]))echo '<span aria-hidden="true">›</span><a href="'.esc_url(admin_url('admin.php?page='.$parent)).'">'.esc_html($labels[$parent]).'</a>';
+    if($current!=='')echo '<span aria-hidden="true">›</span><span aria-current="page">'.esc_html($current).'</span>';
+    echo '</nav>';
 }
 
 function yatoon_staff_statuses() {

@@ -95,7 +95,7 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
   }
 
   function updateStatus(id,stage,from,undo){
-    var body={action:'yatoon_update_order_status',nonce:cfg.nonce,order_id:id,status:stage,from:from};if(undo)body.undo='1';
+    var body={action:'yatoon_update_order_status',nonce:cfg.nonce,order_id:id,status:stage,from:from};if(cfg.languageContext)body.yatoon_kitchen_ui='1';if(undo)body.undo='1';
     return fetch(cfg.ajaxUrl,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)})
       .then(function(r){if(!r.ok)throw Error(__('Update failed. Check your connection and sign-in.',D));return r.json();})
       .then(function(res){if(!res.success)throw Error(typeof res.data==='string'?res.data:__('Order update was rejected.',D));});
@@ -194,7 +194,7 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
   function fetchOrders(){
     if(busy)return;busy=true;back.disabled=forward.disabled=true;
     var controller=new AbortController(),timeout=setTimeout(function(){controller.abort();},12000);
-    return fetch(cfg.ajaxUrl+'?'+new URLSearchParams({action:'yatoon_kitchen_orders',nonce:cfg.nonce,workflow:1,after_id:cursor}),{signal:controller.signal,cache:'no-store'})
+    return fetch(cfg.ajaxUrl+'?'+new URLSearchParams({action:'yatoon_kitchen_orders',nonce:cfg.nonce,workflow:1,after_id:cursor,yatoon_kitchen_ui:cfg.languageContext?'1':'0'}),{signal:controller.signal,cache:'no-store'})
       .then(function(r){if(!r.ok)throw Error(r.status===403?__('Session expired. Reload this kitchen page.',D):__('Kitchen connection lost. Retrying automatically.',D));return r.json();})
       .then(function(res){
         if(!res.success)throw Error(typeof res.data==='string'?res.data:__('Kitchen refresh failed.',D));
@@ -217,5 +217,20 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
   document.addEventListener('yatoon:order-updated',fetchOrders);if(window.jQuery)jQuery(document).on('yatoon:order-updated',fetchOrders);
   /* Close an open "more" menu when tapping elsewhere. */
   document.addEventListener('click',function(e){root.querySelectorAll('.yk-more[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open');});});
+  /* Kitchen screens stay open for days, so fetch a fresh nonce before switching language; on failure submit as-is. */
+  root.querySelectorAll('form.yk-language').forEach(function(form){
+    var sending=false;
+    form.addEventListener('submit',function(e){
+      if(sending)return;
+      var btn=e.submitter||document.activeElement;if(!btn||btn.name!=='yatoon_kitchen_language')return;
+      e.preventDefault();sending=true;
+      var go=function(){var keep=form.querySelector('input[type=hidden][name=yatoon_kitchen_language]');if(!keep){keep=document.createElement('input');keep.type='hidden';keep.name='yatoon_kitchen_language';form.appendChild(keep);}keep.value=btn.value;btn.disabled=true;form.submit();};
+      var body=new URLSearchParams({action:'yatoon_menu_refresh_nonce'});
+      fetch(cfg.ajaxUrl,{method:'POST',body:body,credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
+        var field=form.querySelector('input[name=yatoon_kitchen_language_nonce]');
+        if(field&&res&&res.success&&res.data&&res.data.kitchenLanguageNonce)field.value=res.data.kitchenLanguageNonce;
+      }).catch(function(){}).then(go);
+    });
+  });
   fetchOrders();
 })();

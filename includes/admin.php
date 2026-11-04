@@ -541,7 +541,19 @@ function yatoon_admin_kitchen_page() {
         return;
     }
 
+    if (current_user_can('manage_options') && isset($_POST['yatoon_kitchen_language_save'])) {
+        check_admin_referer('yatoon_kitchen_language_save');
+        yatoon_save_language_preferences($_POST, 'kitchen');
+        echo '<div class="notice notice-success"><p>'.esc_html__('Kitchen language settings saved.','yatoon-menu-online-ordering').'</p></div>';
+    }
     echo '<div class="wrap yatoon-wrap"><h1>' . esc_html__('Kitchen Display', 'yatoon-menu-online-ordering') . '</h1>';
+    if (current_user_can('manage_options')) {
+        echo '<details class="yatoon-card" id="yatoon-kitchen-language-settings"><summary>'.esc_html__('Kitchen language settings','yatoon-menu-online-ordering').'</summary><form method="post">';
+        wp_nonce_field('yatoon_kitchen_language_save');
+        yatoon_render_kitchen_language_settings();
+        echo '<p><button class="button button-primary" type="submit" name="yatoon_kitchen_language_save" value="1">'.esc_html__('Save kitchen language settings','yatoon-menu-online-ordering').'</button></p></form></details>';
+    }
+
 
     if (shortcode_exists('yatoon_kitchen')) {
         yatoon_menu_frontend_assets();

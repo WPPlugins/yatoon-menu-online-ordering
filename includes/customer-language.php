@@ -39,7 +39,7 @@ function yatoon_language_cache_generation( $bump = false ) {
 
 /** Invalidate cached language lookups when a setting that affects them changes. */
 function yatoon_language_cache_option_changed( $option ) {
-	if ( is_string( $option ) && ( 'yatoon_translation_locales' === $option || 'yatoon_menu_customer_language_switcher' === $option || 0 === strpos( $option, 'yatoon_ui_' ) ) ) {
+	if ( is_string( $option ) && ( 'yatoon_translation_locales' === $option || 'yatoon_customer_language_order' === $option || 'yatoon_menu_customer_language_switcher' === $option || 0 === strpos( $option, 'yatoon_ui_' ) ) ) {
 		yatoon_language_cache_generation( true );
 	}
 }
@@ -60,7 +60,7 @@ function yatoon_customer_languages() {
 function yatoon_customer_languages_build() {
  $all=yatoon_customer_language_catalog();$out=array('en_US'=>$all['en_US'],'en_GB'=>$all['en_GB']);
  $enabled=function_exists('yatoon_translation_locales')?yatoon_translation_locales():array_intersect_key($all,array_flip(array('zh_CN','zh_TW','es_MX','es_ES','fr_FR','de_DE')));
- foreach($enabled as $locale=>$label){if(!function_exists('yatoon_translation_ui_ready')||yatoon_translation_ui_ready($locale)){$out[$locale]=$label;}}return $out;
+ foreach($enabled as $locale=>$label){if(!function_exists('yatoon_translation_ui_ready')||yatoon_translation_ui_ready($locale)){$out[$locale]=$label;}} $ordered=yatoon_ordered_languages('yatoon_customer_language_order',array_keys($out)); $result=array(); foreach($ordered as $code){if(isset($out[$code]))$result[$code]=$out[$code];} return $result ?: array('en_US'=>$all['en_US']);
 }
 
 /** Read a whitelisted customer preference without changing the WordPress site locale. */
@@ -92,6 +92,7 @@ function yatoon_customer_language() {
 
 /** Resolve an explicit preference, then use the WordPress locale when it is bundled. */
 function yatoon_customer_effective_language() {
+    if (function_exists('yatoon_is_kitchen_screen_request') && yatoon_is_kitchen_screen_request()) return yatoon_kitchen_language();
 	static $memo = array();
 	// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- Only builds a cache key; every value is cast to a string and validated against the allowlist in yatoon_customer_language().
 	$text = static function ( $value ) { return is_scalar( $value ) ? (string) $value : ''; };
@@ -105,11 +106,13 @@ function yatoon_customer_effective_language() {
 		return $memo[ $key ] = $selected;
 	}
 	$site_locale = get_locale();
-	return $memo[ $key ] = isset( yatoon_customer_languages()[ $site_locale ] ) ? $site_locale : '';
+	$languages = yatoon_customer_languages();
+	return $memo[ $key ] = (string) key($languages);
 }
 
 /** Persist a customer's choice and load only this plugin's translations. */
 function yatoon_customer_language_init() {
+    if (function_exists('yatoon_is_kitchen_screen_request') && yatoon_is_kitchen_screen_request()) return;
 	if ( (is_admin() && !(function_exists('yatoon_customer_ajax_request')&&yatoon_customer_ajax_request())) || ! (bool) yatoon_setting( 'customer_language_switcher', 1 ) ) {
 		return;
 	}
@@ -163,7 +166,7 @@ function yatoon_customer_language_selector() {
 	$selected  = yatoon_customer_language();
 	if ( '' === $selected ) {
 		$site_locale = get_locale();
-		$selected = isset( $languages[ $site_locale ] ) ? $site_locale : 'en_US';
+		$selected = (string) key($languages);
 	}
 	$action = get_permalink();
 	if ( ! $action ) {
@@ -179,12 +182,12 @@ function yatoon_customer_language_selector() {
 	$short_labels = array( 'en_US' => 'EN', 'en_GB' => 'EN', 'zh_CN' => '简', 'zh_TW' => '繁', 'es_MX' => 'ES', 'es_ES' => 'ES', 'fr_FR' => 'FR', 'de_DE' => 'DE', 'vi_VN' => 'VI', 'ko_KR' => 'KO', 'ja_JP' => 'JA', 'pt_BR' => 'PT', 'tl' => 'TL', 'ar' => 'AR' );
 	$panel_id = wp_unique_id( 'yatoon-menu-languages-' );
 	echo '<details class="yatoon-language-picker" data-current-language="' . esc_attr( $selected ) . '"><summary class="yatoon-language-trigger" aria-controls="' . esc_attr( $panel_id ) . '" aria-label="' . esc_attr( __( 'Menu language', 'yatoon-menu-online-ordering' ) . ': ' . $languages[ $selected ] ) . '" title="' . esc_attr( $languages[ $selected ] ) . '">';
-	echo yatoon_customer_language_flag( $selected ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped local asset URL and static markup.
+	echo wp_kses( yatoon_customer_language_flag( $selected ), yatoon_language_flag_allowed_html() );
 	echo '<span class="yatoon-language-code">' . esc_html( $short_labels[ $selected ] ?? $selected ) . '</span><svg class="yatoon-language-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>';
 	echo '<div class="yatoon-language-panel" id="' . esc_attr( $panel_id ) . '" role="group" aria-label="' . esc_attr__( 'Menu language', 'yatoon-menu-online-ordering' ) . '">';
 	foreach ( $languages as $locale => $label ) {
 		echo '<button type="submit" class="yatoon-language-choice" name="yatoon_language" value="' . esc_attr( $locale ) . '" lang="' . esc_attr( str_replace( '_', '-', $locale ) ) . '"' . ( $selected === $locale ? ' aria-current="true"' : '' ) . '>';
-		echo yatoon_customer_language_flag( $locale, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped local asset URL and static markup.
+		echo wp_kses( yatoon_customer_language_flag( $locale, true ), yatoon_language_flag_allowed_html() );
 		echo '<span class="yatoon-language-name">' . esc_html( $label ) . '</span><span class="yatoon-language-check" aria-hidden="true">' . ( $selected === $locale ? '&#10003;' : '' ) . '</span></button>';
 	}
 	echo '</div></details></form>';

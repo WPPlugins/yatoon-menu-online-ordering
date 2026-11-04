@@ -1,3 +1,9 @@
+# 4.0.1 — Language settings
+
+- Place customer and kitchen language controls in their respective settings and add admin navigation breadcrumbs.
+
+- Add ordered customer and kitchen language settings with independent kitchen device selection.
+
 # 4.0.0 — Restaurant workspace
 
 - Shared order workspace, staff navigation, live list refresh, filters and server-side pagination.

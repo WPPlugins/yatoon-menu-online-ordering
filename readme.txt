@@ -3,7 +3,7 @@ Contributors: yatoon, freemius
 Tags: restaurant menu, online ordering, food ordering, restaurant, takeout
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 4.0.0
+Stable tag: 4.0.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -170,6 +170,10 @@ Analytics & integrations offers an optional ecommerce event bridge for your exis
 The Appearance screen offers everyday and seasonal menu themes, including Christmas. You can switch themes at any time; theme selection does not change prices or ordering settings.
 
 == Changelog ==
+
+= 4.0.1 =
+* Place customer and kitchen language controls in their respective settings and add admin navigation breadcrumbs.
+* Add ordered customer and kitchen language settings and independent kitchen device selection.
 
 = 4.0.0 =
 * New restaurant workspace with order status counters, search, date and location filters, pagination, order details and a kitchen board.

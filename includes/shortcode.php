@@ -1003,6 +1003,7 @@ function yatoon_kitchen_shortcode() {
     wp_localize_script('yatoon-menu', 'yatoonKitchenData', [
         'ajaxUrl' => admin_url('admin-ajax.php'),
         'nonce'   => wp_create_nonce('yatoon_admin_nonce'),
+        'languageContext' => function_exists('yatoon_is_kitchen_screen_request') && yatoon_is_kitchen_screen_request(),
     ]);
 
     ob_start();
@@ -1014,6 +1015,7 @@ function yatoon_kitchen_shortcode() {
           <strong class="yk-clock" id="yk-clock" aria-hidden="true"></strong>
         </div>
         <div class="yk-tools">
+          <?php if (function_exists('yatoon_is_kitchen_screen_request') && yatoon_is_kitchen_screen_request()) yatoon_kitchen_language_picker(); ?>
           <span class="yk-sync" id="yk-last-update" role="status"><?php esc_html_e( 'Updating...', 'yatoon-menu-online-ordering' ); ?></span>
           <label class="yk-toggle"><input type="checkbox" id="yk-auto-print"><span><?php esc_html_e( 'Auto print', 'yatoon-menu-online-ordering' ); ?></span></label>
           <button type="button" class="yk-tool" id="yk-sound" aria-pressed="false"><span class="yk-tool-ico" aria-hidden="true">&#128276;</span><span class="yk-tool-txt"><?php esc_html_e( 'Sound on', 'yatoon-menu-online-ordering' ); ?></span></button>
