@@ -182,12 +182,12 @@ function yatoon_customer_language_selector() {
 	$short_labels = array( 'en_US' => 'EN', 'en_GB' => 'EN', 'zh_CN' => '简', 'zh_TW' => '繁', 'es_MX' => 'ES', 'es_ES' => 'ES', 'fr_FR' => 'FR', 'de_DE' => 'DE', 'vi_VN' => 'VI', 'ko_KR' => 'KO', 'ja_JP' => 'JA', 'pt_BR' => 'PT', 'tl' => 'TL', 'ar' => 'AR' );
 	$panel_id = wp_unique_id( 'yatoon-menu-languages-' );
 	echo '<details class="yatoon-language-picker" data-current-language="' . esc_attr( $selected ) . '"><summary class="yatoon-language-trigger" aria-controls="' . esc_attr( $panel_id ) . '" aria-label="' . esc_attr( __( 'Menu language', 'yatoon-menu-online-ordering' ) . ': ' . $languages[ $selected ] ) . '" title="' . esc_attr( $languages[ $selected ] ) . '">';
-	echo wp_kses( yatoon_customer_language_flag( $selected ), yatoon_language_flag_allowed_html() );
+	echo yatoon_customer_language_flag( $selected ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped local asset URL and static markup.
 	echo '<span class="yatoon-language-code">' . esc_html( $short_labels[ $selected ] ?? $selected ) . '</span><svg class="yatoon-language-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>';
 	echo '<div class="yatoon-language-panel" id="' . esc_attr( $panel_id ) . '" role="group" aria-label="' . esc_attr__( 'Menu language', 'yatoon-menu-online-ordering' ) . '">';
 	foreach ( $languages as $locale => $label ) {
 		echo '<button type="submit" class="yatoon-language-choice" name="yatoon_language" value="' . esc_attr( $locale ) . '" lang="' . esc_attr( str_replace( '_', '-', $locale ) ) . '"' . ( $selected === $locale ? ' aria-current="true"' : '' ) . '>';
-		echo wp_kses( yatoon_customer_language_flag( $locale, true ), yatoon_language_flag_allowed_html() );
+		echo yatoon_customer_language_flag( $locale, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped local asset URL and static markup.
 		echo '<span class="yatoon-language-name">' . esc_html( $label ) . '</span><span class="yatoon-language-check" aria-hidden="true">' . ( $selected === $locale ? '&#10003;' : '' ) . '</span></button>';
 	}
 	echo '</div></details></form>';

@@ -152,6 +152,7 @@ function yatoon_order_result($order, $existing = false) {
         'total_label' => yatoon_money_label($order->total,yatoon_order_currency($order)),
         'currency' => yatoon_order_currency($order),
         'pickup_time' => $order->pickup_slot ?: 'ASAP',
+        'pickup_display' => yatoon_format_datetime($order->pickup_slot ?: 'ASAP', array('locale' => yatoon_order_display_locale($order))),
         'fulfillment' => yatoon_fulfillment_label($order->fulfillment_type),
         'status_url' => yatoon_order_tracking_url($order->order_number, $order->tracking_token),
         'tracking_key' => $order->tracking_token,
@@ -222,6 +223,18 @@ function yatoon_deliver_order_notification_base($order, $channel) {
     if (in_array($channel,array('cancelled_email','cancelled_restaurant'),true)) {
         $to = $channel === 'cancelled_email' ? $order->customer_email : yatoon_setting('restaurant_email','');
         if (!$to || ($channel === 'cancelled_email' && !yatoon_setting('email_enabled',1))) { return true; }
+        if ($channel === 'cancelled_email') {
+            $business = yatoon_order_business($order);
+            /* translators: %s: customer name. */
+            $greeting = sprintf(__('Hi %s,', 'yatoon-menu-online-ordering'), $order->customer_name);
+            /* translators: 1: order number, 2: restaurant name. */
+            $text = sprintf(__('Your order #%1$s at %2$s has been cancelled. If you have any questions, please contact the restaurant.', 'yatoon-menu-online-ordering'), $order->order_number, $business['name']);
+            /* translators: %s: order number. */
+            return yatoon_send_branded_email($to, $business['name'] . ' — ' . sprintf(__('Order #%s cancelled', 'yatoon-menu-online-ordering'), $order->order_number), array(
+                'order' => $order, 'business' => $business, 'heading' => __('Order cancelled', 'yatoon-menu-online-ordering'),
+                'text' => $greeting . "\n\n" . $text, 'tracking_url' => yatoon_order_tracking_url($order->order_number, $order->tracking_token),
+            ));
+        }
         /* translators: 1: order number, 2: order tracking link. */
         $message = sprintf(__('Order #%1$s has been cancelled. %2$s', 'yatoon-menu-online-ordering'), $order->order_number, yatoon_order_tracking_url($order->order_number,$order->tracking_token));
         /* translators: %s: order number. */
@@ -234,15 +247,20 @@ function yatoon_deliver_order_notification_base($order, $channel) {
     if ($channel === 'customer_email') {
         if (!yatoon_setting('email_enabled', 1) || !$order->customer_email) { return true; }
         if ($order->status === 'payment_attention') {
-            return wp_mail($order->customer_email, __( 'Payment received — please contact the restaurant', 'yatoon-menu-online-ordering' ), __( 'Your payment for order #', 'yatoon-menu-online-ordering' ) . $order->order_number . ' was received, but this order needs restaurant review. Please do not pay again. ' . yatoon_order_tracking_url($order->order_number, $order->tracking_token));
+            return yatoon_send_branded_email($order->customer_email, __( 'Payment received — please contact the restaurant', 'yatoon-menu-online-ordering' ), array(
+                'order' => $order, 'heading' => __( 'Payment received', 'yatoon-menu-online-ordering' ),
+                /* translators: %s: order number. */
+                'text' => sprintf( __( 'Your payment for order #%s was received, but this order needs restaurant review. Please do not pay again.', 'yatoon-menu-online-ordering' ), $order->order_number ),
+                'tracking_url' => yatoon_order_tracking_url($order->order_number, $order->tracking_token),
+            ));
         }
         return yatoon_send_confirmation_email($order->customer_email, $order->customer_name, $order->order_number, $items,
             ['subtotal'=>$order->subtotal,'discount'=>$order->discount_total,'tax'=>$order->tax_total,'tip'=>$order->tip_total,'service'=>$order->service_total,'total'=>$order->total,'currency'=>yatoon_order_currency($order)],
-            yatoon_setting('restaurant_name', __( 'Restaurant', 'yatoon-menu-online-ordering' )), yatoon_fulfillment_label($order->fulfillment_type), $order->pickup_slot, $order->order_meta['delivery_address'] ?? '');
+            yatoon_setting('restaurant_name', __( 'Restaurant', 'yatoon-menu-online-ordering' )), yatoon_fulfillment_label($order->fulfillment_type), yatoon_format_datetime($order->pickup_slot, array('locale' => yatoon_order_display_locale($order))), $order->order_meta['delivery_address'] ?? '');
     }
     if ($channel === 'restaurant_email') {
         if (!yatoon_setting('restaurant_email', '')) { return true; }
-        return yatoon_send_restaurant_notification((array) $order, $items);
+        return yatoon_send_restaurant_notification($order, $items);
     }
     return function_exists('yatoon_deliver_premium_notification') ? yatoon_deliver_premium_notification($order, $channel, $items) : true;
 }

@@ -369,6 +369,9 @@ function yatoon_ajax_auth_verify_code() {
 		update_user_meta( $user->ID, 'yatoon_verified_phone', $target );
 	}
 	delete_user_meta( $user->ID, 'yatoon_email_unverified' );
+	if ( 'email' === $method ) {
+		update_user_meta( $user->ID, 'yatoon_email_proven', 1 );
+	}
 	delete_user_meta( $user->ID, 'yatoon_pending_verify' );
 	delete_user_meta( $user->ID, 'yatoon_pending_since' );
 
@@ -429,6 +432,39 @@ function yatoon_social_phone_gate_needed( $user_id ) {
 }
 
 /**
+ * May this verified social sign-in be attached to an account that already uses this email?
+ *
+ * Yes when it is already linked to the same provider identity, or the customer is signed in to that account.
+ * Google and Apple have confirmed ownership of the email, so a plain customer account whose email was also
+ * confirmed (or never confirmed by phone only) can be linked straight away. Staff accounts, accounts that
+ * were confirmed by phone alone, and Facebook always need a normal sign-in first.
+ */
+function yatoon_social_may_link( $user, $provider, $sub ) {
+	$linked = (string) get_user_meta( $user->ID, 'yatoon_' . $provider . '_sub', true );
+	if ( $linked ) {
+		return '' !== $sub && hash_equals( $linked, $sub );
+	}
+	if ( get_current_user_id() === (int) $user->ID ) {
+		return true;
+	}
+	if ( ! in_array( $provider, array( 'google', 'apple' ), true ) || '' === $sub ) {
+		return false;
+	}
+	$roles = (array) $user->roles;
+	if ( 1 !== count( $roles ) || ! in_array( $roles[0], array( 'subscriber', 'customer' ), true ) ) {
+		return false;
+	}
+	if ( get_user_meta( $user->ID, 'yatoon_email_unverified', true ) ) {
+		return false;
+	}
+	// Confirmed by phone only: the email was never proven, so someone could have signed up with another person's address.
+	if ( get_user_meta( $user->ID, 'yatoon_phone_verified', true ) && ! get_user_meta( $user->ID, 'yatoon_email_proven', true ) ) {
+		return false;
+	}
+	return true;
+}
+
+/**
  * Dry run of the account linking rules, without creating anything.
  *
  * @return int|WP_Error Existing user ID, 0 when a new account would be created.
@@ -440,8 +476,7 @@ function yatoon_social_precheck( $email, $args ) {
 	}
 	$provider = sanitize_key( $args['provider'] ?? 'social' );
 	$sub      = (string) ( $args['sub'] ?? '' );
-	$linked   = (string) get_user_meta( $user->ID, 'yatoon_' . $provider . '_sub', true );
-	if ( ( $linked && ! hash_equals( $linked, $sub ) ) || ( ! $linked && get_current_user_id() !== (int) $user->ID ) ) {
+	if ( ! yatoon_social_may_link( $user, $provider, $sub ) ) {
 		return new WP_Error( 'social_link_required', __( 'Sign in with email first to link this social account. Use the password reset link if needed.', 'yatoon-menu-online-ordering' ) );
 	}
 	return (int) $user->ID;
@@ -584,6 +619,7 @@ function yatoon_account_save_signup_settings() {
 	$phone = sanitize_key( wp_unslash( $_POST['register_phone'] ?? 'optional' ) );
 	update_option( 'yatoon_menu_register_phone', in_array( $phone, array( 'off', 'optional', 'required' ), true ) ? $phone : 'optional' );
 	update_option( 'yatoon_menu_register_verify', 'sms' === sanitize_key( wp_unslash( $_POST['register_verify'] ?? 'email' ) ) ? 'sms' : 'email' );
+	update_option( 'yatoon_menu_passkeys_enabled', isset( $_POST['passkeys_enabled'] ) ? 1 : 0 );
 }
 
 function yatoon_account_signup_settings_card() {
@@ -617,6 +653,7 @@ function yatoon_account_signup_settings_card() {
 				<br><strong><?php esc_html_e( 'SMS is not available yet: it needs Yatoon Pro with Twilio SMS switched on and filled in under Settings. Until then new accounts are confirmed by email code, and a phone number can still be collected without verification.', 'yatoon-menu-online-ordering' ); ?></strong>
 			<?php endif; ?>
 		</p>
+		<?php if ( function_exists( 'yatoon_passkey_settings_row' ) ) { yatoon_passkey_settings_row(); } ?>
 	</div>
 	<?php
 }

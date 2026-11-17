@@ -1,3 +1,16 @@
+# 4.1.0 — Tax, fees and privacy
+
+- New: tax options, separate delivery and service fees, privacy tools and add to home screen.
+- New: share a dish or your order from the menu. Shared carts contain dish choices and quantities without special instructions or checkout parameters.
+- New: customers can sign in with a passkey (Face ID, Touch ID, Windows Hello or a phone screen lock) after adding one from their account. Only the public key is stored.
+- Improved: a customer who already has an account can now sign in with Google or Apple using the same email without extra steps. Staff accounts and Facebook still need a normal sign-in first.
+- Improved dish cards, order panel, customer emails and translations. Fixes for privacy erasure and kitchen language.
+- Fixed: admin scripts now reload after an update instead of being served from an old browser or server cache.
+- Fixed: the Square card form could appear twice at checkout, and the visible copy would ask for the card again. The payment form now loads once.
+- Improved: the More tools list in the staff workspace is now grouped by job (ordering and delivery, dining room, payments and rewards, marketing, system) and sorted alphabetically inside each group. Pages that already appear in the Menu tabs are no longer repeated.
+- Improved: the new-order email sent to the restaurant now uses the branded layout with logo, customer details, an Open order button, Call customer and Get directions buttons, and the restaurant address and phone.
+- Fixed: Restaurant order emails use the restaurant's original item and option names.
+
 # 4.0.1 — Language settings
 
 - Place customer and kitchen language controls in their respective settings and add admin navigation breadcrumbs.

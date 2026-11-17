@@ -16,6 +16,7 @@ function yatoon_finalize_verified_paid_order($transaction_id, $payload, $capture
         if (!$order) { return new WP_Error('missing_order', 'Payment needs restaurant review: the saved order is missing.'); }
         if (in_array($a->state, ['paid','attention'], true)) { return yatoon_order_result($order, true); }
         $payload = json_decode($a->payload_json, true); $problem = !empty($payload['legacy_review']) ? 'Recovered payment started in an earlier version. Confirm currency, items and customer details before fulfillment.' : '';
+        if (!empty($order->order_meta['privacy_erased_at'])) { $problem = 'Payment arrived after customer data was erased. Review the payment before fulfillment.'; }
         if (!empty($payload['deferred_adjustments'])) { $problem = 'A refund or dispute arrived before payment confirmation. Keep this order out of the kitchen until the payment update is reconciled.'; }
         if (strtoupper($currency) !== $a->currency || (int) $captured_minor !== (int) $a->amount_minor) { $problem = 'Verified payment amount/currency differs from the saved order. Review the payment before fulfillment.'; }
         $kitchen_plan = null;

@@ -57,7 +57,7 @@
       $(this).toggleClass('is-active', active).attr('aria-pressed', String(active));
     });
     lastSync = Date.now();
-    connection(true, t('Updated') + ' ' + new Date(lastSync).toLocaleTimeString());
+    connection(true, t('Updated') + ' ' + window.yatoonRestaurantTime(lastSync));
     if (options.remember) remember();
     if (options.focusDetail) {
       var heading = detail.querySelector('h2');

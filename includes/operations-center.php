@@ -148,7 +148,7 @@ add_action('rest_api_init',function(){
 
 function yatoon_operations_assets() {
     if (!is_user_logged_in() || (!yatoon_menu_can_manage_kitchen() && !yatoon_menu_can_manage_orders())) { return; }
-    wp_enqueue_script('yatoon-operations',YATOON_MENU_URL.'assets/js/operations-center.js',array('jquery'),YATOON_MENU_VERSION,true);
+    wp_enqueue_script('yatoon-operations',YATOON_MENU_URL.'assets/js/operations-center.js',array('jquery'),YATOON_MENU_VERSION . '.' . filemtime( YATOON_MENU_PATH . 'assets/js/operations-center.js' ),true);
     wp_localize_script('yatoon-operations','yatoonOps',array('url'=>admin_url('admin-ajax.php'),'nonce'=>wp_create_nonce('yatoon_admin_nonce'),'deviceLabel'=>__('Receiving device','yatoon-menu-online-ordering')));
 }
 add_action('admin_enqueue_scripts',function($hook){if(strpos($hook,'yatoon')!==false){yatoon_operations_assets();}});

@@ -46,6 +46,7 @@ body.yatoon-workspace-page {
 .ys-tools summary { padding: 8px; cursor: pointer; color: var(--ys-muted); }
 .ys-tools a { display: block; padding: 7px 8px; color: var(--ys-muted); text-decoration: none; overflow-wrap: anywhere; }
 .ys-tools a[aria-current] { color: var(--ys-green); font-weight: 600; }
+.ys-tools-group { display: block; margin: 14px 8px 2px; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ys-muted); opacity: .75; }
 .ys-secondary-nav { display: flex; gap: 6px 18px; flex-wrap: wrap; margin: 0 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--ys-line); }
 .ys-secondary-nav a { color: var(--ys-muted); text-decoration: none; padding: 7px 2px; }
 .ys-secondary-nav .is-active { color: var(--ys-green); font-weight: 600; }

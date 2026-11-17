@@ -3,7 +3,7 @@ Contributors: yatoon, freemius
 Tags: restaurant menu, online ordering, food ordering, restaurant, takeout
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 4.0.1
+Stable tag: 4.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,28 +12,31 @@ Commission-free restaurant ordering: photo menus, pickup and delivery, card paym
 
 == Description ==
 
-Create a branded restaurant photo menu and take commission-free pickup and delivery orders on your own website. Customers pay by card with Stripe or pay in person, and the money goes straight to your restaurant. WooCommerce is not required.
+Take commission-free pickup and delivery orders on your own restaurant website. Customers browse a photo menu, pay by card with Stripe or pay in person, and the money goes straight to you. No WooCommerce, no per-order fees.
 
-**Set up in minutes.** The setup guide opens when you activate the plugin. Upload a photo or PDF of your menu and AI fills in the dishes, prices and categories for you to check (requires WordPress 7.0 or newer with an AI provider connected). You can also type dishes in, or import a CSV.
+**Live in three steps**
 
-**Moving from GloriaFood?** Import your GloriaFood menu with a Fetch Menu key or JSON file, and your customer and order history from GloriaFood report CSVs, under Yatoon Menu > Import & migration. Menus from Orderable, WPCafe, WooCommerce and RestroPress CSV exports can be imported too. Imported dishes stay hidden until you review them.
+1. Activate the plugin. The setup guide opens on its own.
+2. Upload a photo or PDF of your menu and AI fills in dishes, prices and categories for you to check. You can also type dishes in or import a CSV.
+3. Click "Save & create my pages", then place a test order from your phone.
 
-**Included free:**
+**Moving from GloriaFood?** Oracle is retiring GloriaFood in 2027. Import your GloriaFood menu with a Fetch Menu key or JSON file, and your customer and order history from GloriaFood report CSVs, under Yatoon Menu > Import & migration. Menus exported from Orderable, WPCafe, WooCommerce and RestroPress import too. Imported dishes stay hidden until you review them.
 
-* Photo menu with categories, options and modifiers, allergen notes, stock limits and sold-out marks
-* Pickup ordering with ASAP or scheduled times, opening hours, holidays and kitchen capacity
-* Delivery with a flat fee, minimum order and a postal-code list
-* Debit and credit card payments with Stripe, plus pay in person
+**Included free**
+
+* Photo menu with categories, options, allergen notes, stock limits and sold-out marks
+* Pickup with ASAP or scheduled times, opening hours, holidays and kitchen capacity
+* Delivery with a flat fee, minimum order and postal-code list
+* Debit and credit cards with Stripe, plus pay in person
+* Clear checkout totals: delivery fee and service fee on separate lines, standard and reduced tax rates, tax-free dishes and tax-inclusive pricing
 * Kitchen Display with sound alerts, order tracking page and email notifications
-* Customer accounts, coupons, table reservations and an 8-language ordering interface
+* Customer accounts, coupons and table reservations
+* Ordering in 8 languages, and an "add to home screen" option so regulars can keep your menu on their phone
+* Privacy tools: customer data appears in WordPress's Export and Erase Personal Data tools
 
-**Free and Pro.** The free plugin covers pickup and delivery ordering, Stripe card payments and pay in person. Yatoon Pro adds Apple Pay and Google Pay, Square, PayPal, Alipay and WeChat Pay, SMS alerts, delivery pricing by distance, tips, dine-in and table QR ordering, multi-location ordering, sales reports, loyalty campaigns, cloud printing and refund and dispute tracking.
+**Yatoon Pro** adds Apple Pay and Google Pay, Square, PayPal, Alipay and WeChat Pay, SMS alerts, delivery pricing by distance, tips, dine-in and table QR ordering, multiple locations, sales reports, loyalty campaigns, gift cards, DoorDash and Uber courier delivery, cloud printing (Star and Epson), and refund and dispute tracking.
 
-Set prices and currency, restaurant hours and closures, and scheduled pickup. The checkout phone country code follows the restaurant country selected in settings.
-
-The optional AI Food Assistant can suggest dishes from your menu when a WordPress AI provider is connected. Normal menu browsing and ordering work without AI. Customers can switch the ordering interface between English (US and UK), Simplified Chinese, Traditional Chinese, Spanish (Mexico and Spain), French and German when the restaurant enables the language selector in Checkout & language settings. Dish names, descriptions, categories and modifier labels can be translated in the background using a configured Google Cloud Translation key. Vietnamese, Korean, Japanese, Portuguese (Brazil), Filipino and Arabic become selectable after their interface catalogue has been generated; Arabic uses a right-to-left layout. Manual translations are protected. Some newer interface labels require the initial translation run even in bundled languages. Optional menu structured data and consent-based analytics help customers discover the menu while leaving analytics under the site's consent setup.
-
-Optional receiver protection is configured in Operations & health. It applies to the entire WordPress site, not separate branch kitchens. Select at least one device currently checking Orders or Kitchen Display. If all selected devices stop successfully polling for the configured 2–30 minutes, new checkouts pause on the next server request without waiting for cron. A successful poll restores availability subject to manual pauses and other ordering rules. Existing paid orders and owned payment recovery are not automatically cancelled or refunded. Browser sleep, closing the receiving tab, logging out or a lost connection may trigger this protection. It does not prove a person accepted an order; retain unaccepted-order escalation and a backup contact channel.
+The optional AI Food Assistant suggests dishes from your menu when a WordPress AI provider is connected. Menu browsing and ordering never depend on AI.
 
 == Screenshots ==
 
@@ -107,6 +110,26 @@ Apple Pay and Google Pay are part of Yatoon Pro. The free plugin takes debit and
 
 Refunds are made in your Stripe Dashboard. Yatoon does not issue refunds itself. Yatoon Pro records refunds and disputes reported by Stripe on the order and in its reports.
 
+= Which languages can customers use? =
+
+English (US and UK), Simplified and Traditional Chinese, Spanish (Mexico and Spain), French and German are included. Turn on the language selector under Checkout & language. Vietnamese, Korean, Japanese, Portuguese (Brazil), Filipino and Arabic become available after their interface translation is generated with a Google Cloud Translation key; Arabic uses a right-to-left layout. Dish names, descriptions, categories and options can be translated in the background with the same key, and your own edits are never overwritten.
+
+= How do I set up tax? =
+
+Under Settings > Pricing, enter your standard rate and, if you need one, a reduced rate. When editing a dish, choose Standard rate, Reduced rate or No tax. You can also choose whether the delivery fee and service fee are taxed, and whether your menu prices already include tax. Tax rules differ by location, so check with your accountant.
+
+= Can new orders pause automatically if nobody is watching the order screen? =
+
+Yes, optionally, under Operations & health. Choose the devices that keep Orders or Kitchen Display open. If all of them stop checking in for the time you set (2–30 minutes), new checkouts pause until a device reconnects. Orders already paid are not cancelled. A sleeping tablet, a closed tab or a lost connection also counts as "not watching", so keep a backup way to hear about orders.
+
+= How do customers save the menu to their phone? =
+
+When "Let customers add the ordering page to their phone home screen" is on (Checkout & language), phones offer "Add to Home Screen" or "Install app" from the browser menu. Set a Site Icon under Settings > General for the best-looking app icon.
+
+= How do I export or erase a customer's data? =
+
+Use Tools > Export Personal Data or Tools > Erase Personal Data in WordPress. Erasing removes the customer's contact details from finished orders and reservations and keeps the amounts for your records. Orders still in progress and upcoming reservations are kept until they are finished.
+
 = Do you charge commission on orders? =
 
 No. Orders go directly to your restaurant.
@@ -170,6 +193,18 @@ Analytics & integrations offers an optional ecommerce event bridge for your exis
 The Appearance screen offers everyday and seasonal menu themes, including Christmas. You can switch themes at any time; theme selection does not change prices or ordering settings.
 
 == Changelog ==
+
+= 4.1.0 =
+* New: tax options, separate delivery and service fees, privacy tools and add to home screen.
+* New: share a dish or your order from the menu.
+* New: customers can sign in with a passkey (Face ID, Touch ID, Windows Hello or a phone screen lock) after adding one from their account.
+* Improved: a customer who already has an account can now sign in with Google or Apple using the same email without extra steps. Staff accounts and Facebook still need a normal sign-in first.
+* Improved dish cards, order panel, customer emails and translations. Fixes for privacy erasure and kitchen language.
+* Fixed: admin scripts now reload after an update instead of being served from an old browser or server cache.
+* Fixed: the Square card form could appear twice at checkout, and the visible copy would ask for the card again. The payment form now loads once.
+* Improved: the More tools list in the staff workspace is now grouped by job (ordering and delivery, dining room, payments and rewards, marketing, system) and sorted alphabetically inside each group. Pages that already appear in the Menu tabs are no longer repeated.
+* Improved: the new-order email sent to the restaurant now uses the branded layout with logo, customer details, an Open order button, Call customer and Get directions buttons, and the restaurant address and phone.
+* Fixed: Restaurant order emails use the restaurant's original item and option names.
 
 = 4.0.1 =
 * Place customer and kitchen language controls in their respective settings and add admin navigation breadcrumbs.
@@ -298,6 +333,10 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 = 3.3.1 =
 * Improved payment and notification reliability, account security, checkout protection and mobile administration.
 == Upgrade Notice ==
+
+= 4.1.0 =
+
+Adds tax options and shows delivery and service fees separately, and completes translations for all bundled languages. Existing settings and orders are kept.
 
 = 4.0.0 =
 

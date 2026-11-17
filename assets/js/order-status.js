@@ -35,11 +35,14 @@
     var items = (o.items || []).map(function (it) {
       return '<li><span>' + esc(it.name) + '</span><b>&times;' + esc(it.qty) + '</b></li>';
     }).join('');
-    var meta = [o.fulfillment, o.estimated_ready_at ? 'Estimated ready: '+o.estimated_ready_at : o.pickup_slot].filter(Boolean).map(esc).join(' &middot; ');
+    var meta = [o.fulfillment, o.estimated_ready_at ? wp.i18n.sprintf(wp.i18n.__("Estimated ready: %s","yatoon-menu-online-ordering"), o.estimated_ready_display || o.estimated_ready_at) : (o.pickup_display || o.pickup_slot)].filter(Boolean).map(esc).join(' &middot; ');
+    var courier = o.courier && o.courier.label ? '<div class="yos-courier"><strong>' + esc(o.courier.label) + '</strong>' +
+      (o.courier.eta ? ' <span>' + esc(wp.i18n.sprintf(wp.i18n.__("Arrives around %s","yatoon-menu-online-ordering"), o.courier.eta)) + '</span>' : '') +
+      (o.courier.tracking_url && /^https:\/\//.test(o.courier.tracking_url) ? ' <a href="' + esc(o.courier.tracking_url) + '" target="_blank" rel="noopener noreferrer">' + esc(wp.i18n.__("Track your courier","yatoon-menu-online-ordering")) + '</a>' : '') + '</div>' : '';
     result.innerHTML = '<div class="yos-card yos-state-' + esc(o.status) + '">' +
       ("<div class=\"yos-head\"><div><small>"+""+esc(wp.i18n.__("Order","yatoon-menu-online-ordering"))+""+"</small><strong>#") + esc(o.order_number) + '</strong></div><span class="yos-pill">' + esc(label(o.status)) + '</span></div>' +
       steps +
-      '<p class="yos-message">' + esc(MESSAGES[o.status] || label(o.status)) + '</p>' +
+      '<p class="yos-message">' + esc(MESSAGES[o.status] || label(o.status)) + '</p>' + courier +
       (items ? '<ul class="yos-items">' + items + '</ul>' : '') +
       '<div class="yos-foot">' + (meta ? '<span>' + meta + '</span>' : '<span></span>') + '<strong>' + esc(o.total_label || o.total) + '</strong></div>' +
       '</div>';

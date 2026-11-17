@@ -59,8 +59,9 @@ function yatoon_cancel_unpaid_order($id, $expected, $restock, $reason) {
     $started = false;
     try {
         $order = yatoon_get_order($id);
-        if (!$order || !in_array($order->payment_method, array('cash','manual'), true)
-            || $order->payment_status !== 'pending' || !empty($order->order_meta['payment_attempt'])
+        $gift_paid = $order && $order->payment_method === 'gift_card' && $order->payment_status === 'paid';
+        if (!$order || (!in_array($order->payment_method, array('cash','manual'), true) && !$gift_paid)
+            || ($order->payment_status !== 'pending' && !$gift_paid) || !empty($order->order_meta['payment_attempt'])
             || !empty($order->payment_intent_id)) {
             return new WP_Error('payment_state', __('Paid and online-payment orders must be reviewed with their payment provider before cancellation.', 'yatoon-menu-online-ordering'));
         }

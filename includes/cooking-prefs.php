@@ -75,21 +75,20 @@ function yatoon_cooking_prefs_admin_page() {
             ];
         }
         yatoon_save_cooking_prefs( $prefs );
-        $msg = '<div class="notice notice-success is-dismissible"><p>Cooking preferences saved.</p></div>';
+        $msg = '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Cooking preferences saved.', 'yatoon-menu-online-ordering' ) . '</p></div>';
     }
 
     if ( isset( $_POST['yatoon_prefs_reset'] ) && check_admin_referer( 'yatoon_cooking_prefs' ) ) {
         yatoon_save_cooking_prefs( yatoon_cooking_prefs_defaults() );
-        $msg = '<div class="notice notice-success is-dismissible"><p>Reset to defaults.</p></div>';
+        $msg = '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Reset to defaults.', 'yatoon-menu-online-ordering' ) . '</p></div>';
     }
 
     $prefs = yatoon_get_cooking_prefs();
     ?>
     <div class="wrap">
-      <h1>Cooking Preferences</h1>
+      <h1><?php esc_html_e( 'Cooking Preferences', 'yatoon-menu-online-ordering' ); ?></h1>
       <p class="description" style="max-width:640px;margin-bottom:1rem">
-        Create and edit the preference groups customers see when ordering (Spicy Level, Salt Level, Sugar, etc.).
-        After saving, open any menu item and click the Quick Insert buttons to attach preferences to that item.
+        <?php esc_html_e( 'Create and edit the preference groups customers see when ordering (Spicy Level, Salt Level, Sugar, etc.). After saving, open any menu item and click the Quick Insert buttons to attach preferences to that item.', 'yatoon-menu-online-ordering' ); ?>
       </p>
       <?php echo wp_kses_post( $msg ); ?>
       <form method="post" id="yatoon-prefs-form">
@@ -98,11 +97,11 @@ function yatoon_cooking_prefs_admin_page() {
           <?php foreach ( $prefs as $gi => $group ) yatoon_render_pref_group_row( $gi, $group ); ?>
         </div>
         <p style="margin-top:1rem">
-          <button type="button" id="yatoon-add-pref-group" class="button">+ Add preference group</button>
+          <button type="button" id="yatoon-add-pref-group" class="button"><?php esc_html_e( '+ Add preference group', 'yatoon-menu-online-ordering' ); ?></button>
         </p>
         <div style="margin-top:1.5rem;display:flex;gap:10px">
-          <button type="submit" name="yatoon_prefs_save" class="button button-primary button-large">Save Preferences</button>
-          <button type="submit" name="yatoon_prefs_reset" class="button" onclick="return confirm('Reset all preferences to defaults?')">Reset to Defaults</button>
+          <button type="submit" name="yatoon_prefs_save" class="button button-primary button-large"><?php esc_html_e( 'Save Preferences', 'yatoon-menu-online-ordering' ); ?></button>
+          <button type="submit" name="yatoon_prefs_reset" class="button" onclick="return confirm('Reset all preferences to defaults?')"><?php esc_html_e( 'Reset to Defaults', 'yatoon-menu-online-ordering' ); ?></button>
         </div>
       </form>
     </div>
@@ -185,23 +184,23 @@ function yatoon_render_pref_group_row( $gi, $group, $return = false ) {
     <div class="yatoon-pref-group-card">
       <div class="yatoon-pref-group-head">
         <input type="hidden" name="pref_groups[<?php echo esc_attr($gi); ?>][id]" value="<?php echo esc_attr($id); ?>">
-        <input type="text" class="emoji-field" name="pref_groups[<?php echo esc_attr($gi); ?>][emoji]" value="<?php echo esc_attr($emoji); ?>" placeholder="🌶️" title="Emoji">
-        <input type="text" name="pref_groups[<?php echo esc_attr($gi); ?>][name]" value="<?php echo esc_attr($name); ?>" placeholder="Group name, e.g. Spicy Level" class="regular-text">
-        <label><input type="checkbox" name="pref_groups[<?php echo esc_attr($gi); ?>][required]" value="1" <?php checked($req); ?>> Required</label>
-        <label>Max <input type="number" class="max-field" name="pref_groups[<?php echo esc_attr($gi); ?>][max]" value="<?php echo esc_attr($max); ?>" min="1" max="20"></label>
-        <button type="button" class="yatoon-pref-group-del" title="Remove group">&times;</button>
+        <input type="text" class="emoji-field" name="pref_groups[<?php echo esc_attr($gi); ?>][emoji]" value="<?php echo esc_attr($emoji); ?>" placeholder="🌶️" title="<?php esc_attr_e( 'Emoji', 'yatoon-menu-online-ordering' ); ?>">
+        <input type="text" name="pref_groups[<?php echo esc_attr($gi); ?>][name]" value="<?php echo esc_attr($name); ?>" placeholder="<?php esc_attr_e( 'Group name, e.g. Spicy Level', 'yatoon-menu-online-ordering' ); ?>" class="regular-text">
+        <label><input type="checkbox" name="pref_groups[<?php echo esc_attr($gi); ?>][required]" value="1" <?php checked($req); ?>> <?php esc_html_e( 'Required', 'yatoon-menu-online-ordering' ); ?></label>
+        <label><?php esc_html_e( 'Max', 'yatoon-menu-online-ordering' ); ?> <input type="number" class="max-field" name="pref_groups[<?php echo esc_attr($gi); ?>][max]" value="<?php echo esc_attr($max); ?>" min="1" max="20"></label>
+        <button type="button" class="yatoon-pref-group-del" title="<?php esc_attr_e( 'Remove group', 'yatoon-menu-online-ordering' ); ?>">&times;</button>
       </div>
       <div class="yatoon-pref-opts">
         <?php foreach ( $opts as $oi => $opt ) : ?>
         <div class="yatoon-pref-opt-row">
-          <input type="text" class="opt-name regular-text" name="pref_groups[<?php echo esc_attr($gi); ?>][options][<?php echo (int)$oi; ?>][name]" value="<?php echo esc_attr( $opt['name'] ?? '' ); ?>" placeholder="Option name">
+          <input type="text" class="opt-name regular-text" name="pref_groups[<?php echo esc_attr($gi); ?>][options][<?php echo (int)$oi; ?>][name]" value="<?php echo esc_attr( $opt['name'] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'Option name', 'yatoon-menu-online-ordering' ); ?>">
           <span style="font-size:12px;color:#666"><?php echo esc_html( yatoon_setting( 'currency_symbol', '$' ) ); ?></span>
           <input type="number" class="opt-price" step="0.01" min="0" name="pref_groups[<?php echo esc_attr($gi); ?>][options][<?php echo (int)$oi; ?>][price]" value="<?php echo esc_attr( number_format( (float)($opt['price'] ?? 0), 2 ) ); ?>">
-          <button type="button" class="yatoon-pref-opt-del" title="Remove">&times;</button>
+          <button type="button" class="yatoon-pref-opt-del" title="<?php esc_attr_e( 'Remove', 'yatoon-menu-online-ordering' ); ?>">&times;</button>
         </div>
         <?php endforeach; ?>
       </div>
-      <button type="button" class="button yatoon-add-opt" style="margin-top:4px;font-size:12px">+ Add option</button>
+      <button type="button" class="button yatoon-add-opt" style="margin-top:4px;font-size:12px"><?php esc_html_e( '+ Add option', 'yatoon-menu-online-ordering' ); ?></button>
     </div>
     <?php
     $html = ob_get_clean();
@@ -218,8 +217,8 @@ function yatoon_render_cooking_pref_quickinsert() {
     ?>
     <div id="yatoon-pref-quickinsert" style="margin-top:10px">
       <p style="margin:0 0 6px;font-weight:600;font-size:13px">
-        Quick Insert Cooking Preferences
-        <a href="<?php echo esc_url( admin_url( 'admin.php?page=yatoon-cooking-prefs' ) ); ?>" style="font-weight:400;font-size:12px;margin-left:8px">(Edit preferences →)</a>
+        <?php esc_html_e( 'Quick Insert Cooking Preferences', 'yatoon-menu-online-ordering' ); ?>
+        <a href="<?php echo esc_url( admin_url( 'admin.php?page=yatoon-cooking-prefs' ) ); ?>" style="font-weight:400;font-size:12px;margin-left:8px"><?php esc_html_e( '(Edit preferences →)', 'yatoon-menu-online-ordering' ); ?></a>
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:6px">
         <?php foreach ( $prefs as $g ) : ?>
@@ -227,7 +226,7 @@ function yatoon_render_cooking_pref_quickinsert() {
             <?php echo esc_html( ( $g['emoji'] ?? '' ) . ' ' . ( $g['name'] ?? '' ) ); ?>
           </button>
         <?php endforeach; ?>
-        <button type="button" class="button yatoon-pref-insert-all" data-preferences="<?php echo esc_attr( wp_json_encode( array_values( $prefs ) ) ); ?>" style="font-size:13px;background:#0073aa;color:#fff;border-color:#0073aa">+ All</button>
+        <button type="button" class="button yatoon-pref-insert-all" data-preferences="<?php echo esc_attr( wp_json_encode( array_values( $prefs ) ) ); ?>" style="font-size:13px;background:#0073aa;color:#fff;border-color:#0073aa"><?php esc_html_e( '+ All', 'yatoon-menu-online-ordering' ); ?></button>
       </div>
     </div>
     <?php

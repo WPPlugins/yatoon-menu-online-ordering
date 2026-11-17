@@ -63,3 +63,95 @@ body.admin-bar{--yt-sticky-top:32px}
 
 /* 8. Full-screen overlays must ignore block-theme "content width" limits (max-width/auto margins on direct children). */
 #yatoon-app#yatoon-app :is(#yatoon-checkout-overlay,#yatoon-modal-overlay,#yatoon-auth-overlay,#yatoon-success-overlay)#yatoon-checkout-overlay,#yatoon-app#yatoon-app #yatoon-checkout-overlay#yatoon-checkout-overlay,#yatoon-app#yatoon-app #yatoon-modal-overlay#yatoon-modal-overlay,#yatoon-app#yatoon-app #yatoon-auth-overlay#yatoon-auth-overlay,#yatoon-app#yatoon-app #yatoon-success-overlay#yatoon-success-overlay,#yatoon-app#yatoon-app #yatoon-confirm-overlay#yatoon-confirm-overlay{max-width:none;width:auto;margin-left:0;margin-right:0;left:0;right:0}
+
+/* 4. Dish cards: rounded square photo on the right with the round add button on its corner.
+      Dishes without a photo get a neutral placeholder of the same size. */
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item,
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-items-list > .yatoon-item{--yt-thumb:112px;grid-template-columns:minmax(0,1fr) var(--yt-thumb);gap:16px;align-items:center;min-height:0;padding:14px}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item .yatoon-item-img-wrap,
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item.no-image .yatoon-item-img-wrap{position:relative;display:block;width:var(--yt-thumb);max-width:none;min-width:0;height:auto;max-height:none;min-height:0;flex:0 0 var(--yt-thumb);margin:0;padding:0;aspect-ratio:auto;background:none;overflow:visible}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item .yatoon-item-img,
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item .yatoon-item-img-wrap > img{position:static;display:block;flex:none;width:var(--yt-thumb);height:var(--yt-thumb);max-width:none;max-height:none;min-width:0;border-radius:14px;object-fit:cover}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item .yatoon-item-placeholder{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f3f4f6,#e5e7eb);color:#9ca3af}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item .yatoon-item-placeholder svg{width:38px;height:38px}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap[data-yatoon-theme="dark"] .yatoon-item .yatoon-item-placeholder{background:linear-gradient(135deg,#243346,#1c2a3a);color:#6f7f93}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item .yatoon-fav-btn{top:6px;right:6px}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item.no-image .yatoon-item-add-circle{position:absolute;right:-6px;bottom:-6px;top:auto;left:auto;margin:0}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-feat-card .yatoon-feat-no-img{display:flex;align-items:center;justify-content:center;width:100%;height:auto;min-height:0;aspect-ratio:8/5;border-radius:14px;background:linear-gradient(135deg,#f3f4f6,#e5e7eb);color:#9ca3af}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-feat-card .yatoon-feat-no-img svg{width:40px;height:40px}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap[data-yatoon-theme="dark"] .yatoon-feat-card .yatoon-feat-no-img{background:linear-gradient(135deg,#243346,#1c2a3a);color:#6f7f93}
+@media(min-width:641px){
+  #yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item,#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-items-list > .yatoon-item{--yt-thumb:120px}
+  /* Item popup: a shorter photo keeps the allergy notice and the add button on screen. */
+  #yatoon-app#yatoon-app .yatoon-modal-img-wrap{max-height:min(30vh,230px)}
+  #yatoon-app#yatoon-app .yatoon-modal-img-wrap img{height:min(30vh,230px)}
+}
+
+/* 4b. Dish card text rhythm: the name button inherited a 44px tap-target height that left a loose gap
+   above and below the dish name. Keep the 44px hit area invisibly and let the text sit tight. */
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item .yatoon-dish-details{min-height:0;position:relative;text-align:left;line-height:1.3}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item .yatoon-dish-details::after{content:"";position:absolute;inset:-11px -4px}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item .yatoon-item-price{margin-top:4px}
+
+/* 9. Pinned pieces sit below a theme header (offset measured by sticky-offset.js); alignment and the empty order card. */
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap .yatoon-cat-nav{top:var(--yt-sticky-top)}
+@media(min-width:1100px){
+  #yatoon-app#yatoon-app .yatoon-desktop-order .yatoon-desktop-order-inner{top:calc(var(--yt-sticky-top) + 16px)}
+}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap :is(.yatoon-search-wrap,.yatoon-cat-nav,.yatoon-featured-wrap,.yatoon-ai-food-helper){margin-left:0;margin-right:0}
+#yatoon-app#yatoon-app .yatoon-desktop-order-inner > .yatoon-order-empty{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 6px;padding:22px 8px 14px;text-align:center;line-height:1.45}
+#yatoon-app#yatoon-app .yatoon-desktop-order-inner > .yatoon-order-empty::before{content:"";width:44px;height:44px;border-radius:50%;background:#f3f4f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8h12l-1 11H7L6 8z'/%3E%3Cpath d='M9 8V7a3 3 0 0 1 6 0v1'/%3E%3C/svg%3E") center/24px no-repeat}
+#yatoon-app#yatoon-app #yatoon-wrap[data-yatoon-theme="dark"] .yatoon-desktop-order-inner > .yatoon-order-empty::before{background-color:#243346}
+
+/* 10. Dishes already in the order: "- 1 +" in place of "+"; order summary lines get their own stepper. */
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-qty-pill{position:absolute;right:-6px;bottom:-6px;z-index:2;display:flex;align-items:center;width:112px;height:44px;box-sizing:border-box;padding:0 48px 0 4px;border-radius:22px;background:#fff;border:1px solid #e4e7ec;box-shadow:0 2px 8px #18223026}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-has-qty .yatoon-item-add-circle,#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-has-qty .yatoon-feat-add{z-index:3}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-qty-pill .yatoon-qty-minus{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;min-width:34px;min-height:34px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#101828;box-shadow:none;font-size:20px;line-height:1;cursor:pointer}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-qty-pill .yatoon-qty-minus:hover{background:#f3f4f6}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-qty-pill .yatoon-qty-num{flex:1;min-width:0;text-align:center;font-weight:700;font-size:15px;line-height:1;color:#101828}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap[data-yatoon-theme="dark"] .yatoon-qty-pill{background:#172231;border-color:#2c3a4d}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap[data-yatoon-theme="dark"] .yatoon-qty-pill :is(.yatoon-qty-minus,.yatoon-qty-num){color:#f3f6fa}
+#yatoon-app#yatoon-app .yatoon-desktop-order .yatoon-order-line{display:block;padding:12px 0}
+#yatoon-app#yatoon-app .yatoon-desktop-order .yatoon-order-line-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px}
+#yatoon-app#yatoon-app .yatoon-desktop-order .yatoon-order-line-name{font-weight:600;min-width:0;overflow-wrap:anywhere}
+#yatoon-app#yatoon-app .yatoon-desktop-order .yatoon-order-line-qty{display:inline-flex;align-items:center;margin-top:8px;padding:2px;border:1px solid #e4e7ec;border-radius:999px}
+#yatoon-app#yatoon-app .yatoon-desktop-order .yatoon-order-line-qty .yatoon-cart-qty-btn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;min-width:28px;min-height:28px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#101828;box-shadow:none;font-size:18px;line-height:1}
+#yatoon-app#yatoon-app .yatoon-desktop-order .yatoon-order-line-qty .yatoon-cart-qty-btn:hover{background:#f3f4f6}
+#yatoon-app#yatoon-app .yatoon-desktop-order .yatoon-order-line-count{min-width:26px;text-align:center;font-size:14px;font-weight:700}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap .yatoon-desktop-order .yatoon-checkout-btn:disabled{background:#f3f4f6;color:#9aa3af;box-shadow:none;cursor:not-allowed}
+
+/* 11. Featured cards: the add button sits on the photo's bottom-right corner, same as the dish list. */
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-feat-card .yatoon-feat-img-wrap{overflow:visible}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-feat-card .yatoon-feat-img-wrap :is(.yatoon-feat-img,img){border-radius:14px}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-feat-card .yatoon-feat-add{right:-6px;bottom:-6px;top:auto;left:auto}
+
+/* 12. Chosen options and notes under each dish in the order summary. */
+#yatoon-app#yatoon-app .yatoon-desktop-order .yatoon-order-line-detail{margin-top:3px;font-size:12.5px;line-height:1.4;color:#667085;overflow-wrap:anywhere}
+#yatoon-app#yatoon-app .yatoon-desktop-order .yatoon-order-line-note{font-style:italic}
+
+/* 13. A long order shows every line (no inner scrollbar); a card taller than the screen scrolls with the page. */
+@media(min-width:1100px){
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap.yatoon-has-summary > .yatoon-desktop-order .yatoon-desktop-order-list{max-height:none;overflow:visible}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap.yatoon-has-summary.yatoon-order-tall{min-height:var(--yt-order-h,580px)}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap.yatoon-order-tall .yatoon-desktop-order .yatoon-desktop-order-inner{position:static}
+}
+
+/* 14. Share buttons: dish modal (next to the close button) and order panel. Both round buttons ignore theme button padding. */
+#yatoon-app#yatoon-app #yatoon-modal-overlay #yatoon-modal-close,#yatoon-app#yatoon-app #yatoon-modal-overlay #yatoon-modal-share{box-sizing:border-box;padding:0;min-width:0;min-height:0;width:38px;height:38px;top:14px;display:flex;align-items:center;justify-content:center;line-height:1}
+#yatoon-app#yatoon-app #yatoon-modal-overlay #yatoon-modal-close{right:14px;font-size:24px}
+#yatoon-app#yatoon-app #yatoon-modal-overlay #yatoon-modal-share{right:60px;left:auto}
+#yatoon-app#yatoon-app #yatoon-modal-overlay #yatoon-modal-share svg{display:block;width:18px;height:18px}
+#yatoon-app#yatoon-app .yatoon-desktop-order .yatoon-share-order-btn{margin-top:8px}
+/* 15. Add (+) buttons: never turn white on tap/hover/focus (touch screens keep :hover after a tap) */
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item-add-circle:is(:hover,:focus,:focus-visible,:active),#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-feat-add:is(:hover,:focus,:focus-visible,:active){background:var(--yatoon-accent,#201a17);color:var(--yatoon-accent-contrast,#fff);border-color:#fff;outline:0;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item-add-circle:focus-visible,#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-feat-add:focus-visible{box-shadow:0 0 0 3px rgba(32,26,23,.35)}
+@media (hover:none),(pointer:coarse){#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-item-add-circle:is(:hover,:focus,:active),#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-feat-add:is(:hover,:focus,:active){transform:none;box-shadow:0 2px 8px #18223020}}
+/* 16. Compact quantity pill on phones; neutral "Share order" button in the drawer */
+@media(max-width:768px){
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-qty-pill{width:98px;height:40px;padding:0 42px 0 3px;border-radius:20px}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-qty-pill .yatoon-qty-minus{width:30px;height:30px;min-width:30px;min-height:30px;font-size:18px}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-qty-pill .yatoon-qty-num{font-size:14px}
+}
+#yatoon-app#yatoon-app #yatoon-drawer #yatoon-share-cart{color:#344054;text-decoration:underline;background:transparent;border:0;box-shadow:none}
+#yatoon-app#yatoon-app #yatoon-drawer #yatoon-share-cart:hover,#yatoon-app#yatoon-app #yatoon-drawer #yatoon-share-cart:focus-visible{background:#f2f4f7;color:#101828}
+#yatoon-app#yatoon-app #yatoon-drawer #yatoon-share-cart:focus:not(:focus-visible){outline:0;box-shadow:none}

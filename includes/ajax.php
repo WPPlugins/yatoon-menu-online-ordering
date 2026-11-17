@@ -160,7 +160,9 @@ function yatoon_ajax_place_order() {
                     'location_name'=>$p['meta']['location_name'],'status'=>'new','order_meta'=>wp_json_encode($p['meta']),'created_at'=>current_time('mysql',true),
                 ]);
                 $id = (int)$wpdb->insert_id;
+                $reserved = $ok ? apply_filters('yatoon_order_reserve', true, $id, $t) : true;
                 if (!$ok) { $wpdb->query('ROLLBACK'); $result = new WP_Error('order_save',__( 'We could not save your order. Please try again.', 'yatoon-menu-online-ordering' )); }
+                elseif (is_wp_error($reserved)) { $wpdb->query('ROLLBACK'); $result = $reserved; }
                 else {
                     if (!yatoon_queue_order_notifications($id)) { $wpdb->query('ROLLBACK'); $result = new WP_Error('notification_save',__( 'Could not save the order notifications. Please try again.', 'yatoon-menu-online-ordering' )); }
                     else {
@@ -207,6 +209,7 @@ function yatoon_ajax_preview_order() {
             'eta'  => $payload['meta']['delivery_eta'] ?? '',
         ],
         'summary'     => yatoon_render_items_text($payload['items']),
+        'gift_card'   => function_exists('yatoon_gift_card_state') ? yatoon_gift_card_state() : null,
     ]);
 }
 
@@ -332,7 +335,8 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
             }, $normalized));
 
             if ($subtotal_for_zone < (float) $delivery_zone['minimum']) {
-                return new WP_Error('delivery_minimum', sprintf('%s delivery requires a minimum order of %s.', $delivery_zone['name'], yatoon_money_label($delivery_zone['minimum'])));
+                /* translators: 1: delivery zone name, 2: minimum order amount. */
+                return new WP_Error('delivery_minimum', sprintf(__('%1$s delivery requires a minimum order of %2$s.', 'yatoon-menu-online-ordering'), $delivery_zone['name'], yatoon_money_label($delivery_zone['minimum'])));
             }
         } elseif ((float) yatoon_setting('delivery_minimum', 0) > 0) {
             $subtotal_for_zone = array_sum(array_map(static function ($item) {
@@ -399,7 +403,11 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
             'analytics_consent' => !empty($_POST['analytics_consent']) && $_POST['analytics_consent']==='1',
             'analytics_session' => $analytics_session,
             'analytics_device' => $analytics_device,
-            'delivery_fee_amount' => $fulfillment==='delivery'?(float)($delivery_zone['fee']??yatoon_setting('delivery_fee',0)):0,
+            'delivery_fee_amount' => (float) ($totals['delivery'] ?? 0),
+            'service_fee_amount' => (float) ($totals['fees'] ?? 0),
+            'tax_inclusive' => !empty($totals['tax_inclusive']) ? 1 : 0,
+            'tax_delivery' => yatoon_setting('tax_delivery', 1) ? 1 : 0,
+            'tax_service' => yatoon_setting('tax_service', 1) ? 1 : 0,
             'delivery_address' => $delivery_addr,
             'delivery_postal_code' => $delivery_postal,
             'delivery_zone'    => $delivery_zone['name'] ?? '',
@@ -686,13 +694,16 @@ function yatoon_calculate_totals($items, $coupon_code, $tip, $fulfillment, $deli
 
     if ($coupon) {
         if (!empty($coupon['expires']) && wp_date('Y-m-d') > $coupon['expires']) {
-            return new WP_Error('coupon_invalid', sprintf('%s has expired.', $coupon['code']));
+            /* translators: %s: coupon code. */
+            return new WP_Error('coupon_invalid', sprintf(__('%s has expired.', 'yatoon-menu-online-ordering'), $coupon['code']));
         }
         if (!empty($coupon['max_uses']) && yatoon_coupon_use_count($coupon['code'], (int) $exclude_order_id) >= (int) $coupon['max_uses']) {
-            return new WP_Error('coupon_invalid', sprintf('%s has reached its usage limit.', $coupon['code']));
+            /* translators: %s: coupon code. */
+            return new WP_Error('coupon_invalid', sprintf(__('%s has reached its usage limit.', 'yatoon-menu-online-ordering'), $coupon['code']));
         }
         if ($subtotal < (float) $coupon['minimum']) {
-            return new WP_Error('coupon_minimum', sprintf('%s requires a minimum order of %s.', $coupon['code'], yatoon_money_label($coupon['minimum'])));
+            /* translators: 1: coupon code, 2: minimum order amount. */
+            return new WP_Error('coupon_minimum', sprintf(__('%1$s requires a minimum order of %2$s.', 'yatoon-menu-online-ordering'), $coupon['code'], yatoon_money_label($coupon['minimum'])));
         }
 
         if ($coupon['type'] === 'percent') {
@@ -706,26 +717,33 @@ function yatoon_calculate_totals($items, $coupon_code, $tip, $fulfillment, $deli
 
     $subtotal = yatoon_money_round($subtotal);
     $discount = yatoon_money_round(min(max(0, $discount), $subtotal));
-    $service  = (float) yatoon_setting('service_fee', 0);
+    $service_fee  = yatoon_money_round(max(0, (float) yatoon_setting('service_fee', 0)));
+    $delivery_fee = 0;
     if ($fulfillment === 'delivery') {
-        $service += is_array($delivery_zone) ? (float) $delivery_zone['fee'] : (float) yatoon_setting('delivery_fee', 0);
+        $delivery_fee = yatoon_money_round(max(0, is_array($delivery_zone) ? (float) $delivery_zone['fee'] : (float) yatoon_setting('delivery_fee', 0)));
     }
-
-    $service = yatoon_money_round(max(0, $service));
-    $taxable = max(0, $subtotal - $discount + $service);
-    $tax     = $taxable * ((float) yatoon_setting('tax_rate', 0) / 100);
-    $tax = yatoon_money_round($tax);
+    // service_total keeps both fees for stored orders and payments; 'delivery' and 'fees' are the display split.
+    $service   = yatoon_money_round($service_fee + $delivery_fee);
+    $tax       = yatoon_calculate_tax($items, $subtotal, $discount, $delivery_fee, $service_fee);
+    $inclusive = yatoon_prices_include_tax();
     $tip = yatoon_money_round(max(0, (float) $tip));
-    $total = yatoon_money_round(max(0, $subtotal - $discount + $service + $tax + $tip));
+    $total = yatoon_money_round(max(0, $subtotal - $discount + $service + ($inclusive ? 0 : $tax) + $tip));
 
-    return [
+    $totals = [
         'subtotal' => round($subtotal, 2),
         'discount' => round($discount, 2),
         'tax'      => round($tax, 2),
         'tip'      => round($tip, 2),
         'service'  => round($service, 2),
+        'delivery' => round($delivery_fee, 2),
+        'fees'     => round($service_fee, 2),
+        'tax_inclusive' => $inclusive ? 1 : 0,
         'total'    => round($total, 2),
     ];
+    // Extensions may lower the amount due (for example a gift card); a WP_Error stops checkout.
+    $totals = apply_filters('yatoon_order_totals', $totals, $items, (int) $exclude_order_id);
+    if (!is_wp_error($totals)) { $totals['gift_card'] = round((float) ($totals['gift_card'] ?? 0), 2); }
+    return $totals;
 }
 
 function yatoon_estimated_prep_minutes($items = []) { return yatoon_service_prep_minutes($items); }
@@ -969,6 +987,7 @@ function yatoon_ajax_kitchen_orders() {
             'notes'           => $prepared->notes,
             'pickup_slot'     => $prepared->pickup_slot,
             'estimated_ready_at' => $prepared->order_meta['estimated_ready_at']??'',
+            'pickup_display'  => yatoon_order_pickup_display($prepared, 'staff'),
             'kitchen_review' => yatoon_kitchen_enabled() && yatoon_kitchen_needs_review($prepared),
             'payment_method'=>$prepared->payment_method,'payment_status'=>$prepared->payment_status,
             'fulfillment_type'=> $prepared->fulfillment_type,
@@ -1024,6 +1043,8 @@ function yatoon_ajax_order_status() {
         'items'         => $order->items,
         'pickup_slot'   => $order->pickup_slot,
         'estimated_ready_at'=>$order->order_meta['estimated_ready_at']??'',
+        'pickup_display'=>yatoon_format_datetime($order->pickup_slot, array('locale' => yatoon_order_display_locale($order))),
+        'estimated_ready_display'=>yatoon_format_datetime($order->order_meta['estimated_ready_at']??'', array('locale' => yatoon_order_display_locale($order))),
         'accepted'=>!empty($order->order_meta['accepted_at'])||in_array($order->status,['preparing','ready','done'],true),
         'fulfillment'   => yatoon_fulfillment_label($order->fulfillment_type),
     ]);
@@ -1074,7 +1095,6 @@ function yatoon_ajax_refresh_nonce() {
     wp_send_json_success([
         'nonce'            => wp_create_nonce('yatoon_order_nonce'),
         'orderStatusNonce' => wp_create_nonce('yatoon_order_status_nonce'),
-        'kitchenLanguageNonce' => is_user_logged_in() ? wp_create_nonce('yatoon_kitchen_language') : '',
         'adminNonce'=>yatoon_workflow_allowed()?wp_create_nonce('yatoon_admin_nonce'):'',
         'restNonce'=>yatoon_workflow_allowed()?wp_create_nonce('wp_rest'):'',
         'adminNonce'=>yatoon_workflow_allowed()?wp_create_nonce('yatoon_admin_nonce'):'',
@@ -1365,8 +1385,7 @@ function yatoon_auth_login_or_create_social_user($email, $args = []) {
         ]);
     } else {
         $user_id = (int) $user->ID;
-        $linked = (string)get_user_meta($user_id, 'yatoon_' . $provider . '_sub', true);
-        if (($linked && !hash_equals($linked,$sub)) || (!$linked && get_current_user_id() !== $user_id)) { return new WP_Error('social_link_required',__( 'Sign in with email first to link this social account. Use the password reset link if needed.', 'yatoon-menu-online-ordering' )); }
+        if (!yatoon_social_may_link($user,$provider,$sub)) { return new WP_Error('social_link_required',__( 'Sign in with email first to link this social account. Use the password reset link if needed.', 'yatoon-menu-online-ordering' )); }
     }
 
     if ($provider && $sub && !get_user_meta($user_id, 'yatoon_' . $provider . '_sub', true)) {
@@ -1540,6 +1559,7 @@ function yatoon_auth_payload($user_id = 0) {
             'total'           => number_format((float) $order->total, yatoon_currency_decimals(yatoon_order_currency($order)), '.', ''),
             'total_label' => yatoon_money_label($order->total,yatoon_order_currency($order)),
             'pickup_slot'     => $order->pickup_slot,
+            'pickup_display'  => yatoon_format_datetime($order->pickup_slot, array('locale' => yatoon_order_display_locale($order))),
             'fulfillment_type'=> $order->fulfillment_type ?? 'pickup',
             'created_at'      => $order->created_at,
             'items'           => $order->items,
@@ -1687,6 +1707,7 @@ add_action('after_password_reset', 'yatoon_customer_email_verified', 10, 2);
 function yatoon_customer_email_verified($user, $password) {
     if ('sms' === get_user_meta($user->ID,'yatoon_pending_verify',true)) { return; } // Phone confirmation still outstanding.
     delete_user_meta($user->ID,'yatoon_email_unverified');
+    update_user_meta($user->ID,'yatoon_email_proven',1); // Only the mailbox owner can use a reset link.
     delete_user_meta($user->ID,'yatoon_pending_verify');
     delete_user_meta($user->ID,'yatoon_pending_since');
 }

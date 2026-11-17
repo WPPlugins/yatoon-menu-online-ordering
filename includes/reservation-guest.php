@@ -106,7 +106,7 @@ function yatoon_reservation_guest_page() {
     /* translators: %d: number of guests. */
     $guest_count = sprintf( _n( '%d guest', '%d guests', (int) $booking->party_size, 'yatoon-menu-online-ordering' ), (int) $booking->party_size );
     $slot = yatoon_reservation_slot_time( $booking );
-    $when_label = $slot ? wp_date( get_option( 'date_format', 'M j, Y' ) . ' ' . get_option( 'time_format', 'g:i a' ), $slot->getTimestamp(), wp_timezone() ) : $booking->reservation_date . ' ' . $booking->reservation_time;
+    $when_label = $slot ? yatoon_format_datetime( $slot->getTimestamp(), array( 'locale' => yatoon_customer_effective_language() ) ) : $booking->reservation_date . ' ' . $booking->reservation_time;
     $slots = array_filter( array_map( 'trim', explode( ',', (string) yatoon_setting( 'reservation_slots', '17:00,17:30,18:00,18:30,19:00,19:30,20:00' ) ) ) );
     ?>
     <!doctype html><html <?php language_attributes(); ?>><head><meta charset="<?php bloginfo( 'charset' ); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title><?php esc_html_e( 'Manage reservation', 'yatoon-menu-online-ordering' ); ?></title>

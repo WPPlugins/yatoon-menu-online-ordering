@@ -45,7 +45,7 @@ add_action(
 		if ( false === strpos( (string) $hook, 'yatoon-menu-setup' ) ) {
 			return;
 		}
-		wp_enqueue_script( 'yatoon-setup-ai-import', YATOON_MENU_URL . 'assets/js/setup-ai-import.js', array( 'jquery', 'yatoon-admin-onboarding' ), YATOON_MENU_VERSION, true );
+		wp_enqueue_script( 'yatoon-setup-ai-import', YATOON_MENU_URL . 'assets/js/setup-ai-import.js', array( 'jquery', 'yatoon-admin-onboarding' ), YATOON_MENU_VERSION . '.' . filemtime( YATOON_MENU_PATH . 'assets/js/setup-ai-import.js' ), true );
 		wp_localize_script(
 			'yatoon-setup-ai-import',
 			'yatoonAiImport',

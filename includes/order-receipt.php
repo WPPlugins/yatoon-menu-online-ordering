@@ -21,28 +21,40 @@ function yatoon_order_business($order) {
     return !empty($meta['receipt_business']) && is_array($meta['receipt_business']) ? $meta['receipt_business'] : yatoon_receipt_business($meta['location_key'] ?? '');
 }
 
-function yatoon_receipt_datetime($value, $utc = false) {
+function yatoon_receipt_datetime($value, $utc = false, $locale = '') {
     if (!$value) { return ''; }
-    try {
-        $at = new DateTimeImmutable($value, $utc ? new DateTimeZone('UTC') : wp_timezone());
-        return wp_date(get_option('date_format', 'M j, Y') . ' ' . get_option('time_format', 'g:i a'), $at->getTimestamp(), wp_timezone());
-    } catch (Exception $e) { return sanitize_text_field($value); }
+    return yatoon_format_datetime($value, array('utc' => $utc, 'locale' => $locale ?: get_locale()));
 }
 
 function yatoon_receipt_payment_label($order) {
-    $labels = array('paid' => __('Paid', 'yatoon-menu-online-ordering'), 'partially_refunded' => __('Partially refunded', 'yatoon-menu-online-ordering'), 'refunded' => __('Refunded', 'yatoon-menu-online-ordering'), 'failed' => __('Payment failed', 'yatoon-menu-online-ordering'));
+    $labels = array('paid' => __('Paid', 'yatoon-menu-online-ordering'), 'partially_refunded' => __('Partially refunded', 'yatoon-menu-online-ordering'), 'refunded' => __('Refunded', 'yatoon-menu-online-ordering'), 'failed' => __('Payment failed', 'yatoon-menu-online-ordering'), 'disputed' => __('Disputed', 'yatoon-menu-online-ordering'), 'chargeback' => __('Chargeback', 'yatoon-menu-online-ordering'));
     if (isset($labels[$order->payment_status])) { return $labels[$order->payment_status]; }
     return in_array($order->payment_method, array('cash', 'manual'), true) ? __('Pay at restaurant', 'yatoon-menu-online-ordering') : __('Payment pending', 'yatoon-menu-online-ordering');
 }
 
-function yatoon_receipt_totals($order) {
+function yatoon_receipt_totals($order, $money = null) {
     $currency = yatoon_order_currency($order);
-    $lines = array(__('Subtotal', 'yatoon-menu-online-ordering') => yatoon_receipt_money_label($order->subtotal, $currency));
-    if ((float) $order->discount_total) { $lines[__('Discount', 'yatoon-menu-online-ordering')] = '-' . yatoon_receipt_money_label($order->discount_total, $currency); }
-    $lines[__('Tax', 'yatoon-menu-online-ordering')] = yatoon_receipt_money_label($order->tax_total, $currency);
-    if ((float) $order->service_total) { $lines[__('Fees', 'yatoon-menu-online-ordering')] = yatoon_receipt_money_label($order->service_total, $currency); }
-    if ((float) $order->tip_total) { $lines[__('Tip', 'yatoon-menu-online-ordering')] = yatoon_receipt_money_label($order->tip_total, $currency); }
-    $lines[__('Total', 'yatoon-menu-online-ordering')] = yatoon_receipt_money_label($order->total, $currency);
+    $fmt = is_callable($money) ? $money : 'yatoon_receipt_money_label';
+    $lines = array(__('Subtotal', 'yatoon-menu-online-ordering') => call_user_func($fmt, $order->subtotal, $currency));
+    if ((float) $order->discount_total) { $lines[__('Discount', 'yatoon-menu-online-ordering')] = '-' . call_user_func($fmt, $order->discount_total, $currency); }
+    $fees = yatoon_order_fee_breakdown($order);
+    if ($fees['delivery'] > 0) { $lines[__('Delivery fee', 'yatoon-menu-online-ordering')] = call_user_func($fmt, $fees['delivery'], $currency); }
+    if ($fees['service'] > 0) { $lines[__('Service fee', 'yatoon-menu-online-ordering')] = call_user_func($fmt, $fees['service'], $currency); }
+    if (yatoon_order_tax_inclusive($order)) {
+        if ((float) $order->tax_total > 0) { $lines[yatoon_tax_line_label(true)] = call_user_func($fmt, $order->tax_total, $currency); }
+    } else {
+        $lines[__('Tax', 'yatoon-menu-online-ordering')] = call_user_func($fmt, $order->tax_total, $currency);
+    }
+    if ((float) $order->tip_total) { $lines[__('Tip', 'yatoon-menu-online-ordering')] = call_user_func($fmt, $order->tip_total, $currency); }
+    $gift = (float) (yatoon_order_meta_of($order)['gift_card']['amount'] ?? 0);
+    if ($gift > 0) { $lines[__('Gift card', 'yatoon-menu-online-ordering')] = '-' . call_user_func($fmt, $gift, $currency); }
+    $lines[__('Total', 'yatoon-menu-online-ordering')] = call_user_func($fmt, $order->total, $currency);
+    if (yatoon_order_tax_inclusive($order) && isset($lines[yatoon_tax_line_label(true)])) {
+        // "Includes tax" reads as part of the total, so list it last.
+        $included = $lines[yatoon_tax_line_label(true)];
+        unset($lines[yatoon_tax_line_label(true)]);
+        $lines[yatoon_tax_line_label(true)] = $included;
+    }
     return $lines;
 }
 
@@ -52,18 +64,18 @@ function yatoon_receipt_modifier_text($group, $customer = true) {
     return ($customer ? ($group['display_group'] ?? $group['group'] ?? '') : ($group['group'] ?? '')) . ': ' . implode(', ', $names);
 }
 
-function yatoon_order_receipt_text($order) {
+function yatoon_order_receipt_text($order, $customer = true) {
     $business = yatoon_order_business($order);
     $lines = array();
     foreach (array('name', 'location', 'address', 'phone', 'website') as $field) { if (!empty($business[$field])) { $lines[] = $business[$field]; } }
     $lines[] = ''; $lines[] = __('Order #', 'yatoon-menu-online-ordering') . $order->order_number;
-    $lines[] = yatoon_receipt_datetime($order->created_at, true);
-    $lines[] = yatoon_fulfillment_label($order->fulfillment_type) . ': ' . yatoon_receipt_datetime($order->pickup_slot);
+    $lines[] = yatoon_receipt_datetime($order->created_at, true, yatoon_order_display_locale($order));
+    $lines[] = yatoon_fulfillment_label($order->fulfillment_type) . ': ' . yatoon_receipt_datetime($order->pickup_slot, false, yatoon_order_display_locale($order));
     $lines[] = __('Payment', 'yatoon-menu-online-ordering') . ': ' . yatoon_receipt_payment_label($order);
     $lines[] = '';
     foreach ((array) $order->items as $item) {
-        $lines[] = (int) $item['qty'] . ' × ' . ($item['display_name'] ?? $item['name']) . ' — ' . yatoon_receipt_money_label($item['line_total'] ?? 0, yatoon_order_currency($order));
-        foreach ((array) ($item['modifiers'] ?? array()) as $group) { $lines[] = '  ' . yatoon_receipt_modifier_text($group); }
+        $lines[] = (int) $item['qty'] . ' × ' . ($customer ? ($item['display_name'] ?? $item['name'] ?? '') : ($item['name'] ?? '')) . ' — ' . yatoon_receipt_money_label($item['line_total'] ?? 0, yatoon_order_currency($order));
+        foreach ((array) ($item['modifiers'] ?? array()) as $group) { $lines[] = '  ' . yatoon_receipt_modifier_text($group, $customer); }
         if (!empty($item['special_instructions'])) { $lines[] = '  ' . $item['special_instructions']; }
     }
     $lines[] = '';

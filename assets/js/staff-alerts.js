@@ -38,7 +38,7 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
     afterId=typeof afterId==='number'?afterId:0;if(polling||!navigator.onLine)return;polling=true;if(!afterId)active={};
     $.ajax({url:cfg.restUrl,timeout:12000,headers:{'X-WP-Nonce':cfg.nonce},data:{since:last,include_waiting:!bootstrap,after_id:afterId}}).done(function(res){
       if(!res||!Array.isArray(res.orders)||!res.server_time){connection(false,t('Alert connection lost. Retrying automatically.'));return;}
-      refreshed=false;connection(true,t(wp.i18n.__("Order alerts connected","yatoon-menu-online-ordering")));$stamp.text(sprintf(t(wp.i18n.__("Last alert check: %s","yatoon-menu-online-ordering")),new Date().toLocaleTimeString()));
+      refreshed=false;connection(true,t(wp.i18n.__("Order alerts connected","yatoon-menu-online-ordering")));$stamp.text(sprintf(t(wp.i18n.__("Last alert check: %s","yatoon-menu-online-ordering")),window.yatoonRestaurantTime(Date.now())));
       var orders=res.orders||[],newOrders=[];orders.forEach(function(o){active[o.id]=true;if(bootstrap){seen[o.id]=true;return;}if(!pending[o.id]&&!seen[o.id]){pending[o.id]=true;newOrders.push(o);}});if(bootstrap){bootstrap=false;save('seen',seen);}badge();
       Promise.all(newOrders.map(function(o){return claim(o).then(function(won){return won?o:null;});})).then(function(claimed){claimed=claimed.filter(Boolean);if(claimed.length){playSound(false);claimed.forEach(push);flash(claimed.length);}}).catch(function(){});
       last=Math.max(0,(res.server_time||last)-1);save('last',last);

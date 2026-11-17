@@ -23,7 +23,7 @@
 #yk-wrap.yk2 .yk-tool:hover,#yk-wrap.yk2 .yk-toggle:hover{border-color:#b9c2d0}
 #yk-wrap.yk2 .yk-tool.is-off{color:#b42318;background:#fff4f2;border-color:#fda29b}
 #yk-wrap.yk2 .yk-tool-ico{font-size:1.1em;line-height:1}
-#yk-wrap.yk2 .yk-toggle input{width:18px;height:18px;margin:0;accent-color:var(--yk-prep)}
+#yk-wrap.yk2 .yk-toggle input{width:18px;height:18px;margin:0;accent-color:var(--ys-green,#365e43)}
 #yk-wrap.yk2 .yk-awake{font-size:.75em;font-weight:700;color:#067647;background:#ecfdf3;border-radius:999px;padding:6px 10px}
 #yk-wrap.yk2 .yk-tool:focus-visible,#yk-wrap.yk2 .yk-btn:focus-visible,#yk-wrap.yk2 .yk-more-btn:focus-visible,#yk-wrap.yk2 .yk-menu-item:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
 
@@ -91,9 +91,7 @@
 #yk-wrap.yk2 .yk-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 18px;border:0;border-radius:12px;font:800 1em/1.2 inherit;font-family:inherit;cursor:pointer;text-align:center;transition:filter .12s,transform .06s}
 #yk-wrap.yk2 .yk-btn:active{transform:translateY(1px)}
 #yk-wrap.yk2 .yk-btn:disabled{opacity:.55;cursor:wait}
-#yk-wrap.yk2 .yk-btn-primary{flex:1;background:var(--yk-prep);color:#fff}
-#yk-wrap.yk2 .yk-ticket-new .yk-btn-primary{background:var(--yk-new);color:#2b1700}
-#yk-wrap.yk2 .yk-ticket-ready .yk-btn-primary{background:var(--yk-ready)}
+#yk-wrap.yk2 .yk-btn-primary{flex:1;background:var(--ys-green,#365e43);color:#fff}
 #yk-wrap.yk2 .yk-btn-primary:hover{filter:brightness(.95)}
 #yk-wrap.yk2 .yk-btn-ghost{min-height:44px}
 #yk-wrap#yk-wrap.yk2 .yk-btn-ghost{background:#fff;color:#101828;border:1px solid #d0d5dd}

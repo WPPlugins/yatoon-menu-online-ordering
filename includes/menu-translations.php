@@ -281,7 +281,7 @@ function yatoon_menu_render_item_translation_fields( $item ) {
 		echo '<label>'.esc_html__('Description','yatoon-menu-online-ordering').'<textarea rows="2" name="item_translations[' . esc_attr($locale) . '][description]">' . esc_textarea($value['description'] ?? '') . '</textarea></label>';
 		if(is_object($item)){foreach((array)$item->modifiers as $gi=>$group){$translated_group=yatoon_translation_group($value['modifiers']??array(),$group,$gi);echo '<label>'.esc_html($group['name']).'<input class="yatoon-translation-option" data-group="'.(int)$gi.'" value="'.esc_attr($translated_group['name']??'').'"></label>';foreach((array)($group['options']??array())as $oi=>$option){echo '<label>'.esc_html($option['name']).'<input class="yatoon-translation-option" data-group="'.(int)$gi.'" data-option="'.(int)$oi.'" value="'.esc_attr(yatoon_translation_option($translated_group['options']??array(),$option,$oi)).'"></label>';}}}
 		echo '<input type="hidden" class="yatoon-translated-modifiers" name="item_translations[' . esc_attr($locale) . '][modifiers]" value="' . esc_attr(wp_json_encode($value['modifiers'] ?? array())) . '">';
-		echo '<button type="button" class="button yatoon-translate-item" data-locale="' . esc_attr($locale) . '">Translate menu text</button><span class="yatoon-translation-status" aria-live="polite"></span></div></details>';
+		echo '<button type="button" class="button yatoon-translate-item" data-locale="' . esc_attr($locale) . '">' . esc_html__( 'Translate menu text', 'yatoon-menu-online-ordering' ) . '</button><span class="yatoon-translation-status" aria-live="polite"></span></div></details>';
 	}
 }
 

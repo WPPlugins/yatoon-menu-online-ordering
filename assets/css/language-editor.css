@@ -1,0 +1,5 @@
+.yt-language-editor{max-width:600px}
+.yt-language-list{list-style:none;margin:8px 0 12px;padding:0}
+.yt-language-list li{display:flex;align-items:center;gap:6px;padding:8px;border-bottom:1px solid #dcdcde}
+.yt-language-list .yt-language-name{flex:1}
+.yt-language-default{border-radius:999px;background:#f0f6fc;color:#0a4b78;font-size:12px;padding:2px 8px}

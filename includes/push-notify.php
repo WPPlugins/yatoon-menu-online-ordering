@@ -148,7 +148,7 @@ function yatoon_enqueue_notify_frontend() {
 function yatoon_enqueue_notify_script( $is_admin ) {
     $handle  = 'yatoon-notify';
     $src     = YATOON_MENU_URL . 'assets/js/staff-alerts.js';
-    $deps    = $is_admin ? [ 'jquery','wp-i18n' ] : [ 'jquery', 'yatoon-menu','wp-i18n' ];
+    $deps    = $is_admin ? [ 'jquery', 'wp-i18n', 'yatoon-restaurant-time' ] : [ 'jquery', 'yatoon-menu', 'wp-i18n', 'yatoon-restaurant-time' ];
     $version = YATOON_MENU_VERSION . '.' . (file_exists(YATOON_MENU_PATH . 'assets/js/staff-alerts.js') ? filemtime(YATOON_MENU_PATH . 'assets/js/staff-alerts.js') : 0);
 
     // Inline the script if the file doesn't exist yet (dev mode), or register it.

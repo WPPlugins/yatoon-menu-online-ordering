@@ -6,7 +6,7 @@ function yatoon_render_currency_picker() {
     $catalog = yatoon_currency_catalog();
     ?>
     <div class="yatoon-currency-picker" data-position="<?php echo esc_attr(yatoon_setting('currency_position', 'left')); ?>">
-      <label><span class="yatoon-field-label">Store currency</span><select name="currency_code" class="yatoon-currency-select" aria-label="Store currency">
+      <label><span class="yatoon-field-label"><?php esc_html_e( 'Store currency', 'yatoon-menu-online-ordering' ); ?></span><select name="currency_code" class="yatoon-currency-select" aria-label="<?php esc_attr_e( 'Store currency', 'yatoon-menu-online-ordering' ); ?>">
       <?php foreach ($catalog as $code => $currency) : ?>
         <option value="<?php echo esc_attr($code); ?>" data-symbol="<?php echo esc_attr($currency['symbol']); ?>" data-decimals="<?php echo (int) $currency['decimals']; ?>" <?php selected($current, $code); ?>><?php echo esc_html($currency['name'] . ' (' . $code . ') — ' . $currency['symbol']); ?></option>
       <?php endforeach; ?>
@@ -14,7 +14,7 @@ function yatoon_render_currency_picker() {
       <input type="hidden" name="currency_symbol" value="<?php echo esc_attr(yatoon_setting('currency_symbol', '$')); ?>">
       <input type="hidden" name="currency_decimals" value="<?php echo (int) yatoon_currency_decimals(); ?>">
       <p class="yatoon-currency-example" aria-live="polite"></p>
-      <p class="description">Applies to menu prices, checkout and new orders. Symbols and decimal places are set automatically. Changing currency keeps the numeric prices; review your menu prices before taking orders. Your payment account must support this currency.</p>
+      <p class="description"><?php esc_html_e( 'Applies to menu prices, checkout and new orders. Symbols and decimal places are set automatically. Changing currency keeps the numeric prices; review your menu prices before taking orders. Your payment account must support this currency.', 'yatoon-menu-online-ordering' ); ?></p>
     </div>
     <?php
 }
@@ -79,7 +79,11 @@ function yatoon_admin_group_nav() {
         return;
     }
     $available = array();
+    $simple_hidden = ( function_exists( 'yatoon_admin_simple_view' ) && yatoon_admin_simple_view() ) ? yatoon_admin_simple_hidden_pages() : array();
     foreach ( $submenu['yatoon-menu'] as $item ) {
+        if ( in_array( $item[2], $simple_hidden, true ) && $item[2] !== $page ) {
+            continue;
+        }
         $available[ $item[2] ] = wp_strip_all_tags( $item[0] );
     }
     $groups  = yatoon_admin_nav_groups();

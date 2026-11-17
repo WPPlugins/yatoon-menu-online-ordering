@@ -5,7 +5,7 @@
  * Plugin Name: Yatoon Restaurant Menu & Online Ordering
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
  * Description: Commission-free restaurant ordering: photo menus, pickup and delivery, card payments with Stripe, kitchen display, reservations and AI menu import.
- * Version:     4.0.1
+ * Version:     4.1.0
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -27,7 +27,7 @@ if ( defined( 'YATOON_MENU_PATH' ) || function_exists( 'yatoon_menu_create_table
     } );
     return;
 }
-define( 'YATOON_MENU_VERSION', '4.0.1' );
+define( 'YATOON_MENU_VERSION', '4.1.0' );
 define( 'YATOON_MENU_PATH', plugin_dir_path( __FILE__ ) );
 define( 'YATOON_MENU_URL', plugin_dir_url( __FILE__ ) );
 define( 'YATOON_MENU_EDITION', 'free' );
@@ -35,7 +35,7 @@ define( 'YATOON_MENU_EDITION', 'free' );
 // Preserve the public release number while invalidating assets from earlier builds.
 function yatoon_menu_performance_asset_url($src) {
     if (is_string($src) && strpos($src, YATOON_MENU_URL . 'assets/') === 0) {
-        return add_query_arg('yatoon_build', '400-workspace-' . YATOON_MENU_EDITION, $src);
+        return add_query_arg('yatoon_build', str_replace( '.', '', YATOON_MENU_VERSION ) . '-' . YATOON_MENU_EDITION, $src);
     }
     return $src;
 }
@@ -98,7 +98,9 @@ if ( !function_exists( 'yatoon_menu_uninstall_cleanup' ) ) {
             'yatoon_payment_attempts',
             'yatoon_menu_marketing_prefs',
             'yatoon_menu_campaigns',
-            'yatoon_menu_campaign_log'
+            'yatoon_menu_campaign_log',
+            'yatoon_gift_cards',
+            'yatoon_gift_card_ledger'
         ) as $suffix ) {
             $table = $wpdb->prefix . $suffix;
             $wpdb->query( 'DROP TABLE IF EXISTS `' . esc_sql( $table ) . '`' );
@@ -121,6 +123,9 @@ if ( !function_exists( 'yatoon_menu_uninstall_cleanup' ) ) {
             'yatoon\_order\_reward\_%',
             'yatoon\_lock\_%',
             'yatoon\_cooking\_prefs%',
+            'yatoon\_customer\_language\_order',
+            'yatoon\_kitchen\_language%',
+            'yatoon\_reservation\_schema',
             '\_transient\_yatoon\_%',
             '\_transient\_timeout\_yatoon\_%'
         );
@@ -197,10 +202,16 @@ function yatoon_menu_require_premium_feature(  $feature_name = 'This feature'  )
 
 // Load all modules.
 require_once YATOON_MENU_PATH . 'includes/db.php';
+require_once YATOON_MENU_PATH . 'includes/tax-fees.php';
+require_once YATOON_MENU_PATH . 'includes/privacy.php';
+require_once YATOON_MENU_PATH . 'includes/home-screen.php';
 require_once YATOON_MENU_PATH . 'includes/restaurant-branding.php';
+require_once YATOON_MENU_PATH . 'includes/share-preview.php';
+require_once YATOON_MENU_PATH . 'includes/email-layout.php';
 require_once YATOON_MENU_PATH . 'includes/security.php';
 require_once YATOON_MENU_PATH . 'includes/roles.php';
 require_once YATOON_MENU_PATH . 'includes/checkout-core.php';
+require_once YATOON_MENU_PATH . 'includes/datetime-format.php';
 require_once YATOON_MENU_PATH . 'includes/order-receipt.php';
 require_once YATOON_MENU_PATH . 'includes/ordering-experience.php';
 require_once YATOON_MENU_PATH . 'includes/restaurant-workflow.php';
@@ -221,6 +232,7 @@ require_once YATOON_MENU_PATH . 'includes/ai.php';
 require_once YATOON_MENU_PATH . 'includes/shortcode.php';
 require_once YATOON_MENU_PATH . 'includes/ajax.php';
 require_once YATOON_MENU_PATH . 'includes/account-verification.php';
+require_once YATOON_MENU_PATH . 'includes/passkeys.php';
 require_once YATOON_MENU_PATH . 'includes/service-operations.php';
 require_once YATOON_MENU_PATH . 'includes/notifications.php';
 require_once YATOON_MENU_PATH . 'includes/reservation-notifications.php';

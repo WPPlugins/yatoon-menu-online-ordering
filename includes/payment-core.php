@@ -126,6 +126,8 @@ function yatoon_payment_begin($provider, $payload, $environment, $request_id = '
         if (is_wp_error($stock)) { $wpdb->query('ROLLBACK'); return $stock; }
         if (!$wpdb->insert($wpdb->prefix . 'yatoon_orders', yatoon_pending_order_data($payload, $provider, $key))) { $wpdb->query('ROLLBACK'); return new WP_Error('order_save_failed', 'Could not save your order. No payment was requested.'); }
         $order_id = (int) $wpdb->insert_id;
+        $reserved = apply_filters('yatoon_order_reserve', true, $order_id, $payload['totals']);
+        if (is_wp_error($reserved)) { $wpdb->query('ROLLBACK'); return $reserved; }
         $ok = $wpdb->insert($wpdb->prefix . 'yatoon_payment_attempts', [
             'attempt_key'=>$key,'request_key'=>$request_key,'provider'=>$provider,'environment'=>$environment,'owner_hash'=>$owner,'customer_id'=>(int) $payload['customer_id'],'order_id'=>$order_id,
             'amount_minor'=>$payload['amount_cents'],'currency'=>$payload['currency'],'state'=>'pending','stock_reserved'=>1,'payload_json'=>wp_json_encode($payload),
@@ -198,6 +200,7 @@ function yatoon_expire_payment($key) {
         if ((int) $a->stock_reserved) { yatoon_restore_stock_for_order($p['items']); }
         $wpdb->update($wpdb->prefix . 'yatoon_payment_attempts', ['state'=>'expired','stock_reserved'=>0], ['attempt_key'=>$key]);
         $wpdb->update($wpdb->prefix . 'yatoon_orders', ['status'=>'payment_expired'], ['id'=>(int) $a->order_id]);
+        do_action('yatoon_order_released', (int) $a->order_id);
         $wpdb->query('COMMIT');
     } finally { yatoon_release_lock($lock); }
 }

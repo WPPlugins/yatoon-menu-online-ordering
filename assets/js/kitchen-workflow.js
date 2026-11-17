@@ -22,7 +22,7 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
 
   /* ---------- Header tools: clock, sound, text size, full screen, keep-awake ---------- */
   var clock=root.querySelector('#yk-clock');
-  function tickClock(){if(clock)clock.textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
+  function tickClock(){if(clock)clock.textContent=window.yatoonRestaurantTime(Date.now());}
   tickClock();setInterval(tickClock,10000);
 
   var soundBtn=root.querySelector('#yk-sound');
@@ -62,8 +62,10 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
   function flashNotice(message){notice=message;status.textContent=message;status.classList.add('is-error');clearTimeout(noticeTimer);noticeTimer=setTimeout(function(){notice='';},8000);}
   function nowSeconds(){return Math.floor(Date.now()/1000)+clockOffset;}
   function ageMinutes(ts){return ts?Math.max(0,Math.floor((nowSeconds()-ts)/60)):0;}
-  function ageLabel(minutes){return minutes<1?__('Just now',D):sprintf(__('%d min ago',D),minutes);}
-  function timeLabel(ts){return new Date(ts*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
+  function ageLabel(minutes){return minutes<1?__('Just now',D):minutes<60?sprintf(__('%d min ago',D),minutes):minutes<2880?sprintf(__('%d h ago',D),Math.floor(minutes/60)):sprintf(__('%d d ago',D),Math.floor(minutes/1440));}
+  function lateLabel(m){return m<60?sprintf(__('%d min late',D),m):m<2880?sprintf(__('%d h late',D),Math.floor(m/60)):sprintf(__('%d d late',D),Math.floor(m/1440));}
+  function soonLabel(m){return m<60?sprintf(__('in %d min',D),m):m<2880?sprintf(__('in %d h',D),Math.floor(m/60)):sprintf(__('in %d d',D),Math.floor(m/1440));}
+  function timeLabel(ts){return window.yatoonRestaurantTime(ts * 1000);}
 
   function printOnce(order){
     if(!auto.checked||order.status!=='new'||printed[order.id]||!order.print_url)return;
@@ -84,8 +86,8 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
       if(o.status==='ready'){text=__('Ready for pickup',D);}
       else if(o.due_ts){
         var diff=Math.round((o.due_ts-nowSeconds())/60);
-        if(diff>=0){soon=diff<=10;text=diff===0?__('Due now',D):sprintf(__('in %d min',D),diff);}
-        else{late=true;text=sprintf(__('%d min late',D),-diff);}
+        if(diff>=0){soon=diff<=10;text=diff===0?__('Due now',D):soonLabel(diff);}
+        else{late=true;text=lateLabel(-diff);}
       }else{late=minutes>=lateAfter;text=ageLabel(minutes);}
       rec.count.textContent=text;
       node.classList.toggle('is-waiting',waiting);node.classList.toggle('is-late',late);node.classList.toggle('is-soon',soon&&!late);
@@ -111,7 +113,7 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
     var due=el('div','yk-t-due'),count=el('strong','yk-t-count'),dueTime=el('span','yk-t-duetime');
     if(o.due_ts&&stage!=='ready')dueTime.textContent=(o.is_asap?__('ASAP',D)+' · ':'')+timeLabel(o.due_ts);
     else if(o.is_asap&&stage!=='ready')dueTime.textContent=__('ASAP',D);
-    else if(o.pickup_slot&&stage!=='ready')dueTime.textContent=o.pickup_slot;
+    else if(o.pickup_slot&&stage!=='ready')dueTime.textContent=o.pickup_display||o.pickup_slot;
     due.append(count,dueTime);head.append(idBox,due);ticket.appendChild(head);
 
     var who=el('div','yk-t-who'),where=o.table_label||o.delivery_zone||o.delivery_address;
@@ -204,7 +206,7 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
         canUndo=!!data.can_undo;
         if(window.jQuery)jQuery(document).trigger('yatoon:practice-state',[data.practice]);
         next=data.next_id||0;
-        if(notice){status.textContent=notice;}else{status.textContent=sprintf(__('Last kitchen update: %s',D),new Date().toLocaleTimeString());status.classList.remove('is-error');}
+        if(notice){status.textContent=notice;}else{status.textContent=sprintf(__('Last kitchen update: %s',D),window.yatoonRestaurantTime(Date.now()));status.classList.remove('is-error');}
         render(orders);pageStatus.textContent=sprintf(__('%d active orders on this page',D),orders.length);
       })
       .catch(function(err){status.textContent=err.name==='AbortError'?__('Kitchen request timed out. Retrying automatically.',D):err.message;status.classList.add('is-error');})
@@ -217,20 +219,5 @@ function yatoonEscapeText(value){return jQuery('<div>').text(value==null?'':Stri
   document.addEventListener('yatoon:order-updated',fetchOrders);if(window.jQuery)jQuery(document).on('yatoon:order-updated',fetchOrders);
   /* Close an open "more" menu when tapping elsewhere. */
   document.addEventListener('click',function(e){root.querySelectorAll('.yk-more[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open');});});
-  /* Kitchen screens stay open for days, so fetch a fresh nonce before switching language; on failure submit as-is. */
-  root.querySelectorAll('form.yk-language').forEach(function(form){
-    var sending=false;
-    form.addEventListener('submit',function(e){
-      if(sending)return;
-      var btn=e.submitter||document.activeElement;if(!btn||btn.name!=='yatoon_kitchen_language')return;
-      e.preventDefault();sending=true;
-      var go=function(){var keep=form.querySelector('input[type=hidden][name=yatoon_kitchen_language]');if(!keep){keep=document.createElement('input');keep.type='hidden';keep.name='yatoon_kitchen_language';form.appendChild(keep);}keep.value=btn.value;btn.disabled=true;form.submit();};
-      var body=new URLSearchParams({action:'yatoon_menu_refresh_nonce'});
-      fetch(cfg.ajaxUrl,{method:'POST',body:body,credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
-        var field=form.querySelector('input[name=yatoon_kitchen_language_nonce]');
-        if(field&&res&&res.success&&res.data&&res.data.kitchenLanguageNonce)field.value=res.data.kitchenLanguageNonce;
-      }).catch(function(){}).then(go);
-    });
-  });
   fetchOrders();
 })();

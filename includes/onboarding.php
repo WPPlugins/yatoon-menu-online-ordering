@@ -28,7 +28,7 @@ function yatoon_onboarding_render_sample_choice() {
 		return;
 	}
 	echo '<div class="notice notice-info inline"><p>' . esc_html( sprintf( 'Your menu includes %d sample dishes (Red Curry, Teriyaki Chicken, General Tso\'s Chicken) so you can preview the ordering page.', count( $ids ) ) ) . '</p>';
-	echo '<label class="yatoon-setup-check"><input type="checkbox" name="setup_remove_samples" value="1" ' . checked( ! get_option( 'yatoon_menu_setup_completed', 0 ), true, false ) . '><span>Remove the sample dishes once my own dishes are added</span></label></div>';
+	echo '<label class="yatoon-setup-check"><input type="checkbox" name="setup_remove_samples" value="1" ' . checked( ! get_option( 'yatoon_menu_setup_completed', 0 ), true, false ) . '><span>' . esc_html__( 'Remove the sample dishes once my own dishes are added', 'yatoon-menu-online-ordering' ) . '</span></label></div>';
 }
 
 /** Removes the sample dishes only when at least one other dish stays on the menu. */
@@ -70,7 +70,7 @@ add_action(
 			return;
 		}
 		$url  = wp_nonce_url( admin_url( 'admin-post.php?action=yatoon_enable_ordering' ), 'yatoon_enable_ordering' );
-		echo '<div class="notice notice-warning"><p><strong>Online ordering is off.</strong> Customers can see your menu but cannot add dishes or check out. <a class="button button-primary" href="' . esc_url( $url ) . '">Turn on pickup ordering</a> <a class="button" href="' . esc_url( $hide ) . '">I only show the menu — hide this</a></p></div>';
+		echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Online ordering is off.', 'yatoon-menu-online-ordering' ) . '</strong> ' . esc_html__( 'Customers can see your menu but cannot add dishes or check out.', 'yatoon-menu-online-ordering' ) . ' <a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html__( 'Turn on pickup ordering', 'yatoon-menu-online-ordering' ) . '</a> <a class="button" href="' . esc_url( $hide ) . '">' . esc_html__( 'I only show the menu — hide this', 'yatoon-menu-online-ordering' ) . '</a></p></div>';
 	}
 );
 
@@ -122,8 +122,8 @@ add_filter(
 		$link = admin_url( 'admin.php?page=yatoon-menu#yatoon-settings-ordering' );
 		$style = 'position:fixed;top:calc(var(--wp-admin--admin-bar--height,32px) + 8px);left:16px;z-index:999999;box-sizing:border-box;width:max-content;max-width:min(440px,calc(100vw - 32px));margin:0;padding:12px 16px;border:1px solid #f0c36d;border-radius:12px;background:#fff8e5;color:#4a3500;font:500 14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 4px 18px rgba(40,30,10,.16)';
 		$banner = '<div class="yatoon-owner-notice" role="note" style="' . esc_attr( $style ) . '">'
-			. '<strong>Only you can see this:</strong> online ordering is off, so customers can browse but cannot order. '
-			. '<a href="' . esc_url( $link ) . '" style="color:#754000;font-weight:700;text-decoration:underline">Turn on pickup ordering</a> '
+			. '<strong>' . esc_html__( 'Only you can see this:', 'yatoon-menu-online-ordering' ) . '</strong> online ordering is off, so customers can browse but cannot order. '
+			. '<a href="' . esc_url( $link ) . '" style="color:#754000;font-weight:700;text-decoration:underline">' . esc_html__( 'Turn on pickup ordering', 'yatoon-menu-online-ordering' ) . '</a> '
 			. '</div>';
 		return $banner . $output;
 	},
@@ -155,9 +155,17 @@ add_action(
 		if ( ! yatoon_admin_simple_view() ) {
 			return;
 		}
+		// Keep these pages registered (removing them would turn a direct link into "not allowed"); only hide the menu links.
+		$css = '';
 		foreach ( yatoon_admin_simple_hidden_pages() as $slug ) {
-			remove_submenu_page( 'yatoon-menu', $slug );
+			$css .= '#adminmenu .wp-submenu li:has(> a[href$="page=' . esc_attr( $slug ) . '"]){display:none}';
 		}
+		add_action(
+			'admin_head',
+			function () use ( $css ) {
+				echo '<style id="yatoon-simple-view-css">' . $css . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from fixed page slugs.
+			}
+		);
 	},
 	102
 );

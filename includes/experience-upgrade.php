@@ -1,7 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 add_action('yatoon_menu_assets_enqueued',function(){
-    wp_enqueue_style('yatoon-upgrade',YATOON_MENU_URL.'assets/css/experience-upgrade.css',array('yatoon-menu','yatoon-experience'),YATOON_MENU_VERSION);
+    wp_enqueue_style('yatoon-upgrade',YATOON_MENU_URL.'assets/css/experience-upgrade.css',array('yatoon-menu','yatoon-experience'),YATOON_MENU_VERSION . '.' . filemtime( YATOON_MENU_PATH . 'assets/css/experience-upgrade.css' ));
     wp_enqueue_script('yatoon-upgrade',YATOON_MENU_URL.'assets/js/experience-upgrade.js',array('jquery','yatoon-menu','wp-i18n'),YATOON_MENU_VERSION.'.'.filemtime(YATOON_MENU_PATH.'assets/js/experience-upgrade.js'),true);
     wp_set_script_translations('yatoon-upgrade','yatoon-menu-online-ordering',YATOON_MENU_PATH.'languages');
     wp_localize_script('yatoon-upgrade','yatoonUpgrade',array('language'=>yatoon_customer_effective_language()?:'en_US','loyalty'=>function_exists('yatoon_loyalty_active')&&yatoon_loyalty_active(),'metrics'=>yatoon_menu_is_pro()&&(bool)get_option('yatoon_menu_analytics_enabled',false)));
