@@ -5,7 +5,7 @@
  * Plugin Name: Yatoon Restaurant Menu & Online Ordering
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
  * Description: Commission-free restaurant ordering: photo menus, pickup and delivery, card payments with Stripe, kitchen display, reservations and AI menu import.
- * Version:     4.1.0
+ * Version:     4.1.1
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -27,7 +27,7 @@ if ( defined( 'YATOON_MENU_PATH' ) || function_exists( 'yatoon_menu_create_table
     } );
     return;
 }
-define( 'YATOON_MENU_VERSION', '4.1.0' );
+define( 'YATOON_MENU_VERSION', '4.1.1' );
 define( 'YATOON_MENU_PATH', plugin_dir_path( __FILE__ ) );
 define( 'YATOON_MENU_URL', plugin_dir_url( __FILE__ ) );
 define( 'YATOON_MENU_EDITION', 'free' );

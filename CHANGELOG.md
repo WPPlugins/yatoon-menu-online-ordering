@@ -1,3 +1,9 @@
+# 4.1.1
+
+- Google sign-in uses the linked Google account ID. To link Google to an existing customer account, sign in first and use the Google button in your account.
+- Checkout rejects unavailable fulfillment methods and enforces coupon usage limits when starting an online payment.
+- Expired Stripe checkouts retry inventory restoration after a temporary database error.
+
 # 4.1.0 — Tax, fees and privacy
 
 - New: tax options, separate delivery and service fees, privacy tools and add to home screen.

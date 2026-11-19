@@ -435,9 +435,8 @@ function yatoon_social_phone_gate_needed( $user_id ) {
  * May this verified social sign-in be attached to an account that already uses this email?
  *
  * Yes when it is already linked to the same provider identity, or the customer is signed in to that account.
- * Google and Apple have confirmed ownership of the email, so a plain customer account whose email was also
- * confirmed (or never confirmed by phone only) can be linked straight away. Staff accounts, accounts that
- * were confirmed by phone alone, and Facebook always need a normal sign-in first.
+ * Apple also allows confirmed customer email matches. Google and Facebook require the existing account
+ * to be signed in before linking a new provider identity.
  */
 function yatoon_social_may_link( $user, $provider, $sub ) {
 	$linked = (string) get_user_meta( $user->ID, 'yatoon_' . $provider . '_sub', true );
@@ -447,7 +446,7 @@ function yatoon_social_may_link( $user, $provider, $sub ) {
 	if ( get_current_user_id() === (int) $user->ID ) {
 		return true;
 	}
-	if ( ! in_array( $provider, array( 'google', 'apple' ), true ) || '' === $sub ) {
+	if ( 'apple' !== $provider || '' === $sub ) {
 		return false;
 	}
 	$roles = (array) $user->roles;
@@ -470,16 +469,55 @@ function yatoon_social_may_link( $user, $provider, $sub ) {
  * @return int|WP_Error Existing user ID, 0 when a new account would be created.
  */
 function yatoon_social_precheck( $email, $args ) {
+	$provider = sanitize_key( $args['provider'] ?? 'social' );
+	$sub      = (string) ( $args['sub'] ?? '' );
+	if ( 'google' === $provider ) {
+		return yatoon_google_account_target( $email, $sub, ! empty( $args['email_authoritative'] ) );
+	}
+
 	$user = get_user_by( 'email', $email );
 	if ( ! $user || yatoon_account_is_pending_user( $user ) ) {
 		return 0;
 	}
-	$provider = sanitize_key( $args['provider'] ?? 'social' );
-	$sub      = (string) ( $args['sub'] ?? '' );
 	if ( ! yatoon_social_may_link( $user, $provider, $sub ) ) {
 		return new WP_Error( 'social_link_required', __( 'Sign in with email first to link this social account. Use the password reset link if needed.', 'yatoon-menu-online-ordering' ) );
 	}
 	return (int) $user->ID;
+}
+
+/** Resolve Google sign-ins by subject. Use email only to locate an account for a signed-in link. */
+function yatoon_google_account_target( $email, $sub, $email_authoritative ) {
+	if ( '' === $sub ) {
+		return new WP_Error( 'google_missing_subject', __( 'Google sign-in could not be verified.', 'yatoon-menu-online-ordering' ) );
+	}
+	$current_id = get_current_user_id();
+	$linked_ids = get_users( array(
+		'blog_id'    => 0,
+		'meta_key'   => 'yatoon_google_sub', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Resolve a stable Google identity at sign-in.
+		'meta_value' => $sub, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Resolve a stable Google identity at sign-in.
+		'number'     => 2,
+		'fields'     => 'ids',
+	) );
+	if ( $linked_ids ) {
+		$linked_id = (int) $linked_ids[0];
+		if ( count( $linked_ids ) !== 1 || ! hash_equals( (string) get_user_meta( $linked_id, 'yatoon_google_sub', true ), $sub )
+			|| ( $current_id && $current_id !== $linked_id ) || yatoon_account_is_pending_user( get_userdata( $linked_id ) ) ) {
+			return new WP_Error( 'google_link_conflict', __( 'This Google account could not be linked. Please sign in with email.', 'yatoon-menu-online-ordering' ) );
+		}
+		return $linked_id;
+	}
+
+	$user = get_user_by( 'email', $email );
+	if ( $user && $current_id === (int) $user->ID && ! yatoon_account_is_pending_user( $user ) && yatoon_social_may_link( $user, 'google', $sub ) ) {
+		return $current_id;
+	}
+	if ( $current_id ) {
+		return new WP_Error( 'google_link_mismatch', __( 'Choose an unlinked Google account with the same email address as this account.', 'yatoon-menu-online-ordering' ) );
+	}
+	if ( $user || ! $email_authoritative ) {
+		return new WP_Error( 'social_link_required', __( 'Sign in or create an account with email first, then link Google from your account.', 'yatoon-menu-online-ordering' ) );
+	}
+	return 0;
 }
 
 /** Hold a verified social identity for a few minutes while the phone step is completed. */
@@ -513,7 +551,8 @@ function yatoon_social_finish( $email, $args ) {
 		wp_send_json_error( $check->get_error_message() );
 	}
 
-	if ( yatoon_social_phone_gate_needed( (int) $check ) ) {
+	$google_link = ( $args['provider'] ?? '' ) === 'google' && $check && get_current_user_id() === (int) $check;
+	if ( ! $google_link && yatoon_social_phone_gate_needed( (int) $check ) ) {
 		$ticket = yatoon_social_phone_ticket( array( 'email' => $email, 'args' => $args, 'user_id' => (int) $check, 'direct' => false ) );
 		wp_send_json_success( yatoon_social_phone_response( $ticket, (int) $check, (string) ( $args['name'] ?? '' ), $email ) );
 	}

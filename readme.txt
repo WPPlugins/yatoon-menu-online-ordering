@@ -3,7 +3,7 @@ Contributors: yatoon, freemius
 Tags: restaurant menu, online ordering, food ordering, restaurant, takeout
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 4.1.0
+Stable tag: 4.1.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -194,6 +194,11 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 
 == Changelog ==
 
+= 4.1.1 =
+* Google sign-in uses the linked Google account ID. To link Google to an existing customer account, sign in first and use the Google button in your account.
+* Checkout rejects unavailable fulfillment methods and enforces coupon usage limits when starting an online payment.
+* Expired Stripe checkouts retry inventory restoration after a temporary database error.
+
 = 4.1.0 =
 * New: tax options, separate delivery and service fees, privacy tools and add to home screen.
 * New: share a dish or your order from the menu.
@@ -333,6 +338,9 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 = 3.3.1 =
 * Improved payment and notification reliability, account security, checkout protection and mobile administration.
 == Upgrade Notice ==
+
+= 4.1.1 =
+Update for Google sign-in and checkout reliability. Existing customers can link Google from their account after signing in.
 
 = 4.1.0 =
 

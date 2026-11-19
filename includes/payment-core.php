@@ -114,7 +114,17 @@ function yatoon_payment_begin($provider, $payload, $environment, $request_id = '
         if (!yatoon_security_rate_limit('payment_hold', (int) apply_filters('yatoon_payment_hold_limit', 12), 15 * MINUTE_IN_SECONDS)) {
             return new WP_Error('too_many_holds', 'Too many checkout attempts. Please wait a few minutes and try again.');
         }
-        // Recheck the exact quote under the same inventory lock used by cash checkout.
+        // Recheck limited coupon use under the lock held until the pending order is saved.
+        if ($payload['coupon_code'] !== '') {
+            $coupon = yatoon_get_coupon($payload['coupon_code']);
+            if (!$coupon) {
+                return new WP_Error('coupon_invalid', __( 'That coupon code is not valid.', 'yatoon-menu-online-ordering' ));
+            }
+            $usage = yatoon_check_coupon_usage($coupon);
+            if (is_wp_error($usage)) {
+                return $usage;
+            }
+        }
         $plan = yatoon_kitchen_plan($payload['pickup_time'], $payload['items']);
         if (is_wp_error($plan)) { return $plan; }
         $payload['meta']['kitchen_plan'] = $plan;
@@ -196,12 +206,21 @@ function yatoon_expire_payment($key) {
     try {
         $a = yatoon_payment_attempt($key);
         if (!$a || $a->state !== 'pending' || strtotime($a->expires_at . ' UTC') > time()) { return; }
-        $wpdb->query('START TRANSACTION'); $p = json_decode($a->payload_json, true);
-        if ((int) $a->stock_reserved) { yatoon_restore_stock_for_order($p['items']); }
-        $wpdb->update($wpdb->prefix . 'yatoon_payment_attempts', ['state'=>'expired','stock_reserved'=>0], ['attempt_key'=>$key]);
-        $wpdb->update($wpdb->prefix . 'yatoon_orders', ['status'=>'payment_expired'], ['id'=>(int) $a->order_id]);
+        if (false === $wpdb->query('START TRANSACTION')) {
+            wp_schedule_single_event(time() + 60, 'yatoon_expire_payment', [$key]);
+            return;
+        }
+        $p = json_decode($a->payload_json, true);
+        $restored = (int) $a->stock_reserved ? yatoon_restore_stock_for_order($p['items']) : true;
+        if (is_wp_error($restored)
+            || false === $wpdb->update($wpdb->prefix . 'yatoon_payment_attempts', ['state'=>'expired','stock_reserved'=>0], ['attempt_key'=>$key])
+            || false === $wpdb->update($wpdb->prefix . 'yatoon_orders', ['status'=>'payment_expired'], ['id'=>(int) $a->order_id])
+            || false === $wpdb->query('COMMIT')) {
+            $wpdb->query('ROLLBACK');
+            wp_schedule_single_event(time() + 60, 'yatoon_expire_payment', [$key]);
+            return;
+        }
         do_action('yatoon_order_released', (int) $a->order_id);
-        $wpdb->query('COMMIT');
     } finally { yatoon_release_lock($lock); }
 }
 function yatoon_reconcile_payment($a) {

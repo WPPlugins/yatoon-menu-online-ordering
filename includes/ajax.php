@@ -291,8 +291,8 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
         return new WP_Error('dinein_disabled', __( 'Dine-in ordering is not available right now. Please choose pickup or ask a team member.', 'yatoon-menu-online-ordering' ));
     }
 
-    if ($fulfillment !== 'dinein' && !in_array($fulfillment, yatoon_enabled_fulfillment_types(), true)) {
-        $fulfillment = 'pickup';
+    if (!in_array($fulfillment, yatoon_enabled_fulfillment_types(), true)) {
+        return new WP_Error('fulfillment_unavailable', __( 'That order method is unavailable. Please choose an available option.', 'yatoon-menu-online-ordering' ));
     }
     if ($fulfillment !== 'dinein') {
         $table_label = '';
@@ -683,6 +683,15 @@ function yatoon_coupon_use_count($code, $exclude_order_id = 0) {
     // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 }
 
+/** Check a limited coupon against the orders currently holding or using it. */
+function yatoon_check_coupon_usage($coupon, $exclude_order_id = 0) {
+    if (!empty($coupon['max_uses']) && yatoon_coupon_use_count($coupon['code'], $exclude_order_id) >= (int) $coupon['max_uses']) {
+        /* translators: %s: coupon code. */
+        return new WP_Error('coupon_invalid', sprintf(__('%s has reached its usage limit.', 'yatoon-menu-online-ordering'), $coupon['code']));
+    }
+    return true;
+}
+
 function yatoon_calculate_totals($items, $coupon_code, $tip, $fulfillment, $delivery_zone = null, $exclude_order_id = 0) {
     $subtotal = 0;
     foreach ($items as $item) {
@@ -697,9 +706,9 @@ function yatoon_calculate_totals($items, $coupon_code, $tip, $fulfillment, $deli
             /* translators: %s: coupon code. */
             return new WP_Error('coupon_invalid', sprintf(__('%s has expired.', 'yatoon-menu-online-ordering'), $coupon['code']));
         }
-        if (!empty($coupon['max_uses']) && yatoon_coupon_use_count($coupon['code'], (int) $exclude_order_id) >= (int) $coupon['max_uses']) {
-            /* translators: %s: coupon code. */
-            return new WP_Error('coupon_invalid', sprintf(__('%s has reached its usage limit.', 'yatoon-menu-online-ordering'), $coupon['code']));
+        $usage = yatoon_check_coupon_usage($coupon, (int) $exclude_order_id);
+        if (is_wp_error($usage)) {
+            return $usage;
         }
         if ($subtotal < (float) $coupon['minimum']) {
             /* translators: 1: coupon code, 2: minimum order amount. */
@@ -895,7 +904,10 @@ function yatoon_reduce_stock_for_order($items) {
 // yatoon_generate_unique_order_number() is defined in includes/db.php
 
 function yatoon_enabled_fulfillment_types() {
-    $types = ['pickup'];
+    $types = [];
+    if (yatoon_setting('allow_pickup', 1)) {
+        $types[] = 'pickup';
+    }
     if (yatoon_setting('allow_delivery', 0)) {
         $types[] = 'delivery';
     }
@@ -1221,6 +1233,9 @@ function yatoon_ajax_auth_google() {
     if (($body['aud'] ?? '') !== $client_id) {
         wp_send_json_error(__( 'Google sign-in is configured for a different client ID.', 'yatoon-menu-online-ordering' ));
     }
+    if (!in_array($body['iss'] ?? '', ['accounts.google.com', 'https://accounts.google.com'], true) || (int) ($body['exp'] ?? 0) <= time()) {
+        wp_send_json_error(__( 'Google sign-in could not be verified.', 'yatoon-menu-online-ordering' ));
+    }
     if (($body['email_verified'] ?? '') !== 'true' && ($body['email_verified'] ?? false) !== true) {
         wp_send_json_error(__( 'Google account email is not verified.', 'yatoon-menu-online-ordering' ));
     }
@@ -1236,6 +1251,7 @@ function yatoon_ajax_auth_google() {
         'last_name'  => sanitize_text_field($body['family_name'] ?? ''),
         'provider'   => 'google',
         'sub'        => sanitize_text_field($body['sub'] ?? ''),
+        'email_authoritative' => substr(strtolower($email), -10) === '@gmail.com' || !empty($body['hd']),
     ]);
 }
 
@@ -1351,6 +1367,34 @@ function yatoon_ajax_auth_apple() {
 }
 
 function yatoon_auth_login_or_create_social_user($email, $args = []) {
+    if (($args['provider'] ?? '') !== 'google') {
+        return yatoon_save_social_user($email, $args);
+    }
+
+    // Recheck identity and account ownership while serializing Google account bindings.
+    $lock = yatoon_acquire_lock('google_account_links');
+    if (is_wp_error($lock)) {
+        return $lock;
+    }
+    try {
+        $user_id = yatoon_social_precheck($email, $args);
+        if (is_wp_error($user_id)) {
+            return $user_id;
+        }
+        if (!$user_id) {
+            return yatoon_save_social_user($email, $args);
+        }
+        if (!get_user_meta($user_id, 'yatoon_google_sub', true) &&
+            !update_user_meta($user_id, 'yatoon_google_sub', $args['sub'])) {
+            return new WP_Error('social_link_save', __( 'Could not link your Google account. Please try again.', 'yatoon-menu-online-ordering' ));
+        }
+        return $user_id;
+    } finally {
+        yatoon_release_lock($lock);
+    }
+}
+
+function yatoon_save_social_user($email, $args) {
     $email = sanitize_email($email);
     if (!$email) {
         return new WP_Error('missing_email', __( 'The sign-in provider did not provide an email address.', 'yatoon-menu-online-ordering' ));
@@ -1359,7 +1403,7 @@ function yatoon_auth_login_or_create_social_user($email, $args = []) {
     $provider = sanitize_key($args['provider'] ?? 'social');
     $sub      = sanitize_text_field($args['sub'] ?? '');
     $user     = get_user_by('email', $email);
-    if ($user && function_exists('yatoon_account_is_pending_user') && yatoon_account_is_pending_user($user)) {
+    if ($provider !== 'google' && $user && yatoon_account_is_pending_user($user)) {
         // A sign-up that was never confirmed; the provider has verified this email, so the stale record is replaced.
         yatoon_account_discard_pending_user($user);
         $user = false;
@@ -1389,7 +1433,10 @@ function yatoon_auth_login_or_create_social_user($email, $args = []) {
     }
 
     if ($provider && $sub && !get_user_meta($user_id, 'yatoon_' . $provider . '_sub', true)) {
-        update_user_meta($user_id, 'yatoon_' . $provider . '_sub', $sub);
+        $saved = update_user_meta($user_id, 'yatoon_' . $provider . '_sub', $sub);
+        if ($provider === 'google' && !$saved) {
+            return new WP_Error('social_link_save', __( 'Could not link your Google account. Please try again.', 'yatoon-menu-online-ordering' ));
+        }
     }
 
     return $user_id;

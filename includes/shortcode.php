@@ -191,7 +191,7 @@ function yatoon_menu_frontend_assets() {
         'nonceTs'           => time(),
         'bot'               => function_exists('yatoon_bot_public_config') ? yatoon_bot_public_config() : ['provider' => '', 'siteKey' => ''],
         'orderStatusNonce'  => wp_create_nonce('yatoon_order_status_nonce'),
-        'ordering_enabled'  => (int) yatoon_setting('ordering_enabled', 0),
+        'ordering_enabled'  => (int) ( $fulfillment && yatoon_setting('ordering_enabled', 0) ),
         'ordering_paused'   => (int) yatoon_service_paused(),
         'pause_message'     => $closed_message !== '' ? $closed_message : yatoon_setting('ordering_pause_message', __( 'Online ordering is temporarily paused. Please try again later.', 'yatoon-menu-online-ordering' )),
         'otp_enabled'       => (int) yatoon_setting('sms_enabled', 0),
@@ -308,7 +308,7 @@ function yatoon_menu_shortcode() {
     $featured     = array_slice(array_values(array_filter($items, static function ($item) {
         return !empty($item->featured);
     })), 0, 10);
-    $ordering     = (bool) yatoon_setting('ordering_enabled', 0);
+    $ordering     = (bool) ( yatoon_enabled_fulfillment_types() && yatoon_setting('ordering_enabled', 0) );
     $closed_msg   = yatoon_closed_message_for_today();
     $paused       = yatoon_service_paused() || !yatoon_service_accepting_at(yatoon_service_now());
     $compact_menu = (bool) yatoon_setting('compact_menu', 1);
@@ -962,6 +962,16 @@ function yatoon_render_auth_markup($show_button = true) {
               <div class="yatoon-dash-stat-col"><span id="yatoon-stat-favs">0</span><small><?php esc_html_e( 'Saved', 'yatoon-menu-online-ordering' ); ?></small></div>
             </div>
           </div>
+          <?php if (trim((string) yatoon_setting('google_login_client_id', '')) !== '') : ?>
+            <div class="yatoon-social-login-list">
+              <?php if (get_user_meta(get_current_user_id(), 'yatoon_google_sub', true)) : ?>
+                <p><?php esc_html_e( 'Google account linked.', 'yatoon-menu-online-ordering' ); ?></p>
+              <?php else : ?>
+                <p><?php esc_html_e( 'Link Google to this account', 'yatoon-menu-online-ordering' ); ?></p>
+                <div id="yatoon-google-link" class="yatoon-google-login"></div>
+              <?php endif; ?>
+            </div>
+          <?php endif; ?>
           <?php if (function_exists('yatoon_passkey_dashboard_prompt')) { yatoon_passkey_dashboard_prompt(); } ?>
           <!-- Tabs -->
           <div class="yatoon-dash-tabs">
