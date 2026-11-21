@@ -303,7 +303,7 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
         return new WP_Error('missing_delivery', __( 'Please add a delivery address.', 'yatoon-menu-online-ordering' ));
     }
 
-    if ($fulfillment === 'dinein' && $table_label === '') {
+    if ($fulfillment === 'dinein' && $table_label === '' && !empty($configured_tables)) {
         return new WP_Error('missing_table', __( 'Please add a table or pickup spot.', 'yatoon-menu-online-ordering' ));
     }
 

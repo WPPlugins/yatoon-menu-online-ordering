@@ -83,7 +83,6 @@ function yatoon_experience_hours_page() {
             update_option('yatoon_menu_ordering_start_time',$daily_from);
             update_option('yatoon_menu_ordering_end_time',$daily_to);
             update_option('yatoon_menu_closed_dates',sanitize_textarea_field(wp_unslash($_POST['closed_dates']??yatoon_setting('closed_dates',''))));
-            update_option('yatoon_menu_business_hours',sanitize_text_field(wp_unslash($_POST['business_hours']??yatoon_setting('business_hours',''))));
 			update_option( 'yatoon_menu_weekly_hours', $weekly );
 			update_option( 'yatoon_menu_weekly_hours_enabled', isset( $_POST['weekly_enabled'] ) ? 1 : 0 );
 			foreach ( array(
@@ -137,8 +136,7 @@ function yatoon_experience_hours_page() {
     <div class="yatoon-form-grid"><label><?php esc_html_e('Daily pickup opens','yatoon-menu-online-ordering'); ?><input type="time" name="ordering_start_time" value="<?php echo esc_attr(yatoon_setting('ordering_start_time','')); ?>"></label><label><?php esc_html_e('Daily pickup closes','yatoon-menu-online-ordering'); ?><input type="time" name="ordering_end_time" value="<?php echo esc_attr(yatoon_setting('ordering_end_time','')); ?>"></label></div>
     <p><label><?php esc_html_e('Closed dates','yatoon-menu-online-ordering'); ?><textarea class="large-text" name="closed_dates" rows="3" placeholder="2026-12-25|Closed for Christmas"><?php echo esc_textarea(yatoon_setting('closed_dates','')); ?></textarea></label></p>
     <p class="description"><?php esc_html_e('One date per line: YYYY-MM-DD|Closure message.','yatoon-menu-online-ordering'); ?></p>
-    <p><label><?php esc_html_e('Additional hours note (display only)','yatoon-menu-online-ordering'); ?><input type="text" class="large-text" name="business_hours" value="<?php echo esc_attr(yatoon_setting('business_hours','')); ?>"></label></p>
-    <p class="description"><?php esc_html_e('This note does not control order availability.','yatoon-menu-online-ordering'); ?></p></div>
+</div>
 	<div class="yatoon-card"><h2><?php esc_html_e( 'Kitchen timing & capacity', 'yatoon-menu-online-ordering' ); ?></h2><?php yatoon_kitchen_settings_fields(); ?><div class="yatoon-form-grid">
 	<?php
 	foreach ( array(

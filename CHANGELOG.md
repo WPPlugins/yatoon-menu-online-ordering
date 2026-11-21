@@ -1,3 +1,9 @@
+# 4.1.2
+
+- Improve restaurant logo visibility and place menu search alongside order methods.
+
+- Simplify desktop menu categories, add ordering mode buttons and restaurant-supplied dietary filters, and improve the order selection panel.
+
 # 4.1.1
 
 - Google sign-in uses the linked Google account ID. To link Google to an existing customer account, sign in first and use the Google button in your account.

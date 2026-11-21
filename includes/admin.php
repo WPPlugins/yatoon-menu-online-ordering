@@ -198,7 +198,7 @@ function yatoon_admin_launch_panel() { echo '<p>' . esc_html__( 'Publish menu it
 function yatoon_free_settings_fields() {
     $fields = [
         'restaurant_name'=>[__('Restaurant name','yatoon-menu-online-ordering'),'text','Your Restaurant'], 'restaurant_logo_id'=>[__('Restaurant logo','yatoon-menu-online-ordering'),'media',0], 'restaurant_email'=>[__('Restaurant email','yatoon-menu-online-ordering'),'email',''],
-        'restaurant_phone'=>[__('Phone','yatoon-menu-online-ordering'),'text',''], 'restaurant_address'=>[__('Address','yatoon-menu-online-ordering'),'textarea',''], 'restaurant_country'=>[__('Country / region','yatoon-menu-online-ordering'),'phone_country',''], 'restaurant_website'=>[__('Restaurant website','yatoon-menu-online-ordering'),'url',''], 'restaurant_yelp_url'=>[__('Yelp business page (receipt footer)','yatoon-menu-online-ordering'),'url',''], 'business_hours'=>[__('Additional hours note (keeps the automatic ordering hours)','yatoon-menu-online-ordering'),'text',''],
+        'restaurant_phone'=>[__('Phone','yatoon-menu-online-ordering'),'text',''], 'restaurant_address'=>[__('Address','yatoon-menu-online-ordering'),'textarea',''], 'restaurant_country'=>[__('Country / region','yatoon-menu-online-ordering'),'phone_country',''], 'restaurant_website'=>[__('Restaurant website','yatoon-menu-online-ordering'),'url',''], 'restaurant_yelp_url'=>[__('Yelp business page (receipt footer)','yatoon-menu-online-ordering'),'url',''],
         'ordering_enabled'=>[__('Enable pickup orders','yatoon-menu-online-ordering'),'checkbox',0], 'ordering_paused'=>[__('Pause new orders','yatoon-menu-online-ordering'),'checkbox',0],
         'ordering_pause_message'=>[__('Pause message','yatoon-menu-online-ordering'),'text','Ordering is temporarily paused.'], 'email_enabled'=>[__('Send order emails','yatoon-menu-online-ordering'),'checkbox',1],
         'currency_code'=>[__('Currency ISO code','yatoon-menu-online-ordering'),'text','USD'], 'currency_symbol'=>[__('Currency symbol','yatoon-menu-online-ordering'),'text','$'], 'currency_position'=>[__('Symbol position: left or right','yatoon-menu-online-ordering'),'text','left'],
@@ -261,7 +261,7 @@ function yatoon_free_sync_delivery_zones() {
 
 function yatoon_free_settings_groups() {
     return [
-        'restaurant' => [__('Restaurant','yatoon-menu-online-ordering'), __('Name and contact details shown to customers.','yatoon-menu-online-ordering'), ['restaurant_name', 'restaurant_logo_id', 'restaurant_email', 'restaurant_phone', 'restaurant_address', 'restaurant_country', 'restaurant_website', 'restaurant_yelp_url', 'business_hours'], true],
+        'restaurant' => [__('Restaurant','yatoon-menu-online-ordering'), __('Name and contact details shown to customers.','yatoon-menu-online-ordering'), ['restaurant_name', 'restaurant_logo_id', 'restaurant_email', 'restaurant_phone', 'restaurant_address', 'restaurant_country', 'restaurant_website', 'restaurant_yelp_url'], true],
         'ordering'   => [__('Ordering & pickup','yatoon-menu-online-ordering'), __('When customers can order and how long it takes.','yatoon-menu-online-ordering'), ['ordering_enabled', 'ordering_paused', 'ordering_pause_message', 'allow_scheduled_orders', 'ordering_start_time', 'ordering_end_time', 'prep_time_minutes', 'prep_extra_unique_minutes', 'prep_extra_same_minutes', 'schedule_interval_minutes', 'schedule_max_days', 'max_orders_per_slot', 'special_instructions_enabled', 'closed_dates', 'closed_message'], true],
         'pricing'    => [__('Pricing & coupons','yatoon-menu-online-ordering'), __('Currency, tax, fees and discount codes.','yatoon-menu-online-ordering'), ['currency_code', 'currency_symbol', 'currency_position', 'tax_rate', 'tax_reduced_rate', 'prices_include_tax', 'tax_delivery', 'tax_service', 'service_fee', 'coupon_rules'], false],
         'emails'     => [__('Order emails','yatoon-menu-online-ordering'), __('Confirmation emails sent to customers.','yatoon-menu-online-ordering'), ['email_enabled', 'email_from_name', 'email_from_addr', 'email_footer'], false],
@@ -382,6 +382,7 @@ function yatoon_admin_item_tag_labels() {
         'new'          => 'New',
         'spicy'        => 'Spicy',
         'vegan'        => 'Vegan',
+        'vegetarian'   => __( 'Vegetarian', 'yatoon-menu-online-ordering' ),
         'gluten-free'  => 'Gluten-Free',
         'chef-special' => 'Chef Special',
         'limited'      => 'Limited',

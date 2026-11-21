@@ -66,7 +66,6 @@ function yatoon_frontend_text_defaults() {
         'View Order'                         => __( 'View Order', 'yatoon-menu-online-ordering' ),
         'Proceed to Checkout'                => __( 'Proceed to Checkout', 'yatoon-menu-online-ordering' ),
         'Place Order'                        => __( 'Place Order', 'yatoon-menu-online-ordering' ),
-        'Pickup is available for this order.' => __( 'Pickup is available for this order.', 'yatoon-menu-online-ordering' ),
         'Featured Items'                     => __( 'Featured Items', 'yatoon-menu-online-ordering' ),
         'Search menu...'                     => __( 'Search menu...', 'yatoon-menu-online-ordering' ),
         'Order for Pickup'                   => __( 'Order for Pickup', 'yatoon-menu-online-ordering' ),
@@ -121,7 +120,7 @@ function yatoon_menu_frontend_assets() {
             'yatoon_menu_ai_display_mode', 'yatoon_menu_ai_frontend_bg_color', 'yatoon_menu_ai_frontend_font_size', 'yatoon_menu_ai_frontend_text_color',
             'yatoon_menu_ai_frontend_title', 'yatoon_menu_ai_helper_enabled', 'yatoon_menu_ai_privacy_note', 'yatoon_menu_allow_scheduled_orders',
             'yatoon_menu_apple_login_client_id', 'yatoon_menu_bilingual_display', 'yatoon_menu_bilingual_primary', 'yatoon_menu_bilingual_secondary',
-            'yatoon_menu_btn_bg', 'yatoon_menu_btn_color', 'yatoon_menu_btn_radius', 'yatoon_menu_business_hours',
+            'yatoon_menu_btn_bg', 'yatoon_menu_btn_color', 'yatoon_menu_btn_radius',
             'yatoon_menu_busy_delay_minutes', 'yatoon_menu_busy_window', 'yatoon_menu_category_order', 'yatoon_menu_closed_dates',
             'yatoon_menu_compact_menu', 'yatoon_menu_currency_code', 'yatoon_menu_currency_position', 'yatoon_menu_currency_symbol',
             'yatoon_menu_customer_accounts_enabled', 'yatoon_menu_customer_language_switcher', 'yatoon_menu_delivery_fee', 'yatoon_menu_email_policy',
@@ -175,6 +174,8 @@ function yatoon_menu_frontend_assets() {
     }
 
     $table_label = isset($_GET['yatoon_table']) ? sanitize_text_field(wp_unslash($_GET['yatoon_table'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public QR table label only pre-fills the checkout form.
+    $table_label = isset($fulfillment['dinein']) ? yatoon_resolve_table_label($table_label) : '';
+    if (is_wp_error($table_label)) { $table_label = ''; }
 
     $closed_message = yatoon_closed_message_for_today();
 
@@ -219,6 +220,7 @@ function yatoon_menu_frontend_assets() {
         'special_instructions' => (int) yatoon_setting('special_instructions_enabled', 1),
         'fulfillment'       => $fulfillment,
         'table_label'       => $table_label,
+        'table_required'    => !empty(yatoon_get_table_labels()),
         'location_key'      => yatoon_current_location_key(),
         'account_enabled'   => $accounts_enabled ? 1 : 0,
         'require_login_checkout' => (int) yatoon_setting('require_login_checkout', 0),
@@ -242,7 +244,6 @@ function yatoon_menu_frontend_assets() {
             'view'        => yatoon_frontend_text_setting('text_view_order', 'View Order'),
             'checkout'    => yatoon_frontend_text_setting('text_checkout_btn', 'Proceed to Checkout'),
             'place'       => yatoon_frontend_text_setting('text_place_order', 'Place Order'),
-            'pickup'      => yatoon_frontend_text_setting('text_pickup_notice', 'Pickup is available for this order.'),
             'featured'    => yatoon_frontend_text_setting('text_featured_title', 'Featured Items'),
             'search'      => yatoon_frontend_text_setting('text_search_placeholder', 'Search menu...'),
         ],
@@ -318,11 +319,8 @@ function yatoon_menu_shortcode() {
     $restaurant   = yatoon_setting('restaurant_name', __( 'Your Restaurant', 'yatoon-menu-online-ordering' ));
     // Use the same saved image in initial HTML and live availability responses.
     $restaurant_logo_url = yatoon_menu_restaurant_logo_url();
-    $business     = yatoon_setting('business_hours', '');
-    $show_hours   = (bool) yatoon_setting('show_hours', 1);
     $banner_text  = yatoon_frontend_text_setting('text_banner', 'Order for Pickup');
     $search_ph    = yatoon_frontend_text_setting('text_search_placeholder', 'Search menu...');
-    $pickup_text  = yatoon_frontend_text_setting('text_pickup_notice', 'Pickup is available for this order.');
     $sms_enabled  = (bool) yatoon_setting('sms_enabled', 0);
     $hero_enabled = (bool) yatoon_setting('hero_enabled', 0);
     $hero_tag     = yatoon_setting('hero_tag', '');
@@ -364,7 +362,7 @@ function yatoon_menu_shortcode() {
             <?php if ($accounts && !(bool)yatoon_setting('show_account_floating_button',0)) : ?><button type="button" class="yatoon-header-account" id="yatoon-account-btn" aria-label="<?php echo esc_attr__( 'Your account', 'yatoon-menu-online-ordering' ); ?>" title="<?php echo esc_attr__( 'Your account', 'yatoon-menu-online-ordering' ); ?>"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="3.25" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0h-15Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><?php endif; ?>
           </div>
         </div>
-        <?php if ($ordering || $order_hours_label !== '' || (bool) yatoon_setting('customer_language_switcher', 1)) : ?>
+        <?php if ($ordering) : ?>
         <div class="yatoon-header-service">
           <?php if ($ordering) : ?>
           <div class="yatoon-app-chip <?php echo $paused ? 'is-paused' : 'is-open'; ?>">
@@ -380,7 +378,6 @@ function yatoon_menu_shortcode() {
         </div>
         <?php endif; ?>
       </div>
-      <?php if ($compact_menu && $show_hours && $closed_msg === '' && trim((string) $business) !== '') : ?><p class="yatoon-business-note"><?php echo esc_html($business); ?></p><?php endif; ?>
       <?php if ($hero_enabled && $hero_title) : ?>
       <div class="yatoon-hero-banner" style="--yatoon-hero-bg:<?php echo esc_attr($hero_bg); ?>;--yatoon-hero-fg:<?php echo esc_attr(yatoon_frontend_contrast_color($hero_bg)); ?>">
         <?php if ($hero_tag) : ?><div class="yatoon-hero-tag"><?php echo esc_html($hero_tag); ?></div><?php endif; ?>
@@ -394,11 +391,8 @@ function yatoon_menu_shortcode() {
       </div>
       <?php endif; ?>
 
-      <?php if (($ordering && $banner_text) || ($show_hours && $business)) : ?>
+      <?php if ($ordering && $banner_text) : ?>
       <div class="yatoon-menu-header">
-        <?php if ($show_hours && $business) : ?>
-        <div class="yatoon-biz-hours"><?php echo esc_html($business); ?></div>
-        <?php endif; ?>
         <?php if ($ordering && $banner_text) : ?>
         <div class="yatoon-pickup-banner">
           <span class="yatoon-banner-icon" aria-hidden="true">
@@ -419,23 +413,6 @@ function yatoon_menu_shortcode() {
       </div>
       <?php endif; ?>
 
-      <?php if (!empty($featured)) : ?>
-      <div class="yatoon-featured-wrap" id="yatoon-featured-wrap">
-        <div class="yatoon-featured-header">
-          <h3 class="yatoon-featured-title"><?php echo esc_html(yatoon_frontend_text_setting('text_featured_title', 'Featured Items')); ?></h3>
-          <div class="yatoon-featured-arrows">
-            <button class="yatoon-feat-arrow" id="yatoon-feat-prev" type="button" aria-label="<?php echo esc_attr__( 'Previous featured item', 'yatoon-menu-online-ordering' ); ?>">&lsaquo;</button>
-            <button class="yatoon-feat-arrow" id="yatoon-feat-next" type="button" aria-label="<?php echo esc_attr__( 'Next featured item', 'yatoon-menu-online-ordering' ); ?>">&rsaquo;</button>
-          </div>
-        </div>
-        <div class="yatoon-featured-track" id="yatoon-featured-track">
-          <?php foreach ($featured as $featured_index => $item) : ?>
-            <?php echo yatoon_render_menu_card($item, $ordering, true, $featured_index === 0); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escapes each dynamic field before returning markup. ?>
-          <?php endforeach; ?>
-        </div>
-      </div>
-      <?php endif; ?>
-
       <div class="yatoon-search-wrap">
         <?php if (count($locations) > 1) : ?>
         <div class="yatoon-location-switcher">
@@ -443,8 +420,8 @@ function yatoon_menu_shortcode() {
             <a class="<?php echo $loc['key'] === $active_loc['key'] ? 'active' : ''; ?>" href="<?php echo esc_url(add_query_arg('yatoon_location', $loc['key'])); ?>"><?php echo esc_html($loc['name']); ?></a>
           <?php endforeach; ?>
         </div>
-        <?php elseif (!empty($active_loc['hours']) || !empty($active_loc['address'])) : ?>
-        <div class="yatoon-location-note"><?php echo esc_html(trim((($active_loc['name'] ?? '') === 'Main Location' ? ($active_loc['address'] ?? '') : ($active_loc['name'] ?? '')) . ' ' . ($active_loc['hours'] ? '- ' . $active_loc['hours'] : ''))); ?></div>
+        <?php elseif (($ordering && !empty($active_loc['hours'])) || !empty($active_loc['address'])) : ?>
+        <div class="yatoon-location-note"><?php echo esc_html(trim((($active_loc['name'] ?? '') === 'Main Location' ? ($active_loc['address'] ?? '') : ($active_loc['name'] ?? '')) . ' ' . ($ordering && !empty($active_loc['hours']) ? (($active_loc['address'] ?? '') !== '' ? '- ' : '') . $active_loc['hours'] : ''))); ?></div>
         <?php endif; ?>
         <form class="yatoon-search-box" role="search" autocomplete="off" data-form-type="other">
           <span class="yatoon-search-icon" aria-hidden="true">
@@ -494,13 +471,8 @@ function yatoon_menu_shortcode() {
         </div>
       <?php endif; ?>
 
-      <div class="yatoon-search-results" id="yatoon-search-results" style="display:none">
-        <div class="yatoon-section-label"><?php esc_html_e( 'Search results', 'yatoon-menu-online-ordering' ); ?></div>
-        <div class="yatoon-items-list" id="yatoon-search-list"></div>
-      </div>
-
       <?php if (count($grouped) > 1) : ?>
-      <nav class="yatoon-cat-nav" id="yatoon-cat-nav">
+      <nav class="yatoon-cat-nav" id="yatoon-cat-nav" aria-label="<?php esc_attr_e( 'Menu categories', 'yatoon-menu-online-ordering' ); ?>">
         <button class="yatoon-cat-hamburger" id="yatoon-cat-hamburger" type="button" aria-label="<?php echo esc_attr__( 'Browse menu categories', 'yatoon-menu-online-ordering' ); ?>" aria-expanded="false" aria-controls="yatoon-cat-panel">
           <span class="yatoon-cat-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
           <span class="yatoon-cat-hamburger-label" id="yatoon-cat-current"><?php esc_html_e( 'Full Menu', 'yatoon-menu-online-ordering' ); ?></span>
@@ -512,18 +484,65 @@ function yatoon_menu_shortcode() {
           <?php endforeach; ?>
         </div>
         <div class="yatoon-cat-nav-row" id="yatoon-cat-nav-row">
-        <button class="yatoon-cat-nav-icon" id="yatoon-cat-nav-icon" type="button" aria-label="<?php echo esc_attr__( 'Open menu categories', 'yatoon-menu-online-ordering' ); ?>" aria-expanded="false" aria-controls="yatoon-cat-panel"><span class="yatoon-cat-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></button>
-          <button class="yatoon-cat-arrow yatoon-cat-prev" id="yatoon-cat-prev" type="button" aria-label="<?php echo esc_attr__( 'Previous category', 'yatoon-menu-online-ordering' ); ?>">&lsaquo;</button>
           <div class="yatoon-cat-nav-inner" id="yatoon-cat-nav-inner">
             <?php foreach ($grouped as $cat => $cat_items) : ?>
             <a class="yatoon-cat-tab<?php echo $cat === array_key_first($grouped) ? ' active' : ''; ?>" aria-current="<?php echo $cat === array_key_first($grouped) ? 'true' : 'false'; ?>" href="#<?php echo esc_attr('yatoon-sec-' . sanitize_title($cat)); ?>" data-target="<?php echo esc_attr('yatoon-sec-' . sanitize_title($cat)); ?>"><?php echo yatoon_menu_bilingual_text($cat, $category_secondary[$cat] ?? '', 'category'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Helper escapes both language labels. ?></a>
             <?php endforeach; ?>
           </div>
-          <button class="yatoon-cat-arrow yatoon-cat-next" id="yatoon-cat-next" type="button" aria-label="<?php echo esc_attr__( 'Next category', 'yatoon-menu-online-ordering' ); ?>">&rsaquo;</button>
         </div>
+        <?php if (!$ordering) : ?><button type="button" id="yatoon-cat-more" class="yatoon-cat-more" aria-controls="yatoon-cat-nav-inner" aria-expanded="false" data-more="<?php esc_attr_e('More categories', 'yatoon-menu-online-ordering'); ?>" data-less="<?php esc_attr_e('Show fewer', 'yatoon-menu-online-ordering'); ?>" hidden><?php esc_html_e('More categories', 'yatoon-menu-online-ordering'); ?></button><?php endif; ?>
       </nav>
       <?php endif; ?>
 
+      <?php
+      $dietary_preferences = array( 'vegetarian' => false, 'vegan' => false, 'gluten-free' => false );
+      foreach ($items as $item) {
+          foreach (yatoon_storefront_dietary_tags($item) as $tag) {
+              $dietary_preferences[$tag] = true;
+          }
+      }
+      $dietary_preferences = array_filter($dietary_preferences);
+      ?>
+      <?php if ($dietary_preferences) : ?>
+      <div class="yatoon-dietary">
+        <div class="yatoon-dietary-control">
+          <label for="yatoon-dietary-preference"><?php esc_html_e( 'Dietary preference', 'yatoon-menu-online-ordering' ); ?></label>
+          <select id="yatoon-dietary-preference" aria-describedby="yatoon-dietary-note">
+            <option value=""><?php esc_html_e( 'All dishes', 'yatoon-menu-online-ordering' ); ?></option>
+            <?php foreach (array_keys($dietary_preferences) as $tag) : ?>
+              <option value="<?php echo esc_attr($tag); ?>"><?php echo esc_html(yatoon_menu_diet_label($tag)); ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <small id="yatoon-dietary-note"><?php esc_html_e( 'Based on restaurant labels. For allergies, please check with staff.', 'yatoon-menu-online-ordering' ); ?></small>
+      </div>
+      <?php endif; ?>
+
+      <div class="yatoon-catalog-layout">
+      <div class="yatoon-catalog-content">
+      <?php if (!empty($featured)) : ?>
+      <div class="yatoon-featured-wrap" id="yatoon-featured-wrap">
+        <div class="yatoon-featured-header">
+          <h3 class="yatoon-featured-title"><?php echo esc_html(yatoon_frontend_text_setting('text_featured_title', 'Featured Items')); ?></h3>
+          <div class="yatoon-featured-arrows">
+            <button class="yatoon-feat-arrow" id="yatoon-feat-prev" type="button" aria-label="<?php echo esc_attr__( 'Previous featured item', 'yatoon-menu-online-ordering' ); ?>">&lsaquo;</button>
+            <button class="yatoon-feat-arrow" id="yatoon-feat-next" type="button" aria-label="<?php echo esc_attr__( 'Next featured item', 'yatoon-menu-online-ordering' ); ?>">&rsaquo;</button>
+          </div>
+        </div>
+        <div class="yatoon-featured-track" id="yatoon-featured-track">
+          <?php foreach ($featured as $featured_index => $item) : ?>
+            <?php echo yatoon_render_menu_card($item, $ordering, true, $featured_index === 0); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escapes each dynamic field before returning markup. ?>
+          <?php endforeach; ?>
+        </div>
+      </div>
+      <?php endif; ?>
+
+      <div class="yatoon-search-results" id="yatoon-search-results" style="display:none">
+        <div class="yatoon-section-label"><?php esc_html_e( 'Search results', 'yatoon-menu-online-ordering' ); ?></div>
+        <div class="yatoon-items-list" id="yatoon-search-list"></div>
+      </div>
+
+      <p id="yatoon-dietary-empty" class="yatoon-menu-empty" role="status" hidden><?php esc_html_e( 'No dishes match this preference.', 'yatoon-menu-online-ordering' ); ?></p>
       <div class="yatoon-menu-body" id="yatoon-menu-body">
         <?php foreach ($grouped as $cat => $cat_items) : ?>
         <section class="yatoon-section" id="<?php echo esc_attr('yatoon-sec-' . sanitize_title($cat)); ?>">
@@ -536,9 +555,11 @@ function yatoon_menu_shortcode() {
         </section>
         <?php endforeach; ?>
       </div>
+      </div>
+      </div>
     </div>
 
-    <?php echo yatoon_render_cart_markup($ordering, $pickup_text, $restaurant); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer only returns controlled markup with escaped dynamic values. ?>
+    <?php echo yatoon_render_cart_markup($ordering, '', $restaurant); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer only returns controlled markup with escaped dynamic values. ?>
 
     <?php if (count($grouped) > 1) : ?>
     <div id="yatoon-cat-panel" class="yatoon-cat-panel" style="display:none;" aria-hidden="true">
@@ -546,7 +567,6 @@ function yatoon_menu_shortcode() {
         <div class="yatoon-cat-panel-head">
           <div>
             <div class="yatoon-cat-panel-title"><?php echo esc_html($restaurant); ?></div>
-            <?php if ($business) : ?><div class="yatoon-cat-panel-subtitle"><?php echo esc_html($business); ?></div><?php endif; ?>
           </div>
           <button id="yatoon-cat-panel-close" class="yatoon-cat-panel-close" type="button" aria-label="<?php echo esc_attr__( 'Close categories', 'yatoon-menu-online-ordering' ); ?>">&times;</button>
         </div>
@@ -575,6 +595,10 @@ function yatoon_dish_placeholder_svg() {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12.5" r="6"/><circle cx="12" cy="12.5" r="2.6"/><path d="M3 4v5.2a1.8 1.8 0 0 0 1.8 1.8M4.8 4v16M6.6 4v5.2A1.8 1.8 0 0 1 4.8 11M21 4c-1.6 1.1-2.4 3-2.4 5.2V13H21V20"/></svg>';
 }
 
+function yatoon_storefront_dietary_tags($item) {
+    return array_intersect(array('vegetarian', 'vegan', 'gluten-free'), (array) $item->tags);
+}
+
 function yatoon_render_menu_card($item, $ordering, $featured = false, $priority = false) {
     $modifier_json = wp_json_encode($item->modifiers);
     $search        = strtolower($item->name . ' ' . $item->description . ' ' . $item->category . ' ' . ($item->source_search ?? ''));
@@ -589,6 +613,7 @@ function yatoon_render_menu_card($item, $ordering, $featured = false, $priority 
       class="<?php echo esc_attr($wrapper_class); ?>"
       data-id="<?php echo esc_attr($item->id); ?>"
       data-name="<?php echo esc_attr($item->name); ?>"
+      data-dietary="<?php echo esc_attr(implode(' ', yatoon_storefront_dietary_tags($item))); ?>"
       data-bilingual-name="<?php echo esc_attr($item->bilingual_name ?? ''); ?>"
       data-price="<?php echo esc_attr(number_format((float) $item->price, 2, '.', '')); ?>"
       data-desc="<?php echo esc_attr($item->description); ?>"
@@ -755,7 +780,6 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
       <div class="yatoon-checkout-sheet" role="dialog" aria-modal="true" aria-labelledby="yatoon-checkout-title">
         <button id="yatoon-checkout-close" class="yatoon-modal-close" type="button" aria-label="<?php echo esc_attr__( 'Close checkout', 'yatoon-menu-online-ordering' ); ?>">&times;</button>
         <h2 id="yatoon-checkout-title"><?php esc_html_e( 'Checkout', 'yatoon-menu-online-ordering' ); ?></h2>
-        <?php if ($pickup_text) : ?><div class="yatoon-pickup-notice"><?php echo esc_html($pickup_text); ?></div><?php endif; ?>
         <div id="yatoon-checkout-alert" class="yatoon-checkout-alert" role="alert" style="display:none"></div>
         <?php if ($accounts) : ?>
         <div id="yatoon-checkout-auth-prompt" class="yatoon-checkout-auth-prompt" style="display:none">
@@ -795,8 +819,9 @@ function yatoon_render_cart_markup($ordering, $pickup_text, $restaurant) {
           <textarea id="yatoon-delivery-address" rows="2" placeholder="<?php echo esc_attr__( 'Street, apt, buzzer, delivery notes', 'yatoon-menu-online-ordering' ); ?>"></textarea><label for="yatoon-delivery-postal"><?php esc_html_e( 'Postal / ZIP code', 'yatoon-menu-online-ordering' ); ?></label><input id="yatoon-delivery-postal" type="text" autocomplete="postal-code" maxlength="16">
         </div>
         <div class="yatoon-form-row" id="yatoon-table-row" style="display:none">
-          <label for="yatoon-table-label"><?php esc_html_e( 'Table / pickup spot', 'yatoon-menu-online-ordering' ); ?></label>
-          <input id="yatoon-table-label" type="text" placeholder="<?php echo esc_attr__( 'Table 12 / Parking Spot 3', 'yatoon-menu-online-ordering' ); ?>">
+          <label for="yatoon-table-label"><?php esc_html_e( 'Table number', 'yatoon-menu-online-ordering' ); ?></label>
+          <input id="yatoon-table-label" type="text" maxlength="120" aria-describedby="yatoon-table-help" placeholder="<?php echo esc_attr__( 'Enter your table number', 'yatoon-menu-online-ordering' ); ?>">
+          <p id="yatoon-table-help" class="yatoon-table-help"></p>
         </div>
         <div class="yatoon-form-row">
           <label for="yatoon-cust-name"><?php esc_html_e( 'Name *', 'yatoon-menu-online-ordering' ); ?></label>

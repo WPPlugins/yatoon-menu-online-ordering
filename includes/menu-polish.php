@@ -60,6 +60,7 @@ function yatoon_menu_diet_label( $tag ) {
 		'spicy'        => __( 'Spicy', 'yatoon-menu-online-ordering' ),
 		'vegan'        => __( 'Vegan', 'yatoon-menu-online-ordering' ),
 		'gluten_free'  => __( 'Gluten-free', 'yatoon-menu-online-ordering' ),
+		'vegetarian'   => __( 'Vegetarian', 'yatoon-menu-online-ordering' ),
 		'gluten-free'  => __( 'Gluten-free', 'yatoon-menu-online-ordering' ),
 		'chef_special' => __( 'Chef special', 'yatoon-menu-online-ordering' ),
 		'limited'      => __( 'Limited', 'yatoon-menu-online-ordering' ),
@@ -224,6 +225,8 @@ add_action( 'yatoon_menu_assets_enqueued', 'yatoon_menu_polish_assets' );
 function yatoon_menu_polish_assets() {
 	wp_enqueue_style( 'yatoon-polish', YATOON_MENU_URL . 'assets/css/polish.css', array( 'yatoon-menu' ), filemtime( YATOON_MENU_PATH . 'assets/css/polish.css' ) );
 	wp_enqueue_style( 'yatoon-refresh', YATOON_MENU_URL . 'assets/css/refresh.css', array( 'yatoon-menu', 'yatoon-polish' ), filemtime( YATOON_MENU_PATH . 'assets/css/refresh.css' ) );
+	wp_enqueue_style( 'yatoon-storefront', YATOON_MENU_URL . 'assets/css/storefront.css', array( 'yatoon-refresh', 'yatoon-restaurant-header' ), YATOON_MENU_VERSION . '.' . filemtime( YATOON_MENU_PATH . 'assets/css/storefront.css' ) );
+	wp_enqueue_script( 'yatoon-menu-only-layout', YATOON_MENU_URL . 'assets/js/menu-only-layout.js', array( 'yatoon-menu' ), filemtime( YATOON_MENU_PATH . 'assets/js/menu-only-layout.js' ), true );
 	wp_set_script_translations( 'yatoon-menu', 'yatoon-menu-online-ordering', YATOON_MENU_PATH . 'languages' );
 	$allergens = array();
 	$items     = yatoon_get_display_menu_items();

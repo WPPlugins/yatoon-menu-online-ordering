@@ -22,13 +22,16 @@
 		});
 		return bottom;
 	}
-	// A long order must show every line: when the summary card is taller than the screen it scrolls with the page instead of sticking.
+	// Account for the category bar above the selection panel and short viewports.
 	function fitOrder(px) {
-		var wrap = document.getElementById('yatoon-wrap'), inner = wrap && wrap.querySelector(':scope > .yatoon-desktop-order .yatoon-desktop-order-inner');
+		var wrap = document.getElementById('yatoon-wrap');
+		var inner = wrap && wrap.querySelector('.yatoon-catalog-layout > .yatoon-desktop-order .yatoon-desktop-order-inner');
 		if (!inner) { return; }
-		var h = inner.offsetHeight, tall = h > (window.innerHeight || 800) - px - 40;
-		wrap.classList.toggle('yatoon-order-tall', tall);
-		if (tall) { wrap.style.setProperty('--yt-order-h', (h + 48) + 'px'); } else { wrap.style.removeProperty('--yt-order-h'); }
+		var nav = document.getElementById('yatoon-cat-nav');
+		var navHeight = nav ? nav.offsetHeight : 0;
+		wrap.style.setProperty('--yt-selection-nav-height', navHeight + 'px');
+		var available = (window.innerHeight || 800) - px - navHeight - 24;
+		wrap.classList.toggle('yatoon-selection-unstuck', inner.offsetHeight > available);
 	}
 	function apply() {
 		queued = false;
@@ -43,7 +46,10 @@
 	if (window.MutationObserver) {
 		var watch = function () {
 			var w = document.getElementById('yatoon-wrap');
-			if (w) { new MutationObserver(queue).observe(w, { childList: true, subtree: true }); }
+			if (!w) { return; }
+			new MutationObserver(queue).observe(w, { childList: true, subtree: true });
+			var nav = document.getElementById('yatoon-cat-nav');
+			if (nav && window.ResizeObserver) { new ResizeObserver(queue).observe(nav); }
 		};
 		if (document.readyState !== 'loading') { watch(); } else { document.addEventListener('DOMContentLoaded', watch); }
 	}

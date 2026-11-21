@@ -155,3 +155,13 @@ body.admin-bar{--yt-sticky-top:32px}
 #yatoon-app#yatoon-app #yatoon-drawer #yatoon-share-cart{color:#344054;text-decoration:underline;background:transparent;border:0;box-shadow:none}
 #yatoon-app#yatoon-app #yatoon-drawer #yatoon-share-cart:hover,#yatoon-app#yatoon-app #yatoon-drawer #yatoon-share-cart:focus-visible{background:#f2f4f7;color:#101828}
 #yatoon-app#yatoon-app #yatoon-drawer #yatoon-share-cart:focus:not(:focus-visible){outline:0;box-shadow:none}
+
+/* Dish and featured add buttons: light treatment across interaction states. */
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap :is(.yatoon-item-add-circle,.yatoon-feat-add),
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap :is(.yatoon-item-add-circle,.yatoon-feat-add):is(:hover,:focus,:active){background:#fff;color:#101828;border:1px solid #d0d5dd;box-shadow:0 2px 8px rgba(16,24,40,.16)}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap :is(.yatoon-item-add-circle,.yatoon-feat-add):focus-visible{outline:2px solid #475467;outline-offset:2px;box-shadow:0 2px 8px rgba(16,24,40,.16)}
+
+/* Added dishes: keep the plus button dark so the selected state is easy to spot. */
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-has-qty :is(.yatoon-item-add-circle,.yatoon-feat-add),
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-has-qty :is(.yatoon-item-add-circle,.yatoon-feat-add):is(:hover,:focus,:focus-visible,:active){background:#101828;color:#fff;border-color:#fff;box-shadow:0 2px 8px rgba(16,24,40,.22)}
+#yatoon-app#yatoon-app #yatoon-wrap#yatoon-wrap#yatoon-wrap .yatoon-has-qty :is(.yatoon-item-add-circle,.yatoon-feat-add):focus-visible{outline:2px solid #101828;outline-offset:2px}

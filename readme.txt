@@ -3,7 +3,7 @@ Contributors: yatoon, freemius
 Tags: restaurant menu, online ordering, food ordering, restaurant, takeout
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 4.1.1
+Stable tag: 4.1.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -45,16 +45,15 @@ The optional AI Food Assistant suggests dishes from your menu when a WordPress A
 3. Customer sign-in for saved favorites and faster reordering.
 4. Customer account creation with email and an optional phone number.
 5. Mobile cart with selected items, quantities and order total.
-6. Pickup checkout with an order summary and ASAP option.
+6. Checkout summary with itemized dishes, total and order type.
 7. Scheduled pickup time and customer contact details.
-8. Yatoon Pro checkout payment and tip options.
-9. Yatoon Pro express payments and secure card entry.
-10. Order confirmation with number, pickup time and total.
-11. Customer order tracking from received through pickup.
-12. Restaurant orders list with status, pickup details and order summary.
-13. Kitchen controls and new, preparing and ready order lanes.
-14. Restaurant menu management for dishes, prices and availability.
-15. Restaurant setup dashboard and launch readiness checklist.
+8. Yatoon Pro express payments, tips and secure card checkout.
+9. Order confirmation with number, pickup time and total.
+10. Customer order tracking from received through pickup.
+11. Restaurant orders list with status, pickup details and order summary.
+12. Kitchen controls and new, preparing and ready order lanes.
+13. Restaurant menu management for dishes, prices and availability.
+14. Restaurant setup dashboard and launch readiness checklist.
 
 == Translation notes ==
 
@@ -193,6 +192,10 @@ Analytics & integrations offers an optional ecommerce event bridge for your exis
 The Appearance screen offers everyday and seasonal menu themes, including Christmas. You can switch themes at any time; theme selection does not change prices or ordering settings.
 
 == Changelog ==
+
+= 4.1.2 =
+* Improve restaurant logo visibility and place menu search alongside order methods.
+* Simplify desktop menu categories, add ordering mode buttons and restaurant-supplied dietary filters, and improve the order selection panel.
 
 = 4.1.1 =
 * Google sign-in uses the linked Google account ID. To link Google to an existing customer account, sign in first and use the Google button in your account.

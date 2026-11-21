@@ -8119,3 +8119,57 @@ msgstr ""
 
 msgid "Open order"
 msgstr ""
+
+msgid "Dietary preference"
+msgstr ""
+
+msgid "All dishes"
+msgstr ""
+
+msgid "Vegetarian"
+msgstr ""
+
+msgid "Based on restaurant labels. For allergies, please check with staff."
+msgstr ""
+
+msgid "No dishes match this preference."
+msgstr ""
+
+msgid "No dishes match your search."
+msgstr ""
+
+msgid "Table order"
+msgstr ""
+
+msgid "Ordering at the restaurant. Confirm your table when you check out."
+msgstr ""
+
+msgid "Review table order"
+msgstr ""
+
+msgid "Takeaway"
+msgstr ""
+
+msgid "Pick up at the restaurant. Choose a collection time at checkout."
+msgstr ""
+
+msgid "Continue to pickup"
+msgstr ""
+
+msgid "Enter your address at checkout to confirm your delivery area and fees."
+msgstr ""
+
+msgid "Continue to delivery"
+msgstr ""
+
+msgid "Order method"
+msgstr ""
+
+msgid "Ordering for table %s."
+msgstr ""
+
+msgid "Your selection"
+msgstr ""
+
+msgid "Add a dish to start your order."
+msgstr ""

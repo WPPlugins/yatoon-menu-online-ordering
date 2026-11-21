@@ -386,3 +386,7 @@ article.yatoon-has-menu-shortcode>.entry-header .entry-title{display:none!import
 #yatoon-app#yatoon-app #yatoon-success-overlay.yatoon-dark #yatoon-success-close:hover,
 #yatoon-app#yatoon-app #yatoon-success-overlay.yatoon-dark #yatoon-success-close:active { color: #f8fafc; }
 #yatoon-checkout-asap-estimate { padding: 10px 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; color: #166534; }
+
+/* Hide the estimate when unavailable or empty. */
+#yatoon-app#yatoon-app #yatoon-checkout-asap-estimate[hidden],
+#yatoon-app#yatoon-app #yatoon-checkout-asap-estimate:empty { display:none !important; }
