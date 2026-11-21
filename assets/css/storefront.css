@@ -393,3 +393,23 @@
   outline:2px solid var(--yt-theme-text,#172033);
   outline-offset:2px;
 }
+/* ── Dish tags: icon + label pills (spice level, dietary, notices) ───────── */
+#yatoon-app#yatoon-app #yatoon-wrap .yatoon-item-tag,
+.yatoon-modal-tags .yatoon-item-tag { display: inline-flex; align-items: center; gap: 4px; }
+.yatoon-modal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.yatoon-modal-tags .yatoon-item-tag { min-height: 24px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.5; white-space: nowrap; background: #fff1d6; color: #87570b; }
+#yatoon-app#yatoon-app #yatoon-wrap .yatoon-tag-icon,
+.yatoon-modal-tags .yatoon-tag-icon { font-size: 12px; line-height: 1; letter-spacing: -1px; }
+#yatoon-app#yatoon-app #yatoon-wrap .yatoon-tag-kind-spice,
+.yatoon-modal-tags .yatoon-tag-kind-spice { background: #fde8e2; color: #a3351a; }
+#yatoon-app#yatoon-app #yatoon-wrap .yatoon-tag-kind-diet,
+.yatoon-modal-tags .yatoon-tag-kind-diet { background: #e3f3e6; color: #1d5b2d; }
+#yatoon-app#yatoon-app #yatoon-wrap .yatoon-tag-kind-notice,
+.yatoon-modal-tags .yatoon-tag-kind-notice { background: #fff0c9; color: #7a4a00; }
+#yatoon-app#yatoon-app #yatoon-wrap .yatoon-tag-chef_special,
+.yatoon-modal-tags .yatoon-tag-chef_special { background: #E8DAEF; color: #512E5F; }
+#yatoon-app#yatoon-app #yatoon-wrap .yatoon-tag-text { text-transform: none; }
+#yatoon-wrap[data-yatoon-theme="dark"] .yatoon-tag-kind-spice, .yatoon-dark .yatoon-tag-kind-spice { background: #4a2219; color: #ffc9b8; }
+#yatoon-wrap[data-yatoon-theme="dark"] .yatoon-tag-kind-diet, .yatoon-dark .yatoon-tag-kind-diet { background: #1d3a25; color: #b9e8c4; }
+#yatoon-wrap[data-yatoon-theme="dark"] .yatoon-tag-kind-notice, .yatoon-dark .yatoon-tag-kind-notice { background: #433111; color: #ffdf9a; }
+.yatoon-sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

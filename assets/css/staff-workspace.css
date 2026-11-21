@@ -230,3 +230,15 @@ body.rtl.yatoon-workspace-page #wpcontent, body.rtl.yatoon-workspace-page #wpfoo
 .ys-sidebar .yatoon-adminnav-view{display:block;margin:10px 0 0;padding:7px 8px;font-size:12px;color:var(--ys-muted);text-decoration:underline}
 
 .ys-breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;color:var(--ys-muted);font-size:12px}.ys-breadcrumb a{color:var(--ys-muted);text-decoration:none}.ys-breadcrumb a:hover{text-decoration:underline}.ys-breadcrumb [aria-current]{color:var(--ys-ink);font-weight:600}.ys-breadcrumb a:focus-visible{outline:2px solid var(--ys-green);outline-offset:3px}
+
+/* Sidebar quick search */
+.ys-search { margin: -12px 4px 16px; }
+.ys-search input[type="search"] { width: 100%; height: 34px; min-height: 34px; margin: 0; padding: 0 10px 0 30px; border: 1px solid var(--ys-line); border-radius: 9px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2365736a' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center; box-shadow: none; color: var(--ys-ink); font-size: 13px; }
+.ys-search input[type="search"]:focus { border-color: var(--ys-green); outline: 2px solid var(--ys-soft-green); outline-offset: 0; }
+.ys-search-results { margin: 6px 0 0; padding: 4px; border: 1px solid var(--ys-line); border-radius: 9px; background: #fff; list-style: none; }
+.ys-search-results[hidden] { display: none; }
+.ys-search-results li { margin: 0; }
+.ys-search-results a { display: block; padding: 7px 8px; border-radius: 6px; color: var(--ys-ink); font-size: 13px; line-height: 1.3; text-decoration: none; }
+.ys-search-results a:hover, .ys-search-results a.is-focused { background: var(--ys-soft-green); color: var(--ys-green); }
+.ys-search-results .ys-search-dish a { color: var(--ys-muted); border-top: 1px solid var(--ys-line); border-radius: 0 0 6px 6px; margin-top: 2px; }
+.ys-search-empty { padding: 7px 8px; color: var(--ys-muted); font-size: 12px; }

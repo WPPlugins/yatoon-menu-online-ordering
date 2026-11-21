@@ -3,7 +3,7 @@ Contributors: yatoon, freemius
 Tags: restaurant menu, online ordering, food ordering, restaurant, takeout
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 4.1.2
+Stable tag: 4.1.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -54,7 +54,6 @@ The optional AI Food Assistant suggests dishes from your menu when a WordPress A
 12. Kitchen controls and new, preparing and ready order lanes.
 13. Restaurant menu management for dishes, prices and availability.
 14. Restaurant setup dashboard and launch readiness checklist.
-
 == Translation notes ==
 
 Translations are provided as a convenience. Google Translate machine translation was used as a starting point for non-English catalogues. English (UK) adapts English (US) spelling and ordering terms; Mexican Spanish uses the Mexico locale, with common customer-facing ordering and checkout text reviewed. The catalogues have not received complete professional native-speaker review and may need local proofreading. Restaurant-written menu content is translated only after the owner configures and runs the translation service or enables automatic updates.
@@ -192,6 +191,15 @@ Analytics & integrations offers an optional ecommerce event bridge for your exis
 The Appearance screen offers everyday and seasonal menu themes, including Christmas. You can switch themes at any time; theme selection does not change prices or ordering settings.
 
 == Changelog ==
+
+= 4.1.3 =
+* Dish tags now show icons, with a spice level and a clearer allergen list.
+* Cleaner dish editor with collapsible sections and an add-a-language picker.
+* Tidier dietary filter row, which can be hidden in Appearance settings.
+* Menu list search filters as you type and also finds categories, tags and translated names.
+* New quick search box in the admin sidebar to jump to any page or find a dish.
+* Dish translations no longer ask for a category, and link to where two-language display is turned on.
+* The missing translation API key message is now a link to the Translation settings.
 
 = 4.1.2 =
 * Improve restaurant logo visibility and place menu search alongside order methods.

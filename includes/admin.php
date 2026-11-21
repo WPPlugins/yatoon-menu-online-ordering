@@ -223,7 +223,7 @@ function yatoon_free_settings_fields() {
         'bot_secret_key'=>[__('Spam check secret key','yatoon-menu-online-ordering'),'password',''],
         'delete_data_on_uninstall'=>[__('Delete all Yatoon Menu orders, customer data and settings when the plugin is deleted (leave off when switching between Free and Pro)','yatoon-menu-online-ordering'),'checkbox',0],
         'menu_layout'=>[__('Desktop dishes per row','yatoon-menu-online-ordering'),'layout','single'],
-        'hero_enabled'=>[__('Show promo banner above the menu (off by default)','yatoon-menu-online-ordering'),'checkbox',0], 'hero_title'=>[__('Hero title','yatoon-menu-online-ordering'),'text','Order direct from us'],
+        'show_dietary_filter'=>[__('Show dietary preference filter above the menu','yatoon-menu-online-ordering'),'checkbox',1], 'hero_enabled'=>[__('Show promo banner above the menu (off by default)','yatoon-menu-online-ordering'),'checkbox',0], 'hero_title'=>[__('Hero title','yatoon-menu-online-ordering'),'text','Order direct from us'],
         'btn_bg'=>[__('Button background','yatoon-menu-online-ordering'),'color','#111111'], 'btn_color'=>[__('Button text','yatoon-menu-online-ordering'),'color','#ffffff'],
         'email_from_addr'=>[__('Sender email','yatoon-menu-online-ordering'),'email',''], 'email_from_name'=>[__('Sender name','yatoon-menu-online-ordering'),'text',''], 'email_footer'=>[__('Email footer','yatoon-menu-online-ordering'),'textarea',''],
         'allow_delivery'=>[__('Offer delivery','yatoon-menu-online-ordering'),'checkbox',0],
@@ -269,7 +269,7 @@ function yatoon_free_settings_groups() {
         'accounts'   => [__('Customer accounts & login','yatoon-menu-online-ordering'), __('Optional sign-in so customers can reorder faster.','yatoon-menu-online-ordering'), ['customer_accounts_enabled', 'require_login_checkout', 'google_login_client_id', 'facebook_login_app_id', 'facebook_login_app_secret', 'apple_login_client_id'], false],
         'payments'   => [__('Online payments','yatoon-menu-online-ordering'), __('Let customers pay by card with Stripe. Pay at pickup stays available.','yatoon-menu-online-ordering'), ['stripe_enabled', 'stripe_test_mode', 'stripe_test_pub', 'stripe_test_secret', 'stripe_pub_key', 'stripe_secret_key', 'stripe_webhook_url', 'stripe_webhook_secret', 'stripe_test_webhook_secret'], false],
         'delivery'   => [__('Delivery','yatoon-menu-online-ordering'), __('Deliver to nearby customers for a flat fee.','yatoon-menu-online-ordering'), ['allow_delivery', 'delivery_fee', 'delivery_minimum', 'delivery_postal_codes', 'postal_required'], false],
-        'look'       => [__('Appearance','yatoon-menu-online-ordering'), __('Choose a complete menu theme or customize the menu layout and colors.','yatoon-menu-online-ordering'), ['menu_layout', 'hero_enabled', 'hero_title', 'btn_bg', 'btn_color'], false],
+        'look'       => [__('Appearance','yatoon-menu-online-ordering'), __('Choose a complete menu theme or customize the menu layout and colors.','yatoon-menu-online-ordering'), ['menu_layout', 'show_dietary_filter', 'hero_enabled', 'hero_title', 'btn_bg', 'btn_color'], false],
         'security'   => [__('Security & data','yatoon-menu-online-ordering'), __('Spam protection, proxy settings and uninstall behaviour.','yatoon-menu-online-ordering'), ['bot_provider', 'bot_site_key', 'bot_secret_key', 'trusted_proxy_header', 'delete_data_on_uninstall'], false],
     ];
 }
@@ -377,15 +377,23 @@ function yatoon_admin_page() {
 }
 
 function yatoon_admin_item_tag_labels() {
+    $labels = [];
+    foreach (yatoon_menu_tag_definitions() as $tag => $def) {
+        if ('spice' !== $def['kind']) {
+            $labels[$tag] = $def['label'];
+        }
+    }
+    return $labels;
+}
+
+/** Spice level choices stored in the dish tags (spicy-1..3; plain spicy is the older, level-less tag). */
+function yatoon_admin_spice_options() {
     return [
-        'popular'      => 'Popular',
-        'new'          => 'New',
-        'spicy'        => 'Spicy',
-        'vegan'        => 'Vegan',
-        'vegetarian'   => __( 'Vegetarian', 'yatoon-menu-online-ordering' ),
-        'gluten-free'  => 'Gluten-Free',
-        'chef-special' => 'Chef Special',
-        'limited'      => 'Limited',
+        ''        => __( 'Not spicy', 'yatoon-menu-online-ordering' ),
+        'spicy-1' => __( 'Mild', 'yatoon-menu-online-ordering' ),
+        'spicy-2' => __( 'Medium', 'yatoon-menu-online-ordering' ),
+        'spicy-3' => __( 'Hot', 'yatoon-menu-online-ordering' ),
+        'spicy'   => __( 'Spicy (level not set)', 'yatoon-menu-online-ordering' ),
     ];
 }
 
@@ -468,6 +476,10 @@ function yatoon_admin_add_page() {
         $tag_values = array_keys(yatoon_admin_item_tag_labels());
         $posted_tags = array_map('sanitize_key', (array) ($_POST['item_tags_cb'] ?? []));
         $posted_tags = array_values(array_intersect($tag_values, $posted_tags));
+        $posted_spice = sanitize_key(wp_unslash($_POST['item_spice'] ?? ''));
+        if ('' !== $posted_spice && array_key_exists($posted_spice, yatoon_admin_spice_options())) {
+            $posted_tags[] = $posted_spice;
+        }
         $modifiers = yatoon_admin_parse_modifiers_json($_POST['item_modifiers_json'] ?? '[]'); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- yatoon_admin_parse_modifiers_json() wp_unslash()es the raw JSON once, then sanitizes every field (name, price, etc.) individually; unslashing here too would double-unslash and corrupt escaped quotes inside the JSON.
 
         $category = yatoon_menu_category_from_request($_POST);
@@ -522,13 +534,15 @@ function yatoon_admin_add_page() {
             <tr><th><?php esc_html_e( 'Price', 'yatoon-menu-online-ordering' ); ?></th><td><span class="yatoon-money-input"><i><?php echo esc_html(yatoon_setting('currency_symbol', '$')); ?></i><input type="number" step="0.01" min="0" name="item_price" class="small-text" required value="<?php echo esc_attr($item->price ?? '0'); ?>"></span></td></tr>
             <tr><th><?php esc_html_e( 'Category', 'yatoon-menu-online-ordering' ); ?></th><td><?php yatoon_render_category_picker($item->category ?? ''); ?></td></tr>
             <tr><th><?php esc_html_e( 'Image', 'yatoon-menu-online-ordering' ); ?></th><td><input type="text" name="item_image" id="yatoon-image-url" class="large-text" value="<?php echo esc_attr($item->image_url ?? ''); ?>"> <button type="button" id="yatoon-media-btn" class="button"><?php esc_html_e( 'Choose Image', 'yatoon-menu-online-ordering' ); ?></button><br><img id="yatoon-preview" data-focus-x="<?php echo (int)(get_option('yatoon_menu_image_focus_'.($item->id??0),[50,50])[0]); ?>" data-focus-y="<?php echo (int)(get_option('yatoon_menu_image_focus_'.($item->id??0),[50,50])[1]); ?>" src="<?php echo esc_url($item->image_url ?? ''); ?>" style="margin-top:8px;max-width:200px;border-radius:8px;<?php echo empty($item->image_url) ? 'display:none' : ''; ?>" alt=""></td></tr>
-            <tr><th><?php esc_html_e('Kitchen workload per serving','yatoon-menu-online-ordering'); ?></th><td><input type="number" name="item_kitchen_units" min="0" max="20" class="small-text" value="<?php echo esc_attr($item_id ? get_option('yatoon_menu_kitchen_item_units_'.$item_id,'') : ''); ?>" placeholder="<?php esc_attr_e('Category default','yatoon-menu-online-ordering'); ?>"><p class="description"><?php esc_html_e('Leave blank to inherit the category. 1 = normal, 2 = double workload, 0 = no hot-kitchen workload.','yatoon-menu-online-ordering'); ?></p></td></tr>
+            <tr><th><?php esc_html_e('Kitchen workload per serving','yatoon-menu-online-ordering'); ?></th><td><input type="number" name="item_kitchen_units" min="0" max="20" class="yatoon-kitchen-units" value="<?php echo esc_attr($item_id ? get_option('yatoon_menu_kitchen_item_units_'.$item_id,'') : ''); ?>" placeholder="<?php esc_attr_e('Category default','yatoon-menu-online-ordering'); ?>"><p class="description"><?php esc_html_e('Leave blank to inherit the category. 1 = normal, 2 = double workload, 0 = no hot-kitchen workload.','yatoon-menu-online-ordering'); ?></p></td></tr>
             <tr><th><?php esc_html_e( 'Sort Order', 'yatoon-menu-online-ordering' ); ?></th><td><input type="number" name="item_order" class="small-text" value="<?php echo esc_attr($item->sort_order ?? 0); ?>"></td></tr>
             <tr><th><?php esc_html_e( 'Stock', 'yatoon-menu-online-ordering' ); ?></th><td><input type="hidden" name="item_original_stock" value="<?php echo (int)($item->stock_qty ?? -1); ?>"><input type="number" name="item_stock" min="0" class="small-text" value="<?php echo esc_attr(max(0, (int) ($item->stock_qty ?? 0))); ?>"><label class="yatoon-stock-toggle"><input type="checkbox" name="item_unlimited" value="1" <?php checked((int) ($item->stock_qty ?? -1) < 0); ?>> <?php esc_html_e( 'Unlimited stock', 'yatoon-menu-online-ordering' ); ?></label><p class="description"><?php esc_html_e( 'Turn off unlimited stock to track the remaining quantity.', 'yatoon-menu-online-ordering' ); ?></p></td></tr>
             <tr><th><?php esc_html_e( 'Max Per Order', 'yatoon-menu-online-ordering' ); ?></th><td><input type="number" name="item_max_per_order" class="small-text" min="1" value="<?php echo esc_attr($item->max_per_order ?? 10); ?>"></td></tr>
             <tr><th><?php esc_html_e( 'Available From', 'yatoon-menu-online-ordering' ); ?></th><td><input type="time" name="available_from" value="<?php echo esc_attr($availability['start'] ?? ''); ?>"> <input type="time" name="available_until" value="<?php echo esc_attr($availability['end'] ?? ''); ?>"></td></tr>
-            <tr><th style="vertical-align:top;padding-top:14px"><?php esc_html_e( 'Modifiers', 'yatoon-menu-online-ordering' ); ?></th><td><input type="hidden" name="item_modifiers_json" id="yatoon-modifiers-json" value="<?php echo esc_attr(wp_json_encode($modifiers)); ?>"><div id="yatoon-modifier-builder"></div><p id="yatoon-modifier-message" class="yatoon-mod-message" role="status" aria-live="polite"></p><button type="button" id="yatoon-add-modifier-group" class="button"><?php esc_html_e( '+ Add modifier group', 'yatoon-menu-online-ordering' ); ?></button><p class="description" style="margin-top:8px"><?php esc_html_e( 'Define option groups like Size, Extras, Spicy Level. Options with a price add to the item total.', 'yatoon-menu-online-ordering' ); ?></p><?php do_action('yatoon_after_modifier_field'); ?></td></tr>
-            <tr><th><?php esc_html_e( 'Tags', 'yatoon-menu-online-ordering' ); ?></th><td><?php foreach ($tag_labels as $tag => $label) : ?><label style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 6px 0"><input type="checkbox" name="item_tags_cb[]" value="<?php echo esc_attr($tag); ?>" <?php checked(in_array($tag, $item_tags, true), true); ?>> <?php echo esc_html($label); ?></label><?php endforeach; ?></td></tr>
+            <?php $mod_names = array_values(array_filter(array_map(static function ($g) { return is_array($g) ? trim((string) ($g['name'] ?? '')) : ''; }, (array) $modifiers))); ?>
+            <tr><th style="vertical-align:top;padding-top:14px"><?php esc_html_e( 'Modifiers', 'yatoon-menu-online-ordering' ); ?></th><td><details class="yatoon-editor-fold" id="yatoon-modifiers-fold"><summary><span class="yatoon-fold-title"><?php echo $mod_names ? esc_html(sprintf(/* translators: %d: number of option groups. */ _n('%d option group', '%d option groups', count($mod_names), 'yatoon-menu-online-ordering'), count($mod_names))) : esc_html__( 'No option groups yet', 'yatoon-menu-online-ordering' ); ?></span><?php if ($mod_names) : ?><span class="yatoon-fold-meta"><?php echo esc_html(implode(', ', $mod_names)); ?></span><?php endif; ?></summary><div class="yatoon-fold-body"><input type="hidden" name="item_modifiers_json" id="yatoon-modifiers-json" value="<?php echo esc_attr(wp_json_encode($modifiers)); ?>"><div id="yatoon-modifier-builder"></div><p id="yatoon-modifier-message" class="yatoon-mod-message" role="status" aria-live="polite"></p><button type="button" id="yatoon-add-modifier-group" class="button"><?php esc_html_e( '+ Add modifier group', 'yatoon-menu-online-ordering' ); ?></button><p class="description" style="margin-top:8px"><?php esc_html_e( 'Define option groups like Size, Extras, Spicy Level. Options with a price add to the item total.', 'yatoon-menu-online-ordering' ); ?></p><?php do_action('yatoon_after_modifier_field'); ?></div></details></td></tr>
+            <tr><th><?php esc_html_e( 'Spice level', 'yatoon-menu-online-ordering' ); ?></th><td><?php $item_spice = ''; foreach ($item_tags as $item_tag) { $item_tag = yatoon_menu_tag_key($item_tag); if (0 === strpos($item_tag, 'spicy')) { $item_spice = $item_tag; break; } } ?><select name="item_spice"><?php foreach (yatoon_admin_spice_options() as $spice_value => $spice_label) : if ('spicy' === $spice_value && 'spicy' !== $item_spice) { continue; } ?><option value="<?php echo esc_attr($spice_value); ?>" <?php selected($item_spice, $spice_value); ?>><?php echo esc_html($spice_label); ?></option><?php endforeach; ?></select><p class="description"><?php esc_html_e( 'Shows chili icons on the menu. Customers can still choose their own heat with a Spicy Level option group.', 'yatoon-menu-online-ordering' ); ?></p></td></tr>
+            <tr><th><?php esc_html_e( 'Tags', 'yatoon-menu-online-ordering' ); ?></th><td><div class="yatoon-check-grid"><?php $tag_defs = yatoon_menu_tag_definitions(); foreach ($tag_labels as $tag => $label) : ?><label class="yatoon-check-chip"><input type="checkbox" name="item_tags_cb[]" value="<?php echo esc_attr($tag); ?>" <?php checked(in_array($tag, array_map('yatoon_menu_tag_key', $item_tags), true), true); ?>><span class="yatoon-check-icon" aria-hidden="true"><?php echo esc_html($tag_defs[$tag]['icon'] ?? ''); ?></span><span class="yatoon-check-text"><?php echo esc_html($label); ?></span></label><?php endforeach; ?></div><p class="description"><?php esc_html_e( 'Only tick what your kitchen can stand behind. Dietary tags are shown to customers as restaurant-supplied information.', 'yatoon-menu-online-ordering' ); ?></p></td></tr>
             <?php yatoon_menu_dish_fields($item_id); ?>
             <tr><th><?php esc_html_e( 'Location Keys', 'yatoon-menu-online-ordering' ); ?></th><td><input type="text" name="item_location_keys" class="regular-text" value="<?php echo esc_attr(!empty($item->location_keys) ? implode(',', (array) $item->location_keys) : ''); ?>"><p class="description"><?php esc_html_e( 'Optional comma-separated location keys.', 'yatoon-menu-online-ordering' ); ?></p></td></tr>
             <tr><th><?php esc_html_e( 'Visibility', 'yatoon-menu-online-ordering' ); ?></th><td><label><input type="checkbox" name="item_active" <?php checked($item->active ?? 1, 1); ?>> <?php esc_html_e( 'Show on menu', 'yatoon-menu-online-ordering' ); ?></label><br><label><input type="checkbox" name="item_featured" <?php checked($item->featured ?? 0, 1); ?>> <?php esc_html_e( 'Show in featured carousel', 'yatoon-menu-online-ordering' ); ?></label></td></tr>

@@ -65,3 +65,25 @@
 }
 
 .yatoon-translation-locale{border:1px solid #dcdcde;border-radius:6px;margin:8px 0;padding:10px 12px;background:#fff}.yatoon-translation-locale summary{font-weight:600;cursor:pointer}.yatoon-translation-fields{display:grid;gap:8px;margin-top:12px}.yatoon-translation-fields label{display:grid;gap:4px;max-width:640px}.yatoon-translation-fields input[type=text],.yatoon-translation-fields textarea{width:100%}.yatoon-translation-status{margin-left:8px}
+
+    /* ── Editor polish: collapsible sections, wider workload field, aligned check chips ── */
+    .yatoon-wrap.yatoon-item-editor input.yatoon-kitchen-units { width: 260px; max-width: 100%; }
+    .yatoon-editor-fold { border: 1px solid #d9dee7; border-radius: 12px; background: #fff; }
+    .yatoon-editor-fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 16px; cursor: pointer; list-style-position: inside; }
+    .yatoon-editor-fold > summary .yatoon-fold-title { font-weight: 600; }
+    .yatoon-editor-fold > summary .yatoon-fold-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; color: #646970; font-size: 13px; }
+    .yatoon-editor-fold > .yatoon-fold-body { padding: 4px 16px 16px; border-top: 1px solid #eef0f3; }
+    .yatoon-editor-fold[open] > summary { border-bottom: 0; }
+    .yatoon-translation-locale[hidden], .yatoon-translation-add[hidden] { display: none; }
+    .yatoon-translation-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
+    .yatoon-translation-add select { min-width: 220px; }
+    .yatoon-translation-manage { font-size: 13px; }
+    .yatoon-wrap.yatoon-item-editor .yatoon-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 18px; margin: 0 0 8px; }
+    .yatoon-wrap.yatoon-item-editor .yatoon-check-heading { margin: 0 0 10px; }
+    .yatoon-wrap.yatoon-item-editor .yatoon-allergen-more { margin-top: 10px; }
+    .yatoon-wrap.yatoon-item-editor .yatoon-allergen-more > summary { cursor: pointer; margin-bottom: 10px; }
+    .yatoon-wrap.yatoon-item-editor label.yatoon-check-chip { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 10px; min-width: 0; margin: 0; padding: 0; font-size: 14px; font-weight: 400; line-height: 1.3; cursor: pointer; }
+    .yatoon-wrap.yatoon-item-editor label.yatoon-check-chip input[type=checkbox] { flex: 0 0 auto; align-self: center; width: 20px; height: 20px; margin: 0; position: static; transform: none; }
+    .yatoon-wrap.yatoon-item-editor .yatoon-check-chip .yatoon-check-icon { flex: 0 0 auto; width: 22px; text-align: center; font-size: 16px; line-height: 1; }
+    .yatoon-wrap.yatoon-item-editor .yatoon-check-chip .yatoon-check-text { min-width: 0; overflow-wrap: anywhere; }
+    .yatoon-wrap.yatoon-item-editor .yatoon-check-chip .yatoon-check-icon:empty { display: none; }

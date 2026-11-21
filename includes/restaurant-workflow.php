@@ -570,7 +570,7 @@ function yatoon_workflow_settings_page() {
         <?php yatoon_render_language_preferences(); ?>
         </div>
         <?php $bilingual_settings = yatoon_menu_bilingual_settings(); ?>
-        <p><label><input type="checkbox" name="bilingual_display" value="1" <?php checked( $bilingual_settings['enabled'] ); ?>> <?php esc_html_e( 'Show two menu languages together', 'yatoon-menu-online-ordering' ); ?></label></p>
+        <p id="yatoon-bilingual-setting"><label><input type="checkbox" name="bilingual_display" value="1" <?php checked( $bilingual_settings['enabled'] ); ?>> <?php esc_html_e( 'Show two menu languages together', 'yatoon-menu-online-ordering' ); ?></label></p>
         <div class="yatoon-form-grid">
         <label><?php esc_html_e( 'Primary menu language', 'yatoon-menu-online-ordering' ); ?><select name="bilingual_primary"><?php foreach ( $bilingual_settings['languages'] as $language_code => $language_label ) : ?><option value="<?php echo esc_attr( $language_code ); ?>" <?php selected( $bilingual_settings['primary'], $language_code ); ?>><?php echo esc_html( $language_label ); ?></option><?php endforeach; ?></select></label>
         <label><?php esc_html_e( 'Secondary menu language', 'yatoon-menu-online-ordering' ); ?><select name="bilingual_secondary"><?php foreach ( $bilingual_settings['languages'] as $language_code => $language_label ) : ?><option value="<?php echo esc_attr( $language_code ); ?>" <?php selected( $bilingual_settings['secondary'], $language_code ); ?>><?php echo esc_html( $language_label ); ?></option><?php endforeach; ?></select></label>

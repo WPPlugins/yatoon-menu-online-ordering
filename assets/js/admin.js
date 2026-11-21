@@ -673,3 +673,10 @@ jQuery(function($){
     }).always(function(){button.prop('disabled',false);});
   });
 });
+
+    /* Open a collapsed editor section when one of its fields fails validation, so the browser can show the message. */
+    document.addEventListener('invalid', function (e) {
+      var fold = e.target && e.target.closest ? e.target.closest('details.yatoon-editor-fold, details.yatoon-translation-locale') : null;
+      if (fold) { fold.open = true; }
+    }, true);
+    

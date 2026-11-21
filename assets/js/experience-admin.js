@@ -28,3 +28,32 @@
   var $advanced=$rows.filter(function(){return $(this).find('[name="item_order"],[name="item_max_per_order"],[name="item_location_keys"],input[type="time"]').length;});
   if($advanced.length){var $details=$('<details class="yatoon-editor-advanced"><summary>Availability, limits & sorting</summary><table class="form-table"><tbody></tbody></table></details>');$details.insertAfter($rows.closest('table').first());$details.find('tbody').append($advanced);}
 });})(jQuery);
+
+/* Menu list: filter dishes as you type (name, description, category, tags, translations). */
+(function ($) {
+  'use strict';
+  $(function () {
+    var $input = $('input[data-yatoon-live-search]');
+    if (!$input.length) { return; }
+    var $items = $('.yatoon-menu-manager-list .yatoon-manager-item');
+    var $count = $('.yatoon-menu-count');
+    var $none = $('.yatoon-menu-nomatch');
+    function run() {
+      var words = $.trim($input.val()).toLowerCase().split(/\s+/).filter(Boolean);
+      var shown = 0;
+      $items.each(function () {
+        var text = String($(this).attr('data-search') || ''), ok = true, i;
+        for (i = 0; i < words.length; i++) { if (text.indexOf(words[i]) === -1) { ok = false; break; } }
+        $(this).css('display', ok ? '' : 'none');
+        if (ok) { shown++; } else { $(this).find('input[type="checkbox"]').prop('checked', false); }
+      });
+      if ($count.length) { $count.text((words.length ? shown : $count.data('total')) + ' ' + $count.data('label')); }
+      $none.css('display', shown ? 'none' : 'block');
+    }
+    $input.on('input search', run).on('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); }
+      if (e.key === 'Escape') { $input.val(''); run(); }
+    });
+    run();
+  });
+}(jQuery));

@@ -1205,7 +1205,9 @@
     $('#yatoon-modal-desc').html(descriptionMarkup);
     var labels=((window.yatoonCommerce||{}).allergens||{})[item.id] || [];
     var $allergy=$('#yatoon-modal-allergens').empty();
-    if(labels.length)$('<strong>').text(wp.i18n.sprintf(wp.i18n.__('Contains: %s','yatoon-menu-online-ordering'),labels.join(', '))).appendTo($allergy);
+    var tagChips=((window.yatoonCommerce||{}).tagChips||{})[item.id];
+    if(tagChips)$('<div class="yatoon-modal-tags">').html(tagChips).appendTo($allergy);
+    if(labels.length)$('<strong>').text(wp.i18n.sprintf(wp.i18n.__('Contains: %s','yatoon-menu-online-ordering'),labels.join(' · '))).appendTo($allergy);
     $('<p>').text((window.yatoonCommerce||{}).allergyNotice || '').appendTo($allergy);
     $('#yatoon-modal-qty').text(item.qty);
 

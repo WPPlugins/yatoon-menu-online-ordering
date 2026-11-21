@@ -270,19 +270,29 @@ function yatoon_menu_render_item_translation_fields( $item ) {
 	$locales = function_exists('yatoon_translation_locales') ? yatoon_translation_locales() : yatoon_customer_languages();
 	unset( $locales['en_US'], $locales['en_GB'] );
 	echo '<p class="description">'.esc_html__('Generate translations here or use the background full-menu translation. You can edit any translated dish, description or option before saving.','yatoon-menu-online-ordering').'</p>';
+	$bilingual_link = '<a href="'.esc_url(admin_url('admin.php?page=yatoon-menu-experience#yatoon-bilingual-setting')).'">'.esc_html__('Show two menu languages together','yatoon-menu-online-ordering').'</a>';
+	/* translators: %s: link to the "Show two menu languages together" setting. */
+	echo '<p class="description yatoon-translation-hint">'.wp_kses(sprintf(esc_html__('Translations are shown when a customer picks that language. To show two languages together on the menu, turn on %s.','yatoon-menu-online-ordering'),$bilingual_link),array('a'=>array('href'=>array()))).'</p>';
+	$not_added = array();
 	foreach ( $locales as $locale => $label ) {
+		// Only languages that already hold text for this dish are shown; the rest stay in the form (hidden) until added.
+		$added = ! empty( $translations[ $locale ] );
+		if ( ! $added ) { $not_added[ $locale ] = $label; }
 		$value = $translations[$locale] ?? array();
 		if ( is_object( $item ) && ! empty( $value['name'] ) ) { $value['name'] = yatoon_menu_curated_translation( $item, $locale, 'name', $value['name'] ); }
         if(is_object($item)){$value['modifiers']=yatoon_translation_align($item->modifiers,$value['modifiers']??array());}
-		echo '<details class="yatoon-translation-locale"><summary>' . esc_html( $label ) . '</summary><div class="yatoon-translation-fields">';
-		foreach ( array( 'name'=>__('Name','yatoon-menu-online-ordering'), 'category'=>__('Category','yatoon-menu-online-ordering') ) as $key=>$title ) {
-			echo '<label>' . esc_html($title) . '<input type="text" name="item_translations[' . esc_attr($locale) . '][' . esc_attr($key) . ']" value="' . esc_attr($value[$key] ?? '') . '"></label>';
-		}
+		echo '<details class="yatoon-translation-locale" data-locale="' . esc_attr( $locale ) . '"' . ( $added ? '' : ' hidden' ) . '><summary>' . esc_html( $label ) . '</summary><div class="yatoon-translation-fields">';
+		echo '<label>' . esc_html__('Name','yatoon-menu-online-ordering') . '<input type="text" name="item_translations[' . esc_attr($locale) . '][name]" value="' . esc_attr($value['name'] ?? '') . '"></label>';
+		// The dish already belongs to a category, so no extra typing is needed; any saved or generated category translation is kept.
+		echo '<input type="hidden" name="item_translations[' . esc_attr($locale) . '][category]" value="' . esc_attr($value['category'] ?? '') . '">';
 		echo '<label>'.esc_html__('Description','yatoon-menu-online-ordering').'<textarea rows="2" name="item_translations[' . esc_attr($locale) . '][description]">' . esc_textarea($value['description'] ?? '') . '</textarea></label>';
 		if(is_object($item)){foreach((array)$item->modifiers as $gi=>$group){$translated_group=yatoon_translation_group($value['modifiers']??array(),$group,$gi);echo '<label>'.esc_html($group['name']).'<input class="yatoon-translation-option" data-group="'.(int)$gi.'" value="'.esc_attr($translated_group['name']??'').'"></label>';foreach((array)($group['options']??array())as $oi=>$option){echo '<label>'.esc_html($option['name']).'<input class="yatoon-translation-option" data-group="'.(int)$gi.'" data-option="'.(int)$oi.'" value="'.esc_attr(yatoon_translation_option($translated_group['options']??array(),$option,$oi)).'"></label>';}}}
 		echo '<input type="hidden" class="yatoon-translated-modifiers" name="item_translations[' . esc_attr($locale) . '][modifiers]" value="' . esc_attr(wp_json_encode($value['modifiers'] ?? array())) . '">';
 		echo '<button type="button" class="button yatoon-translate-item" data-locale="' . esc_attr($locale) . '">' . esc_html__( 'Translate menu text', 'yatoon-menu-online-ordering' ) . '</button><span class="yatoon-translation-status" aria-live="polite"></span></div></details>';
 	}
+	echo '<div class="yatoon-translation-add"' . ( $not_added ? '' : ' hidden' ) . '><label><span class="screen-reader-text">' . esc_html__( 'Add a language', 'yatoon-menu-online-ordering' ) . '</span><select class="yatoon-translation-add-select"><option value="">' . esc_html__( 'Add a language…', 'yatoon-menu-online-ordering' ) . '</option>';
+	foreach ( $not_added as $locale => $label ) { echo '<option value="' . esc_attr( $locale ) . '">' . esc_html( $label ) . '</option>'; }
+	echo '</select></label> <button type="button" class="button yatoon-translation-add-button">' . esc_html__( 'Add', 'yatoon-menu-online-ordering' ) . '</button> <a class="yatoon-translation-manage" href="' . esc_url( admin_url( 'admin.php?page=yatoon-menu-experience#yatoon-language-settings' ) ) . '">' . esc_html__( 'Manage customer languages', 'yatoon-menu-online-ordering' ) . '</a></div>';
 }
 
 
@@ -369,7 +379,7 @@ function yatoon_menu_translate_item_ajax() {
 	$targets = yatoon_menu_translation_google_targets();
 	if ( ! isset($targets[$locale]) || in_array($locale, array('en_US','en_GB'), true) ) { wp_send_json_error(array('message'=>'Unsupported target language.'), 400); }
 	$key = trim((string) get_option('yatoon_menu_google_translate_api_key', ''));
-	if ( '' === $key ) { wp_send_json_error(array('message'=>'Add a Google Cloud Translation API key in Yatoon Menu → Translation first.'), 400); }
+	if ( '' === $key ) { wp_send_json_error(array('message'=>'Add a Google Cloud Translation API key in Yatoon Menu → Translation first.','link_text'=>'Yatoon Menu → Translation','link_url'=>admin_url('admin.php?page=yatoon-menu-translation')), 400); }
 	$name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
 	$description = sanitize_textarea_field(wp_unslash($_POST['description'] ?? ''));
 	$category = sanitize_text_field(wp_unslash($_POST['category'] ?? ''));

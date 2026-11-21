@@ -1,3 +1,14 @@
+# 4.1.3
+
+- Dish tags now show icons, with a spice level and a clearer allergen list.
+
+- Cleaner dish editor with collapsible sections and an add-a-language picker.
+- Tidier dietary filter row, which can be hidden in Appearance settings.
+- Menu list search filters as you type and also finds categories, tags and translated names.
+- New quick search box in the admin sidebar to jump to any page or find a dish.
+- Dish translations no longer ask for a category, and link to where two-language display is turned on.
+- The missing translation API key message is now a link to the Translation settings.
+
 # 4.1.2
 
 - Improve restaurant logo visibility and place menu search alongside order methods.

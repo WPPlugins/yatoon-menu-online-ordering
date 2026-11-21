@@ -132,7 +132,7 @@ function yatoon_menu_frontend_assets() {
             'yatoon_menu_prep_extra_unique_minutes', 'yatoon_menu_prep_model', 'yatoon_menu_prep_time_minutes', 'yatoon_menu_price_color',
             'yatoon_menu_require_login_checkout', 'yatoon_menu_reservation_max_party', 'yatoon_menu_reservation_slots', 'yatoon_menu_restaurant_logo_id',
             'yatoon_menu_restaurant_name', 'yatoon_menu_schedule_interval_minutes', 'yatoon_menu_schedule_max_days', 'yatoon_menu_service_fee',
-            'yatoon_menu_show_account_floating_button', 'yatoon_menu_show_hours', 'yatoon_menu_sms_enabled', 'yatoon_menu_special_instructions_enabled',
+            'yatoon_menu_show_account_floating_button', 'yatoon_menu_show_dietary_filter', 'yatoon_menu_show_hours', 'yatoon_menu_sms_enabled', 'yatoon_menu_special_instructions_enabled',
             'yatoon_menu_tab_active_bg', 'yatoon_menu_tab_color', 'yatoon_menu_tab_fontsize', 'yatoon_menu_tax_rate',
             'yatoon_menu_temporary_soldout', 'yatoon_menu_tip_option_1', 'yatoon_menu_tip_option_2', 'yatoon_menu_tip_option_3',
             'yatoon_menu_visual_theme', 'yatoon_menu_weekly_hours', 'yatoon_menu_weekly_hours_enabled',
@@ -495,7 +495,7 @@ function yatoon_menu_shortcode() {
       <?php endif; ?>
 
       <?php
-      $dietary_preferences = array( 'vegetarian' => false, 'vegan' => false, 'gluten-free' => false );
+      $dietary_preferences = array( 'vegetarian' => false, 'vegan' => false, 'gluten-free' => false, 'dairy-free' => false, 'spicy' => false );
       foreach ($items as $item) {
           foreach (yatoon_storefront_dietary_tags($item) as $tag) {
               $dietary_preferences[$tag] = true;
@@ -503,18 +503,15 @@ function yatoon_menu_shortcode() {
       }
       $dietary_preferences = array_filter($dietary_preferences);
       ?>
-      <?php if ($dietary_preferences) : ?>
+      <?php if ($dietary_preferences && (int) yatoon_setting('show_dietary_filter', 1)) : ?>
       <div class="yatoon-dietary">
-        <div class="yatoon-dietary-control">
-          <label for="yatoon-dietary-preference"><?php esc_html_e( 'Dietary preference', 'yatoon-menu-online-ordering' ); ?></label>
-          <select id="yatoon-dietary-preference" aria-describedby="yatoon-dietary-note">
-            <option value=""><?php esc_html_e( 'All dishes', 'yatoon-menu-online-ordering' ); ?></option>
-            <?php foreach (array_keys($dietary_preferences) as $tag) : ?>
-              <option value="<?php echo esc_attr($tag); ?>"><?php echo esc_html(yatoon_menu_diet_label($tag)); ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-        <small id="yatoon-dietary-note"><?php esc_html_e( 'Based on restaurant labels. For allergies, please check with staff.', 'yatoon-menu-online-ordering' ); ?></small>
+        <label for="yatoon-dietary-preference"><?php esc_html_e( 'Dietary preference', 'yatoon-menu-online-ordering' ); ?></label>
+        <select id="yatoon-dietary-preference">
+          <option value=""><?php esc_html_e( 'All dishes', 'yatoon-menu-online-ordering' ); ?></option>
+          <?php foreach (array_keys($dietary_preferences) as $tag) : ?>
+            <option value="<?php echo esc_attr($tag); ?>"><?php echo esc_html(yatoon_menu_diet_label($tag)); ?></option>
+          <?php endforeach; ?>
+        </select>
       </div>
       <?php endif; ?>
 
@@ -596,7 +593,7 @@ function yatoon_dish_placeholder_svg() {
 }
 
 function yatoon_storefront_dietary_tags($item) {
-    return array_intersect(array('vegetarian', 'vegan', 'gluten-free'), (array) $item->tags);
+    return yatoon_menu_filter_tags($item);
 }
 
 function yatoon_render_menu_card($item, $ordering, $featured = false, $priority = false) {
@@ -641,14 +638,12 @@ function yatoon_render_menu_card($item, $ordering, $featured = false, $priority 
             <div class="yatoon-item-name"><?php if ($ordering && !$sold_out) : ?><button class="yatoon-dish-details" type="button" aria-haspopup="dialog"><?php echo $name_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Helper escapes each language label. ?></button><?php else : ?><span><?php echo $name_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Helper escapes each language label. ?></span><?php endif; ?></div>
             <?php if (!empty($item->tags)) : ?>
             <div class="yatoon-item-tags">
-              <?php foreach ((array) $item->tags as $tag) : ?>
-              <span class="yatoon-item-tag yatoon-tag-<?php echo esc_attr(strtolower(str_replace([' ', '-'], '_', $tag))); ?>"><?php echo esc_html(yatoon_menu_diet_label($tag)); ?></span>
-              <?php endforeach; ?>
+              <?php echo yatoon_menu_tag_chips_html($item); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Helper escapes every label and class. ?>
             </div>
             <?php endif; ?>
           </div>
           <?php if ($item->description || !empty($item->bilingual_description)) : ?><div class="yatoon-item-desc"><?php echo $description_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Helper escapes each language label. ?></div><?php endif; ?>
-          <?php $allergens = yatoon_menu_dish_allergens($item->id); if ($allergens) : ?><p class="yatoon-dish-allergens"><?php echo esc_html(sprintf(/* translators: %s: comma-separated list of allergens. */ __('Contains: %s', 'yatoon-menu-online-ordering'), implode(', ', $allergens))); ?></p><?php endif; ?>
+          <?php $allergens = yatoon_menu_dish_allergen_display($item->id); if ($allergens) : ?><p class="yatoon-dish-allergens"><?php echo esc_html(sprintf(/* translators: %s: comma-separated list of allergens. */ __('Contains: %s', 'yatoon-menu-online-ordering'), implode(' · ', $allergens))); ?></p><?php endif; ?>
           <div class="yatoon-item-price"><?php echo esc_html(yatoon_frontend_money((float) $item->price)); ?></div>
           <?php if ($sold_out) : ?><div class="yatoon-item-desc yatoon-item-soldout-label"><?php esc_html_e( 'Sold out', 'yatoon-menu-online-ordering' ); ?></div><?php endif; ?>
         </div>

@@ -133,6 +133,42 @@ add_action(
 );
 
 /**
+ * Searchable text for one dish: names, description, category, tags and saved translations.
+ *
+ * @param object $item Dish row.
+ * @return string Lower-case text.
+ */
+function yatoon_menu_manager_search_text( $item ) {
+	$parts = array( (string) $item->name, (string) $item->description, (string) $item->category, str_replace( array( '-', '_', ',' ), ' ', (string) ( $item->tags ?? '' ) ), '#' . (int) $item->id );
+	foreach ( (array) ( $item->translations ?? array() ) as $translation ) {
+		if ( is_array( $translation ) ) {
+			$parts[] = (string) ( $translation['name'] ?? '' );
+			$parts[] = (string) ( $translation['description'] ?? '' );
+			$parts[] = (string) ( $translation['category'] ?? '' );
+		}
+	}
+	return function_exists( 'mb_strtolower' ) ? mb_strtolower( implode( ' ', $parts ) ) : strtolower( implode( ' ', $parts ) );
+}
+
+/**
+ * Whether a dish matches every word typed in the search box.
+ *
+ * @param object $item   Dish row.
+ * @param string $search Search text.
+ * @return bool
+ */
+function yatoon_menu_manager_matches( $item, $search ) {
+	$haystack = yatoon_menu_manager_search_text( $item );
+	$search   = function_exists( 'mb_strtolower' ) ? mb_strtolower( $search ) : strtolower( $search );
+	foreach ( preg_split( '/\s+/u', trim( $search ), -1, PREG_SPLIT_NO_EMPTY ) as $word ) {
+		if ( false === strpos( $haystack, $word ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
  * Render searchable menu maintenance with nonce-protected actions.
  *
  * @return void Validated result.
@@ -156,7 +192,7 @@ function yatoon_admin_items_page() {
 	$items = array_filter(
 		$items,
 		static function ( $item ) use ( $search, $category ) {
-			return( '' === $category || $item->category === $category ) && ( '' === $search || false !== stripos( $item->name . ' ' . $item->description, $search ) );
+			return( '' === $category || $item->category === $category ) && ( '' === $search || yatoon_menu_manager_matches( $item, $search ) );
 		}
 	);
 	?>
@@ -166,11 +202,11 @@ function yatoon_admin_items_page() {
 	if ( $notice || $error ) :
 		?>
 		<div class="notice <?php echo $error ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $error ? $error : $notice ); ?></p></div><?php endif; ?>
-	<form class="yatoon-menu-filters" method="get"><input type="hidden" name="page" value="yatoon-menu-items"><label><span class="screen-reader-text"><?php esc_html_e( 'Find dishes', 'yatoon-menu-online-ordering' ); ?></span><input type="search" name="menu_search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Find a dish…', 'yatoon-menu-online-ordering' ); ?>" autocomplete="off"></label><label><span class="screen-reader-text"><?php esc_html_e( 'Filter category', 'yatoon-menu-online-ordering' ); ?></span><select name="category"><option value=""><?php esc_html_e( 'All categories', 'yatoon-menu-online-ordering' ); ?></option>
+	<form class="yatoon-menu-filters" method="get"><input type="hidden" name="page" value="yatoon-menu-items"><label><span class="screen-reader-text"><?php esc_html_e( 'Find dishes', 'yatoon-menu-online-ordering' ); ?></span><input type="search" name="menu_search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Search dishes, categories, tags…', 'yatoon-menu-online-ordering' ); ?>" autocomplete="off" data-yatoon-live-search></label><label><span class="screen-reader-text"><?php esc_html_e( 'Filter category', 'yatoon-menu-online-ordering' ); ?></span><select name="category"><option value=""><?php esc_html_e( 'All categories', 'yatoon-menu-online-ordering' ); ?></option>
 	<?php
 	foreach ( yatoon_menu_categories()as $cat ) :
 		?>
-		<option value="<?php echo esc_attr( $cat['name'] ); ?>" <?php selected( $category, $cat['name'] ); ?>><?php echo esc_html( $cat['name'] ); ?></option><?php endforeach; ?></select></label><button class="button"><?php esc_html_e( 'Filter', 'yatoon-menu-online-ordering' ); ?></button><span><?php echo (int) count( $items ); ?> <?php esc_html_e( 'dishes', 'yatoon-menu-online-ordering' ); ?></span></form>
+		<option value="<?php echo esc_attr( $cat['name'] ); ?>" <?php selected( $category, $cat['name'] ); ?>><?php echo esc_html( $cat['name'] ); ?></option><?php endforeach; ?></select></label><button class="button"><?php esc_html_e( 'Filter', 'yatoon-menu-online-ordering' ); ?></button><span class="yatoon-menu-count" data-total="<?php echo (int) count( $items ); ?>" data-label="<?php echo esc_attr__( 'dishes', 'yatoon-menu-online-ordering' ); ?>"><?php echo (int) count( $items ); ?> <?php esc_html_e( 'dishes', 'yatoon-menu-online-ordering' ); ?></span></form>
 	<form method="post" class="yatoon-menu-bulk" id="yatoon-menu-bulk"><?php wp_nonce_field( 'yatoon_menu_manager' ); ?><div class="yatoon-bulk-actions"><label><span class="screen-reader-text"><?php esc_html_e( 'Bulk action', 'yatoon-menu-online-ordering' ); ?></span><select name="menu_action" required><option value=""><?php esc_html_e( 'With selected…', 'yatoon-menu-online-ordering' ); ?></option><option value="show"><?php esc_html_e('List on menu','yatoon-menu-online-ordering'); ?></option><option value="hide"><?php esc_html_e('Unlist from menu','yatoon-menu-online-ordering'); ?></option><option value="soldout"><?php esc_html_e('Disable ordering (mark sold out)','yatoon-menu-online-ordering'); ?></option><option value="unlimited"><?php esc_html_e('Set unlimited stock','yatoon-menu-online-ordering'); ?></option><option value="move"><?php esc_html_e( 'Move category', 'yatoon-menu-online-ordering' ); ?></option></select></label><label class="yatoon-bulk-category"><span class="screen-reader-text"><?php esc_html_e( 'Destination category', 'yatoon-menu-online-ordering' ); ?></span><select name="value">
 	<?php
 	foreach ( yatoon_menu_categories()as $cat ) :
@@ -180,7 +216,7 @@ function yatoon_admin_items_page() {
 	<?php
 	foreach ( $items as $item ) :
 		?>
-		<article class="yatoon-manager-item" data-menu-id="<?php echo (int) $item->id; ?>" role="listitem"><div class="yatoon-manager-select"><input type="checkbox" name="ids[]" value="<?php echo (int) $item->id; ?>" form="yatoon-menu-bulk" aria-label="<?php echo esc_attr( 'Select ' . $item->name ); ?>"><button class="yatoon-menu-drag" type="button" aria-label="<?php echo esc_attr( 'Drag ' . $item->name ); ?>" title="<?php esc_attr_e( 'Drag to reorder', 'yatoon-menu-online-ordering' ); ?>">⠿</button></div><div class="yatoon-manager-photo">
+		<article class="yatoon-manager-item" data-menu-id="<?php echo (int) $item->id; ?>" data-search="<?php echo esc_attr( yatoon_menu_manager_search_text( $item ) ); ?>" role="listitem"><div class="yatoon-manager-select"><input type="checkbox" name="ids[]" value="<?php echo (int) $item->id; ?>" form="yatoon-menu-bulk" aria-label="<?php echo esc_attr( 'Select ' . $item->name ); ?>"><button class="yatoon-menu-drag" type="button" aria-label="<?php echo esc_attr( 'Drag ' . $item->name ); ?>" title="<?php esc_attr_e( 'Drag to reorder', 'yatoon-menu-online-ordering' ); ?>">⠿</button></div><div class="yatoon-manager-photo">
 		<?php
 		if ( $item->image_url ) :
 			?>
@@ -208,9 +244,8 @@ else :
 	    </details>
 	    </div></article><?php endforeach; ?>
 	<?php
-	if ( ! $items ) :
-		?>
-		<div class="yatoon-card"><h2><?php esc_html_e( 'No dishes found', 'yatoon-menu-online-ordering' ); ?></h2><p><?php esc_html_e( 'Add a dish or try a different search or category.', 'yatoon-menu-online-ordering' ); ?></p></div><?php endif; ?></div></div>
+	?>
+		<div class="yatoon-card yatoon-menu-nomatch"<?php echo $items ? ' hidden' : ''; ?>><h2><?php esc_html_e( 'No dishes found', 'yatoon-menu-online-ordering' ); ?></h2><p><?php esc_html_e( 'Add a dish or try a different search or category.', 'yatoon-menu-online-ordering' ); ?></p></div></div></div>
 	<?php
 }
 
