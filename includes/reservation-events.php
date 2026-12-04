@@ -14,6 +14,7 @@ function yatoon_reservation_notification_event( $channel ) {
 function yatoon_queue_reservation_notifications( $id, $event ) {
     $row = yatoon_get_reservation( $id );
     if ( ! $row || ! in_array( $event, array( 'request', 'confirm', 'cancel', 'change', 'expire', 'remind' ), true ) ) { return false; }
+    if ( 'remind' !== $event ) { do_action( 'yatoon_reservation_event', (int) $id, $event ); }
     if ( ! yatoon_setting( 'email_enabled', 1 ) ) { return true; }
     $channels = array();
     $version = yatoon_reservation_notice_version( $row );

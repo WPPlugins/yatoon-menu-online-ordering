@@ -58,7 +58,7 @@ function yatoon_payment_by_provider_id($provider, $id, $environment = '') {
     return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}yatoon_payment_attempts WHERE provider=%s AND provider_id=%s LIMIT 1",$provider,$id));
 }
 function yatoon_payment_assert_owner($a) {
-    return $a && hash_equals($a->owner_hash, yatoon_checkout_owner_hash()) ? true : new WP_Error('payment_owner', 'This payment belongs to another checkout. Please start a new order.');
+    return $a && hash_equals($a->owner_hash, yatoon_checkout_owner_hash()) ? true : new WP_Error('payment_owner', __( 'This payment belongs to another checkout. Please start a new order.', 'yatoon-menu-online-ordering' ));
 }
 function yatoon_payment_fingerprint($p) {
     // Reuse a pending attempt only while the charge and fulfillment details match.
@@ -105,14 +105,14 @@ function yatoon_payment_begin($provider, $payload, $environment, $request_id = '
     try {
         $existing = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}yatoon_payment_attempts WHERE request_key=%s", $request_key));
         if ($existing) {
-            if ($existing->environment !== $environment || yatoon_payment_fingerprint(json_decode($existing->payload_json, true)) !== yatoon_payment_fingerprint($payload)) { return new WP_Error('checkout_changed', 'Your order changed. Please reload the payment form.'); }
+            if ($existing->environment !== $environment || yatoon_payment_fingerprint(json_decode($existing->payload_json, true)) !== yatoon_payment_fingerprint($payload)) { return new WP_Error('checkout_changed', __( 'Your order changed. Please reload the payment form.', 'yatoon-menu-online-ordering' )); }
             return $existing;
         }
         $challenge = apply_filters('yatoon_checkout_challenge', true, 'payment_' . $provider);
         if (is_wp_error($challenge)) { return $challenge; }
         // Unpaid holds reserve stock for 15 minutes, so cap how many one visitor can open.
         if (!yatoon_security_rate_limit('payment_hold', (int) apply_filters('yatoon_payment_hold_limit', 12), 15 * MINUTE_IN_SECONDS)) {
-            return new WP_Error('too_many_holds', 'Too many checkout attempts. Please wait a few minutes and try again.');
+            return new WP_Error('too_many_holds', __( 'Too many checkout attempts. Please wait a few minutes and try again.', 'yatoon-menu-online-ordering' ));
         }
         // Recheck limited coupon use under the lock held until the pending order is saved.
         if ($payload['coupon_code'] !== '') {
@@ -128,13 +128,13 @@ function yatoon_payment_begin($provider, $payload, $environment, $request_id = '
         $plan = yatoon_kitchen_plan($payload['pickup_time'], $payload['items']);
         if (is_wp_error($plan)) { return $plan; }
         $payload['meta']['kitchen_plan'] = $plan;
-        if (!yatoon_ordering_accepting_orders() || (!yatoon_kitchen_enabled() && !yatoon_order_slot_has_capacity($payload['pickup_time']))) { return new WP_Error('checkout_unavailable', 'This order time is no longer available.'); }
+        if (!yatoon_ordering_accepting_orders() || (!yatoon_kitchen_enabled() && !yatoon_order_slot_has_capacity($payload['pickup_time']))) { return new WP_Error('checkout_unavailable', __( 'This order time is no longer available.', 'yatoon-menu-online-ordering' )); }
         $key = bin2hex(random_bytes(24)); $payload['attempt_key'] = $key;
         $payload['meta']['payment_environment']=$environment;
         $wpdb->query('START TRANSACTION');
         $stock = yatoon_reserve_stock_for_order($payload['items']);
         if (is_wp_error($stock)) { $wpdb->query('ROLLBACK'); return $stock; }
-        if (!$wpdb->insert($wpdb->prefix . 'yatoon_orders', yatoon_pending_order_data($payload, $provider, $key))) { $wpdb->query('ROLLBACK'); return new WP_Error('order_save_failed', 'Could not save your order. No payment was requested.'); }
+        if (!$wpdb->insert($wpdb->prefix . 'yatoon_orders', yatoon_pending_order_data($payload, $provider, $key))) { $wpdb->query('ROLLBACK'); return new WP_Error('order_save_failed', __( 'Could not save your order. No payment was requested.', 'yatoon-menu-online-ordering' )); }
         $order_id = (int) $wpdb->insert_id;
         $reserved = apply_filters('yatoon_order_reserve', true, $order_id, $payload['totals']);
         if (is_wp_error($reserved)) { $wpdb->query('ROLLBACK'); return $reserved; }
@@ -143,24 +143,24 @@ function yatoon_payment_begin($provider, $payload, $environment, $request_id = '
             'amount_minor'=>$payload['amount_cents'],'currency'=>$payload['currency'],'state'=>'pending','stock_reserved'=>1,'payload_json'=>wp_json_encode($payload),
             'created_at'=>gmdate('Y-m-d H:i:s'),'expires_at'=>gmdate('Y-m-d H:i:s', time()+15*MINUTE_IN_SECONDS),
         ]);
-        if (!$ok) { $wpdb->query('ROLLBACK'); return new WP_Error('payment_save_failed', 'Could not prepare checkout. No payment was requested.'); }
-        if ($wpdb->query('COMMIT') === false) { $wpdb->query('ROLLBACK'); return new WP_Error('checkout_commit', 'Could not prepare checkout. Please try again.'); }
+        if (!$ok) { $wpdb->query('ROLLBACK'); return new WP_Error('payment_save_failed', __( 'Could not prepare checkout. No payment was requested.', 'yatoon-menu-online-ordering' )); }
+        if ($wpdb->query('COMMIT') === false) { $wpdb->query('ROLLBACK'); return new WP_Error('checkout_commit', __( 'Could not prepare checkout. Please try again.', 'yatoon-menu-online-ordering' )); }
         wp_schedule_single_event(time()+16*MINUTE_IN_SECONDS, 'yatoon_expire_payment', [$key]);
         return yatoon_payment_attempt($key);
     } finally { yatoon_release_lock($lock); }
 }
 function yatoon_payment_attach($a, $id, $request = null) {
     global $wpdb;
-    if ($a->provider_id && $a->provider_id !== $id) { return new WP_Error('payment_binding', 'Payment reference mismatch.'); }
+    if ($a->provider_id && $a->provider_id !== $id) { return new WP_Error('payment_binding', __( 'Payment reference mismatch.', 'yatoon-menu-online-ordering' )); }
     $data = ['provider_id'=>$id,'provider_key'=>hash('sha256', $a->provider . '|' . $a->environment . '|' . $id)];
     if ($request !== null) { $data['request_json'] = wp_json_encode($request); }
-    if ($wpdb->update($wpdb->prefix . 'yatoon_payment_attempts', $data, ['attempt_key'=>$a->attempt_key]) === false) { return new WP_Error('payment_binding', 'Could not bind the payment. Please contact the restaurant before paying again.'); }
+    if ($wpdb->update($wpdb->prefix . 'yatoon_payment_attempts', $data, ['attempt_key'=>$a->attempt_key]) === false) { return new WP_Error('payment_binding', __( 'Could not bind the payment. Please contact the restaurant before paying again.', 'yatoon-menu-online-ordering' )); }
     return yatoon_payment_attempt($a->attempt_key);
 }
 function yatoon_payment_prepare_existing($a) {
     $owner = yatoon_payment_assert_owner($a);
     if (is_wp_error($owner)) { return $owner; }
-    if ($a->state !== 'pending' || strtotime($a->expires_at . ' UTC') <= time()) { return new WP_Error('payment_expired', 'Checkout expired. Please reload the payment form.'); }
+    if ($a->state !== 'pending' || strtotime($a->expires_at . ' UTC') <= time()) { return new WP_Error('payment_expired', __( 'Checkout expired. Please reload the payment form.', 'yatoon-menu-online-ordering' )); }
     $stored = json_decode($a->payload_json, true);
     $fresh = yatoon_collect_checkout_request_payload(true, ['reserved_items'=>$stored['items'],'order_id'=>(int) $a->order_id,'held_slot'=>$stored['pickup_time']]);
     if (is_wp_error($fresh)) { return $fresh; }
@@ -169,13 +169,13 @@ function yatoon_payment_prepare_existing($a) {
     $lock = yatoon_acquire_lock('checkout_inventory'); if (is_wp_error($lock)) { return $lock; }
     try {
         $current = yatoon_payment_attempt($a->attempt_key);
-        if (!$current || $current->state !== 'pending') { return new WP_Error('payment_processing', 'Payment is already being processed.'); }
-        if (strtotime($current->expires_at . ' UTC') <= time()) { return new WP_Error('payment_expired', 'Checkout expired. Please reload the payment form.'); }
+        if (!$current || $current->state !== 'pending') { return new WP_Error('payment_processing', __( 'Payment is already being processed.', 'yatoon-menu-online-ordering' )); }
+        if (strtotime($current->expires_at . ' UTC') <= time()) { return new WP_Error('payment_expired', __( 'Checkout expired. Please reload the payment form.', 'yatoon-menu-online-ordering' )); }
         // Preserve provider adjustments recorded while checkout was being rebuilt.
         $stored = json_decode($current->payload_json, true);
-        if ($fresh['currency'] !== $current->currency || yatoon_payment_fingerprint($fresh) !== yatoon_payment_fingerprint($stored)) { return new WP_Error('checkout_changed', 'Your order changed. Please reload the payment form before paying.'); }
+        if ($fresh['currency'] !== $current->currency || yatoon_payment_fingerprint($fresh) !== yatoon_payment_fingerprint($stored)) { return new WP_Error('checkout_changed', __( 'Your order changed. Please reload the payment form before paying.', 'yatoon-menu-online-ordering' )); }
         $order = yatoon_get_order((int) $current->order_id);
-        if (!$order || $order->status !== 'awaiting_payment') { return new WP_Error('checkout_save', 'Could not save checkout details. Please try again.'); }
+        if (!$order || $order->status !== 'awaiting_payment') { return new WP_Error('checkout_save', __( 'Could not save checkout details. Please try again.', 'yatoon-menu-online-ordering' )); }
         foreach (['customer_name','customer_phone','customer_email','notes'] as $field) { $stored[$field] = $fresh[$field]; }
         $order_meta = $order->order_meta;
         foreach (['followup_consent','analytics_consent','marketing_policy','marketing_choice_at','marketing_email_optin','marketing_sms_optin','analytics_session','analytics_device','customer_language'] as $field) {
@@ -186,12 +186,12 @@ function yatoon_payment_prepare_existing($a) {
         }
         $order_data = array_intersect_key($stored, array_flip(['customer_name','customer_phone','customer_email','notes']));
         $order_data['order_meta'] = wp_json_encode($order_meta);
-        if ($wpdb->query('START TRANSACTION') === false) { return new WP_Error('checkout_save', 'Could not save checkout details. Please try again.'); }
+        if ($wpdb->query('START TRANSACTION') === false) { return new WP_Error('checkout_save', __( 'Could not save checkout details. Please try again.', 'yatoon-menu-online-ordering' )); }
         $ok = $wpdb->update($wpdb->prefix . 'yatoon_payment_attempts', ['payload_json'=>wp_json_encode($stored)], ['attempt_key'=>$a->attempt_key]);
         $saved = $wpdb->update($wpdb->prefix . 'yatoon_orders', $order_data, ['id'=>(int) $current->order_id]);
         if ($ok === false || $saved === false || $wpdb->query('COMMIT') === false) {
             $wpdb->query('ROLLBACK');
-            return new WP_Error('checkout_save', 'Could not save checkout details. Please try again.');
+            return new WP_Error('checkout_save', __( 'Could not save checkout details. Please try again.', 'yatoon-menu-online-ordering' ));
         }
     } finally { yatoon_release_lock($lock); }
     return $stored;
@@ -264,7 +264,7 @@ function yatoon_import_legacy_payment($provider, $id, $currency, $environment, $
         $existing = yatoon_payment_by_provider_id($provider,$id,$environment); if ($existing) { return $existing; }
         $key = bin2hex(random_bytes(24)); $p['attempt_key'] = $key;
         $wpdb->query('START TRANSACTION');
-        if (!$wpdb->insert($wpdb->prefix.'yatoon_orders',yatoon_pending_order_data($p,$provider,$key))) { $wpdb->query('ROLLBACK'); return new WP_Error('legacy_save','Could not save the legacy payment recovery record.'); }
+        if (!$wpdb->insert($wpdb->prefix.'yatoon_orders',yatoon_pending_order_data($p,$provider,$key))) { $wpdb->query('ROLLBACK'); return new WP_Error('legacy_save',__( 'Could not save the legacy payment recovery record.', 'yatoon-menu-online-ordering' )); }
         $order_id = (int)$wpdb->insert_id;
         $ok = $wpdb->insert($wpdb->prefix.'yatoon_payment_attempts',[
             'attempt_key'=>$key,'request_key'=>hash('sha256','legacy|'.$provider.'|'.$environment.'|'.$id),'provider'=>$provider,'environment'=>$environment,'provider_id'=>$id,
@@ -272,7 +272,7 @@ function yatoon_import_legacy_payment($provider, $id, $currency, $environment, $
             'amount_minor'=>$p['amount_cents'],'currency'=>$p['currency'],'state'=>'pending','stock_reserved'=>0,'payload_json'=>wp_json_encode($p),
             'created_at'=>gmdate('Y-m-d H:i:s'),'expires_at'=>gmdate('Y-m-d H:i:s'),
         ]);
-        if (!$ok) { $wpdb->query('ROLLBACK'); return new WP_Error('legacy_save','Could not save legacy payment recovery.'); }
+        if (!$ok) { $wpdb->query('ROLLBACK'); return new WP_Error('legacy_save',__( 'Could not save legacy payment recovery.', 'yatoon-menu-online-ordering' )); }
         $wpdb->query('COMMIT'); return yatoon_payment_attempt($key);
     } finally { yatoon_release_lock($lock); }
 }
@@ -288,9 +288,9 @@ function yatoon_accept_reviewed_payment() {
         $order = yatoon_get_order($id);
         $a = $order ? yatoon_payment_attempt($order->order_meta['payment_attempt'] ?? '') : null;
         $review_plan = $order ? yatoon_kitchen_plan($order->pickup_slot, $order->items, $id) : array();
-        if (!$order || !$a || $order->status !== 'payment_attention' || $a->state !== 'attention' || $order->payment_status !== 'paid') { $result = new WP_Error('review_state','This order is not awaiting payment review.'); }
-        elseif (!empty($order->order_meta['pending_payment_updates'])) { $result = new WP_Error('payment_update_pending','A payment update is still being reconciled. Review the refund or dispute before accepting this order.'); }
-        elseif (is_wp_error($review_plan) || (!yatoon_kitchen_enabled() && !yatoon_order_slot_has_capacity($order->pickup_slot,$id))) { $result = new WP_Error('slot_full','Requested time is full. Arrange a new time or refund in the payment dashboard.'); }
+        if (!$order || !$a || $order->status !== 'payment_attention' || $a->state !== 'attention' || $order->payment_status !== 'paid') { $result = new WP_Error('review_state',__( 'This order is not awaiting payment review.', 'yatoon-menu-online-ordering' )); }
+        elseif (!empty($order->order_meta['pending_payment_updates'])) { $result = new WP_Error('payment_update_pending',__( 'A payment update is still being reconciled. Review the refund or dispute before accepting this order.', 'yatoon-menu-online-ordering' )); }
+        elseif (is_wp_error($review_plan) || (!yatoon_kitchen_enabled() && !yatoon_order_slot_has_capacity($order->pickup_slot,$id))) { $result = new WP_Error('slot_full',__( 'Requested time is full. Arrange a new time or refund in the payment dashboard.', 'yatoon-menu-online-ordering' )); }
         else {
             $wpdb->query('START TRANSACTION'); $stock = yatoon_reserve_stock_for_order($order->items);
             if (is_wp_error($stock)) { $wpdb->query('ROLLBACK'); $result = $stock; }
@@ -301,7 +301,7 @@ function yatoon_accept_reviewed_payment() {
                 unset($meta['payment_problem']);
                 $ok = $wpdb->update($wpdb->prefix.'yatoon_orders',['status'=>'new','order_meta'=>wp_json_encode($meta)],['id'=>$id]);
                 $saved = $wpdb->update($wpdb->prefix.'yatoon_payment_attempts',['state'=>'paid','stock_reserved'=>1,'last_error'=>''],['attempt_key'=>$a->attempt_key]);
-                if ($ok === false || $saved === false || !yatoon_queue_order_notifications($id,'review_accepted')) { $wpdb->query('ROLLBACK'); $result = new WP_Error('review_save','Could not save the reviewed order.'); }
+                if ($ok === false || $saved === false || !yatoon_queue_order_notifications($id,'review_accepted')) { $wpdb->query('ROLLBACK'); $result = new WP_Error('review_save',__( 'Could not save the reviewed order.', 'yatoon-menu-online-ordering' )); }
                 else { $wpdb->query('COMMIT'); yatoon_after_order_created($id,$order->total,(int)$a->customer_id); $result = yatoon_order_result(yatoon_get_order($id)); }
             }
         }

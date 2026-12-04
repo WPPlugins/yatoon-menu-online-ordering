@@ -312,13 +312,13 @@ function yatoon_send_reservation_email( $reservation, $type = 'request' ) {
 
 
 
-// ── SMS stub (Pro overrides this) ─────────────────────────────────────────────
-
-
-
-// ── Pro: Real Twilio SMS (overrides the free stub above) ──────────────────────
-// Re-define only if Pro license is active to avoid fatal on downgrade.
-if ( ! function_exists( 'yatoon_send_sms_twilio' ) ) {
-    
+// ── SMS stub ─────────────────────────────────────────────────────────────────
+// SMS delivery is a Pro feature. This stub keeps the shared call sites safe in
+// the free edition, where no SMS channel is ever reachable.
+if ( ! function_exists( 'yatoon_send_sms' ) ) {
+    function yatoon_send_sms( $to, $message ) {
+        return new WP_Error( 'sms_unavailable', __( 'Text messaging is not available in this edition.', 'yatoon-menu-online-ordering' ) );
+    }
 }
+
 

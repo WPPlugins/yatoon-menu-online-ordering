@@ -70,6 +70,7 @@ add_action(
 			return;
 		}
 		$url  = wp_nonce_url( admin_url( 'admin-post.php?action=yatoon_enable_ordering' ), 'yatoon_enable_ordering' );
+		$hide = wp_nonce_url( admin_url( 'admin-post.php?action=yatoon_menu_only' ), 'yatoon_menu_only' );
 		echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Online ordering is off.', 'yatoon-menu-online-ordering' ) . '</strong> ' . esc_html__( 'Customers can see your menu but cannot add dishes or check out.', 'yatoon-menu-online-ordering' ) . ' <a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html__( 'Turn on pickup ordering', 'yatoon-menu-online-ordering' ) . '</a> <a class="button" href="' . esc_url( $hide ) . '">' . esc_html__( 'I only show the menu — hide this', 'yatoon-menu-online-ordering' ) . '</a></p></div>';
 	}
 );

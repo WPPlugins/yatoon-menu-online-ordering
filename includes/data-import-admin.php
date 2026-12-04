@@ -8,10 +8,10 @@ function yatoon_import_post( $key, $default = '' ) {
 }
 
 function yatoon_import_gloria_fetch( $key ) {
-    if ( ! current_user_can( 'manage_options' ) ) { return new WP_Error( 'forbidden', 'Only administrators can connect a migration source.' ); }
-    if ( ! is_string( $key ) || ! preg_match( '/^[A-Za-z0-9._~+\/-]{6,256}$/D', $key ) ) { return new WP_Error( 'key', 'Enter the Fetch Menu integration key from GloriaFood.' ); }
+    if ( ! current_user_can( 'manage_options' ) ) { return new WP_Error( 'forbidden', __( 'Only administrators can connect a migration source.', 'yatoon-menu-online-ordering' ) ); }
+    if ( ! is_string( $key ) || ! preg_match( '/^[A-Za-z0-9._~+\/-]{6,256}$/D', $key ) ) { return new WP_Error( 'key', __( 'Enter the Fetch Menu integration key from GloriaFood.', 'yatoon-menu-online-ordering' ) ); }
     $response = wp_remote_get( 'https://pos.globalfoodsoft.com/pos/menu', array( 'timeout' => 20, 'redirection' => 0, 'limit_response_size' => 5242881, 'headers' => array( 'Authorization' => $key, 'Glf-Api-Version' => '2', 'Accept' => 'application/json' ) ) );
-    if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) { return new WP_Error( 'fetch', 'GloriaFood could not return this menu. Check that the key uses the Fetch Menu template, or upload an exported JSON file.' ); }
+    if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) { return new WP_Error( 'fetch', __( 'GloriaFood could not return this menu. Check that the key uses the Fetch Menu template, or upload an exported JSON file.', 'yatoon-menu-online-ordering' ) ); }
     return wp_remote_retrieve_body( $response );
 }
 
@@ -20,19 +20,19 @@ function yatoon_import_settings_from_post() {
 }
 
 function yatoon_import_handle_post() {
-    if ( ! current_user_can( 'manage_options' ) ) { return new WP_Error( 'forbidden', 'Only administrators can migrate data.' ); }
+    if ( ! current_user_can( 'manage_options' ) ) { return new WP_Error( 'forbidden', __( 'Only administrators can migrate data.', 'yatoon-menu-online-ordering' ) ); }
     check_admin_referer( 'yatoon_data_import' );
     $key = 'yatoon_data_import_' . get_current_user_id(); $action = yatoon_import_post( 'migration_action' );
     if ( 'discard' === $action ) { delete_transient( $key ); return 'The pending preview was discarded.'; }
     if ( in_array( $action, array( 'upload', 'fetch' ), true ) ) {
         $settings = yatoon_import_settings_from_post();
-        if ( ! isset( yatoon_import_sources()[ $settings['source'] ] ) || ! in_array( $settings['kind'], array( 'menu', 'orders', 'customers' ), true ) || '' === $settings['store'] || ! yatoon_currency_supported( $settings['currency'] ) ) { return new WP_Error( 'settings', 'Choose a source, record type, currency and source store identifier.' ); }
+        if ( ! isset( yatoon_import_sources()[ $settings['source'] ] ) || ! in_array( $settings['kind'], array( 'menu', 'orders', 'customers' ), true ) || '' === $settings['store'] || ! yatoon_currency_supported( $settings['currency'] ) ) { return new WP_Error( 'settings', __( 'Choose a source, record type, currency and source store identifier.', 'yatoon-menu-online-ordering' ) ); }
         if ( 'fetch' === $action ) {
-            if ( 'gloriafood' !== $settings['source'] || 'menu' !== $settings['kind'] ) { return new WP_Error( 'fetch', 'Fetch Menu connects only GloriaFood menu data. Upload report CSV files for customers or historical orders.' ); }
+            if ( 'gloriafood' !== $settings['source'] || 'menu' !== $settings['kind'] ) { return new WP_Error( 'fetch', __( 'Fetch Menu connects only GloriaFood menu data. Upload report CSV files for customers or historical orders.', 'yatoon-menu-online-ordering' ) ); }
             $content = yatoon_import_gloria_fetch( yatoon_import_post( 'gloriafood_key' ) );
         } else {
             $file = $_FILES['migration_file'] ?? array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- File metadata is type checked; only a bounded, verified uploaded file is read.
-            if ( ! is_array( $file ) || ! isset( $file['error'], $file['size'], $file['tmp_name'] ) || ! is_int( $file['error'] ) || UPLOAD_ERR_OK !== $file['error'] || ! is_numeric( $file['size'] ) || $file['size'] > 5242880 || ! is_string( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) { return new WP_Error( 'file', 'Choose an uploaded CSV or JSON file no larger than 5 MB.' ); }
+            if ( ! is_array( $file ) || ! isset( $file['error'], $file['size'], $file['tmp_name'] ) || ! is_int( $file['error'] ) || UPLOAD_ERR_OK !== $file['error'] || ! is_numeric( $file['size'] ) || $file['size'] > 5242880 || ! is_string( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) { return new WP_Error( 'file', __( 'Choose an uploaded CSV or JSON file no larger than 5 MB.', 'yatoon-menu-online-ordering' ) ); }
             $content = file_get_contents( $file['tmp_name'], false, null, 0, 5242881 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read only the verified PHP-uploaded temporary file, with a hard size bound.
         }
         if ( is_wp_error( $content ) ) { return $content; }
@@ -41,25 +41,25 @@ function yatoon_import_handle_post() {
         $mapping = 'csv' === $parsed['type'] ? yatoon_import_auto_mapping( $parsed['header'], $settings['kind'] ) : array();
         $draft = array( 'parsed' => $parsed, 'settings' => $settings, 'mapping' => $mapping, 'token' => wp_generate_password( 32, false, false ) );
         if ( 'csv' !== $parsed['type'] ) { $preview = yatoon_import_preview( $parsed, $mapping, $settings ); if ( is_wp_error( $preview ) ) { return $preview; } $draft['preview'] = $preview; }
-        if ( ! set_transient( $key, $draft, HOUR_IN_SECONDS ) ) { return new WP_Error( 'save', 'The private preview could not be saved. No records were imported.' ); }
+        if ( ! set_transient( $key, $draft, HOUR_IN_SECONDS ) ) { return new WP_Error( 'save', __( 'The private preview could not be saved. No records were imported.', 'yatoon-menu-online-ordering' ) ); }
         return 'Review the source, columns and records below. Nothing has been imported yet.';
     }
     $draft = get_transient( $key ); $token = yatoon_import_post( 'import_token' );
-    if ( ! is_array( $draft ) || ! is_string( $draft['token'] ?? null ) || ! hash_equals( $draft['token'], $token ) ) { return new WP_Error( 'expired', 'The preview expired or was replaced. Upload the file again.' ); }
+    if ( ! is_array( $draft ) || ! is_string( $draft['token'] ?? null ) || ! hash_equals( $draft['token'], $token ) ) { return new WP_Error( 'expired', __( 'The preview expired or was replaced. Upload the file again.', 'yatoon-menu-online-ordering' ) ); }
     if ( 'preview' === $action ) {
         $mapping = array();
         foreach ( yatoon_import_fields( $draft['settings']['kind'] ) as $field => $label ) { $mapping[ $field ] = yatoon_import_post( 'map_' . $field ); }
         $preview = yatoon_import_preview( $draft['parsed'], $mapping, $draft['settings'] ); if ( is_wp_error( $preview ) ) { return $preview; }
         $draft['mapping'] = $mapping; $draft['preview'] = $preview;
-        if ( ! set_transient( $key, $draft, HOUR_IN_SECONDS ) ) { return new WP_Error( 'save', 'The preview could not be saved.' ); }
+        if ( ! set_transient( $key, $draft, HOUR_IN_SECONDS ) ) { return new WP_Error( 'save', __( 'The preview could not be saved.', 'yatoon-menu-online-ordering' ) ); }
         return 'Review the normalized records and all warnings before confirming.';
     }
-    if ( 'commit' !== $action || '1' !== yatoon_import_post( 'confirm_migration' ) ) { return new WP_Error( 'confirm', 'Review and confirm this import first.' ); }
+    if ( 'commit' !== $action || '1' !== yatoon_import_post( 'confirm_migration' ) ) { return new WP_Error( 'confirm', __( 'Review and confirm this import first.', 'yatoon-menu-online-ordering' ) ); }
     // A user-scoped lock protects against two tabs reusing/replacing a draft.
     $lock = yatoon_acquire_lock( 'migration_preview|' . get_current_user_id(), 120 ); if ( is_wp_error( $lock ) ) { return $lock; }
     try {
         $current = get_transient( $key );
-        if ( ! is_array( $current ) || ! hash_equals( $current['token'], $token ) || ! isset( $current['preview'] ) ) { return new WP_Error( 'expired', 'This preview is no longer available.' ); }
+        if ( ! is_array( $current ) || ! hash_equals( $current['token'], $token ) || ! isset( $current['preview'] ) ) { return new WP_Error( 'expired', __( 'This preview is no longer available.', 'yatoon-menu-online-ordering' ) ); }
         $result = yatoon_import_commit( $current['preview'] ); if ( is_wp_error( $result ) ) { return $result; }
         $latest = get_transient( $key );
         if ( is_array( $latest ) && hash_equals( $latest['token'], $token ) ) { delete_transient( $key ); }

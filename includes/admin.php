@@ -709,4 +709,3 @@ function yatoon_admin_modifiers_to_text($modifiers) {
     return implode("\n", $lines);
 }
 
-function yatoon_menu_handle_admin_post() {}

@@ -1,0 +1,32 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "yatoon/kitchen",
+	"version": "4.2.0",
+	"title": "Kitchen Display",
+	"category": "yatoon",
+	"icon": "clipboard",
+	"description": "Live order screen for signed-in kitchen staff.",
+	"keywords": [
+		"kitchen",
+		"kds",
+		"orders"
+	],
+	"textdomain": "yatoon-menu-online-ordering",
+	"attributes": {
+		"align": {
+			"type": "string"
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"anchor": true,
+		"className": true
+	},
+	"editorScript": "yatoon-menu-blocks-editor"
+}

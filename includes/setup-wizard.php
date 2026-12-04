@@ -8,11 +8,11 @@ function yatoon_setup_wizard_is_pro() {
 function yatoon_setup_page_ready($page_id, $tag) {
     $page = $page_id ? get_post($page_id) : null;
     if (!$page || $page->post_type !== 'page' || $page->post_status !== 'publish') { return false; }
-    if (has_shortcode((string) $page->post_content, $tag)) { return true; }
+    if (yatoon_content_has_component((string) $page->post_content, $tag)) { return true; }
     // Page builders may keep the shortcode in their editable page data.
-    foreach ((array) get_post_meta($page->ID) as $values) {
+    foreach ((array) get_post_meta($page->ID) as $meta_key => $values) {
         foreach ((array) $values as $value) {
-            if (is_string($value) && has_shortcode($value, $tag)) { return true; }
+            if (yatoon_content_has_component(yatoon_meta_text((string) $meta_key, $value), $tag)) { return true; }
         }
     }
     return false;
@@ -90,7 +90,7 @@ function yatoon_setup_wizard_save() {
         if (!current_user_can('publish_pages')) {
             return '<div class="notice notice-warning"><p>' . esc_html__( 'Restaurant settings saved. Your account needs permission to publish pages before creating the ordering page.', 'yatoon-menu-online-ordering' ) . '</p></div>';
         }
-        $lock = yatoon_acquire_lock('setup_pages');
+        $lock = yatoon_acquire_lock('setup_pages', 120);
         if (is_wp_error($lock)) { return '<div class="notice notice-warning"><p>' . esc_html__( 'Settings saved. Page creation is busy; try saving this setup again.', 'yatoon-menu-online-ordering' ) . '</p></div>'; }
         try {
             $title = sanitize_text_field(wp_unslash($_POST['ordering_page_title'] ?? 'Order Online'));
@@ -114,7 +114,7 @@ function yatoon_setup_wizard_save() {
     if (!$has_items) { $message .= ' Add your first menu item before taking orders.'; }
     if ($ready && !(int) yatoon_setting('ordering_enabled', 0)) { $message .= ' Pickup ordering is off, so customers cannot order yet. Turn it on under Settings → Ordering & pickup.'; }
     $links = '<a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=yatoon-menu-add')) . '">' . esc_html__( 'Add a menu item', 'yatoon-menu-online-ordering' ) . '</a>';
-    if ($ready) { $links .= ' <a class="button" href="' . esc_url(get_permalink($menu)) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Preview ordering page', 'yatoon-menu-online-ordering' ) . '</a> <a class="button" href="' . esc_url(get_edit_post_link($menu)) . '">' . esc_html__( 'Edit page', 'yatoon-menu-online-ordering' ) . '</a>'; }
+    if ($ready) { $links .= ' <a class="button" href="' . esc_url(get_permalink($menu)) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Preview ordering page', 'yatoon-menu-online-ordering' ) . '</a>' . (get_edit_post_link($menu) ? ' <a class="button" href="' . esc_url(get_edit_post_link($menu)) . '">' . esc_html__( 'Edit page', 'yatoon-menu-online-ordering' ) . '</a>' : ''); }
     return '<div class="notice ' . ($failed || !$ready ? 'notice-warning' : 'notice-success') . ' yatoon-setup-result"><p>' . esc_html($message) . '</p><p>' . $links . '</p></div>';
 }
 

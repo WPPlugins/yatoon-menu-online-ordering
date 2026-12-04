@@ -134,7 +134,7 @@ function yatoon_enqueue_notify_frontend() {
     if ( ! is_a( $post, 'WP_Post' ) ) {
         return;
     }
-    if ( ! has_shortcode( $post->post_content, 'yatoon_kitchen' ) ) {
+    if ( ! yatoon_content_has_component( $post->post_content, 'yatoon_kitchen' ) ) {
         return;
     }
     yatoon_enqueue_notify_script( false );
@@ -172,7 +172,7 @@ function yatoon_enqueue_notify_script( $is_admin ) {
         'nonce'        => wp_create_nonce( 'wp_rest' ),
         'token'        => '',
         'isAdmin'      => $is_admin,
-        'intervalMs'   => 30000,   // poll every 30 s
+        'intervalMs'   => max( 5000, (int) apply_filters( 'yatoon_staff_poll_interval_ms', 15000 ) ),
         'soundEnabled' => (bool) yatoon_setting( 'notify_sound_enabled', 1 ),
         'soundUrl'     => yatoon_notify_sound_url(),
         'restaurantName' => yatoon_setting( 'restaurant_name', 'Restaurant' ),

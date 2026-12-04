@@ -80,8 +80,14 @@ function yatoon_is_kitchen_screen_request() {
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen selector.
     if (isset($_GET['yatoon_kds'])) return true;
     if (!did_action('wp') || !is_singular()) return false;
+    // Called from the gettext filter: never re-enter while a check is running.
+    static $running=false;
+    if ($running) return false;
+    $running=true;
     $post=get_post();
-    return $post && has_shortcode($post->post_content,'yatoon_kitchen') && !has_shortcode($post->post_content,'yatoon_menu');
+    $is_kitchen=$post && yatoon_content_has_component($post->post_content,'yatoon_kitchen') && !yatoon_content_has_component($post->post_content,'yatoon_menu');
+    $running=false;
+    return (bool) $is_kitchen;
 }
 function yatoon_kitchen_language() {
     $codes=yatoon_ordered_languages('yatoon_kitchen_languages',array('en_US'));

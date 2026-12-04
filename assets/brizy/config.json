@@ -1,0 +1,11 @@
+{
+	"name": "yatoon",
+	"title": "Yatoon Restaurant",
+	"version": "4.2.0",
+	"category": "Yatoon Restaurant",
+	"keywords": [ "restaurant", "menu", "ordering" ],
+	"editorScripts": [ "yatoon-brizy.js" ],
+	"viewScripts": [],
+	"editorStyles": [],
+	"viewStyles": []
+}

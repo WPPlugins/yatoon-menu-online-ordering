@@ -5,7 +5,7 @@ require_once __DIR__ . '/category-visibility.php';
 
 function yatoon_menu_category_name($value) {
     $name = trim(preg_replace('/\s+/u', ' ', sanitize_text_field(is_scalar($value) ? (string) $value : '')));
-    return preg_match('/^.{1,100}$/us', $name) ? $name : new WP_Error('category_name', 'Enter a category name between 1 and 100 characters.');
+    return preg_match('/^.{1,100}$/us', $name) ? $name : new WP_Error('category_name', __( 'Enter a category name between 1 and 100 characters.', 'yatoon-menu-online-ordering' ));
 }
 
 /** Categories remain strings in the existing items table; the option also keeps empty categories. */
@@ -31,17 +31,17 @@ function yatoon_menu_categories() {
 function yatoon_menu_category_order_from_positions($names, $positions) {
     $names = array_values((array) $names);
     if (!is_array($positions) || count($positions) !== count($names) || array_keys($positions) !== array_keys($names)) {
-        return new WP_Error('category_order', 'Enter one order number for every category.');
+        return new WP_Error('category_order', __( 'Enter one order number for every category.', 'yatoon-menu-online-ordering' ));
     }
     $ordered = [];
     foreach ($names as $index => $name) {
         $raw_position = $positions[$index] ?? '';
         if (!is_scalar($raw_position) || !preg_match('/^[1-9][0-9]*$/', (string) $raw_position)) {
-            return new WP_Error('category_order', 'Order numbers must be whole numbers.');
+            return new WP_Error('category_order', __( 'Order numbers must be whole numbers.', 'yatoon-menu-online-ordering' ));
         }
         $position = (int) $raw_position;
         if ($position < 1 || $position > count($names) || isset($ordered[$position - 1])) {
-            return new WP_Error('category_order', 'Use every order number once, from 1 through the total number of categories.');
+            return new WP_Error('category_order', __( 'Use every order number once, from 1 through the total number of categories.', 'yatoon-menu-online-ordering' ));
         }
         $ordered[$position - 1] = $name;
     }
@@ -87,10 +87,10 @@ function yatoon_menu_store_categories($names) {
 /** Rename/move every dish, including hidden dishes, without touching saved order snapshots. */
 function yatoon_menu_category_change($action, $source, $target = '') {
     if (in_array($action,array('hide','show'),true)) { return yatoon_menu_category_visibility_change($action,$source); }
-    if (!current_user_can('manage_options') && !current_user_can('yatoon_manage_menu')) { return new WP_Error('forbidden', 'You cannot manage menu categories.'); }
+    if (!current_user_can('manage_options') && !current_user_can('yatoon_manage_menu')) { return new WP_Error('forbidden', __( 'You cannot manage menu categories.', 'yatoon-menu-online-ordering' )); }
     $source = yatoon_menu_category_name($source);
     if (is_wp_error($source)) { return $source; }
-    if (!in_array($action, ['add','rename','delete'], true)) { return new WP_Error('category_action', 'Invalid category action.'); }
+    if (!in_array($action, ['add','rename','delete'], true)) { return new WP_Error('category_action', __( 'Invalid category action.', 'yatoon-menu-online-ordering' )); }
     global $wpdb;
     $lock = yatoon_acquire_lock('menu_categories');
     if (is_wp_error($lock)) { return $lock; }
@@ -99,22 +99,22 @@ function yatoon_menu_category_change($action, $source, $target = '') {
         $categories = yatoon_menu_categories();
         $names = array_column($categories, 'name');
         if ($action === 'add') {
-            foreach ($names as $name) { if (strcasecmp($source, $name) === 0) { return new WP_Error('category_exists', 'That category already exists.'); } }
+            foreach ($names as $name) { if (strcasecmp($source, $name) === 0) { return new WP_Error('category_exists', __( 'That category already exists.', 'yatoon-menu-online-ordering' )); } }
             $names[] = $source;
         } else {
-            if (!isset($categories[$source])) { return new WP_Error('category_missing', 'This category has changed. Reload the page and try again.'); }
+            if (!isset($categories[$source])) { return new WP_Error('category_missing', __( 'This category has changed. Reload the page and try again.', 'yatoon-menu-online-ordering' )); }
             if ($action === 'rename' || $target !== '' || $categories[$source]['count'] > 0) {
                 $target = yatoon_menu_category_name($target);
-                if (is_wp_error($target)) { return new WP_Error('category_target', 'Choose where to move the dishes, or enter the new category name.'); }
-                if ($target === $source) { return new WP_Error('category_same', 'Choose a different category.'); }
+                if (is_wp_error($target)) { return new WP_Error('category_target', __( 'Choose where to move the dishes, or enter the new category name.', 'yatoon-menu-online-ordering' )); }
+                if ($target === $source) { return new WP_Error('category_same', __( 'Choose a different category.', 'yatoon-menu-online-ordering' )); }
                 if ($action === 'rename') {
-                    foreach ($names as $name) { if ($name !== $source && strcasecmp($target, $name) === 0) { return new WP_Error('category_exists', 'That name already exists. Delete and move the dishes to merge categories.'); } }
-                } elseif (!isset($categories[$target]) && $target !== 'Uncategorized') { return new WP_Error('category_target', 'Choose an existing destination category.'); }
+                    foreach ($names as $name) { if ($name !== $source && strcasecmp($target, $name) === 0) { return new WP_Error('category_exists', __( 'That name already exists. Delete and move the dishes to merge categories.', 'yatoon-menu-online-ordering' )); } }
+                } elseif (!isset($categories[$target]) && $target !== 'Uncategorized') { return new WP_Error('category_target', __( 'Choose an existing destination category.', 'yatoon-menu-online-ordering' )); }
             }
             $names = array_values(array_diff($names, [$source]));
             if ($action === 'rename' || $target !== '') { $names[] = $target; }
         }
-        if ($wpdb->query('START TRANSACTION') === false) { return new WP_Error('category_save', 'Could not start saving categories.'); }
+        if ($wpdb->query('START TRANSACTION') === false) { return new WP_Error('category_save', __( 'Could not start saving categories.', 'yatoon-menu-online-ordering' )); }
         $started = true;
         if ($action !== 'add' && $target !== '') {
             if ($source === 'Uncategorized') {
@@ -122,7 +122,7 @@ function yatoon_menu_category_change($action, $source, $target = '') {
             } else {
                 $moved = $wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}yatoon_menu_items SET category=%s WHERE CAST(category AS BINARY)=CAST(%s AS BINARY)", $target, $source));
             }
-            if ($moved === false) { return new WP_Error('category_save', 'Category changes could not be saved. No dishes were deleted.'); }
+            if ($moved === false) { return new WP_Error('category_save', __( 'Category changes could not be saved. No dishes were deleted.', 'yatoon-menu-online-ordering' )); }
         }
         $weights = (array)get_option('yatoon_menu_kitchen_category_units',array());
         $order = (array)get_option('yatoon_menu_category_order',array());
@@ -130,14 +130,14 @@ function yatoon_menu_category_change($action, $source, $target = '') {
             if (array_key_exists($source,$weights)) { $weights[$target]=$weights[$source]; unset($weights[$source]); }
             $order=array_map(static function($name) use($source,$target){return $name===$source?$target:$name;},$order);
         } elseif ($action === 'delete') { unset($weights[$source]); $order=array_values(array_diff($order,array($source))); }
-        if ((get_option('yatoon_menu_kitchen_category_units',array())!==$weights && !update_option('yatoon_menu_kitchen_category_units',$weights,false)) || (get_option('yatoon_menu_category_order',array())!==$order && !update_option('yatoon_menu_category_order',$order,false))) { return new WP_Error('category_save','Category settings could not be saved. Please retry.'); }
+        if ((get_option('yatoon_menu_kitchen_category_units',array())!==$weights && !update_option('yatoon_menu_kitchen_category_units',$weights,false)) || (get_option('yatoon_menu_category_order',array())!==$order && !update_option('yatoon_menu_category_order',$order,false))) { return new WP_Error('category_save',__( 'Category settings could not be saved. Please retry.', 'yatoon-menu-online-ordering' )); }
         $hidden=(array)get_option('yatoon_menu_hidden_categories',array());
         if ($action!=='add') {
             $was_hidden=in_array($source,$hidden,true);
             $hidden=array_values(array_diff($hidden,array($source)));
             if ($action==='rename' && $was_hidden) { $hidden[]=$target; }
         }
-        if (!yatoon_menu_store_hidden_categories($hidden) || !yatoon_menu_store_categories($names) || $wpdb->query('COMMIT') === false) { return new WP_Error('category_save', 'Category changes could not be saved. Please retry.'); }
+        if (!yatoon_menu_store_hidden_categories($hidden) || !yatoon_menu_store_categories($names) || $wpdb->query('COMMIT') === false) { return new WP_Error('category_save', __( 'Category changes could not be saved. Please retry.', 'yatoon-menu-online-ordering' )); }
         $committed = true;
         return true;
     } finally {
@@ -147,7 +147,7 @@ function yatoon_menu_category_change($action, $source, $target = '') {
 }
 
 function yatoon_menu_save_item($item_id, $data, $formats) {
-    if (!current_user_can('manage_options') && !current_user_can('yatoon_manage_menu')) { return new WP_Error('forbidden', 'You cannot save menu items.'); }
+    if (!current_user_can('manage_options') && !current_user_can('yatoon_manage_menu')) { return new WP_Error('forbidden', __( 'You cannot save menu items.', 'yatoon-menu-online-ordering' )); }
     $category = yatoon_menu_category_name($data['category']);
     if (is_wp_error($category)) { return $category; }
     global $wpdb;
@@ -158,17 +158,17 @@ function yatoon_menu_save_item($item_id, $data, $formats) {
     try {
         $names = array_column(yatoon_menu_categories(), 'name');
         if (!empty($_POST['item_category_choice']) && !in_array($category, $names, true)) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by the admin handler that calls this function.
-         { return new WP_Error('category_changed', 'The selected category changed. Choose a category again.'); }
+         { return new WP_Error('category_changed', __( 'The selected category changed. Choose a category again.', 'yatoon-menu-online-ordering' )); }
         foreach ($names as $name) { if (strcasecmp($name,$category) === 0) { $category = $name; break; } }
         $data['category'] = $category;
         if ($item_id && isset($_POST['item_original_stock']) && isset($data['stock_qty']) && (int) $data['stock_qty'] === intval(wp_unslash($_POST['item_original_stock']))) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by the calling admin handler.
             $stock_index=array_search('stock_qty',array_keys($data),true);unset($data['stock_qty']);if($stock_index!==false){unset($formats[$stock_index]);$formats=array_values($formats);}
         }
-        if ($wpdb->query('START TRANSACTION') === false) { return new WP_Error('item_save', 'Could not start saving this item.'); }
+        if ($wpdb->query('START TRANSACTION') === false) { return new WP_Error('item_save', __( 'Could not start saving this item.', 'yatoon-menu-online-ordering' )); }
         $started = true;
         if ($item_id) { $ok = $wpdb->update($wpdb->prefix.'yatoon_menu_items', $data, ['id'=>$item_id], $formats, ['%d']); }
         else { $ok = $wpdb->insert($wpdb->prefix.'yatoon_menu_items', $data, $formats); $item_id = (int) $wpdb->insert_id; }
-        if ($ok === false || !$item_id || !yatoon_menu_store_categories(array_merge($names, [$category])) || $wpdb->query('COMMIT') === false) { return new WP_Error('item_save', 'This item could not be saved. Please retry.'); }
+        if ($ok === false || !$item_id || !yatoon_menu_store_categories(array_merge($names, [$category])) || $wpdb->query('COMMIT') === false) { return new WP_Error('item_save', __( 'This item could not be saved. Please retry.', 'yatoon-menu-online-ordering' )); }
         $committed = true;
         $units = isset($_POST['item_kitchen_units']) && is_scalar($_POST['item_kitchen_units']) ? trim(sanitize_text_field(wp_unslash((string) $_POST['item_kitchen_units']))) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by the item editor handler that calls this function.
         if ($units !== null) {
@@ -249,18 +249,18 @@ function yatoon_admin_categories_page() {
 }
 
 function yatoon_setup_parse_dishes($rows, $currency) {
-    if (!is_array($rows) || count($rows) > 200) { return new WP_Error('setup_dishes', 'Add up to 200 dishes in setup. You can add more under Menu Items.'); }
+    if (!is_array($rows) || count($rows) > 200) { return new WP_Error('setup_dishes', __( 'Add up to 200 dishes in setup. You can add more under Menu Items.', 'yatoon-menu-online-ordering' )); }
     $dishes = [];
     foreach ($rows as $row) {
-        if (!is_array($row)) { return new WP_Error('setup_dishes', 'Check the dish details and try again.'); }
+        if (!is_array($row)) { return new WP_Error('setup_dishes', __( 'Check the dish details and try again.', 'yatoon-menu-online-ordering' )); }
         $name = sanitize_text_field(wp_unslash($row['name'] ?? ''));
         $price = sanitize_text_field(wp_unslash($row['price'] ?? ''));
         $choice = wp_unslash($row['category_choice'] ?? '');
         $custom = wp_unslash($row['category'] ?? '');
         if ($name === '' && $price === '' && $choice === '' && $custom === '') { continue; }
         $category = yatoon_menu_category_from_request($row, 'category_choice', 'category');
-        if ($name === '' || !preg_match('/^.{1,255}$/us',$name) || !is_numeric($price) || !is_finite((float)$price) || (float)$price < 0 || (float)$price > 999999 || is_wp_error($category)) { return new WP_Error('setup_dishes', 'Each dish needs a name, a valid price and a category.'); }
-        if (abs((float)$price-round((float)$price,(int)$currency['decimals'])) > 0.000001) { return new WP_Error('setup_dishes', 'Dish prices must use the decimal places of your selected currency.'); }
+        if ($name === '' || !preg_match('/^.{1,255}$/us',$name) || !is_numeric($price) || !is_finite((float)$price) || (float)$price < 0 || (float)$price > 999999 || is_wp_error($category)) { return new WP_Error('setup_dishes', __( 'Each dish needs a name, a valid price and a category.', 'yatoon-menu-online-ordering' )); }
+        if (abs((float)$price-round((float)$price,(int)$currency['decimals'])) > 0.000001) { return new WP_Error('setup_dishes', __( 'Dish prices must use the decimal places of your selected currency.', 'yatoon-menu-online-ordering' )); }
         $description = mb_substr(sanitize_textarea_field(wp_unslash($row['description'] ?? '')), 0, 1000);
         $dishes[] = ['name'=>$name,'price'=>(float)$price,'category'=>$category,'description'=>$description];
     }
@@ -270,8 +270,8 @@ function yatoon_setup_parse_dishes($rows, $currency) {
 /** Save a setup submission once, including when a browser resends it after a timeout. */
 function yatoon_setup_save_dishes($dishes, $batch) {
     if (!$dishes) { return []; }
-    if (!current_user_can('manage_options')) { return new WP_Error('forbidden', 'You cannot add dishes through setup.'); }
-    if (!is_string($batch) || !preg_match('/^[A-Za-z0-9_-]{20,64}$/',$batch)) { return new WP_Error('setup_batch', 'Reload setup before adding dishes.'); }
+    if (!current_user_can('manage_options')) { return new WP_Error('forbidden', __( 'You cannot add dishes through setup.', 'yatoon-menu-online-ordering' )); }
+    if (!is_string($batch) || !preg_match('/^[A-Za-z0-9_-]{20,64}$/',$batch)) { return new WP_Error('setup_batch', __( 'Reload setup before adding dishes.', 'yatoon-menu-online-ordering' )); }
     global $wpdb;
     $lock = yatoon_acquire_lock('menu_categories');
     if (is_wp_error($lock)) { return $lock; }
@@ -280,21 +280,21 @@ function yatoon_setup_save_dishes($dishes, $batch) {
         $batches = (array)get_option('yatoon_menu_setup_dish_batches',[]);
         $fingerprint = hash('sha256',wp_json_encode($dishes));
         if (isset($batches[$batch])) {
-            return hash_equals($batches[$batch]['fingerprint'],$fingerprint) ? $batches[$batch]['ids'] : new WP_Error('setup_changed','These dishes were already saved with different details. Use Menu Items to edit them.');
+            return hash_equals($batches[$batch]['fingerprint'],$fingerprint) ? $batches[$batch]['ids'] : new WP_Error('setup_changed',__( 'These dishes were already saved with different details. Use Menu Items to edit them.', 'yatoon-menu-online-ordering' ));
         }
         $names = array_column(yatoon_menu_categories(), 'name');
-        if ($wpdb->query('START TRANSACTION') === false) { return new WP_Error('setup_dishes','Could not start adding dishes.'); }
+        if ($wpdb->query('START TRANSACTION') === false) { return new WP_Error('setup_dishes',__( 'Could not start adding dishes.', 'yatoon-menu-online-ordering' )); }
         $started = true;
         $ids = [];
         foreach ($dishes as $dish) {
             $data = ['name'=>$dish['name'],'description'=>(string)($dish['description'] ?? ''),'price'=>$dish['price'],'category'=>$dish['category'],'image_url'=>'','sort_order'=>0,'active'=>1,'featured'=>0,'modifiers_json'=>'[]','availability_json'=>'[]','stock_qty'=>-1,'max_per_order'=>10,'tags'=>'','location_keys'=>''];
-            if ($wpdb->insert($wpdb->prefix.'yatoon_menu_items',$data,['%s','%s','%f','%s','%s','%d','%d','%d','%s','%s','%d','%d','%s','%s']) === false || !$wpdb->insert_id) { return new WP_Error('setup_dishes','Dishes could not be saved. No new dishes were kept; please retry.'); }
+            if ($wpdb->insert($wpdb->prefix.'yatoon_menu_items',$data,['%s','%s','%f','%s','%s','%d','%d','%d','%s','%s','%d','%d','%s','%s']) === false || !$wpdb->insert_id) { return new WP_Error('setup_dishes',__( 'Dishes could not be saved. No new dishes were kept; please retry.', 'yatoon-menu-online-ordering' )); }
             $ids[] = (int)$wpdb->insert_id;
             $names[] = $dish['category'];
         }
         $batches[$batch] = ['fingerprint'=>$fingerprint,'ids'=>$ids,'created'=>time()];
         $batches = array_filter($batches, static function($saved) { return empty($saved['created']) || $saved['created'] >= time()-2*DAY_IN_SECONDS; });
-        if (!yatoon_menu_store_categories($names) || !update_option('yatoon_menu_setup_dish_batches',$batches,false) || $wpdb->query('COMMIT') === false) { return new WP_Error('setup_dishes','Dishes could not be saved. Please retry.'); }
+        if (!yatoon_menu_store_categories($names) || !update_option('yatoon_menu_setup_dish_batches',$batches,false) || $wpdb->query('COMMIT') === false) { return new WP_Error('setup_dishes',__( 'Dishes could not be saved. Please retry.', 'yatoon-menu-online-ordering' )); }
         $committed = true;
         return $ids;
     } finally {

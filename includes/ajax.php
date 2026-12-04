@@ -95,7 +95,7 @@ add_filter('yatoon_checkout_challenge', 'yatoon_builtin_checkout_challenge', 10,
 /** Limit fallback verification attempts by session and IP, with an IP-wide ceiling. */
 function yatoon_bot_provider_outage_allowed() {
     $ip = yatoon_get_request_ip();
-    $lock = yatoon_acquire_lock('bot_provider_down|' . $ip, 10);
+    $lock = yatoon_acquire_lock('bot_provider_down|' . $ip, 10, 1);
     if (is_wp_error($lock)) { return false; }
     try {
         $visitor = substr(yatoon_checkout_owner_hash(), 0, 40);
@@ -135,31 +135,53 @@ function yatoon_ajax_place_order() {
     $request_id = sanitize_text_field(wp_unslash($_POST['checkout_request_id'] ?? ''));
     $tracking_key = preg_match('/^[a-zA-Z0-9_-]{16,100}$/', $request_id)
         ? substr(hash_hmac('sha256', 'cash|' . yatoon_checkout_owner_hash() . '|' . $request_id, wp_salt('auth')), 0, 32) : '';
+    $placed = yatoon_place_pay_in_person_order($method, $tracking_key, get_current_user_id());
+    if (is_wp_error($placed)) { wp_send_json_error($placed->get_error_message()); }
+    wp_send_json_success(yatoon_order_result(yatoon_get_order($placed['id']), $placed['existing']));
+}
+
+/**
+ * Create a pay-in-person (cash or manual) order from the checkout fields in $_POST: the same validation,
+ * prices, stock reservation, notifications and hooks for the website checkout and the REST API.
+ * A repeated tracking key returns the order it already created.
+ *
+ * @param string $method       cash or manual.
+ * @param string $tracking_key Idempotency-derived tracking token, or '' for a new random one.
+ * @param int    $customer_id  WordPress user who owns the order (0 for guests and staff-entered orders).
+ * @param array  $extra_meta   Extra order meta, e.g. the API source.
+ * @return array{id:int,existing:bool}|WP_Error
+ */
+function yatoon_place_pay_in_person_order($method, $tracking_key, $customer_id, $extra_meta = array()) {
+    $method = in_array($method, array('cash', 'manual'), true) ? $method : 'cash';
     $lock = yatoon_acquire_lock('checkout_inventory');
-    if (is_wp_error($lock)) { wp_send_json_error($lock->get_error_message()); }
+    if (is_wp_error($lock)) { return $lock; }
     global $wpdb;
     $result = null;
     try {
         $existing = $tracking_key ? $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}yatoon_orders WHERE tracking_token=%s LIMIT 1", $tracking_key)) : null;
-        if ($existing) { $result = yatoon_order_result(yatoon_get_order((int)$existing->id), true); }
+        if ($existing) { $result = array('id' => (int) $existing->id, 'existing' => true); }
         else {
         $p = yatoon_collect_order_payload();
         if (is_wp_error($p)) { $result = $p; }
         else {
             $p['meta']['currency'] = yatoon_currency_code();
+            if ($extra_meta) { $p['meta'] = array_merge($p['meta'], (array) $extra_meta); }
             $t = $p['totals'];
             $wpdb->query('START TRANSACTION');
             $stock = yatoon_reserve_stock_for_order($p['items']);
             if (is_wp_error($stock)) { $wpdb->query('ROLLBACK'); $result = $stock; }
             else {
                 $ok = $wpdb->insert($wpdb->prefix.'yatoon_orders',[
-                    'order_number'=>yatoon_generate_unique_order_number(),'tracking_token'=>$tracking_key ?: yatoon_generate_tracking_token(),'customer_id'=>get_current_user_id(),
+                    'order_number'=>yatoon_generate_unique_order_number(),'tracking_token'=>$tracking_key ?: yatoon_generate_tracking_token(),'customer_id'=>(int)$customer_id,
                     'customer_name'=>$p['customer_name'],'customer_phone'=>$p['customer_phone'],'customer_email'=>$p['customer_email'],'items_json'=>wp_json_encode($p['items']),
                     'subtotal'=>$t['subtotal'],'discount_total'=>$t['discount'],'tax_total'=>$t['tax'],'tip_total'=>$t['tip'],'service_total'=>$t['service'],'total'=>$t['total'],
                     'notes'=>$p['notes'],'fulfillment_type'=>$p['fulfillment_type'],'pickup_slot'=>$p['pickup_slot'],'payment_method'=>$method,'payment_status'=>'pending','coupon_code'=>$p['coupon_code'],
                     'location_name'=>$p['meta']['location_name'],'status'=>'new','order_meta'=>wp_json_encode($p['meta']),'created_at'=>current_time('mysql',true),
                 ]);
                 $id = (int)$wpdb->insert_id;
+                if ($ok && !empty($p['meta']['order_source']) && function_exists('yatoon_orders_sync_columns') && yatoon_orders_sync_columns()) {
+                    $ok = false !== $wpdb->update($wpdb->prefix.'yatoon_orders', array('source'=>substr((string)$p['meta']['order_source'],0,40),'external_ref'=>substr((string)($p['meta']['external_ref'] ?? ''),0,100)), array('id'=>$id));
+                }
                 $reserved = $ok ? apply_filters('yatoon_order_reserve', true, $id, $t) : true;
                 if (!$ok) { $wpdb->query('ROLLBACK'); $result = new WP_Error('order_save',__( 'We could not save your order. Please try again.', 'yatoon-menu-online-ordering' )); }
                 elseif (is_wp_error($reserved)) { $wpdb->query('ROLLBACK'); $result = $reserved; }
@@ -167,15 +189,14 @@ function yatoon_ajax_place_order() {
                     if (!yatoon_queue_order_notifications($id)) { $wpdb->query('ROLLBACK'); $result = new WP_Error('notification_save',__( 'Could not save the order notifications. Please try again.', 'yatoon-menu-online-ordering' )); }
                     else {
                     if ($wpdb->query('COMMIT') === false) { $wpdb->query('ROLLBACK'); $result = new WP_Error('order_commit',__( 'Could not confirm the saved order. Please contact the restaurant before submitting again.', 'yatoon-menu-online-ordering' )); }
-                    else { yatoon_after_order_created($id,$t['total'],get_current_user_id()); $result = yatoon_order_result(yatoon_get_order($id)); }
+                    else { yatoon_after_order_created($id,$t['total'],(int)$customer_id); $result = array('id' => $id, 'existing' => false); }
                     }
                 }
             }
         }
         }
     } finally { yatoon_release_lock($lock); }
-    if (is_wp_error($result)) { wp_send_json_error($result->get_error_message()); }
-    wp_send_json_success($result);
+    return $result;
 }
 
 function yatoon_after_order_created($id, $total, $customer_id = 0) {
@@ -283,7 +304,7 @@ function yatoon_collect_order_payload($require_customer = true, $context = []) {
     }
 
     if ($fulfillment === 'dinein' && !yatoon_security_feature_allowed('advanced_fulfillment')) {
-        return new WP_Error('pro_fulfillment', 'Dine-in ordering requires an active Yatoon Pro license.');
+        return new WP_Error('pro_fulfillment', __( 'Dine-in ordering requires an active Yatoon Pro license.', 'yatoon-menu-online-ordering' ));
     }
 
     // Dine-in needs the dine-in switch, or a table that really came from this restaurant's QR list.
@@ -1109,7 +1130,6 @@ function yatoon_ajax_refresh_nonce() {
         'orderStatusNonce' => wp_create_nonce('yatoon_order_status_nonce'),
         'adminNonce'=>yatoon_workflow_allowed()?wp_create_nonce('yatoon_admin_nonce'):'',
         'restNonce'=>yatoon_workflow_allowed()?wp_create_nonce('wp_rest'):'',
-        'adminNonce'=>yatoon_workflow_allowed()?wp_create_nonce('yatoon_admin_nonce'):'',
     ]);
 }
 

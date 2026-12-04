@@ -374,12 +374,12 @@ function yatoon_menu_localize_items( $items ) {
 
 function yatoon_menu_translate_item_ajax() {
 	check_ajax_referer( 'yatoon_admin_nonce', 'nonce' );
-	if ( ! current_user_can('manage_options') && ! current_user_can('yatoon_manage_menu') ) { wp_send_json_error(array('message'=>'You are not allowed to translate menu items.'), 403); }
+	if ( ! current_user_can('manage_options') && ! current_user_can('yatoon_manage_menu') ) { wp_send_json_error(array('message'=>__( 'You are not allowed to translate menu items.', 'yatoon-menu-online-ordering' )), 403); }
 	$locale = sanitize_text_field( wp_unslash($_POST['locale'] ?? '') );
 	$targets = yatoon_menu_translation_google_targets();
-	if ( ! isset($targets[$locale]) || in_array($locale, array('en_US','en_GB'), true) ) { wp_send_json_error(array('message'=>'Unsupported target language.'), 400); }
+	if ( ! isset($targets[$locale]) || in_array($locale, array('en_US','en_GB'), true) ) { wp_send_json_error(array('message'=>__( 'Unsupported target language.', 'yatoon-menu-online-ordering' )), 400); }
 	$key = trim((string) get_option('yatoon_menu_google_translate_api_key', ''));
-	if ( '' === $key ) { wp_send_json_error(array('message'=>'Add a Google Cloud Translation API key in Yatoon Menu → Translation first.','link_text'=>'Yatoon Menu → Translation','link_url'=>admin_url('admin.php?page=yatoon-menu-translation')), 400); }
+	if ( '' === $key ) { wp_send_json_error(array('message'=>__( 'Add a Google Cloud Translation API key in Yatoon Menu → Translation first.', 'yatoon-menu-online-ordering' ),'link_text'=>'Yatoon Menu → Translation','link_url'=>admin_url('admin.php?page=yatoon-menu-translation')), 400); }
 	$name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
 	$description = sanitize_textarea_field(wp_unslash($_POST['description'] ?? ''));
 	$category = sanitize_text_field(wp_unslash($_POST['category'] ?? ''));
@@ -416,16 +416,16 @@ add_action('wp_ajax_yatoon_translate_menu_batch', 'yatoon_menu_translate_batch_a
 
 function yatoon_menu_test_google_translate_ajax() {
 	check_ajax_referer('yatoon_admin_nonce', 'nonce');
-	if (!current_user_can('manage_options')) { wp_send_json_error(array('message'=>'Administrator access is required.'), 403); }
+	if (!current_user_can('manage_options')) { wp_send_json_error(array('message'=>__( 'Administrator access is required.', 'yatoon-menu-online-ordering' )), 403); }
 	$key=isset($_POST['api_key']) ? trim(sanitize_text_field(wp_unslash($_POST['api_key']))) : '';
 	if ($key==='') { $key=trim((string)get_option('yatoon_menu_google_translate_api_key','')); }
-	if ($key==='') { wp_send_json_error(array('message'=>'Paste an API key first, or save one below.'), 400); }
+	if ($key==='') { wp_send_json_error(array('message'=>__( 'Paste an API key first, or save one below.', 'yatoon-menu-online-ordering' )), 400); }
 	$response=wp_remote_post('https://translation.googleapis.com/language/translate/v2', array(
 		'timeout'=>20,
 		'headers'=>array('Accept'=>'application/json','Content-Type'=>'application/json; charset=utf-8','X-Goog-Api-Key'=>$key),
 		'body'=>wp_json_encode(array('q'=>array('Yatoon translation test'),'target'=>'zh-CN','format'=>'text')),
 	));
-	if (is_wp_error($response)) { wp_send_json_error(array('message'=>'WordPress could not reach Google. Check the site server connection.'), 502); }
+	if (is_wp_error($response)) { wp_send_json_error(array('message'=>__( 'WordPress could not reach Google. Check the site server connection.', 'yatoon-menu-online-ordering' )), 502); }
 	$code=wp_remote_retrieve_response_code($response); $body=json_decode(wp_remote_retrieve_body($response),true);
 	if ($code<200 || $code>=300 || empty($body['data']['translations'][0]['translatedText'])) {
 		$message=sanitize_text_field(str_replace($key,'[redacted]',$body['error']['message'] ?? 'Google did not accept the key. Check the API, project, restrictions, and billing.'));

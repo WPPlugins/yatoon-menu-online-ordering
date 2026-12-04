@@ -196,11 +196,7 @@ function yatoon_privacy_erase_batch( $email, $kind ) {
 				$kept = true;
 				break;
 			}
-			$ok = $is_order ? yatoon_privacy_scrub_order( $row ) : $wpdb->update(
-				$wpdb->prefix . 'yatoon_reservations',
-				array( 'customer_name' => __( 'Deleted guest', 'yatoon-menu-online-ordering' ), 'customer_email' => '', 'customer_phone' => '', 'notes' => '' ),
-				array( 'id' => (int) $row->id )
-			);
+			$ok = $is_order ? yatoon_privacy_scrub_order( $row ) : yatoon_privacy_scrub_reservation( (int) $row->id );
 			if ( false === $ok ) {
 				$failed = true;
 			} else {
@@ -246,16 +242,88 @@ function yatoon_privacy_scrub_items( $items ) {
 	return $items;
 }
 
-function yatoon_privacy_scrub_order( $row ) {
+/** Remove stored Webhook snapshots for this record, including jobs left after a switch to Free. */
+function yatoon_privacy_delete_webhook_snapshots( $kind, $id ) {
 	global $wpdb;
-	$id = (int) $row->id;
-	$meta = yatoon_privacy_scrub_meta( json_decode( (string) $row->order_meta, true ) );
-	$meta['privacy_erased_at'] = gmdate( 'Y-m-d H:i:s' );
-	if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+	if ( ! yatoon_privacy_table_exists( 'yatoon_tasks' ) ) {
+		return '' === $wpdb->last_error;
+	}
+
+	// Narrow the scan using the compact JSON written by the task queue, then verify the structured record.
+	$type   = '%' . $wpdb->esc_like( '"type":"' . $kind . '.' ) . '%';
+	$record = $wpdb->esc_like( '"id":' . (int) $id );
+	$jobs   = $wpdb->get_results( $wpdb->prepare(
+		"SELECT id, payload FROM {$wpdb->prefix}yatoon_tasks WHERE job_type='webhook_out' AND payload LIKE %s AND (payload LIKE %s OR payload LIKE %s)",
+		$type, '%' . $record . ',%', '%' . $record . '}%'
+	) );
+	if ( '' !== $wpdb->last_error ) {
 		return false;
 	}
-	$committed = false;
+
+	foreach ( (array) $jobs as $job ) {
+		$payload = json_decode( $job->payload, true );
+		$body    = $payload['body'] ?? array();
+		if ( 0 === strpos( (string) ( $body['type'] ?? '' ), $kind . '.' ) &&
+			$id === (int) ( $body['data']['object']['id'] ?? 0 ) &&
+			false === $wpdb->delete( $wpdb->prefix . 'yatoon_tasks', array( 'id' => (int) $job->id ) ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/** Erase the record and its queued copies together while senders and producers are excluded. */
+function yatoon_privacy_scrub_record( $kind, $id, $scrub ) {
+	global $wpdb;
+	$delivery_lock = yatoon_webhook_record_lock( $kind, $id, 'delivery' );
+	if ( is_wp_error( $delivery_lock ) ) {
+		return false;
+	}
+	$queue_lock = yatoon_webhook_record_lock( $kind, $id, 'queue' );
+	if ( is_wp_error( $queue_lock ) ) {
+		yatoon_release_lock( $delivery_lock );
+		return false;
+	}
+
+	$transaction = false;
+	$committed   = false;
 	try {
+		$transaction = false !== $wpdb->query( 'START TRANSACTION' );
+		if ( $transaction && $scrub() && yatoon_privacy_delete_webhook_snapshots( $kind, $id ) ) {
+			$committed = false !== $wpdb->query( 'COMMIT' );
+		}
+		return $committed;
+	} finally {
+		if ( $transaction && ! $committed ) {
+			$wpdb->query( 'ROLLBACK' );
+		}
+		yatoon_release_lock( $queue_lock );
+		yatoon_release_lock( $delivery_lock );
+	}
+}
+
+function yatoon_privacy_scrub_reservation( $id ) {
+	global $wpdb;
+	return yatoon_privacy_scrub_record(
+		'reservation',
+		$id,
+		static function () use ( $wpdb, $id ) {
+			return false !== $wpdb->update(
+				$wpdb->prefix . 'yatoon_reservations',
+				array( 'customer_name' => __( 'Deleted guest', 'yatoon-menu-online-ordering' ), 'customer_email' => '', 'customer_phone' => '', 'notes' => '' ),
+				array( 'id' => $id )
+			);
+		}
+	);
+}
+
+function yatoon_privacy_scrub_order( $row ) {
+	global $wpdb;
+	$id   = (int) $row->id;
+	$meta = yatoon_privacy_scrub_meta( json_decode( (string) $row->order_meta, true ) );
+	$meta['privacy_erased_at'] = gmdate( 'Y-m-d H:i:s' );
+
+	return yatoon_privacy_scrub_record( 'order', $id, static function () use ( $wpdb, $row, $id, $meta ) {
 		$attempt_table = $wpdb->prefix . 'yatoon_payment_attempts';
 		$attempt = $wpdb->get_row( $wpdb->prepare( "SELECT payload_json FROM {$wpdb->prefix}yatoon_payment_attempts WHERE order_id=%d", $id ) );
 		if ( $wpdb->last_error ) {
@@ -279,7 +347,7 @@ function yatoon_privacy_scrub_order( $row ) {
 				return false;
 			}
 		}
-		$ok = $wpdb->update(
+		return false !== $wpdb->update(
 			$wpdb->prefix . 'yatoon_orders',
 			array(
 				'customer_id'    => 0,
@@ -293,13 +361,7 @@ function yatoon_privacy_scrub_order( $row ) {
 			),
 			array( 'id' => $id )
 		);
-		$committed = false !== $ok && false !== $wpdb->query( 'COMMIT' );
-		return $committed;
-	} finally {
-		if ( ! $committed ) {
-			$wpdb->query( 'ROLLBACK' );
-		}
-	}
+	} );
 }
 
 function yatoon_privacy_erase_orders( $email, $page = 1 ) {

@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Yatoon Restaurant Menu & Online Ordering 4.1.0\n"
+"Project-Id-Version: Yatoon Restaurant Menu & Online Ordering 4.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/yatoon-menu-online-ordering\n"
 "POT-Creation-Date: 2026-10-29T01:53:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -8172,4 +8172,1367 @@ msgid "Your selection"
 msgstr ""
 
 msgid "Add a dish to start your order."
+msgstr ""
+
+#: includes/account-verification.php:505
+msgid "This Google account could not be linked. Please sign in with email."
+msgstr ""
+
+#: includes/account-verification.php:515
+msgid "Choose an unlinked Google account with the same email address as this account."
+msgstr ""
+
+#: includes/account-verification.php:518
+msgid "Sign in or create an account with email first, then link Google from your account."
+msgstr ""
+
+#: includes/admin.php:226
+msgid "Show dietary preference filter above the menu"
+msgstr ""
+
+#: includes/admin.php:392
+msgid "Not spicy"
+msgstr ""
+
+#: includes/admin.php:393 includes/menu-polish.php:75
+msgid "Mild"
+msgstr ""
+
+#: includes/admin.php:394 includes/menu-polish.php:76
+msgid "Medium"
+msgstr ""
+
+#: includes/admin.php:395 includes/menu-polish.php:77
+msgid "Hot"
+msgstr ""
+
+#: includes/admin.php:396
+msgid "Spicy (level not set)"
+msgstr ""
+
+#: includes/admin.php:543
+msgid "No option groups yet"
+msgstr ""
+
+#: includes/admin.php:544
+msgid "Spice level"
+msgstr ""
+
+#: includes/admin.php:544
+msgid "Shows chili icons on the menu. Customers can still choose their own heat with a Spicy Level option group."
+msgstr ""
+
+#: includes/admin.php:545
+msgid "Only tick what your kitchen can stand behind. Dietary tags are shown to customers as restaurant-supplied information."
+msgstr ""
+
+#: includes/ajax.php:286
+msgid "Dine-in ordering requires an active Yatoon Pro license."
+msgstr ""
+
+#: includes/ajax.php:295
+msgid "That order method is unavailable. Please choose an available option."
+msgstr ""
+
+#: includes/ajax.php:1388 includes/ajax.php:1437
+msgid "Could not link your Google account. Please try again."
+msgstr ""
+
+#: includes/api-admin.php:13 includes/api-admin.php:13 includes/api-admin.php:50
+msgid "API & webhooks"
+msgstr ""
+
+#: includes/api-admin.php:38 includes/api-admin.php:39 includes/api-admin.php:40
+msgid "Public"
+msgstr ""
+
+#: includes/api-admin.php:38
+msgid "Name, address, currency, open now, pickup / delivery / dine-in, locations."
+msgstr ""
+
+#: includes/api-admin.php:39
+msgid "Categories and dishes with prices, options, allergens and availability."
+msgstr ""
+
+#: includes/api-admin.php:40
+msgid "One dish."
+msgstr ""
+
+#: includes/api-admin.php:41
+msgid "Menu managers"
+msgstr ""
+
+#: includes/api-admin.php:41
+msgid "Change price, stock, visible, or sold_out_today."
+msgstr ""
+
+#: includes/api-admin.php:42 includes/api-admin.php:43 includes/api-admin.php:44
+msgid "Kitchen and order staff"
+msgstr ""
+
+#: includes/api-admin.php:42
+msgid "Orders, newest first. since_id=123 returns newer orders oldest first."
+msgstr ""
+
+#: includes/api-admin.php:43
+msgid "One order. Phone, email and address are included for order managers only."
+msgstr ""
+
+#: includes/api-admin.php:44
+msgid "status = preparing, ready or done (expected = the status you last saw)."
+msgstr ""
+
+#: includes/api-admin.php:45 includes/api-admin.php:46
+msgid "Order managers"
+msgstr ""
+
+#: includes/api-admin.php:45
+msgid "Cancel an unpaid order (reason, restock)."
+msgstr ""
+
+#: includes/api-admin.php:46
+msgid "Record a pay-in-person payment."
+msgstr ""
+
+#: includes/api-admin.php:47 includes/api-admin.php:48
+msgid "Reservation staff"
+msgstr ""
+
+#: includes/api-admin.php:47
+msgid "Reservations by date and status."
+msgstr ""
+
+#: includes/api-admin.php:48
+msgid "Confirm, seat, complete or cancel; optional table."
+msgstr ""
+
+#: includes/api-admin.php:55
+msgid "REST API"
+msgstr ""
+
+#: includes/api-admin.php:56
+msgid "Connect apps, kiosks, digital menu boards, POS systems and your own website to this restaurant. Base address:"
+msgstr ""
+
+#: includes/api-admin.php:59
+msgid "Allow anyone to read the store details and menu (the same information your menu page shows)"
+msgstr ""
+
+#: includes/api-admin.php:60
+msgid "Save"
+msgstr ""
+
+#: includes/api-admin.php:61
+msgid "Signing in for orders and reservations"
+msgstr ""
+
+#: includes/api-admin.php:62
+msgid "Create a WordPress user for the app with the lowest role it needs (for example a kitchen or order staff role), not an administrator."
+msgstr ""
+
+#, php-format
+#: includes/api-admin.php:63
+msgid "Under %s, add an Application Password for that user."
+msgstr ""
+
+#: includes/api-admin.php:63
+msgid "Users → Profile → Application Passwords"
+msgstr ""
+
+#: includes/api-admin.php:64
+msgid "Send it with HTTP Basic authentication over HTTPS:"
+msgstr ""
+
+#: includes/api-admin.php:65
+msgid "Method"
+msgstr ""
+
+#: includes/api-admin.php:65
+msgid "Path"
+msgstr ""
+
+#: includes/api-admin.php:65
+msgid "Who can use it"
+msgstr ""
+
+#: includes/api-admin.php:65
+msgid "What it does"
+msgstr ""
+
+#: includes/api-admin.php:70
+msgid "Full API reference (fields, errors and examples)"
+msgstr ""
+
+#: includes/api-admin.php:74
+msgid "Webhooks"
+msgstr ""
+
+#: includes/api-admin.php:74
+msgid "Yatoon Pro can also push new orders, status changes, reservations and menu updates to other apps as signed webhooks."
+msgstr ""
+
+#: includes/blocks.php:73 includes/builders.php:20 includes/builders.php:99 includes/builders.php:129
+msgid "Yatoon Restaurant"
+msgstr ""
+
+#: includes/builders.php:62
+msgid "General"
+msgstr ""
+
+#: includes/builders.php:65
+msgid "Restaurant settings are managed under Yatoon Menu in the WordPress dashboard."
+msgstr ""
+
+#: includes/components.php:23
+msgid "Restaurant Menu & Ordering"
+msgstr ""
+
+#: includes/components.php:24
+msgid "Your photo menu with cart, checkout and order tracking."
+msgstr ""
+
+#: includes/components.php:32
+msgid "Order Tracking"
+msgstr ""
+
+#: includes/components.php:33
+msgid "Customers look up an order by number and email or phone."
+msgstr ""
+
+#: includes/components.php:41
+msgid "Table Reservations"
+msgstr ""
+
+#: includes/components.php:42
+msgid "A table booking request form."
+msgstr ""
+
+#: includes/components.php:51
+msgid "Live order screen for signed-in kitchen staff."
+msgstr ""
+
+#: includes/components.php:59
+msgid "Gift Cards"
+msgstr ""
+
+#: includes/components.php:60
+msgid "Sell gift cards and let customers check a balance."
+msgstr ""
+
+#: includes/components.php:146
+msgid "Shown here as a placeholder. Open the published page to see it live."
+msgstr ""
+
+#: includes/data-import-admin.php:11
+msgid "Only administrators can connect a migration source."
+msgstr ""
+
+#: includes/data-import-admin.php:12
+msgid "Enter the Fetch Menu integration key from GloriaFood."
+msgstr ""
+
+#: includes/data-import-admin.php:14
+msgid "GloriaFood could not return this menu. Check that the key uses the Fetch Menu template, or upload an exported JSON file."
+msgstr ""
+
+#: includes/data-import-admin.php:23 includes/data-import.php:184
+msgid "Only administrators can migrate data."
+msgstr ""
+
+#: includes/data-import-admin.php:29
+msgid "Choose a source, record type, currency and source store identifier."
+msgstr ""
+
+#: includes/data-import-admin.php:31
+msgid "Fetch Menu connects only GloriaFood menu data. Upload report CSV files for customers or historical orders."
+msgstr ""
+
+#: includes/data-import-admin.php:35
+msgid "Choose an uploaded CSV or JSON file no larger than 5 MB."
+msgstr ""
+
+#: includes/data-import-admin.php:44
+msgid "The private preview could not be saved. No records were imported."
+msgstr ""
+
+#: includes/data-import-admin.php:48
+msgid "The preview expired or was replaced. Upload the file again."
+msgstr ""
+
+#: includes/data-import-admin.php:54
+msgid "The preview could not be saved."
+msgstr ""
+
+#: includes/data-import-admin.php:62
+msgid "This preview is no longer available."
+msgstr ""
+
+#: includes/data-import-formats.php:78
+msgid "This reference archive is for offline review. Convert its record objects into a universal import file to migrate to another store."
+msgstr ""
+
+#: includes/data-import-formats.php:107
+msgid "Use a decimal comma without thousands separators."
+msgstr ""
+
+#: includes/data-import-formats.php:108
+msgid "Use a numeric amount without a currency symbol or thousands separators; dish and option prices cannot be negative."
+msgstr ""
+
+#: includes/data-import-formats.php:114
+msgid "Use an options JSON list with no more than 20 groups."
+msgstr ""
+
+#: includes/data-import-formats.php:117
+msgid "Each option group needs 1 to 50 choices."
+msgstr ""
+
+#: includes/data-import-formats.php:119
+msgid "Option names must be unique. Minimum selections above one and repeated quantities require manual conversion before import."
+msgstr ""
+
+#: includes/data-import-formats.php:123
+msgid "Invalid option."
+msgstr ""
+
+#: includes/data-import-formats.php:124
+msgid "Check option names and non-negative option prices."
+msgstr ""
+
+#: includes/data-import-formats.php:128
+msgid "Check the maximum choices for each option group."
+msgstr ""
+
+#: includes/data-import-formats.php:135
+msgid "Choose the original GloriaFood Fetch Menu JSON response."
+msgstr ""
+
+#: includes/data-import-formats.php:138
+msgid "Invalid category/items structure."
+msgstr ""
+
+#: includes/data-import-formats.php:140
+msgid "GloriaFood restaurant and item IDs are required."
+msgstr ""
+
+#: includes/data-import-formats.php:141
+msgid "Invalid sizes list."
+msgstr ""
+
+#: includes/data-import-formats.php:143
+msgid "Keep all size IDs and split the menu into batches of at most 500 dishes, including sizes."
+msgstr ""
+
+#: includes/data-import-formats.php:146
+msgid "Check GloriaFood item and size prices."
+msgstr ""
+
+#: includes/data-import-formats.php:149
+msgid "Invalid GloriaFood group list."
+msgstr ""
+
+#: includes/data-import-formats.php:150
+msgid "Invalid GloriaFood group."
+msgstr ""
+
+#: includes/data-import-formats.php:164
+msgid "Export Add-on Prices, Max Add-ons and Add-ons Required together, or convert options to Yatoon JSON."
+msgstr ""
+
+#: includes/data-import-formats.php:171
+msgid "Ambiguous RestroPress add-on export. Convert it to the options JSON template."
+msgstr ""
+
+#: includes/data-import-formats.php:173
+msgid "RestroPress option limits/requirements are missing. Export all add-on columns."
+msgstr ""
+
+#: includes/data-import-formats.php:175
+msgid "Variable add-on prices or ambiguous labels need conversion to the options JSON template."
+msgstr ""
+
+#: includes/data-import-formats.php:184
+msgid "Use a date string without control characters."
+msgstr ""
+
+#: includes/data-import-formats.php:186
+msgid "Choose a valid source timezone."
+msgstr ""
+
+#: includes/data-import-formats.php:195
+msgid "Use an exact date matching the selected format. ISO examples: 2026-10-22 14:30:00 or 2026-10-22T14:30:00+00:00."
+msgstr ""
+
+#: includes/data-import.php:11
+msgid "Each JSON record must be an object."
+msgstr ""
+
+#: includes/data-import.php:15
+msgid "Match the columns before reviewing."
+msgstr ""
+
+#: includes/data-import.php:19
+msgid "Invalid column mapping."
+msgstr ""
+
+#: includes/data-import.php:34
+msgid "A variable product has no exported variations. Export parent products and their variations together."
+msgstr ""
+
+#: includes/data-import.php:37
+msgid "Grouped/external products need conversion to individual dishes before import."
+msgstr ""
+
+#: includes/data-import.php:40
+msgid "A variation is missing its parent product. Export both together."
+msgstr ""
+
+#: includes/data-import.php:43
+msgid "Variations need exported attribute values so customers can distinguish the dishes."
+msgstr ""
+
+#: includes/data-import.php:50
+msgid "WooCommerce add-on extension metadata is not a portable options format. Map converted Yatoon options JSON instead; no add-on data is silently discarded."
+msgstr ""
+
+#: includes/data-import.php:63
+msgid "Convert ambiguous RestroPress variable prices to separate rows."
+msgstr ""
+
+#: includes/data-import.php:79
+msgid "Choose a supported three-letter currency."
+msgstr ""
+
+#: includes/data-import.php:81
+msgid "Source IDs must be no longer than 191 bytes."
+msgstr ""
+
+#: includes/data-import.php:83
+msgid "Menu currency must match the store. No currency conversion is performed."
+msgstr ""
+
+#: includes/data-import.php:105
+msgid "Check the customer name, email and phone."
+msgstr ""
+
+#: includes/data-import.php:108
+msgid "Shorten the address or notes."
+msgstr ""
+
+#: includes/data-import.php:110
+msgid "Customer records need a source ID, email or phone."
+msgstr ""
+
+#: includes/data-import.php:121
+msgid "Shorten order status and reference fields."
+msgstr ""
+
+#: includes/data-import.php:126
+msgid "Order items must be text or a list of line-item objects."
+msgstr ""
+
+#: includes/data-import.php:129
+msgid "Use at most 200 line items per historical order."
+msgstr ""
+
+#: includes/data-import.php:133
+msgid "Order items exceed the 30 KB record limit."
+msgstr ""
+
+#: includes/data-import.php:138
+msgid "Choose a source, data type and source store identifier."
+msgstr ""
+
+#: includes/data-import.php:140
+msgid "Use between 1 and 500 normalized records per import."
+msgstr ""
+
+#: includes/data-import.php:177
+msgid "Could not create migration storage. No records were imported."
+msgstr ""
+
+#: includes/data-import.php:185
+msgid "Review a valid import first. A currency change requires a new preview."
+msgstr ""
+
+#: includes/data-import.php:197
+msgid "Migration requires InnoDB storage so a failed batch can be rolled back. Ask your host to check the plugin tables."
+msgstr ""
+
+#: includes/data-import.php:199
+msgid "Could not start migration. No data was written."
+msgstr ""
+
+#: includes/data-import.php:210
+msgid "A dish could not be saved. The batch was rolled back."
+msgstr ""
+
+#: includes/data-import.php:214
+msgid "The migration record could not be saved. The batch was rolled back."
+msgstr ""
+
+#: includes/data-import.php:217
+msgid "Categories could not be saved. The batch was rolled back."
+msgstr ""
+
+#: includes/data-import.php:218
+msgid "The migration could not be confirmed."
+msgstr ""
+
+#: includes/integrations/bricks/class-yatoon-bricks-element.php:33 includes/integrations/elementor-widgets.php:53
+msgid "Dishes, hours and payments are managed under Yatoon Menu in the WordPress dashboard. Use one per page."
+msgstr ""
+
+#: includes/menu-categories.php:8
+msgid "Enter a category name between 1 and 100 characters."
+msgstr ""
+
+#: includes/menu-categories.php:34
+msgid "Enter one order number for every category."
+msgstr ""
+
+#: includes/menu-categories.php:40
+msgid "Order numbers must be whole numbers."
+msgstr ""
+
+#: includes/menu-categories.php:44
+msgid "Use every order number once, from 1 through the total number of categories."
+msgstr ""
+
+#: includes/menu-categories.php:102
+msgid "That category already exists."
+msgstr ""
+
+#: includes/menu-categories.php:108
+msgid "Choose where to move the dishes, or enter the new category name."
+msgstr ""
+
+#: includes/menu-categories.php:109
+msgid "Choose a different category."
+msgstr ""
+
+#: includes/menu-categories.php:111
+msgid "That name already exists. Delete and move the dishes to merge categories."
+msgstr ""
+
+#: includes/menu-categories.php:112
+msgid "Choose an existing destination category."
+msgstr ""
+
+#: includes/menu-categories.php:117
+msgid "Could not start saving categories."
+msgstr ""
+
+#: includes/menu-categories.php:125
+msgid "Category changes could not be saved. No dishes were deleted."
+msgstr ""
+
+#: includes/menu-categories.php:133
+msgid "Category settings could not be saved. Please retry."
+msgstr ""
+
+#: includes/menu-categories.php:140
+msgid "Category changes could not be saved. Please retry."
+msgstr ""
+
+#: includes/menu-categories.php:150
+msgid "You cannot save menu items."
+msgstr ""
+
+#: includes/menu-categories.php:161
+msgid "The selected category changed. Choose a category again."
+msgstr ""
+
+#: includes/menu-categories.php:167
+msgid "Could not start saving this item."
+msgstr ""
+
+#: includes/menu-categories.php:171
+msgid "This item could not be saved. Please retry."
+msgstr ""
+
+#: includes/menu-categories.php:252
+msgid "Add up to 200 dishes in setup. You can add more under Menu Items."
+msgstr ""
+
+#: includes/menu-categories.php:255
+msgid "Check the dish details and try again."
+msgstr ""
+
+#: includes/menu-categories.php:262
+msgid "Each dish needs a name, a valid price and a category."
+msgstr ""
+
+#: includes/menu-categories.php:263
+msgid "Dish prices must use the decimal places of your selected currency."
+msgstr ""
+
+#: includes/menu-categories.php:273
+msgid "You cannot add dishes through setup."
+msgstr ""
+
+#: includes/menu-categories.php:274
+msgid "Reload setup before adding dishes."
+msgstr ""
+
+#: includes/menu-categories.php:283
+msgid "These dishes were already saved with different details. Use Menu Items to edit them."
+msgstr ""
+
+#: includes/menu-categories.php:286
+msgid "Could not start adding dishes."
+msgstr ""
+
+#: includes/menu-categories.php:291
+msgid "Dishes could not be saved. No new dishes were kept; please retry."
+msgstr ""
+
+#: includes/menu-categories.php:297
+msgid "Dishes could not be saved. Please retry."
+msgstr ""
+
+#: includes/menu-manager.php:31
+msgid "Select between 1 and 500 dishes."
+msgstr ""
+
+#: includes/menu-manager.php:34
+msgid "Choose a menu action."
+msgstr ""
+
+#: includes/menu-manager.php:36
+msgid "Enter a valid price."
+msgstr ""
+
+#: includes/menu-manager.php:38
+msgid "Enter zero or a positive stock quantity."
+msgstr ""
+
+#: includes/menu-manager.php:40
+msgid "Delete dishes one at a time."
+msgstr ""
+
+#: includes/menu-manager.php:53
+msgid "The destination category changed. Choose it again."
+msgstr ""
+
+#: includes/menu-manager.php:58
+msgid "A selected dish was removed. Refresh the menu."
+msgstr ""
+
+#: includes/menu-manager.php:71
+msgid "Could not save the new order."
+msgstr ""
+
+#: includes/menu-manager.php:77
+msgid "The dish could not be deleted."
+msgstr ""
+
+#: includes/menu-manager.php:87
+msgid "Could not duplicate this dish."
+msgstr ""
+
+#: includes/menu-manager.php:108
+msgid "The dishes could not be updated. Nothing was saved."
+msgstr ""
+
+#: includes/menu-manager.php:112
+msgid "Could not confirm the saved menu."
+msgstr ""
+
+#: includes/menu-manager.php:205
+msgid "Search dishes, categories, tags…"
+msgstr ""
+
+#: includes/menu-polish.php:81
+msgid "Dairy-free"
+msgstr ""
+
+#: includes/menu-polish.php:82
+msgid "Raw or undercooked"
+msgstr ""
+
+#, php-format
+#: includes/menu-polish.php:150
+msgid "Spice level: %s"
+msgstr ""
+
+#: includes/menu-polish.php:167
+msgid "Wheat"
+msgstr ""
+
+#: includes/menu-polish.php:168
+msgid "Crustacean shellfish"
+msgstr ""
+
+#: includes/menu-polish.php:270
+msgid "Major U.S. allergens"
+msgstr ""
+
+#: includes/menu-polish.php:278
+msgid "More allergens (EU and other)"
+msgstr ""
+
+#, php-format
+#: includes/menu-translations.php:275
+msgid "Translations are shown when a customer picks that language. To show two languages together on the menu, turn on %s."
+msgstr ""
+
+#: includes/menu-translations.php:293
+msgid "Add a language"
+msgstr ""
+
+#: includes/menu-translations.php:293
+msgid "Add a language…"
+msgstr ""
+
+#: includes/menu-translations.php:377
+msgid "You are not allowed to translate menu items."
+msgstr ""
+
+#: includes/menu-translations.php:380
+msgid "Unsupported target language."
+msgstr ""
+
+#: includes/menu-translations.php:382
+msgid "Add a Google Cloud Translation API key in Yatoon Menu → Translation first."
+msgstr ""
+
+#: includes/menu-translations.php:419
+msgid "Administrator access is required."
+msgstr ""
+
+#: includes/menu-translations.php:422
+msgid "Paste an API key first, or save one below."
+msgstr ""
+
+#: includes/menu-translations.php:428
+msgid "WordPress could not reach Google. Check the site server connection."
+msgstr ""
+
+#: includes/notifications.php:320
+msgid "Text messaging is not available in this edition."
+msgstr ""
+
+#: includes/operations-center.php:133
+msgid "Use printed or failed."
+msgstr ""
+
+#: includes/operations-center.php:135
+msgid "Unknown print job."
+msgstr ""
+
+#: includes/operations-center.php:136
+msgid "Please retry the receipt."
+msgstr ""
+
+#: includes/paid-orders.php:16
+msgid "Payment needs restaurant review: the saved order is missing."
+msgstr ""
+
+#: includes/paid-orders.php:43 includes/paid-orders.php:45
+msgid "Payment received. Order recovery will retry; please do not pay again."
+msgstr ""
+
+#: includes/paid-orders.php:44
+msgid "Payment received. Order recovery is retrying; please do not pay again."
+msgstr ""
+
+#: includes/payment-core.php:61
+msgid "This payment belongs to another checkout. Please start a new order."
+msgstr ""
+
+#: includes/payment-core.php:108
+msgid "Your order changed. Please reload the payment form."
+msgstr ""
+
+#: includes/payment-core.php:115
+msgid "Too many checkout attempts. Please wait a few minutes and try again."
+msgstr ""
+
+#: includes/payment-core.php:131
+msgid "This order time is no longer available."
+msgstr ""
+
+#: includes/payment-core.php:137
+msgid "Could not save your order. No payment was requested."
+msgstr ""
+
+#: includes/payment-core.php:146
+msgid "Could not prepare checkout. No payment was requested."
+msgstr ""
+
+#: includes/payment-core.php:147
+msgid "Could not prepare checkout. Please try again."
+msgstr ""
+
+#: includes/payment-core.php:154
+msgid "Payment reference mismatch."
+msgstr ""
+
+#: includes/payment-core.php:157
+msgid "Could not bind the payment. Please contact the restaurant before paying again."
+msgstr ""
+
+#: includes/payment-core.php:163 includes/payment-core.php:173
+msgid "Checkout expired. Please reload the payment form."
+msgstr ""
+
+#: includes/payment-core.php:172
+msgid "Payment is already being processed."
+msgstr ""
+
+#: includes/payment-core.php:176
+msgid "Your order changed. Please reload the payment form before paying."
+msgstr ""
+
+#: includes/payment-core.php:178 includes/payment-core.php:189 includes/payment-core.php:194
+msgid "Could not save checkout details. Please try again."
+msgstr ""
+
+#: includes/payment-core.php:267
+msgid "Could not save the legacy payment recovery record."
+msgstr ""
+
+#: includes/payment-core.php:275
+msgid "Could not save legacy payment recovery."
+msgstr ""
+
+#: includes/payment-core.php:291
+msgid "This order is not awaiting payment review."
+msgstr ""
+
+#: includes/payment-core.php:292
+msgid "A payment update is still being reconciled. Review the refund or dispute before accepting this order."
+msgstr ""
+
+#: includes/payment-core.php:293
+msgid "Requested time is full. Arrange a new time or refund in the payment dashboard."
+msgstr ""
+
+#: includes/payment-core.php:304
+msgid "Could not save the reviewed order."
+msgstr ""
+
+#: includes/rest-api.php:31
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: includes/rest-api.php:38
+msgid "The public menu API is turned off for this restaurant."
+msgstr ""
+
+#: includes/rest-api.php:460
+msgid "Send at least one of price, stock, visible or sold_out_today."
+msgstr ""
+
+#: includes/rest-api.php:637
+msgid "Language for dish text, for example zh_CN or es_MX."
+msgstr ""
+
+#: includes/rest-api.php:658
+msgid "Only dishes offered at this location key."
+msgstr ""
+
+#: includes/rest-api.php:659
+msgid "Menu managers only: include hidden dishes."
+msgstr ""
+
+#: includes/rest-api.php:678
+msgid "New price."
+msgstr ""
+
+#: includes/rest-api.php:679
+msgid "Stock quantity: 0 is sold out, null is unlimited."
+msgstr ""
+
+#: includes/rest-api.php:680
+msgid "Show or hide the dish on the menu."
+msgstr ""
+
+#: includes/rest-api.php:681
+msgid "Mark sold out until midnight (true) or available again (false)."
+msgstr ""
+
+#: includes/rest-api.php:694
+msgid "Comma-separated statuses, for example new,preparing."
+msgstr ""
+
+#: includes/rest-api.php:695
+msgid "Orders created at or after this time (RFC 3339)."
+msgstr ""
+
+#: includes/rest-api.php:696
+msgid "Orders created before this time (RFC 3339)."
+msgstr ""
+
+#: includes/rest-api.php:697
+msgid "Order number or its beginning."
+msgstr ""
+
+#: includes/rest-api.php:698
+msgid "Only orders with a larger ID, oldest first (for polling)."
+msgstr ""
+
+#: includes/rest-api.php:720
+msgid "New kitchen status."
+msgstr ""
+
+#: includes/rest-api.php:721
+msgid "The status you last saw; the change is refused if another device moved the order."
+msgstr ""
+
+#: includes/rest-api.php:722
+msgid "Allow moving the order back a step (order managers)."
+msgstr ""
+
+#: includes/rest-api.php:734
+msgid "Cancellation reason shown to staff."
+msgstr ""
+
+#: includes/rest-api.php:735
+msgid "Return the dishes to stock."
+msgstr ""
+
+#: includes/rest-api.php:736 includes/rest-api.php:784
+msgid "The status you last saw."
+msgstr ""
+
+#: includes/rest-api.php:758
+msgid "Comma-separated statuses, for example pending,confirmed."
+msgstr ""
+
+#: includes/rest-api.php:759
+msgid "First date (YYYY-MM-DD)."
+msgstr ""
+
+#: includes/rest-api.php:760
+msgid "Last date (YYYY-MM-DD)."
+msgstr ""
+
+#: includes/rest-api.php:782
+msgid "New reservation status."
+msgstr ""
+
+#: includes/rest-api.php:783
+msgid "Table label."
+msgstr ""
+
+#: includes/rest-api.php:785
+msgid "The version you last saw."
+msgstr ""
+
+#: includes/shortcode.php:508 includes/shortcode.php:508
+msgid "More categories"
+msgstr ""
+
+#: includes/shortcode.php:508
+msgid "Show fewer"
+msgstr ""
+
+#: includes/shortcode.php:832
+msgid "Table number"
+msgstr ""
+
+#: includes/shortcode.php:833
+msgid "Enter your table number"
+msgstr ""
+
+#: includes/shortcode.php:1003
+msgid "Google account linked."
+msgstr ""
+
+#: includes/shortcode.php:1005
+msgid "Link Google to this account"
+msgstr ""
+
+#: includes/staff-workspace.php:101
+msgid "Find dish"
+msgstr ""
+
+#: includes/staff-workspace.php:102
+msgid "Search pages and dishes"
+msgstr ""
+
+#: includes/staff-workspace.php:103
+msgid "Search…"
+msgstr ""
+
+#: includes/task-queue.php:77
+msgid "No task handler registered."
+msgstr ""
+
+#: includes/task-queue.php:79
+msgid "Task interrupted; it can be retried."
+msgstr ""
+
+#, php-format
+#: assets/js/blocks-editor.js:22
+msgid "%d dishes on the menu"
+msgstr ""
+
+#, php-format
+#: assets/js/blocks-editor.js:24
+msgid "%d hidden dishes"
+msgstr ""
+
+#: assets/js/blocks-editor.js:26
+msgid "Online ordering is on."
+msgstr ""
+
+#: assets/js/blocks-editor.js:26
+msgid "Online ordering is off: customers can browse but not order."
+msgstr ""
+
+#: assets/js/blocks-editor.js:29
+msgid "Only signed-in kitchen staff see live orders. Use it on a private page."
+msgstr ""
+
+#: assets/js/blocks-editor.js:31
+msgid "Use one per page. Open the published page to see it live."
+msgstr ""
+
+#: assets/js/blocks-editor.js:39
+msgid "Edit dishes"
+msgstr ""
+
+#: assets/js/blocks-editor.js:39
+msgid "Open in dashboard"
+msgstr ""
+
+#: assets/js/blocks-editor.js:42
+msgid "Restaurant settings"
+msgstr ""
+
+#: blocks/kitchen/block.json
+msgctxt "block title"
+msgid "Kitchen Display"
+msgstr ""
+
+#: blocks/kitchen/block.json
+msgctxt "block description"
+msgid "Live order screen for signed-in kitchen staff."
+msgstr ""
+
+#: blocks/kitchen/block.json
+msgctxt "block keyword"
+msgid "kitchen"
+msgstr ""
+
+#: blocks/kitchen/block.json
+msgctxt "block keyword"
+msgid "kds"
+msgstr ""
+
+#: blocks/kitchen/block.json
+msgctxt "block keyword"
+msgid "orders"
+msgstr ""
+
+#: blocks/menu/block.json
+msgctxt "block title"
+msgid "Restaurant Menu & Ordering"
+msgstr ""
+
+#: blocks/menu/block.json
+msgctxt "block description"
+msgid "Your photo menu with cart, checkout and order tracking."
+msgstr ""
+
+#: blocks/menu/block.json
+msgctxt "block keyword"
+msgid "menu"
+msgstr ""
+
+#: blocks/menu/block.json blocks/order-status/block.json
+msgctxt "block keyword"
+msgid "order"
+msgstr ""
+
+#: blocks/menu/block.json
+msgctxt "block keyword"
+msgid "restaurant"
+msgstr ""
+
+#: blocks/menu/block.json
+msgctxt "block keyword"
+msgid "food"
+msgstr ""
+
+#: blocks/menu/block.json
+msgctxt "block keyword"
+msgid "takeout"
+msgstr ""
+
+#: blocks/order-status/block.json
+msgctxt "block title"
+msgid "Order Tracking"
+msgstr ""
+
+#: blocks/order-status/block.json
+msgctxt "block description"
+msgid "Customers look up an order by number and email or phone."
+msgstr ""
+
+#: blocks/order-status/block.json
+msgctxt "block keyword"
+msgid "tracking"
+msgstr ""
+
+#: blocks/order-status/block.json
+msgctxt "block keyword"
+msgid "status"
+msgstr ""
+
+#: blocks/reservations/block.json
+msgctxt "block title"
+msgid "Table Reservations"
+msgstr ""
+
+#: blocks/reservations/block.json
+msgctxt "block description"
+msgid "A table booking request form."
+msgstr ""
+
+#: blocks/reservations/block.json
+msgctxt "block keyword"
+msgid "reservation"
+msgstr ""
+
+#: blocks/reservations/block.json
+msgctxt "block keyword"
+msgid "booking"
+msgstr ""
+
+#: blocks/reservations/block.json
+msgctxt "block keyword"
+msgid "table"
+msgstr ""
+
+#: includes/api-admin.php:43
+msgid "Price a cart without ordering: lines, tax, fees, total and the pickup time it would get."
+msgstr ""
+
+#: includes/api-admin.php:44
+msgid "Order managers; customer apps if allowed below"
+msgstr ""
+
+#: includes/api-admin.php:44
+msgid "Place a pay-in-person order with the same checks as the website. Send an Idempotency-Key header to make retries safe."
+msgstr ""
+
+#: includes/api-admin.php:63
+msgid "Let customer apps place pay-in-person orders without staff sign-in"
+msgstr ""
+
+#: includes/api-admin.php:64
+msgid "For your own ordering app or kiosk. The website rules still apply: opening hours, stock, rate limits, and the security check and SMS verification if you use them. Online card payments always go through the website checkout. Needs the public API."
+msgstr ""
+
+#: includes/builders.php:157 includes/integrations/brizy.php:84 assets/js/blocks-editor.js:26
+msgid "Colors"
+msgstr ""
+
+#: includes/builders.php:163
+msgid "Yes"
+msgstr ""
+
+#: includes/components.php:99
+msgid "Maximum width (px)"
+msgstr ""
+
+#: includes/components.php:100
+msgid "0 uses the full width of the column."
+msgstr ""
+
+#: includes/components.php:107
+msgid "Same as menu settings"
+msgstr ""
+
+#: includes/components.php:115
+msgid "Only these categories"
+msgstr ""
+
+#: includes/components.php:116
+msgid "Category names separated by commas, for example Drinks, Desserts. Leave empty for the whole menu."
+msgstr ""
+
+#: includes/components.php:122
+msgid "Hide the promotion banner"
+msgstr ""
+
+#: includes/components.php:128
+msgid "Hide featured dishes"
+msgstr ""
+
+#: includes/components.php:134
+msgid "Hide the search box"
+msgstr ""
+
+#: includes/components.php:140
+msgid "Columns on wide screens"
+msgstr ""
+
+#: includes/components.php:147
+msgid "Accent color"
+msgstr ""
+
+#: includes/components.php:148
+msgid "Selected category and highlights. Leave empty to use the menu settings."
+msgstr ""
+
+#: includes/components.php:154
+msgid "Button color"
+msgstr ""
+
+#: includes/components.php:155
+msgid "Add to order and checkout buttons. Leave empty to use the menu settings."
+msgstr ""
+
+#: includes/integrations/brizy.php:82 assets/js/blocks-editor.js:28
+msgid "Content"
+msgstr ""
+
+#: includes/integrations/brizy.php:83 assets/js/blocks-editor.js:23
+msgid "Layout"
+msgstr ""
+
+#: includes/integrations/brizy.php:85
+msgid "Custom colors"
+msgstr ""
+
+#: includes/integrations/brizy.php:86
+msgid "Loading your restaurant…"
+msgstr ""
+
+#: includes/rest-api.php:648
+msgid "Placing orders through the API needs an order manager account, or customer app ordering turned on under Yatoon Menu → API & webhooks."
+msgstr ""
+
+#: includes/rest-api.php:685
+msgid "Send at least one item."
+msgstr ""
+
+#, php-format
+#: includes/rest-api.php:694
+msgid "Line %d is not a valid item."
+msgstr ""
+
+#, php-format
+#: includes/rest-api.php:718
+msgid "Line %d: choose each option by group and option name, or by group_id and option_id from GET /menu."
+msgstr ""
+
+#: includes/rest-api.php:833
+msgid "Too many requests. Please wait a moment."
+msgstr ""
+
+#: includes/rest-api.php:890
+msgid "The API places pay-in-person orders (cash or manual). Send customers to the website checkout to pay online."
+msgstr ""
+
+#: includes/rest-api.php:893
+msgid "Only order managers can mark an order as paid."
+msgstr ""
+
+#: includes/rest-api.php:897
+msgid "Idempotency-Key must be 16 to 100 letters, digits, dashes or underscores."
+msgstr ""
+
+#, php-format
+#: includes/rest-api.php:939
+msgid "The order was placed but not marked paid: %s"
+msgstr ""
+
+#: includes/rest-api.php:965
+msgid "Lines: item_id, quantity, options (group and option, or group_id and option_id), instructions."
+msgstr ""
+
+#: includes/rest-api.php:966
+msgid "name, phone, email, phone_country."
+msgstr ""
+
+#: includes/rest-api.php:967
+msgid "type (pickup, delivery, dinein), time (ASAP or a time), location_key, table, delivery_address, delivery_postcode."
+msgstr ""
+
+#: includes/rest-api.php:968
+msgid "method: cash or manual; paid: true to record payment (order managers)."
+msgstr ""
+
+#: includes/rest-api.php:969
+msgid "Order note for the restaurant."
+msgstr ""
+
+#: includes/rest-api.php:970
+msgid "Promo code."
+msgstr ""
+
+#: includes/rest-api.php:971
+msgid "Tip amount."
+msgstr ""
+
+#: includes/rest-api.php:972
+msgid "Customer language for messages, for example es_MX."
+msgstr ""
+
+#: includes/rest-api.php:973
+msgid "email and sms: true when the customer opted in."
+msgstr ""
+
+#: includes/rest-api.php:974
+msgid "Turnstile or hCaptcha token, when the website uses one (customer apps)."
+msgstr ""
+
+#: includes/rest-api.php:975
+msgid "Phone verification token, when SMS verification is on (customer apps)."
+msgstr ""
+
+#, php-format
+#: includes/shortcode.php:368
+msgid "No category matches \"%s\", so the whole menu is shown. Only you see this note."
+msgstr ""
+
+#, php-format
+#: assets/js/blocks-editor.js:95
+msgid "Showing only: %s"
+msgstr ""
+
+#: includes/rest-api.php:546 includes/rest-api.php:965
+msgid "The order database is still being updated. Please try again in a minute."
+msgstr ""
+
+#: includes/rest-api.php:551
+msgid "updated_after must be a date and time (RFC 3339)."
+msgstr ""
+
+#: includes/rest-api.php:956
+msgid "Only order managers can set source or external_ref."
+msgstr ""
+
+#: includes/rest-api.php:959
+msgid "source must be 2 to 40 lowercase letters, digits, dashes or underscores, for example ubereats or pos. website and app are reserved."
+msgstr ""
+
+#: includes/rest-api.php:962
+msgid "external_ref must be 1 to 100 characters without spaces."
+msgstr ""
+
+#: includes/rest-api.php:1063
+msgid "Where the order came from, for example pos or ubereats (order managers)."
+msgstr ""
+
+#: includes/rest-api.php:1064
+msgid "The order ID in that system. The same source and external_ref always return the first order (order managers)."
+msgstr ""
+
+#: includes/rest-api.php:1158
+msgid "Orders changed at or after this time (RFC 3339), oldest change first (for syncing status changes)."
+msgstr ""
+
+#: includes/rest-api.php:1159
+msgid "Only orders from this source: website, app, api or an integration name."
+msgstr ""
+
+#: includes/rest-api.php:1160
+msgid "Only the order with this external reference."
 msgstr ""

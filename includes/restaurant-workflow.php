@@ -243,7 +243,7 @@ function yatoon_workflow_temporary_soldout($id,$action){
         $values=get_option('yatoon_menu_temporary_soldout',array());
         foreach($values as$key=>$until){if($until<=time()){unset($values[$key]);}}
         if($action==='today'){$values[$id]=yatoon_service_now()->modify('tomorrow')->setTime(0,0)->getTimestamp();}else{unset($values[$id]);}
-        update_option('yatoon_menu_temporary_soldout',$values,false);return true;
+        update_option('yatoon_menu_temporary_soldout',$values,false);do_action('yatoon_menu_items_changed',array((int)$id),'soldout_today');return true;
     }finally{yatoon_release_lock($lock);}
 }
 add_action('admin_post_yatoon_temporary_soldout',function(){

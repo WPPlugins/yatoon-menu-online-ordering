@@ -18,7 +18,7 @@ function yatoon_home_screen_page_id() {
 		return 0;
 	}
 	$post = get_post();
-	return ( $post && has_shortcode( (string) $post->post_content, 'yatoon_menu' ) ) ? (int) $post->ID : 0;
+	return ( $post && yatoon_content_has_component( (string) $post->post_content, 'yatoon_menu' ) ) ? (int) $post->ID : 0;
 }
 
 /** Square icons from the Site Icon first, then the restaurant logo. */
@@ -84,7 +84,7 @@ add_action(
 		}
 		$page_id = absint( wp_unslash( $_GET['yatoon_manifest'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$post    = $page_id ? get_post( $page_id ) : null;
-		if ( ! $post || 'publish' !== $post->post_status || ! empty( $post->post_password ) || ! has_shortcode( (string) $post->post_content, 'yatoon_menu' ) ) {
+		if ( ! $post || 'publish' !== $post->post_status || ! empty( $post->post_password ) || ! yatoon_content_has_component( (string) $post->post_content, 'yatoon_menu' ) ) {
 			status_header( 404 );
 			exit;
 		}

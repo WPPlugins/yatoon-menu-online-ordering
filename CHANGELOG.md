@@ -1,3 +1,15 @@
+# 4.2.0
+
+- New: blocks, plus widgets for Elementor, Beaver Builder, Bricks, Brizy, Divi and WPBakery, with per-page options such as categories, columns and colors. Brizy shows the live menu while you edit.
+- New: REST API for apps, kiosks and POS: menu, store, reservations and orders, including placing pay-in-person orders and syncing orders with POS and delivery systems. See Yatoon Menu > API & webhooks.
+- Busy kitchens: checkout waits a few seconds instead of showing "Checkout is busy", and an interrupted request no longer blocks checkout.
+- More messages are translatable, staff alerts refresh every 15 seconds, and stylesheets are smaller.
+- Finished background tasks are cleaned up automatically, ordering forms inside reusable blocks are no longer cached by page caches, and the menu honors the reduced-motion setting again.
+
+# 4.1.8
+
+- Fixes for the "Online ordering is off" notice and the Edit page button in the setup wizard.
+
 # 4.1.3
 
 - Dish tags now show icons, with a spice level and a clearer allergen list.

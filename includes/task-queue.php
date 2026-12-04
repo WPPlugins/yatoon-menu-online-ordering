@@ -44,12 +44,21 @@ function yatoon_task_enqueue($type, $payload, $identity, $delay = 0) {
     if ($ok === false) { return new WP_Error('queue_save', __('Could not save the background task.', 'yatoon-menu-online-ordering')); }
     // These jobs reconcile current state. A later edit can return to an earlier state.
     // Alert/followup identities remain one-shot so repeated scans never resend them.
-    if($ok===0 && in_array($type,array('translate_item','loyalty_sync','pos_export'),true)){
-        $requeued=$wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}yatoon_tasks SET state='pending',payload=%s,attempts=0,last_error='',available_at=%s,updated_at=%s WHERE job_key=%s AND state='done'",wp_json_encode($payload),gmdate('Y-m-d H:i:s',time()+max(0,(int)$delay)),$now,$key));
+    if($ok===0 && in_array($type,array('translate_item','loyalty_sync','pos_export','webhook_out'),true)){
+        $retryable_state = 'webhook_out' === $type ? 'failed' : 'done';
+        $requeued = $wpdb->query($wpdb->prepare(
+            "UPDATE {$wpdb->prefix}yatoon_tasks SET state='pending',payload=%s,attempts=0,last_error='',available_at=%s,updated_at=%s WHERE job_key=%s AND state IN ('done',%s)",
+            wp_json_encode($payload), gmdate('Y-m-d H:i:s',time()+max(0,(int)$delay)), $now, $key, $retryable_state
+        ));
         if($requeued===false){return new WP_Error('queue_save',__('Could not save the background task.','yatoon-menu-online-ordering'));}
     }
     if (!wp_next_scheduled('yatoon_task_wakeup')) { wp_schedule_single_event(time()+2, 'yatoon_task_wakeup'); }
     return $key;
+}
+
+/** Coordinate Webhook work on a single order or reservation with privacy erasure. */
+function yatoon_webhook_record_lock( $kind, $id, $operation ) {
+    return yatoon_acquire_lock( 'webhook_record|' . $kind . '|' . (int) $id . '|' . $operation );
 }
 
 function yatoon_task_retry($id) {
@@ -74,9 +83,9 @@ function yatoon_task_run($budget = 22) {
             if ($claimed !== 1) { continue; }
             try {
                 $data = json_decode($job->payload,true);
-                $result = apply_filters('yatoon_task_handler', new WP_Error('unknown_task','No task handler registered.'), $job->job_type, is_array($data)?$data:array(), $job);
+                $result = apply_filters('yatoon_task_handler', new WP_Error('unknown_task',__( 'No task handler registered.', 'yatoon-menu-online-ordering' )), $job->job_type, is_array($data)?$data:array(), $job);
             } catch (Throwable $e) {
-                $result = new WP_Error('worker_error', 'Task interrupted; it can be retried.');
+                $result = new WP_Error('worker_error', __( 'Task interrupted; it can be retried.', 'yatoon-menu-online-ordering' ));
             }
             $attempt = (int)$job->attempts+1;
             $failed = is_wp_error($result);
@@ -88,8 +97,24 @@ function yatoon_task_run($budget = 22) {
     } finally { yatoon_release_lock($lock); }
 }
 function yatoon_utf8_substr($text,$start,$length) { return function_exists('mb_substr')?mb_substr($text,$start,$length,'UTF-8'):substr($text,$start,$length); }
+/**
+ * Remove finished tasks so the table does not grow forever. Webhook deliveries carry customer details,
+ * so they go after a day; other finished tasks after 90 days; failed ones after 30 (webhooks) or 90 days.
+ */
+function yatoon_task_purge() {
+    global $wpdb;
+    $ago = static function ($days) { return gmdate('Y-m-d H:i:s', time() - (int) $days * DAY_IN_SECONDS); };
+    $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->prefix}yatoon_tasks WHERE state='done' AND job_type='webhook_out' AND updated_at<%s LIMIT 2000", $ago(1)));
+    $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->prefix}yatoon_tasks WHERE state='failed' AND job_type='webhook_out' AND updated_at<%s LIMIT 2000", $ago(30)));
+    $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->prefix}yatoon_tasks WHERE state IN ('done','failed') AND updated_at<%s LIMIT 2000", $ago(90)));
+    update_option('yatoon_worker_last_purge', time(), false);
+}
 add_action('yatoon_task_wakeup','yatoon_task_run');
-add_action('yatoon_task_tick',function(){ yatoon_task_run(); do_action('yatoon_operations_tick'); });
+add_action('yatoon_task_tick',function(){
+    yatoon_task_run();
+    if ((int) get_option('yatoon_worker_last_purge', 0) < time() - DAY_IN_SECONDS) { yatoon_task_purge(); }
+    do_action('yatoon_operations_tick');
+});
 
 add_action('wp_ajax_yatoon_task_status',function(){
     check_ajax_referer('yatoon_admin_nonce','nonce');

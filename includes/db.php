@@ -59,6 +59,9 @@ function yatoon_menu_create_tables() {
         notified_ready TINYINT(1) DEFAULT 0,
         order_meta LONGTEXT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        source VARCHAR(40) DEFAULT '',
+        external_ref VARCHAR(100) DEFAULT '',
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         PRIMARY KEY  (id),
         KEY order_number (order_number),
         KEY customer_id (customer_id),
@@ -66,7 +69,9 @@ function yatoon_menu_create_tables() {
         KEY status_created (status,created_at,id),
         KEY created_id (created_at,id),
         KEY payment_intent_id (payment_intent_id),
-        KEY tracking_token (tracking_token)
+        KEY tracking_token (tracking_token),
+        KEY source_ref (source,external_ref),
+        KEY updated_id (updated_at,id)
     ) ENGINE=InnoDB {$charset};";
 
     $sql_reservations = "CREATE TABLE {$reservations} (
@@ -202,7 +207,8 @@ function yatoon_menu_seed_defaults() {
 function yatoon_menu_run_migrations() {
     if (get_option('yatoon_menu_schema_version', '') === YATOON_MENU_VERSION
         && (!function_exists('yatoon_payment_install_schema') || get_option('yatoon_menu_payment_schema_version','') === YATOON_MENU_VERSION)
-        && get_option('yatoon_menu_translation_schema_version', '') === YATOON_MENU_VERSION) { return; }
+        && get_option('yatoon_menu_translation_schema_version', '') === YATOON_MENU_VERSION
+        && yatoon_orders_sync_columns()) { return; }
     global $wpdb;
 
     $items  = $wpdb->prefix . 'yatoon_menu_items';
@@ -233,6 +239,10 @@ function yatoon_menu_run_migrations() {
     yatoon_maybe_add_column($orders, 'tracking_token',    'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `tracking_token` VARCHAR(64) DEFAULT \'\' AFTER `coupon_code`');
     yatoon_maybe_add_column($orders, 'location_name',     'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `location_name` VARCHAR(255) DEFAULT \'\' AFTER `coupon_code`');
     yatoon_maybe_add_column($orders, 'order_meta',        'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `order_meta` LONGTEXT NULL AFTER `notified_ready`');
+    // Integrations (POS, delivery platforms): where an order came from, its reference there, and when it last changed.
+    yatoon_maybe_add_column($orders, 'source',            'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `source` VARCHAR(40) DEFAULT \'\' AFTER `created_at`');
+    yatoon_maybe_add_column($orders, 'external_ref',      'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `external_ref` VARCHAR(100) DEFAULT \'\' AFTER `source`');
+    yatoon_maybe_add_column($orders, 'updated_at',        'ALTER TABLE `' . esc_sql($orders) . '` ADD COLUMN `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER `external_ref`');
     yatoon_maybe_add_column($reservations, 'table_label', 'ALTER TABLE `' . esc_sql($reservations) . '` ADD COLUMN `table_label` VARCHAR(120) DEFAULT \'\' AFTER `status`');
     yatoon_maybe_add_column($reservations, 'seated_at',   'ALTER TABLE `' . esc_sql($reservations) . '` ADD COLUMN `seated_at` DATETIME NULL AFTER `table_label`');
     yatoon_maybe_add_column($reservations, 'updated_at',  'ALTER TABLE `' . esc_sql($reservations) . '` ADD COLUMN `updated_at` DATETIME NULL AFTER `seated_at`');
@@ -253,8 +263,17 @@ function yatoon_menu_run_migrations() {
     }
     update_option('yatoon_menu_schema_version', YATOON_MENU_VERSION, false);
     update_option('yatoon_menu_translation_schema_version', YATOON_MENU_VERSION, false);
+    $columns = $wpdb->get_col('SHOW COLUMNS FROM `' . esc_sql($orders) . '`'); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Table name from $wpdb->prefix.
+    if (!array_diff(array('source', 'external_ref', 'updated_at'), (array) $columns)) {
+        update_option('yatoon_menu_order_sync_schema', '1', true);
+    }
 }
 add_action('init', 'yatoon_menu_run_migrations', 5);
+
+/** Whether the orders table has the source, external_ref and updated_at columns. */
+function yatoon_orders_sync_columns() {
+    return '1' === (string) get_option('yatoon_menu_order_sync_schema', '');
+}
 
 function yatoon_maybe_add_column($table, $column, $sql) {
     global $wpdb;

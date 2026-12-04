@@ -130,10 +130,10 @@ add_action('rest_api_init',function(){
         'callback'=>function($request){
             global $wpdb;
             $key=(string)$request->get_param('job_key');$status=(string)$request->get_param('status');
-            if (!in_array($status,array('printed','failed'),true)) { return new WP_Error('receipt_status','Use printed or failed.',array('status'=>400)); }
+            if (!in_array($status,array('printed','failed'),true)) { return new WP_Error('receipt_status',__( 'Use printed or failed.', 'yatoon-menu-online-ordering' ),array('status'=>400)); }
             $job=$wpdb->get_row($wpdb->prepare("SELECT order_id FROM {$wpdb->prefix}yatoon_notification_jobs WHERE job_key=%s AND channel='cloud_print'",$key));
-            if (!$job) { return new WP_Error('receipt_job','Unknown print job.',array('status'=>404)); }
-            $lock=yatoon_acquire_lock('print_receipt|'.$key,10);if(is_wp_error($lock)){return new WP_Error('receipt_busy','Please retry the receipt.',array('status'=>409));}
+            if (!$job) { return new WP_Error('receipt_job',__( 'Unknown print job.', 'yatoon-menu-online-ordering' ),array('status'=>404)); }
+            $lock=yatoon_acquire_lock('print_receipt|'.$key,10);if(is_wp_error($lock)){return new WP_Error('receipt_busy',__( 'Please retry the receipt.', 'yatoon-menu-online-ordering' ),array('status'=>409));}
             try{
                 $old=yatoon_print_receipt($key);
                 if(($old['state']??'')!=='printed'){

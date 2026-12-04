@@ -5,7 +5,7 @@
  * Plugin Name: Yatoon Restaurant Menu & Online Ordering
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
  * Description: Commission-free restaurant ordering: photo menus, pickup and delivery, card payments with Stripe, kitchen display, reservations and AI menu import.
- * Version:     4.1.3
+ * Version:     4.2.0
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -27,14 +27,29 @@ if ( defined( 'YATOON_MENU_PATH' ) || function_exists( 'yatoon_menu_create_table
     } );
     return;
 }
-define( 'YATOON_MENU_VERSION', '4.1.3' );
+define( 'YATOON_MENU_VERSION', '4.2.0' );
 define( 'YATOON_MENU_PATH', plugin_dir_path( __FILE__ ) );
 define( 'YATOON_MENU_URL', plugin_dir_url( __FILE__ ) );
 define( 'YATOON_MENU_EDITION', 'free' );
 
+/** Serve the minified copy of a plugin stylesheet when one ships next to it (SCRIPT_DEBUG serves the source). */
+function yatoon_menu_minified_asset_url($src) {
+    if (defined('SCRIPT_DEBUG') && SCRIPT_DEBUG) {
+        return $src;
+    }
+    $relative = substr($src, strlen(YATOON_MENU_URL));
+    $path     = (string) strtok($relative, '?');
+    if (!preg_match('#^assets/css/[a-z0-9_-]+\.css$#D', $path)) {
+        return $src;
+    }
+    $min = substr($path, 0, -4) . '.min.css';
+    return file_exists(YATOON_MENU_PATH . $min) ? YATOON_MENU_URL . $min . substr($relative, strlen($path)) : $src;
+}
+
 // Preserve the public release number while invalidating assets from earlier builds.
 function yatoon_menu_performance_asset_url($src) {
     if (is_string($src) && strpos($src, YATOON_MENU_URL . 'assets/') === 0) {
+        $src = yatoon_menu_minified_asset_url($src);
         return add_query_arg('yatoon_build', str_replace( '.', '', YATOON_MENU_VERSION ) . '-' . YATOON_MENU_EDITION, $src);
     }
     return $src;
@@ -173,6 +188,17 @@ if ( !function_exists( 'yatoon_menu_uninstall_cleanup' ) ) {
 if ( function_exists( 'yatoon_menu_fs' ) && is_object( yatoon_menu_fs() ) ) {
     yatoon_menu_fs()->add_action( 'after_uninstall', 'yatoon_menu_uninstall_cleanup' );
 }
+// Without Freemius (SDK missing, or a Yatoon Cloud managed site) WordPress still needs an uninstall callback.
+// The cleanup keeps all data unless the owner chose "Delete data on uninstall".
+add_action( 'admin_init', function () {
+    if ( function_exists( 'yatoon_menu_fs' ) && is_object( yatoon_menu_fs() ) ) {
+        return;
+    }
+    $registered = (array) get_option( 'uninstall_plugins', array() );
+    if ( ( $registered[ plugin_basename( __FILE__ ) ] ?? '' ) !== 'yatoon_menu_uninstall_cleanup' ) {
+        register_uninstall_hook( __FILE__, 'yatoon_menu_uninstall_cleanup' );
+    }
+} );
 // Upgrade URL helper.
 if ( !function_exists( 'yatoon_menu_upgrade_url' ) ) {
     function yatoon_menu_upgrade_url() {
@@ -230,6 +256,11 @@ require_once YATOON_MENU_PATH . 'includes/staff-workspace.php';
 require_once YATOON_MENU_PATH . 'includes/admin.php';
 require_once YATOON_MENU_PATH . 'includes/ai.php';
 require_once YATOON_MENU_PATH . 'includes/shortcode.php';
+require_once YATOON_MENU_PATH . 'includes/components.php';
+require_once YATOON_MENU_PATH . 'includes/blocks.php';
+require_once YATOON_MENU_PATH . 'includes/builders.php';
+require_once YATOON_MENU_PATH . 'includes/rest-api.php';
+require_once YATOON_MENU_PATH . 'includes/api-admin.php';
 require_once YATOON_MENU_PATH . 'includes/ajax.php';
 require_once YATOON_MENU_PATH . 'includes/account-verification.php';
 require_once YATOON_MENU_PATH . 'includes/passkeys.php';

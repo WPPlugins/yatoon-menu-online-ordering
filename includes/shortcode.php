@@ -12,22 +12,60 @@ add_action('wp_enqueue_scripts', 'yatoon_menu_maybe_frontend_assets');
  * their own assets when rendered (page builders, widgets, templates), so this only decides
  * whether the CSS/JS can be printed early in the head instead of late in the footer.
  */
+/** Whether a synced pattern (reusable block) used in the content holds a Yatoon component. */
+function yatoon_content_has_synced_component($content, $depth = 0) {
+    if ($depth > 2 || false === strpos((string) $content, 'wp:block')) {
+        return false;
+    }
+    if (!preg_match_all('#<!--\s+wp:block\s+\{[^}]*"ref":(\d+)#', (string) $content, $matches)) {
+        return false;
+    }
+    foreach (array_unique($matches[1]) as $ref) {
+        $block = get_post((int) $ref);
+        if (!$block || 'wp_block' !== $block->post_type) {
+            continue;
+        }
+        $text = (string) $block->post_content;
+        if (preg_match('#<!--\s+wp:yatoon/(menu|order-status|reservations|kitchen)[\s/]|\[yatoon_(menu|order_status|kitchen|reservations|ordering_)#', $text) || yatoon_content_has_synced_component($text, $depth + 1)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function yatoon_menu_page_needs_assets() {
+    static $cache = array();
+    $object_id = (int) get_queried_object_id();
+    if (isset($cache[$object_id])) {
+        return $cache[$object_id];
+    }
     $needs = false;
     if (is_singular()) {
         $post = get_queried_object();
         if ($post instanceof WP_Post) {
+            $content = (string) $post->post_content;
             foreach (['yatoon_menu', 'yatoon_order_status', 'yatoon_kitchen', 'yatoon_reservations'] as $tag) {
-                if (has_shortcode((string) $post->post_content, $tag)) {
+                if (has_shortcode($content, $tag)) {
                     $needs = true;
                     break;
                 }
             }
+            // Blocks (yatoon/menu ...) and builder modules saved in the content (Divi: [yatoon_ordering_menu]).
+            if (!$needs && preg_match('#<!--\s+wp:yatoon/(menu|order-status|reservations|kitchen)[\s/]|\[yatoon_ordering_(menu|order_status|reservations|kitchen)#', $content)) {
+                $needs = true;
+            }
+            if (!$needs && yatoon_content_has_synced_component($content)) {
+                $needs = true;
+            }
             if (!$needs) {
-                // Page builders such as Elementor keep shortcodes in post meta.
-                foreach (get_post_meta($post->ID) as $values) {
+                // Page builders keep their layout in post meta: shortcodes in text modules, or
+                // Yatoon builder widgets named yatoon-ordering-* (Elementor, Beaver Builder, Bricks);
+                // Brizy pages are stored base64-encoded and publish the shortcode itself.
+                // Without a key, get_post_meta() returns the stored (still serialized) strings.
+                foreach (get_post_meta($post->ID) as $meta_key => $values) {
                     foreach ((array) $values as $value) {
-                        if (is_string($value) && strpos($value, '[yatoon_') !== false) {
+                        $value = yatoon_meta_text((string) $meta_key, $value);
+                        if ('' !== $value && (strpos($value, '[yatoon_') !== false || preg_match('#yatoon-ordering-(menu|order-status|reservations|kitchen)"#', $value))) {
                             $needs = true;
                             break 2;
                         }
@@ -36,7 +74,8 @@ function yatoon_menu_page_needs_assets() {
             }
         }
     }
-    return (bool) apply_filters('yatoon_menu_load_assets', $needs);
+    $cache[$object_id] = (bool) apply_filters('yatoon_menu_load_assets', $needs);
+    return $cache[$object_id];
 }
 
 function yatoon_menu_maybe_frontend_assets() {
@@ -140,12 +179,23 @@ function yatoon_menu_frontend_assets() {
     }
     wp_enqueue_style('yatoon-experience', YATOON_MENU_URL . 'assets/css/experience.css', ['yatoon-menu'], filemtime(YATOON_MENU_PATH . 'assets/css/experience.css'));
     wp_enqueue_style('yatoon-restaurant-header', YATOON_MENU_URL . 'assets/css/restaurant-header.css', ['yatoon-experience'], filemtime(YATOON_MENU_PATH . 'assets/css/restaurant-header.css'));
-    wp_enqueue_style('yatoon-auth-theme', YATOON_MENU_URL . 'assets/css/auth-theme.css', ['yatoon-menu', 'yatoon-experience'], filemtime(YATOON_MENU_PATH . 'assets/css/auth-theme.css'));
+    if ((int) yatoon_setting('customer_accounts_enabled', 1) === 1 || (int) yatoon_setting('require_login_checkout', 0) === 1) {
+        wp_enqueue_style('yatoon-auth-theme', YATOON_MENU_URL . 'assets/css/auth-theme.css', ['yatoon-menu', 'yatoon-experience'], filemtime(YATOON_MENU_PATH . 'assets/css/auth-theme.css'));
+    }
     static $done = false;
     if ($done) {
         return;
     }
     $done = true;
+    // The component may sit in a widget, template part or theme-builder template that the early page check cannot see:
+    // still ask page caches not to store carts and order forms.
+    if (!defined('DONOTCACHEPAGE')) {
+        define('DONOTCACHEPAGE', true); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard constant honoured by page-cache plugins.
+    }
+    if (!headers_sent()) {
+        nocache_headers();
+    }
+    do_action('litespeed_control_set_nocache', 'Yatoon ordering page'); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache public API hook.
     $menu_css_file = YATOON_MENU_PATH . (defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ? 'assets/css/menu.css' : 'assets/css/menu.min.css');
     $menu_js_rel   = ( ! ( defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ) && file_exists(YATOON_MENU_PATH . 'assets/js/menu.min.js') ) ? 'assets/js/menu.min.js' : 'assets/js/menu.js';
     $menu_js_file  = YATOON_MENU_PATH . $menu_js_rel;
@@ -299,13 +349,25 @@ function yatoon_menu_frontend_assets() {
     do_action('yatoon_menu_assets_enqueued');
 }
 
-function yatoon_menu_shortcode() {
+function yatoon_menu_shortcode($atts = array()) {
     yatoon_menu_frontend_assets();
     if (isset($_GET['order']) && sanitize_text_field(wp_unslash($_GET['order'])) !== '') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public order tracker reads signed tracking parameters.
         return yatoon_order_status_shortcode();
     }
 
     $items        = yatoon_menu_localize_items(yatoon_get_display_menu_items());
+    // Widget option: show only some categories (matched on the saved or the translated name).
+    $category_notice = '';
+    $widget = function_exists('yatoon_component_normalize_atts') ? yatoon_component_normalize_atts('menu', $atts) : array('categories' => '');
+    if ('' !== $widget['categories']) {
+        $chosen = yatoon_component_filter_categories($items, $widget['categories']);
+        if ($chosen) {
+            $items = $chosen;
+        } elseif (current_user_can('edit_posts')) {
+            // A misspelt name should not empty the live menu; tell the editor instead.
+            $category_notice = '<p class="yatoon-component-notice" style="margin:0 0 12px;padding:10px 12px;border:1px solid #f59e0b;border-radius:8px;background:#fffbeb;color:#78350f;font-size:14px">' . esc_html(sprintf(/* translators: %s: category names typed in the widget */ __('No category matches "%s", so the whole menu is shown. Only you see this note.', 'yatoon-menu-online-ordering'), $widget['categories'])) . '</p>';
+        }
+    }
     $featured     = array_slice(array_values(array_filter($items, static function ($item) {
         return !empty($item->featured);
     })), 0, 10);
@@ -345,6 +407,7 @@ function yatoon_menu_shortcode() {
     $category_ranks = array_flip((array)get_option('yatoon_menu_category_order', []));
     uksort($grouped, static function($a,$b) use($category_ranks,$category_sources) { $rank_a=$category_ranks[$category_sources[$a] ?? $a] ?? PHP_INT_MAX; $rank_b=$category_ranks[$category_sources[$b] ?? $b] ?? PHP_INT_MAX; return $rank_a <=> $rank_b; });
     ob_start();
+    echo $category_notice; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped text above.
     ?>
     <div id="yatoon-app" class="yatoon-app">
     <?php $template = yatoon_menu_template_key(); ?>

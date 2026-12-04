@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "yatoon/reservations",
+	"version": "4.2.0",
+	"title": "Table Reservations",
+	"category": "yatoon",
+	"icon": "calendar-alt",
+	"description": "A table booking request form.",
+	"keywords": [
+		"reservation",
+		"booking",
+		"table"
+	],
+	"textdomain": "yatoon-menu-online-ordering",
+	"attributes": {
+		"align": {
+			"type": "string"
+		},
+		"max_width": {
+			"type": "number",
+			"default": 0
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"anchor": true,
+		"className": true
+	},
+	"editorScript": "yatoon-menu-blocks-editor"
+}

@@ -100,22 +100,28 @@ function yatoon_money_label($amount, $currency = '') {
 }
 
 /** Database-backed lease. The unique options key works with persistent object caches too. */
-function yatoon_acquire_lock($scope, $seconds = 120) {
+function yatoon_acquire_lock($scope, $seconds = 60, $wait = null) {
     global $wpdb;
-    $name = 'yatoon_lock_' . hash('sha256', (string) $scope);
-    $value = wp_json_encode(['owner' => wp_generate_password(32, false, false), 'until' => time() + $seconds]);
-    for ($i = 0; $i < 20; $i++) {
+    $name  = 'yatoon_lock_' . hash('sha256', (string) $scope);
+    $value = wp_json_encode(['owner' => wp_generate_password(32, false, false), 'until' => time() + max(1, (int) $seconds)]);
+    // Busy kitchens can have several checkouts at once: wait a few seconds (with jitter) before giving up.
+    $wait     = null === $wait ? (float) apply_filters('yatoon_lock_wait_seconds', 4.0, (string) $scope) : (float) $wait;
+    $deadline = microtime(true) + max(0.1, $wait);
+    do {
         $inserted = $wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$wpdb->options} (option_name,option_value,autoload) VALUES (%s,%s,'no')", $name, $value));
         if ($inserted === 1) {
-            return ['name' => $name, 'value' => $value];
+            $lock = ['name' => $name, 'value' => $value];
+            yatoon_lock_registry('add', $lock);
+            return $lock;
         }
-        $old = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name=%s", $name));
+        $old   = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name=%s", $name));
         $lease = json_decode((string) $old, true);
         if (is_array($lease) && (int) ($lease['until'] ?? 0) < time()) {
             $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name=%s AND option_value=%s", $name, $old));
+            continue;
         }
-        usleep(50000);
-    }
+        usleep(wp_rand(30000, 90000));
+    } while (microtime(true) < $deadline);
     return new WP_Error('checkout_busy', __( 'Checkout is busy. Please try again in a moment.', 'yatoon-menu-online-ordering' ));
 }
 
@@ -124,6 +130,34 @@ function yatoon_release_lock($lock) {
     global $wpdb;
     $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name=%s AND option_value=%s", $lock['name'], $lock['value']));
     wp_cache_delete($lock['name'], 'options');
+    yatoon_lock_registry('remove', $lock);
+}
+
+/**
+ * Locks held by this request. If PHP stops with a fatal error or a timeout, `finally` blocks do not run;
+ * a shutdown handler releases what is still held so other checkouts are not blocked until the lease expires.
+ */
+function yatoon_lock_registry($operation, $lock = null) {
+    static $held = [];
+    static $registered = false;
+    if ($operation === 'add' && is_array($lock)) {
+        $held[$lock['name']] = $lock;
+        if (!$registered) {
+            $registered = true;
+            register_shutdown_function('yatoon_lock_registry', 'shutdown');
+        }
+    } elseif ($operation === 'remove' && is_array($lock)) {
+        if (isset($held[$lock['name']]) && $held[$lock['name']]['value'] === $lock['value']) { unset($held[$lock['name']]); }
+    } elseif ($operation === 'shutdown' && $held) {
+        global $wpdb;
+        foreach ($held as $orphan) {
+            if (isset($wpdb) && is_object($wpdb)) {
+                $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name=%s AND option_value=%s", $orphan['name'], $orphan['value']));
+            }
+        }
+        $held = [];
+    }
+    return $held;
 }
 
 function yatoon_closed_message_on_date($date) {

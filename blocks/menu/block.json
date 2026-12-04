@@ -1,0 +1,66 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "yatoon/menu",
+	"version": "4.2.0",
+	"title": "Restaurant Menu & Ordering",
+	"category": "yatoon",
+	"icon": "food",
+	"description": "Your photo menu with cart, checkout and order tracking.",
+	"keywords": [
+		"menu",
+		"order",
+		"restaurant",
+		"food",
+		"takeout"
+	],
+	"textdomain": "yatoon-menu-online-ordering",
+	"attributes": {
+		"align": {
+			"type": "string"
+		},
+		"categories": {
+			"type": "string",
+			"default": ""
+		},
+		"hide_hero": {
+			"type": "boolean",
+			"default": false
+		},
+		"hide_featured": {
+			"type": "boolean",
+			"default": false
+		},
+		"hide_search": {
+			"type": "boolean",
+			"default": false
+		},
+		"layout": {
+			"type": "string",
+			"default": ""
+		},
+		"accent": {
+			"type": "string",
+			"default": ""
+		},
+		"button_color": {
+			"type": "string",
+			"default": ""
+		},
+		"max_width": {
+			"type": "number",
+			"default": 0
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"anchor": true,
+		"className": true
+	},
+	"editorScript": "yatoon-menu-blocks-editor"
+}

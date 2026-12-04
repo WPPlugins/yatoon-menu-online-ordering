@@ -25,19 +25,19 @@ function yatoon_menu_manager_allowed() {
  */
 function yatoon_menu_manager_change( $action, $ids, $value = '' ) {
 	if ( ! yatoon_menu_manager_allowed() ) {
-		return new WP_Error( 'forbidden', 'You cannot edit this menu.' ); }
+		return new WP_Error( 'forbidden', __( 'You cannot edit this menu.', 'yatoon-menu-online-ordering' ) ); }
 	$ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $ids ) ) ) );
 	if ( ! $ids || count( $ids ) > 500 ) {
-		return new WP_Error( 'items', 'Select between 1 and 500 dishes.' ); }
+		return new WP_Error( 'items', __( 'Select between 1 and 500 dishes.', 'yatoon-menu-online-ordering' ) ); }
 	$allowed = array( 'price', 'stock', 'hide', 'show', 'soldout', 'unlimited', 'move', 'duplicate', 'sort', 'delete' );
 	if ( ! in_array( $action, $allowed, true ) ) {
-		return new WP_Error( 'action', 'Choose a menu action.' ); }
+		return new WP_Error( 'action', __( 'Choose a menu action.', 'yatoon-menu-online-ordering' ) ); }
 	if ( 'price' === $action && ( ! is_scalar( $value ) || ! is_numeric( $value ) || ! is_finite( (float) $value ) || (float) $value < 0 || (float) $value > 999999 ) ) {
-		return new WP_Error( 'price', 'Enter a valid price.' ); }
+		return new WP_Error( 'price', __( 'Enter a valid price.', 'yatoon-menu-online-ordering' ) ); }
 	if ( 'stock' === $action && ( ! is_scalar( $value ) || ! preg_match( '/^\d{1,7}$/D', (string) $value ) ) ) {
-		return new WP_Error( 'stock', 'Enter zero or a positive stock quantity.' ); }
+		return new WP_Error( 'stock', __( 'Enter zero or a positive stock quantity.', 'yatoon-menu-online-ordering' ) ); }
 	if ( 'delete' === $action && 1 !== count( $ids ) ) {
-		return new WP_Error( 'delete', 'Delete dishes one at a time.' ); }
+		return new WP_Error( 'delete', __( 'Delete dishes one at a time.', 'yatoon-menu-online-ordering' ) ); }
 	$inventory = yatoon_acquire_lock( 'checkout_inventory' );
 	if ( is_wp_error( $inventory ) ) {
 		return $inventory; }
@@ -50,15 +50,15 @@ function yatoon_menu_manager_change( $action, $ids, $value = '' ) {
 	$committed = false;
 	try {
 		if ( 'move' === $action && ! in_array( $value, array_column( yatoon_menu_categories(), 'name' ), true ) ) {
-			return new WP_Error( 'category', 'The destination category changed. Choose it again.' ); }
+			return new WP_Error( 'category', __( 'The destination category changed. Choose it again.', 'yatoon-menu-online-ordering' ) ); }
 		$rows = array();
 		foreach ( $ids as $id ) {
 			$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}yatoon_menu_items WHERE id=%d", $id ), ARRAY_A );
 			if ( ! $row ) {
-				return new WP_Error( 'changed', 'A selected dish was removed. Refresh the menu.' );
+				return new WP_Error( 'changed', __( 'A selected dish was removed. Refresh the menu.', 'yatoon-menu-online-ordering' ) );
 			}$rows[ $id ] = $row;}
 		if ( $wpdb->query( 'START TRANSACTION' ) === false ) {
-			return new WP_Error( 'save', 'Could not start saving.' );
+			return new WP_Error( 'save', __( 'Could not start saving.', 'yatoon-menu-online-ordering' ) );
 		}$started = true;
 		if ( 'sort' === $action ) {
 			$all     = $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}yatoon_menu_items ORDER BY sort_order,id" );
@@ -68,13 +68,13 @@ function yatoon_menu_manager_change( $action, $ids, $value = '' ) {
 				$sorted[] = in_array( (int) $id, $ids, true ) ? array_shift( $replace ) : (int) $id;}
 			foreach ( $sorted as $index => $id ) {
 				if ( $wpdb->update( $wpdb->prefix . 'yatoon_menu_items', array( 'sort_order' => $index ), array( 'id' => $id ), array( '%d' ), array( '%d' ) ) === false ) {
-					return new WP_Error( 'save', 'Could not save the new order.' );}
+					return new WP_Error( 'save', __( 'Could not save the new order.', 'yatoon-menu-online-ordering' ) );}
 			}
 		} else {
 			foreach ( $rows as $id => $row ) {
 				if ( 'delete' === $action ) {
 					if ( $wpdb->delete( $wpdb->prefix . 'yatoon_menu_items', array( 'id' => $id ), array( '%d' ) ) === false ) {
-						return new WP_Error( 'save', 'The dish could not be deleted.' );
+						return new WP_Error( 'save', __( 'The dish could not be deleted.', 'yatoon-menu-online-ordering' ) );
 					}continue;}
 				if ( 'duplicate' === $action ) {
 					unset( $row['id'] );
@@ -84,7 +84,7 @@ function yatoon_menu_manager_change( $action, $ids, $value = '' ) {
 					$row['created_at'] = current_time( 'mysql', true );
 					// A copy starts hidden with no shared inventory commitment.
 					if ( ! $wpdb->insert( $wpdb->prefix . 'yatoon_menu_items', $row ) ) {
-						return new WP_Error( 'save', 'Could not duplicate this dish.' );}
+						return new WP_Error( 'save', __( 'Could not duplicate this dish.', 'yatoon-menu-online-ordering' ) );}
 					continue;
 				}
 				$data    = array();
@@ -105,13 +105,16 @@ function yatoon_menu_manager_change( $action, $ids, $value = '' ) {
 					$data                    = array( 'category' => $value );
 									$formats = array( '%s' );}
 				if ( $wpdb->update( $wpdb->prefix . 'yatoon_menu_items', $data, array( 'id' => $id ), $formats, array( '%d' ) ) === false ) {
-					return new WP_Error( 'save', 'The dishes could not be updated. Nothing was saved.' );}
+					return new WP_Error( 'save', __( 'The dishes could not be updated. Nothing was saved.', 'yatoon-menu-online-ordering' ) );}
 			}
 		}
 		if ( $wpdb->query( 'COMMIT' ) === false ) {
-			return new WP_Error( 'save', 'Could not confirm the saved menu.' );
+			return new WP_Error( 'save', __( 'Could not confirm the saved menu.', 'yatoon-menu-online-ordering' ) );
 		}$committed = true;
         if(in_array($action,array('price','stock','hide','show','soldout','unlimited','move'),true)){$after=array();foreach($ids as$id){$after[$id]=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}yatoon_menu_items WHERE id=%d",$id),ARRAY_A);}yatoon_menu_record_undo($rows,$after);}
+		if ( in_array( $action, array( 'price', 'stock', 'hide', 'show', 'soldout', 'unlimited', 'move' ), true ) ) {
+			do_action( 'yatoon_menu_items_changed', $ids, $action );
+		}
 		return count( $ids );
 	} finally {
 		if ( $started && ! $committed ) {

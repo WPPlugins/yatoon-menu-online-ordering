@@ -79,7 +79,7 @@ add_filter('yatoon_task_handler',function($result,$type,$data){
         foreach ((array)($g['options']??array()) as $o) { $group['options'][]=array('id'=>$o['id']??'','name'=>$translated[$i++]); }
         $entry['modifiers'][]=$group;
     }
-    $lock=yatoon_acquire_lock('checkout_inventory');if(is_wp_error($lock)){return $lock;}
+    $lock=yatoon_acquire_lock('checkout_inventory', 120);if(is_wp_error($lock)){return $lock;}
     global $wpdb;
     try {
         $fresh=yatoon_get_menu_item($id);

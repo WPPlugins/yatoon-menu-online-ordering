@@ -25,7 +25,7 @@ add_action('admin_enqueue_scripts', function() {
     if (sanitize_key(wp_unslash($_GET['page'] ?? '')) !== 'yatoon-menu-orders') { return; }
     wp_enqueue_script('yatoon-staff-workspace',YATOON_MENU_URL.'assets/js/staff-workspace.js',array('jquery','wp-i18n','yatoon-restaurant-time'),YATOON_MENU_VERSION . '.' . filemtime( YATOON_MENU_PATH . 'assets/js/staff-workspace.js' ),true);
     wp_set_script_translations('yatoon-staff-workspace','yatoon-menu-online-ordering',YATOON_MENU_PATH.'languages');
-    wp_localize_script('yatoon-staff-workspace','yatoonStaff',array('url'=>admin_url('admin-ajax.php'),'nonce'=>wp_create_nonce('yatoon_admin_nonce'),'interval'=>30000));
+    wp_localize_script('yatoon-staff-workspace','yatoonStaff',array('url'=>admin_url('admin-ajax.php'),'nonce'=>wp_create_nonce('yatoon_admin_nonce'),'interval'=>max(5000,(int)apply_filters('yatoon_staff_poll_interval_ms',15000))));
 },100);
 
 /** Pages a staff member can jump to from the sidebar search box, with plain-language keywords. */

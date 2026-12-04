@@ -75,7 +75,7 @@ function yatoon_import_parse( $content, $source, $kind, $delimiter = ',' ) {
     if ( in_array( substr( ltrim( $content ), 0, 1 ), array( '{', '[' ), true ) ) {
         $data = json_decode( $content, true, 32 );
         if ( ! is_array( $data ) || JSON_ERROR_NONE !== json_last_error() ) { return new WP_Error( 'json', __( 'The JSON structure is invalid or too deeply nested.', 'yatoon-menu-online-ordering' ) ); }
-        if ( 'yatoon-history-archive-v1' === ( $data['format'] ?? '' ) ) { return new WP_Error( 'archive', 'This reference archive is for offline review. Convert its record objects into a universal import file to migrate to another store.' ); }
+        if ( 'yatoon-history-archive-v1' === ( $data['format'] ?? '' ) ) { return new WP_Error( 'archive', __( 'This reference archive is for offline review. Convert its record objects into a universal import file to migrate to another store.', 'yatoon-menu-online-ordering' ) ); }
         if ( 'gloriafood' === $source && 'menu' === $kind ) { return array( 'type' => 'gloriafood', 'data' => $data ); }
         if ( 'yatoon-menu-backup-v1' === ( $data['format'] ?? '' ) ) {
             if ( 'menu' !== $kind || ! is_array( $data['dishes'] ?? null ) ) { return new WP_Error( 'kind', __( 'This Yatoon backup contains menu dishes, not customer or order records.', 'yatoon-menu-online-ordering' ) ); }
@@ -104,50 +104,50 @@ function yatoon_import_parse( $content, $source, $kind, $delimiter = ',' ) {
 
 function yatoon_import_amount( $value, $settings, $currency, $limit = 999999999, $signed = false ) {
     $value = is_scalar( $value ) ? trim( (string) $value ) : '';
-    if ( 'comma' === ( $settings['decimal'] ?? 'dot' ) ) { if ( false !== strpos( $value, '.' ) ) { return new WP_Error( 'amount', 'Use a decimal comma without thousands separators.' ); } $value = str_replace( ',', '.', $value ); }
-    if ( ! preg_match( $signed ? '/^-?\d+(?:\.\d{1,2})?$/D' : '/^\d+(?:\.\d{1,2})?$/D', $value ) || abs( (float) $value ) > $limit || ( 0 === yatoon_currency_decimals( $currency ) && (float) $value !== floor( (float) $value ) ) ) { return new WP_Error( 'amount', 'Use a numeric amount without a currency symbol or thousands separators; dish and option prices cannot be negative.' ); }
+    if ( 'comma' === ( $settings['decimal'] ?? 'dot' ) ) { if ( false !== strpos( $value, '.' ) ) { return new WP_Error( 'amount', __( 'Use a decimal comma without thousands separators.', 'yatoon-menu-online-ordering' ) ); } $value = str_replace( ',', '.', $value ); }
+    if ( ! preg_match( $signed ? '/^-?\d+(?:\.\d{1,2})?$/D' : '/^\d+(?:\.\d{1,2})?$/D', $value ) || abs( (float) $value ) > $limit || ( 0 === yatoon_currency_decimals( $currency ) && (float) $value !== floor( (float) $value ) ) ) { return new WP_Error( 'amount', __( 'Use a numeric amount without a currency symbol or thousands separators; dish and option prices cannot be negative.', 'yatoon-menu-online-ordering' ) ); }
     return number_format( (float) $value, yatoon_currency_decimals( $currency ), '.', '' );
 }
 
 function yatoon_import_groups( $raw, $gloria = false ) {
     if ( is_string( $raw ) ) { $raw = '' === trim( $raw ) ? array() : json_decode( $raw, true, 16 ); }
-    if ( ! is_array( $raw ) || count( $raw ) > 20 ) { return new WP_Error( 'options', 'Use an options JSON list with no more than 20 groups.' ); }
+    if ( ! is_array( $raw ) || count( $raw ) > 20 ) { return new WP_Error( 'options', __( 'Use an options JSON list with no more than 20 groups.', 'yatoon-menu-online-ordering' ) ); }
     $out = array(); $names = array();
     foreach ( $raw as $i => $g ) {
-        if ( ! is_array( $g ) || ! is_array( $g['options'] ?? null ) || ! $g['options'] || count( $g['options'] ) > 50 ) { return new WP_Error( 'options', 'Each option group needs 1 to 50 choices.' ); }
+        if ( ! is_array( $g ) || ! is_array( $g['options'] ?? null ) || ! $g['options'] || count( $g['options'] ) > 50 ) { return new WP_Error( 'options', __( 'Each option group needs 1 to 50 choices.', 'yatoon-menu-online-ordering' ) ); }
         $name = yatoon_import_text( $g['name'] ?? '' );
-        if ( ! $name || strlen( $name ) > 300 || isset( $names[ $name ] ) || (int) ( $g['force_min'] ?? $g['min'] ?? 0 ) > 1 || ! empty( $g['allow_quantity'] ) ) { return new WP_Error( 'options', 'Option names must be unique. Minimum selections above one and repeated quantities require manual conversion before import.' ); }
+        if ( ! $name || strlen( $name ) > 300 || isset( $names[ $name ] ) || (int) ( $g['force_min'] ?? $g['min'] ?? 0 ) > 1 || ! empty( $g['allow_quantity'] ) ) { return new WP_Error( 'options', __( 'Option names must be unique. Minimum selections above one and repeated quantities require manual conversion before import.', 'yatoon-menu-online-ordering' ) ); }
         $names[ $name ] = true; $options = array();
         foreach ( $g['options'] as $j => $o ) {
             $label = is_array( $o ) ? yatoon_import_text( $o['name'] ?? '' ) : '';
-            $price = is_array( $o ) ? yatoon_import_amount( $o['price'] ?? '0', array(), yatoon_currency_code(), 999999 ) : new WP_Error( 'option', 'Invalid option.' );
-            if ( ! $label || strlen( $label ) > 300 || is_wp_error( $price ) ) { return new WP_Error( 'options', 'Check option names and non-negative option prices.' ); }
+            $price = is_array( $o ) ? yatoon_import_amount( $o['price'] ?? '0', array(), yatoon_currency_code(), 999999 ) : new WP_Error( 'option', __( 'Invalid option.', 'yatoon-menu-online-ordering' ) );
+            if ( ! $label || strlen( $label ) > 300 || is_wp_error( $price ) ) { return new WP_Error( 'options', __( 'Check option names and non-negative option prices.', 'yatoon-menu-online-ordering' ) ); }
             $options[] = array( 'id' => 'o-' . substr( hash( 'sha256', $i . '|' . $j . '|' . $label ), 0, 24 ), 'name' => $label, 'price' => (float) $price );
         }
         $max = $g[ $gloria ? 'force_max' : 'max' ] ?? 1;
-        if ( ! is_scalar( $max ) || ! preg_match( '/^\d+$/D', (string) $max ) || (int) $max > count( $options ) ) { return new WP_Error( 'options', 'Check the maximum choices for each option group.' ); }
+        if ( ! is_scalar( $max ) || ! preg_match( '/^\d+$/D', (string) $max ) || (int) $max > count( $options ) ) { return new WP_Error( 'options', __( 'Check the maximum choices for each option group.', 'yatoon-menu-online-ordering' ) ); }
         $out[] = array( 'id' => 'g-' . substr( hash( 'sha256', $i . '|' . $name ), 0, 24 ), 'name' => $name, 'required' => ! empty( $g['required'] ), 'max' => (int) $max ?: count( $options ), 'options' => $options );
     }
     return $out;
 }
 
 function yatoon_import_gloria( $data, $settings ) {
-    if ( ! is_array( $data['categories'] ?? null ) || count( $data['categories'] ) > 500 ) { return new WP_Error( 'gloriafood', 'Choose the original GloriaFood Fetch Menu JSON response.' ); }
+    if ( ! is_array( $data['categories'] ?? null ) || count( $data['categories'] ) > 500 ) { return new WP_Error( 'gloriafood', __( 'Choose the original GloriaFood Fetch Menu JSON response.', 'yatoon-menu-online-ordering' ) ); }
     $rows = array();
     foreach ( $data['categories'] as $category ) {
-        if ( ! is_array( $category ) || ! is_array( $category['items'] ?? null ) ) { return new WP_Error( 'gloriafood', 'Invalid category/items structure.' ); }
+        if ( ! is_array( $category ) || ! is_array( $category['items'] ?? null ) ) { return new WP_Error( 'gloriafood', __( 'Invalid category/items structure.', 'yatoon-menu-online-ordering' ) ); }
         foreach ( $category['items'] as $item ) {
-            if ( ! is_array( $item ) || ! is_scalar( $data['restaurant_id'] ?? null ) || ! is_scalar( $item['id'] ?? null ) || '' === (string) $item['id'] ) { return new WP_Error( 'gloriafood', 'GloriaFood restaurant and item IDs are required.' ); }
-            $sizes = $item['sizes'] ?? array(); if ( ! is_array( $sizes ) ) { return new WP_Error( 'gloriafood', 'Invalid sizes list.' ); }
+            if ( ! is_array( $item ) || ! is_scalar( $data['restaurant_id'] ?? null ) || ! is_scalar( $item['id'] ?? null ) || '' === (string) $item['id'] ) { return new WP_Error( 'gloriafood', __( 'GloriaFood restaurant and item IDs are required.', 'yatoon-menu-online-ordering' ) ); }
+            $sizes = $item['sizes'] ?? array(); if ( ! is_array( $sizes ) ) { return new WP_Error( 'gloriafood', __( 'Invalid sizes list.', 'yatoon-menu-online-ordering' ) ); }
             foreach ( $sizes ?: array( array( 'name' => '', 'price' => '0' ) ) as $size ) {
-                if ( ! is_array( $size ) || ( $sizes && ( ! is_scalar( $size['id'] ?? null ) || '' === (string) $size['id'] ) ) || count( $rows ) >= 500 ) { return new WP_Error( 'limit', 'Keep all size IDs and split the menu into batches of at most 500 dishes, including sizes.' ); }
+                if ( ! is_array( $size ) || ( $sizes && ( ! is_scalar( $size['id'] ?? null ) || '' === (string) $size['id'] ) ) || count( $rows ) >= 500 ) { return new WP_Error( 'limit', __( 'Keep all size IDs and split the menu into batches of at most 500 dishes, including sizes.', 'yatoon-menu-online-ordering' ) ); }
                 $base = yatoon_import_amount( $item['price'] ?? '', array(), yatoon_currency_code(), 999999 );
                 $extra = yatoon_import_amount( $size['price'] ?? '', array(), yatoon_currency_code(), 999999 );
-                if ( is_wp_error( $base ) || is_wp_error( $extra ) ) { return new WP_Error( 'price', 'Check GloriaFood item and size prices.' ); }
+                if ( is_wp_error( $base ) || is_wp_error( $extra ) ) { return new WP_Error( 'price', __( 'Check GloriaFood item and size prices.', 'yatoon-menu-online-ordering' ) ); }
                 $groups = array();
                 foreach ( array( $category['groups'] ?? array(), $item['groups'] ?? array(), $size['groups'] ?? array() ) as $level ) {
-                    if ( ! is_array( $level ) ) { return new WP_Error( 'options', 'Invalid GloriaFood group list.' ); }
-                    foreach ( $level as $group ) { if ( ! is_array( $group ) || ( isset( $group['id'] ) && ! is_scalar( $group['id'] ) ) ) { return new WP_Error( 'options', 'Invalid GloriaFood group.' ); } $groups[ (string) ( $group['id'] ?? count( $groups ) ) ] = $group; }
+                    if ( ! is_array( $level ) ) { return new WP_Error( 'options', __( 'Invalid GloriaFood group list.', 'yatoon-menu-online-ordering' ) ); }
+                    foreach ( $level as $group ) { if ( ! is_array( $group ) || ( isset( $group['id'] ) && ! is_scalar( $group['id'] ) ) ) { return new WP_Error( 'options', __( 'Invalid GloriaFood group.', 'yatoon-menu-online-ordering' ) ); } $groups[ (string) ( $group['id'] ?? count( $groups ) ) ] = $group; }
                 }
                 $clean = yatoon_import_groups( array_values( $groups ), true ); if ( is_wp_error( $clean ) ) { return $clean; }
                 $notes = 'Review imported size pricing, option defaults, service restrictions, schedules and allergen notes before publishing. Fetch Menu does not provide usable dish photos.';
@@ -161,18 +161,18 @@ function yatoon_import_gloria( $data, $settings ) {
 }
 
 function yatoon_import_restro_groups( $r ) {
-    if ( empty( $r['addonprices'] ) ) { return empty( $r['addons'] ) ? array() : new WP_Error( 'options', 'Export Add-on Prices, Max Add-ons and Add-ons Required together, or convert options to Yatoon JSON.' ); }
+    if ( empty( $r['addonprices'] ) ) { return empty( $r['addons'] ) ? array() : new WP_Error( 'options', __( 'Export Add-on Prices, Max Add-ons and Add-ons Required together, or convert options to Yatoon JSON.', 'yatoon-menu-online-ordering' ) ); }
     $values = array();
     foreach ( array( 'maxaddons', 'addonsrequired' ) as $key ) {
         foreach ( explode( ' | ', $r[ $key ] ?? '' ) as $segment ) { $pair = explode( '=>', $segment, 2 ); if ( 2 === count( $pair ) ) { $values[ $key ][ trim( $pair[0] ) ] = trim( $pair[1] ); } }
     }
     $groups = array();
     foreach ( explode( ' | ', $r['addonprices'] ) as $segment ) {
-        $pair = explode( ': ', $segment, 2 ); if ( 2 !== count( $pair ) ) { return new WP_Error( 'options', 'Ambiguous RestroPress add-on export. Convert it to the options JSON template.' ); }
+        $pair = explode( ': ', $segment, 2 ); if ( 2 !== count( $pair ) ) { return new WP_Error( 'options', __( 'Ambiguous RestroPress add-on export. Convert it to the options JSON template.', 'yatoon-menu-online-ordering' ) ); }
         $name = trim( $pair[0] ); $opts = array();
-        if ( ! isset( $values['maxaddons'][ $name ], $values['addonsrequired'][ $name ] ) ) { return new WP_Error( 'options', 'RestroPress option limits/requirements are missing. Export all add-on columns.' ); }
+        if ( ! isset( $values['maxaddons'][ $name ], $values['addonsrequired'][ $name ] ) ) { return new WP_Error( 'options', __( 'RestroPress option limits/requirements are missing. Export all add-on columns.', 'yatoon-menu-online-ordering' ) ); }
         foreach ( explode( ', ', $pair[1] ) as $value ) {
-            if ( ! preg_match( '/^(.+)=(\d+(?:\.\d{1,2})?)$/D', trim( $value ), $m ) ) { return new WP_Error( 'options', 'Variable add-on prices or ambiguous labels need conversion to the options JSON template.' ); }
+            if ( ! preg_match( '/^(.+)=(\d+(?:\.\d{1,2})?)$/D', trim( $value ), $m ) ) { return new WP_Error( 'options', __( 'Variable add-on prices or ambiguous labels need conversion to the options JSON template.', 'yatoon-menu-online-ordering' ) ); }
             $opts[] = array( 'name' => $m[1], 'price' => $m[2] );
         }
         $groups[] = array( 'name' => $name, 'max' => $values['maxaddons'][ $name ], 'required' => in_array( strtolower( $values['addonsrequired'][ $name ] ), array( 'yes', '1', 'true' ), true ), 'options' => $opts );
@@ -181,9 +181,9 @@ function yatoon_import_restro_groups( $r ) {
 }
 
 function yatoon_import_date( $value, $settings ) {
-    if ( ! is_string( $value ) || false !== strpos( $value, "\0" ) ) { return new WP_Error( 'date', 'Use a date string without control characters.' ); }
+    if ( ! is_string( $value ) || false !== strpos( $value, "\0" ) ) { return new WP_Error( 'date', __( 'Use a date string without control characters.', 'yatoon-menu-online-ordering' ) ); }
     $value = trim( yatoon_import_text( $value ) );
-    try { $tz = new DateTimeZone( $settings['timezone'] ?? wp_timezone_string() ); } catch ( Exception $e ) { return new WP_Error( 'date', 'Choose a valid source timezone.' ); }
+    try { $tz = new DateTimeZone( $settings['timezone'] ?? wp_timezone_string() ); } catch ( Exception $e ) { return new WP_Error( 'date', __( 'Choose a valid source timezone.', 'yatoon-menu-online-ordering' ) ); }
     $formats = array( '!Y-m-d H:i:s', '!Y-m-d H:i', '!Y-m-d', '!Y-m-d\TH:i:sP', '!Y-m-d\TH:i:s.uP', '!Y-m-d\TH:i:s' );
     if ( 'dmy' === ( $settings['date_format'] ?? '' ) ) { $formats = array( '!d/m/Y H:i:s', '!d/m/Y H:i', '!d/m/Y' ); }
     if ( 'mdy' === ( $settings['date_format'] ?? '' ) ) { $formats = array( '!m/d/Y H:i:s', '!m/d/Y H:i', '!m/d/Y' ); }
@@ -192,5 +192,5 @@ function yatoon_import_date( $value, $settings ) {
         $date = DateTimeImmutable::createFromFormat( $format, $value, $tz ); $errors = DateTimeImmutable::getLastErrors();
         if ( $date && ( false === $errors || ( ! $errors['warning_count'] && ! $errors['error_count'] ) ) && $date->format( substr( $format, 1 ) ) === $value ) { return $date->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' ); }
     }
-    return new WP_Error( 'date', 'Use an exact date matching the selected format. ISO examples: 2026-10-22 14:30:00 or 2026-10-22T14:30:00+00:00.' );
+    return new WP_Error( 'date', __( 'Use an exact date matching the selected format. ISO examples: 2026-10-22 14:30:00 or 2026-10-22T14:30:00+00:00.', 'yatoon-menu-online-ordering' ) );
 }

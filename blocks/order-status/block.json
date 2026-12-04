@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "yatoon/order-status",
+	"version": "4.2.0",
+	"title": "Order Tracking",
+	"category": "yatoon",
+	"icon": "search",
+	"description": "Customers look up an order by number and email or phone.",
+	"keywords": [
+		"order",
+		"tracking",
+		"status"
+	],
+	"textdomain": "yatoon-menu-online-ordering",
+	"attributes": {
+		"align": {
+			"type": "string"
+		},
+		"max_width": {
+			"type": "number",
+			"default": 0
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"anchor": true,
+		"className": true
+	},
+	"editorScript": "yatoon-menu-blocks-editor"
+}
