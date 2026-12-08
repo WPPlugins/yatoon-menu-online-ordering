@@ -77,7 +77,7 @@ add_action('yatoon_operations_tick',function(){
     if ($health['blocked']) { yatoon_task_enqueue('ops_alert',array('order_id'=>0,'reason'=>'device_offline'),'receiver-offline|'.$health['last_seen'].'|'.floor(time()/1800)); }
     global $wpdb;
     $cutoff=gmdate('Y-m-d H:i:s',time()-60*max(2,(int)get_option('yatoon_ops_minutes',5)));
-    $orders=$wpdb->get_results($wpdb->prepare("SELECT id,pickup_slot FROM {$wpdb->prefix}yatoon_orders WHERE status='new' AND created_at<%s ORDER BY id DESC LIMIT 100",$cutoff));
+    $orders=$wpdb->get_results($wpdb->prepare("SELECT id,pickup_slot FROM {$wpdb->prefix}yatoon_menu_orders WHERE status='new' AND created_at<%s ORDER BY id DESC LIMIT 100",$cutoff));
     foreach ((array)$orders as $row) {
         if (stripos($row->pickup_slot,'ASAP')!==0) { try { $due=new DateTimeImmutable($row->pickup_slot,wp_timezone());if($due->getTimestamp()>time()+60*yatoon_service_prep_minutes()){continue;} }catch(Exception $e){continue;} }
         yatoon_task_enqueue('ops_alert',array('order_id'=>(int)$row->id,'reason'=>'unaccepted'),$row->id.'|unaccepted|'.floor(time()/900));

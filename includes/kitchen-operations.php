@@ -14,7 +14,7 @@ function yatoon_kitchen_review_rows($historical = false) {
     $found = array(); $cursor = 0;
     do {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed custom table; bound dates/cursor and live staff review data.
-        $rows = $wpdb->get_results($wpdb->prepare("SELECT id,order_number,status,pickup_slot,created_at,order_meta FROM {$wpdb->prefix}yatoon_orders WHERE id>%d AND status IN ('new','preparing') AND ((pickup_slot<=%s AND pickup_slot NOT LIKE %s) OR (pickup_slot LIKE %s AND created_at<=%s)) ORDER BY id ASC LIMIT 100", $cursor, $cutoff, $wpdb->esc_like('ASAP') . '%', $wpdb->esc_like('ASAP') . '%', $legacy));
+        $rows = $wpdb->get_results($wpdb->prepare("SELECT id,order_number,status,pickup_slot,created_at,order_meta FROM {$wpdb->prefix}yatoon_menu_orders WHERE id>%d AND status IN ('new','preparing') AND ((pickup_slot<=%s AND pickup_slot NOT LIKE %s) OR (pickup_slot LIKE %s AND created_at<=%s)) ORDER BY id ASC LIMIT 100", $cursor, $cutoff, $wpdb->esc_like('ASAP') . '%', $wpdb->esc_like('ASAP') . '%', $legacy));
         if ($rows === null || $rows === false) { return new WP_Error('kitchen_read', __('Kitchen availability could not be checked. Please try again.', 'yatoon-menu-online-ordering')); }
         foreach ($rows as $row) {
             if ((int) $row->id <= $cursor) { return new WP_Error('kitchen_read', __('Kitchen availability could not be checked. Please try again.', 'yatoon-menu-online-ordering')); }
@@ -60,7 +60,7 @@ function yatoon_kitchen_continue($id, $token) {
         $meta = yatoon_workflow_meta($order, 'kitchen_continue');
         $meta['kitchen_active_at'] = yatoon_service_now()->getTimestamp();
         if (empty($meta['accepted_at'])) { $meta['accepted_at'] = $meta['kitchen_active_at']; }
-        $saved = $wpdb->update($wpdb->prefix . 'yatoon_orders', array('status' => 'preparing', 'order_meta' => wp_json_encode($meta)), array('id' => (int) $order->id));
+        $saved = $wpdb->update($wpdb->prefix . 'yatoon_menu_orders', array('status' => 'preparing', 'order_meta' => wp_json_encode($meta)), array('id' => (int) $order->id));
         if ($saved === false || ($order->status === 'new' && !yatoon_queue_workflow_email($order, 'status_preparing', 'preparing')) || $wpdb->query('COMMIT') === false) { return new WP_Error('save', __('Could not save the order. Please try again.', 'yatoon-menu-online-ordering')); }
         $committed = true;
         if ($order->status === 'new') { do_action('yatoon_order_status_changed', (int) $order->id, 'preparing'); }

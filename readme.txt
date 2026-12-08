@@ -3,7 +3,7 @@ Contributors: yatoon, freemius
 Tags: restaurant menu, online ordering, food ordering, restaurant, takeout
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 4.2.0
+Stable tag: 4.2.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -204,6 +204,9 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 
 == Changelog ==
 
+= 4.2.1 =
+* Fixed: Menu and Yatoon Booking can now run on the same site without overwriting each other's orders, gift cards, loyalty points, staff roles or settings. Existing data is moved automatically on update.
+
 = 4.2.0 =
 * New: blocks, plus widgets for Elementor, Beaver Builder, Bricks, Brizy, Divi and WPBakery, with per-page options such as categories, columns and colors. Brizy shows the live menu while you edit.
 * New: REST API for apps, kiosks and POS: menu, store, reservations and orders, including placing pay-in-person orders and syncing orders with POS and delivery systems. See Yatoon Menu > API & webhooks.
@@ -247,6 +250,9 @@ The Appearance screen offers everyday and seasonal menu themes, including Christ
 Older versions are listed in CHANGELOG.md in the plugin folder.
 
 == Upgrade Notice ==
+
+= 4.2.1 =
+Recommended if Yatoon Booking is installed on the same site. Menu data moves to its own tables automatically.
 
 = 4.2.0 =
 Adds blocks, page builder widgets and a REST API with ordering. Existing pages, settings and orders are unchanged.

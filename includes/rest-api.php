@@ -319,7 +319,7 @@ function yatoon_rest_order_updated_at( $order ) {
 	}
 	if ( property_exists( $order, 'updated_at' ) && ! empty( $order->id ) ) {
 		global $wpdb;
-		$ts = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT UNIX_TIMESTAMP(updated_at) FROM `' . esc_sql( $wpdb->prefix . 'yatoon_orders' ) . '` WHERE id=%d', (int) $order->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Table name from $wpdb->prefix.
+		$ts = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT UNIX_TIMESTAMP(updated_at) FROM `' . esc_sql( $wpdb->prefix . 'yatoon_menu_orders' ) . '` WHERE id=%d', (int) $order->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Table name from $wpdb->prefix.
 		if ( $ts > 0 ) {
 			return gmdate( 'Y-m-d\TH:i:s\Z', $ts );
 		}
@@ -573,8 +573,8 @@ function yatoon_rest_get_orders( WP_REST_Request $request ) {
 	$columns  = $sync ? '*, UNIX_TIMESTAMP(updated_at) AS updated_ts' : '*';
 	$sql_where = implode( ' AND ', $where );
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- SELECT columns, filters and sort expressions are fixed SQL fragments; request values use placeholders.
-	$total = (int) ( $args ? $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_orders WHERE {$sql_where}", $args ) ) : $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_orders" ) );
-	$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT {$columns} FROM {$wpdb->prefix}yatoon_orders WHERE {$sql_where} ORDER BY {$order} LIMIT %d OFFSET %d", array_merge( $args, array( $per_page, ( $page - 1 ) * $per_page ) ) ) );
+	$total = (int) ( $args ? $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_menu_orders WHERE {$sql_where}", $args ) ) : $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_menu_orders" ) );
+	$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT {$columns} FROM {$wpdb->prefix}yatoon_menu_orders WHERE {$sql_where} ORDER BY {$order} LIMIT %d OFFSET %d", array_merge( $args, array( $per_page, ( $page - 1 ) * $per_page ) ) ) );
 	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter
 	$contact = yatoon_menu_can_manage_orders();
 	$data    = array();

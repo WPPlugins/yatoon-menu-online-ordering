@@ -4,6 +4,8 @@ defined('ABSPATH') || exit;
 
 /** Only server-verified provider values; the saved attempt is the order source. */
 function yatoon_finalize_verified_paid_order($transaction_id, $payload, $captured_minor, $method, $provider_label, $currency = '', $attempt_key = '') {
+    $storage_error = yatoon_menu_namespace_error();
+    if ( $storage_error ) { return $storage_error; }
     global $wpdb;
     $provider = strtolower($provider_label);
     $a = $attempt_key ? yatoon_payment_attempt($attempt_key) : yatoon_payment_by_provider_id($provider, $transaction_id);
@@ -38,7 +40,7 @@ function yatoon_finalize_verified_paid_order($transaction_id, $payload, $capture
         if ($problem) { $meta['payment_problem'] = $problem; }
         $attached = yatoon_payment_attach($a, $transaction_id);
         if (is_wp_error($attached)) { $wpdb->query('ROLLBACK'); return $attached; }
-        $ok = $wpdb->update($wpdb->prefix . 'yatoon_orders', ['status'=>$problem ? 'payment_attention' : 'new','payment_status'=>'paid','payment_method'=>sanitize_key($method),'payment_intent_id'=>$transaction_id,'customer_id'=>(int) $a->customer_id,'order_meta'=>wp_json_encode($meta)], ['id'=>(int) $a->order_id]);
+        $ok = $wpdb->update($wpdb->prefix . 'yatoon_menu_orders', ['status'=>$problem ? 'payment_attention' : 'new','payment_status'=>'paid','payment_method'=>sanitize_key($method),'payment_intent_id'=>$transaction_id,'customer_id'=>(int) $a->customer_id,'order_meta'=>wp_json_encode($meta)], ['id'=>(int) $a->order_id]);
         $saved = $wpdb->update($wpdb->prefix . 'yatoon_payment_attempts', ['state'=>$problem ? 'attention' : 'paid','stock_reserved'=>$problem ? 0 : 1,'last_error'=>$problem,'request_json'=>null], ['attempt_key'=>$a->attempt_key]);
         if ($ok === false || $saved === false) { $wpdb->query('ROLLBACK'); return new WP_Error('paid_save_failed', __( 'Payment received. Order recovery will retry; please do not pay again.', 'yatoon-menu-online-ordering' )); }
         if (!yatoon_queue_order_notifications((int)$a->order_id)) { $wpdb->query('ROLLBACK'); return new WP_Error('notification_save',__( 'Payment received. Order recovery is retrying; please do not pay again.', 'yatoon-menu-online-ordering' )); }

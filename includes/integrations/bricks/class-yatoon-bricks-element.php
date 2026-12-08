@@ -7,9 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'Yatoon_Bricks_Element' ) ) {
+if ( ! class_exists( 'Yatoon_Menu_Bricks_Element' ) ) {
 	/** Renders one restaurant component inside the element root. */
-	abstract class Yatoon_Bricks_Element extends \Bricks\Element {
+	abstract class Yatoon_Menu_Bricks_Element extends \Bricks\Element {
 
 		public $category = 'yatoon';
 

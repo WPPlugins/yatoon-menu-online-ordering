@@ -322,7 +322,7 @@ function yatoon_workflow_transition( $id, $status, $expected = '', $undo = false
         if ( 'ready' === $status && empty( $meta['ready_at'] ) ) { $meta['ready_at'] = time(); }
         if ( 'done' === $status && empty( $meta['done_at'] ) ) { $meta['done_at'] = time(); }
         if ( $rank[ $status ] < $rank[ $order->status ] ) { unset( $meta['ready_at'], $meta['done_at'] ); if ( 'new' === $status ) { unset( $meta['accepted_at'] ); } }
-        $saved = $wpdb->update( $wpdb->prefix . 'yatoon_orders', array( 'status' => $status, 'order_meta' => wp_json_encode( $meta ), 'notified_ready' => 'ready' === $status ? 1 : $order->notified_ready ), array( 'id' => $id ) );
+        $saved = $wpdb->update( $wpdb->prefix . 'yatoon_menu_orders', array( 'status' => $status, 'order_meta' => wp_json_encode( $meta ), 'notified_ready' => 'ready' === $status ? 1 : $order->notified_ready ), array( 'id' => $id ) );
         if ( false === $saved || ( $rank[ $status ] > $rank[ $order->status ] && ! yatoon_queue_workflow_email( $order, 'status_' . $status, $status ) ) || false === $wpdb->query( 'COMMIT' ) ) { return new WP_Error( 'save', __( 'Could not save the order. Please try again.', 'yatoon-menu-online-ordering' ) ); }
         $committed = true;
         do_action('yatoon_order_status_changed',$id,$status);
@@ -348,7 +348,7 @@ function yatoon_workflow_eta( $id, $value, $notify = false ) {
         $meta['estimated_ready_at'] = $key;
         if (in_array($order->status, array('new', 'preparing'), true)) { $meta['kitchen_active_at'] = yatoon_service_now()->getTimestamp(); }
         $meta['eta_revision'] = (int) ( $meta['eta_revision'] ?? 0 ) + 1;
-        if ( false === $wpdb->update( $wpdb->prefix . 'yatoon_orders', array( 'order_meta' => wp_json_encode( $meta ) ), array( 'id' => $id ) ) || ( $notify && ! yatoon_queue_workflow_email( $order, 'eta_update', $meta['eta_revision'] ) ) || false === $wpdb->query( 'COMMIT' ) ) { return new WP_Error( 'save', __( 'The updated time could not be saved.', 'yatoon-menu-online-ordering' ) ); }
+        if ( false === $wpdb->update( $wpdb->prefix . 'yatoon_menu_orders', array( 'order_meta' => wp_json_encode( $meta ) ), array( 'id' => $id ) ) || ( $notify && ! yatoon_queue_workflow_email( $order, 'eta_update', $meta['eta_revision'] ) ) || false === $wpdb->query( 'COMMIT' ) ) { return new WP_Error( 'save', __( 'The updated time could not be saved.', 'yatoon-menu-online-ordering' ) ); }
         $committed = true;
         return array( 'estimated_ready_at' => $key, 'email_queued' => $notify && (bool) $order->customer_email && (bool) yatoon_setting( 'email_enabled', 1 ) );
     } finally { if ( ! $committed ) { $wpdb->query( 'ROLLBACK' ); } yatoon_release_lock( $lock ); }
@@ -487,7 +487,7 @@ function yatoon_workflow_print_opened( $id ) {
         if ( ! $order ) { return 0; }
         $meta = yatoon_workflow_meta( $order, 'print_view_opened' );
         $meta['print_dialogs'] = (int) ( $meta['print_dialogs'] ?? 0 ) + 1;
-        if ( false === $wpdb->update( $wpdb->prefix . 'yatoon_orders', array( 'order_meta' => wp_json_encode( $meta ) ), array( 'id' => $id ) ) ) { return 0; }
+        if ( false === $wpdb->update( $wpdb->prefix . 'yatoon_menu_orders', array( 'order_meta' => wp_json_encode( $meta ) ), array( 'id' => $id ) ) ) { return 0; }
         return $meta['print_dialogs'];
     } finally { yatoon_release_lock( $lock ); }
 }
@@ -588,8 +588,8 @@ function yatoon_workflow_settings_page() {
 function yatoon_workflow_overview_page() {
     if ( ! current_user_can( 'manage_options' ) ) { return; }
     global $wpdb;
-    $waiting = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_orders WHERE status='new'" );
-    $attention = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_orders WHERE status='payment_attention'" );
+    $waiting = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_menu_orders WHERE status='new'" );
+    $attention = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_menu_orders WHERE status='payment_attention'" );
     $failed = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_notification_jobs WHERE state='failed' AND LEFT(channel,12)<>'reservation_'" );
     $bookings = function_exists( 'yatoon_reservations_pending_count' ) ? yatoon_reservations_pending_count() : 0;
     ?><div class="wrap yatoon-wrap yatoon-experience-admin"><h1><?php esc_html_e( 'Restaurant overview', 'yatoon-menu-online-ordering' ); ?></h1><div class="yatoon-overview-grid">

@@ -1,4 +1,4 @@
-# Yatoon Menu REST API — 4.2.0
+# Yatoon Menu REST API — 4.2.1
 
 Base address: `https://your-site.com/wp-json/yatoon/v1/`
 

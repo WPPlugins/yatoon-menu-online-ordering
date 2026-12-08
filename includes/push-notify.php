@@ -65,7 +65,7 @@ function yatoon_rest_new_orders( WP_REST_Request $request ) {
     global $wpdb;
 
     $since = (int) $request->get_param( 'since' );
-    $safe_table = esc_sql( $wpdb->prefix . 'yatoon_orders' );
+    $safe_table = esc_sql( $wpdb->prefix . 'yatoon_menu_orders' );
 
     $include_waiting = (bool) $request->get_param('include_waiting');
     if ($include_waiting) {

@@ -75,7 +75,7 @@ function yatoonAdminLabel(text){return jQuery('<span>').text(wp.i18n.__(text,'ya
     var nonce = $btn.data('nonce');
     $btn.prop('disabled', true);
     $.post(yatoonAdmin.ajaxurl, {
-      action:  'yatoon_toggle_featured',
+      action:  'yatoon_menu_toggle_featured',
       nonce:   nonce,
       item_id: id,
     }, function (res) {

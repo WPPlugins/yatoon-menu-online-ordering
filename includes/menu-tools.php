@@ -58,7 +58,7 @@ function yatoon_menu_undo( $token ) {
             if ( null === $change['before'] || isset( $change['after']['stock_qty'] ) ) { $protected[] = (int) $id; }
         }
         if ( $protected ) {
-            $orders = $wpdb->get_col( $wpdb->prepare( "SELECT items_json FROM {$wpdb->prefix}yatoon_orders WHERE created_at>=%s", gmdate( 'Y-m-d H:i:s', $snapshot['at'] - 1 ) ) );
+            $orders = $wpdb->get_col( $wpdb->prepare( "SELECT items_json FROM {$wpdb->prefix}yatoon_menu_orders WHERE created_at>=%s", gmdate( 'Y-m-d H:i:s', $snapshot['at'] - 1 ) ) );
             foreach ( $orders as $json ) { foreach ( (array) json_decode( $json, true ) as $item ) { if ( in_array( (int) ( $item['id'] ?? 0 ), $protected, true ) ) { return new WP_Error( 'ordered', __( 'A customer ordered an affected dish. Undo is blocked to preserve stock and order history.', 'yatoon-menu-online-ordering' ) ); } } }
         }
         if ( false === $wpdb->query( 'START TRANSACTION' ) ) { return new WP_Error( 'save', __( 'Could not start undo.', 'yatoon-menu-online-ordering' ) ); }

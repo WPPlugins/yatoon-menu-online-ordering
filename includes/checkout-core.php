@@ -307,7 +307,7 @@ add_action('admin_notices','yatoon_order_delivery_notice');
 function yatoon_order_delivery_notice() {
     if (!yatoon_menu_can_manage_orders() || strpos(sanitize_key(wp_unslash($_GET['page'] ?? '')),'yatoon-menu') !== 0) { return; } // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin page detection.
     global $wpdb;
-    $attention = (int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_orders WHERE status='payment_attention'");
+    $attention = (int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_menu_orders WHERE status='payment_attention'");
     $failed = (int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_notification_jobs WHERE state='failed'");
     if ($attention || $failed) { echo '<div class="notice notice-error"><p>'.esc_html(sprintf('%d paid orders need review; %d notifications failed after retries. Check Orders and your email/print/SMS settings.',$attention,$failed)).'</p></div>'; }
 }

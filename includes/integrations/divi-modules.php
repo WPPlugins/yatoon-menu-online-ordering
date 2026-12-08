@@ -7,10 +7,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'Yatoon_Divi_Module' ) ) {
+if ( ! class_exists( 'Yatoon_Menu_Divi_Module' ) ) {
 
 	/** Renders one restaurant component. The Visual Builder shows a placeholder. */
-	abstract class Yatoon_Divi_Module extends ET_Builder_Module {
+	abstract class Yatoon_Menu_Divi_Module extends ET_Builder_Module {
 
 		public $vb_support = 'partial';
 
@@ -37,27 +37,27 @@ if ( ! class_exists( 'Yatoon_Divi_Module' ) ) {
 		}
 	}
 
-	class Yatoon_Divi_Menu extends Yatoon_Divi_Module {
+	class Yatoon_Divi_Menu extends Yatoon_Menu_Divi_Module {
 		public $slug                = 'yatoon_ordering_menu';
 		protected $yatoon_component = 'menu';
 	}
 
-	class Yatoon_Divi_Order_Status extends Yatoon_Divi_Module {
+	class Yatoon_Divi_Order_Status extends Yatoon_Menu_Divi_Module {
 		public $slug                = 'yatoon_ordering_order_status';
 		protected $yatoon_component = 'order-status';
 	}
 
-	class Yatoon_Divi_Reservations extends Yatoon_Divi_Module {
+	class Yatoon_Divi_Reservations extends Yatoon_Menu_Divi_Module {
 		public $slug                = 'yatoon_ordering_reservations';
 		protected $yatoon_component = 'reservations';
 	}
 
-	class Yatoon_Divi_Kitchen extends Yatoon_Divi_Module {
+	class Yatoon_Divi_Kitchen extends Yatoon_Menu_Divi_Module {
 		public $slug                = 'yatoon_ordering_kitchen';
 		protected $yatoon_component = 'kitchen';
 	}
 
-	class Yatoon_Divi_Gift_Cards extends Yatoon_Divi_Module {
+	class Yatoon_Divi_Gift_Cards extends Yatoon_Menu_Divi_Module {
 		public $slug                = 'yatoon_ordering_gift_cards';
 		protected $yatoon_component = 'gift-cards';
 	}

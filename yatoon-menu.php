@@ -5,7 +5,7 @@
  * Plugin Name: Yatoon Restaurant Menu & Online Ordering
  * Plugin URI:  https://yatoon.com/menuorderingdemo/
  * Description: Commission-free restaurant ordering: photo menus, pickup and delivery, card payments with Stripe, kitchen display, reservations and AI menu import.
- * Version:     4.2.0
+ * Version:     4.2.1
  * Author:      Yatoon
  * Author URI:  https://yatoon.com
  * License:     GPL v2 or later
@@ -27,7 +27,7 @@ if ( defined( 'YATOON_MENU_PATH' ) || function_exists( 'yatoon_menu_create_table
     } );
     return;
 }
-define( 'YATOON_MENU_VERSION', '4.2.0' );
+define( 'YATOON_MENU_VERSION', '4.2.1' );
 define( 'YATOON_MENU_PATH', plugin_dir_path( __FILE__ ) );
 define( 'YATOON_MENU_URL', plugin_dir_url( __FILE__ ) );
 define( 'YATOON_MENU_EDITION', 'free' );
@@ -98,74 +98,46 @@ if ( !function_exists( 'yatoon_menu_uninstall_cleanup' ) ) {
         if ( !get_option( 'yatoon_menu_delete_data_on_uninstall', 0 ) ) {
             return;
         }
-        foreach ( array(
-            'yatoon_menu_items',
-            'yatoon_orders',
-            'yatoon_reservations',
-            'yatoon_notification_jobs',
-            'yatoon_tasks',
-            'yatoon_import_records',
-            'yatoon_loyalty_ledger',
-            'yatoon_loyalty_rewards',
-            'yatoon_funnel',
-            'yatoon_pos_links',
-            'yatoon_pos_exports',
-            'yatoon_payment_attempts',
-            'yatoon_menu_marketing_prefs',
-            'yatoon_menu_campaigns',
-            'yatoon_menu_campaign_log',
-            'yatoon_gift_cards',
-            'yatoon_gift_card_ledger'
-        ) as $suffix ) {
+        $storage = require __DIR__ . '/includes/uninstall-owned-storage.php';
+        foreach ( $storage['tables'] as $suffix ) {
             $table = $wpdb->prefix . $suffix;
-            $wpdb->query( 'DROP TABLE IF EXISTS `' . esc_sql( $table ) . '`' );
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.NotPrepared -- Fixed plugin tables derived from $wpdb->prefix.
+            $wpdb->query( 'DROP TABLE IF EXISTS `' . $table . '`' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Explicit Menu table allowlist.
         }
-        $patterns = array(
-            'yatoon\_menu\_%',
-            'yatoon\_translation\_%',
-            'yatoon\_ui\_%',
-            'yatoon\_category\_translations\_%',
-            'yatoon\_ops\_%',
-            'yatoon\_pos\_%',
-            'yatoon\_square\_pos\_%',
-            'yatoon\_loyalty\_%',
-            'yatoon\_funnel\_%',
-            'yatoon\_platform\_%',
-            'yatoon\_worker\_%',
-            'yatoon\_print\_receipt\_%',
-            'yatoon\_unsubscribe\_%',
-            'yatoon\_order\_reward\_%',
-            'yatoon\_lock\_%',
-            'yatoon\_cooking\_prefs%',
-            'yatoon\_customer\_language\_order',
-            'yatoon\_kitchen\_language%',
-            'yatoon\_reservation\_schema',
-            '\_transient\_yatoon\_%',
-            '\_transient\_timeout\_yatoon\_%'
-        );
-        foreach ( $patterns as $pattern ) {
-            $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $pattern ) );
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        // The restaurant's settings are stored under this prefix, including dynamic payment and integration keys.
+        // Booking's Service Menu predates the restaurant plugin and owns two options in that namespace.
+        $booking_options = array( 'yatoon_menu_cat_order', 'yatoon_menu_page_url' );
+        $menu_options = $wpdb->get_col( $wpdb->prepare(
+            "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+            $wpdb->esc_like( 'yatoon_menu_' ) . '%'
+        ) );
+        foreach ( array_diff( array_unique( array_merge( $storage['options'], (array) $menu_options ) ), $booking_options ) as $option ) {
+            delete_option( $option );
         }
-        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", 'yatoon\_%' ) );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        foreach ( $storage['transients'] as $key ) {
+            delete_transient( $key );
+        }
+        // Multisite shares the user table. Only Menu's site-scoped data is removable here.
+        $scoped = is_multisite() ? array_map( static function ( $key ) use ( $wpdb ) {
+            return $wpdb->get_blog_prefix() . $key;
+        }, $storage['siteMeta'] ) : $storage['siteMeta'];
+        if ( ! is_multisite() ) { $scoped = array_merge( $scoped, $storage['meta'] ); }
+        foreach ( array_unique( $scoped ) as $key ) {
+            delete_metadata( 'user', 0, $key, '', true );
+        }
         foreach ( array('yatoon_operations_tick', 'yatoon_task_tick', 'yatoon_task_wakeup', 'yatoon_run_notification_jobs', 'yatoon_reservation_tick', 'yatoon_expire_payment', 'yatoon_send_followup_email') as $hook ) {
             wp_unschedule_hook( $hook );
         }
-        foreach ( array('yatoon_manager', 'yatoon_counter_staff', 'yatoon_kitchen_staff') as $role ) {
+        foreach ( array('yatoon_menu_manager', 'yatoon_counter_staff', 'yatoon_kitchen_staff') as $role ) {
+            foreach ( get_users( array( 'blog_id' => get_current_blog_id(), 'role' => $role ) ) as $user ) {
+                $user->remove_role( $role );
+                if ( ! $user->roles ) { $user->add_role( 'subscriber' ); }
+            }
             remove_role( $role );
         }
-        $administrator = get_role( 'administrator' );
-        if ( $administrator ) {
-            foreach ( array(
-                'yatoon_manage_orders',
-                'yatoon_manage_kitchen',
-                'yatoon_manage_menu',
-                'yatoon_manage_reservations',
-                'yatoon_view_reports'
-            ) as $capability ) {
-                $administrator->remove_cap( $capability );
+        $caps = array( 'yatoon_manage_orders', 'yatoon_manage_kitchen', 'yatoon_manage_menu', 'yatoon_manage_reservations', 'yatoon_menu_view_reports' );
+        foreach ( wp_roles()->role_objects as $role ) {
+            foreach ( $caps as $cap ) {
+                $role->remove_cap( $cap );
             }
         }
     }
@@ -173,7 +145,7 @@ if ( !function_exists( 'yatoon_menu_uninstall_cleanup' ) ) {
     function yatoon_menu_uninstall_cleanup() {
         if ( is_multisite() ) {
             foreach ( get_sites( array(
-                'fields' => 'ids',
+                'fields' => 'ids', 'number' => 0,
             ) ) as $yatoon_blog_id ) {
                 switch_to_blog( $yatoon_blog_id );
                 yatoon_menu_uninstall_site();
@@ -284,11 +256,10 @@ function yatoon_menu_activate() {
     if ( ! get_option( 'yatoon_menu_schema_version', '' ) ) {
         add_option( 'yatoon_menu_fresh_install', YATOON_MENU_VERSION );
     }
-    yatoon_menu_create_tables();
+    yatoon_menu_run_migrations();
     yatoon_menu_seed_defaults();
     yatoon_menu_enable_free_customer_accounts();
     yatoon_menu_register_roles();
-    yatoon_menu_run_migrations();
     if ( function_exists( 'yatoon_square_add_apple_pay_rewrite' ) ) {
         yatoon_square_add_apple_pay_rewrite();
         flush_rewrite_rules();

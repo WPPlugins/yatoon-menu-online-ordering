@@ -8,7 +8,7 @@ add_action('wp_ajax_yatoon_preview_order', 'yatoon_ajax_preview_order');
 add_action('wp_ajax_nopriv_yatoon_preview_order', 'yatoon_ajax_preview_order');
 add_action('wp_ajax_yatoon_update_order_status', 'yatoon_ajax_update_order_status');
 add_action('wp_ajax_yatoon_delete_order', 'yatoon_ajax_delete_order');
-add_action('wp_ajax_yatoon_toggle_featured', 'yatoon_ajax_toggle_featured');
+add_action('wp_ajax_yatoon_menu_toggle_featured', 'yatoon_ajax_toggle_featured');
 add_action('wp_ajax_yatoon_kitchen_orders', 'yatoon_ajax_kitchen_orders');
 add_action('wp_ajax_yatoon_order_status', 'yatoon_ajax_order_status');
 add_action('wp_ajax_nopriv_yatoon_order_status', 'yatoon_ajax_order_status');
@@ -152,13 +152,15 @@ function yatoon_ajax_place_order() {
  * @return array{id:int,existing:bool}|WP_Error
  */
 function yatoon_place_pay_in_person_order($method, $tracking_key, $customer_id, $extra_meta = array()) {
+    $storage_error = yatoon_menu_namespace_error();
+    if ( $storage_error ) { return $storage_error; }
     $method = in_array($method, array('cash', 'manual'), true) ? $method : 'cash';
     $lock = yatoon_acquire_lock('checkout_inventory');
     if (is_wp_error($lock)) { return $lock; }
     global $wpdb;
     $result = null;
     try {
-        $existing = $tracking_key ? $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}yatoon_orders WHERE tracking_token=%s LIMIT 1", $tracking_key)) : null;
+        $existing = $tracking_key ? $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}yatoon_menu_orders WHERE tracking_token=%s LIMIT 1", $tracking_key)) : null;
         if ($existing) { $result = array('id' => (int) $existing->id, 'existing' => true); }
         else {
         $p = yatoon_collect_order_payload();
@@ -171,7 +173,7 @@ function yatoon_place_pay_in_person_order($method, $tracking_key, $customer_id, 
             $stock = yatoon_reserve_stock_for_order($p['items']);
             if (is_wp_error($stock)) { $wpdb->query('ROLLBACK'); $result = $stock; }
             else {
-                $ok = $wpdb->insert($wpdb->prefix.'yatoon_orders',[
+                $ok = $wpdb->insert($wpdb->prefix.'yatoon_menu_orders',[
                     'order_number'=>yatoon_generate_unique_order_number(),'tracking_token'=>$tracking_key ?: yatoon_generate_tracking_token(),'customer_id'=>(int)$customer_id,
                     'customer_name'=>$p['customer_name'],'customer_phone'=>$p['customer_phone'],'customer_email'=>$p['customer_email'],'items_json'=>wp_json_encode($p['items']),
                     'subtotal'=>$t['subtotal'],'discount_total'=>$t['discount'],'tax_total'=>$t['tax'],'tip_total'=>$t['tip'],'service_total'=>$t['service'],'total'=>$t['total'],
@@ -180,7 +182,7 @@ function yatoon_place_pay_in_person_order($method, $tracking_key, $customer_id, 
                 ]);
                 $id = (int)$wpdb->insert_id;
                 if ($ok && !empty($p['meta']['order_source']) && function_exists('yatoon_orders_sync_columns') && yatoon_orders_sync_columns()) {
-                    $ok = false !== $wpdb->update($wpdb->prefix.'yatoon_orders', array('source'=>substr((string)$p['meta']['order_source'],0,40),'external_ref'=>substr((string)($p['meta']['external_ref'] ?? ''),0,100)), array('id'=>$id));
+                    $ok = false !== $wpdb->update($wpdb->prefix.'yatoon_menu_orders', array('source'=>substr((string)$p['meta']['order_source'],0,40),'external_ref'=>substr((string)($p['meta']['external_ref'] ?? ''),0,100)), array('id'=>$id));
                 }
                 $reserved = $ok ? apply_filters('yatoon_order_reserve', true, $id, $t) : true;
                 if (!$ok) { $wpdb->query('ROLLBACK'); $result = new WP_Error('order_save',__( 'We could not save your order. Please try again.', 'yatoon-menu-online-ordering' )); }
@@ -235,6 +237,8 @@ function yatoon_ajax_preview_order() {
 }
 
 function yatoon_collect_order_payload($require_customer = true, $context = []) {
+    $storage_error = yatoon_menu_namespace_error();
+    if ( $storage_error ) { return $storage_error; }
     // phpcs:disable WordPress.Security.NonceVerification.Missing -- Callers verify yatoon_order_nonce before collecting order payload.
     $name            = sanitize_text_field(wp_unslash($_POST['customer_name'] ?? ''));
     $phone           = sanitize_text_field(wp_unslash($_POST['customer_phone'] ?? ''));
@@ -698,7 +702,7 @@ function yatoon_normalize_item_modifiers($menu, $submitted) {
 /** Orders that currently hold or have consumed a coupon (abandoned/expired checkouts do not count). */
 function yatoon_coupon_use_count($code, $exclude_order_id = 0) {
     global $wpdb;
-    $table = $wpdb->prefix . 'yatoon_orders';
+    $table = $wpdb->prefix . 'yatoon_menu_orders';
     // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$table} WHERE coupon_code=%s AND status NOT IN ('payment_expired','cancelled') AND id<>%d", strtoupper((string) $code), (int) $exclude_order_id));
     // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -962,7 +966,7 @@ function yatoon_ajax_delete_order() {
 
 function yatoon_ajax_toggle_featured() {
     $id = isset($_POST['item_id']) ? (int) $_POST['item_id'] : 0;
-    check_ajax_referer('yatoon_toggle_featured_' . $id, 'nonce');
+    check_ajax_referer('yatoon_menu_toggle_featured_' . $id, 'nonce');
 
     if (!current_user_can('manage_options') && !current_user_can('yatoon_manage_menu')) {
         wp_send_json_error(__( 'Unauthorized', 'yatoon-menu-online-ordering' ));
@@ -987,13 +991,13 @@ function yatoon_ajax_kitchen_orders() {
     }
 
     global $wpdb;
-    $table  = esc_sql($wpdb->prefix . 'yatoon_orders');
+    $table  = esc_sql($wpdb->prefix . 'yatoon_menu_orders');
     // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Kitchen display query targets a fixed plugin table derived from $wpdb->prefix.
     $workflow=!empty($_GET['workflow']);$after_id=$workflow?absint($_GET['after_id']??0):0;
     // Historical tickets have a separate staff review panel. Scan past them BEFORE live-board pagination.
     $orders = array(); $scan_id = $after_id; $page_size = $workflow ? 200 : 50;
     do {
-        $batch = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$wpdb->prefix}yatoon_orders WHERE status IN ('new','preparing','ready') AND id>%d ORDER BY id ASC LIMIT %d", $scan_id, 201));
+        $batch = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$wpdb->prefix}yatoon_menu_orders WHERE status IN ('new','preparing','ready') AND id>%d ORDER BY id ASC LIMIT %d", $scan_id, 201));
         if ($batch === null || $batch === false) { wp_send_json_error(__('Kitchen availability could not be checked. Please try again.', 'yatoon-menu-online-ordering')); return; }
         foreach ($batch as $candidate) {
             if ((int) $candidate->id <= $scan_id) { wp_send_json_error(__('Kitchen availability could not be checked. Please try again.', 'yatoon-menu-online-ordering')); return; }

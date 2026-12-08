@@ -1,3 +1,7 @@
+# 4.2.1
+
+- Fixed: Menu and Yatoon Booking can now run on the same site without overwriting each other's orders, gift cards, loyalty points, staff roles or settings. Existing data is moved automatically on update.
+
 # 4.2.0
 
 - New: blocks, plus widgets for Elementor, Beaver Builder, Bricks, Brizy, Divi and WPBakery, with per-page options such as categories, columns and colors. Brizy shows the live menu while you edit.

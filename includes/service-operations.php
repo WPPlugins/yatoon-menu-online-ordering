@@ -391,7 +391,7 @@ function yatoon_admin_reservations_page() {
 /** Orders for the admin list: active work first so a busy night never buries open tickets. */
 function yatoon_get_orders_for_view( $view = 'active', $limit = 100 ) {
 	global $wpdb;
-	$table = $wpdb->prefix . 'yatoon_orders';
+	$table = $wpdb->prefix . 'yatoon_menu_orders';
 	$limit = max( 1, min( 300, (int) $limit ) );
 	if ( 'active' === $view ) {
 		$sql = $wpdb->prepare( "SELECT * FROM `{$table}` WHERE status IN ('new','preparing','ready','payment_attention') ORDER BY created_at ASC, id ASC LIMIT %d", $limit ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared

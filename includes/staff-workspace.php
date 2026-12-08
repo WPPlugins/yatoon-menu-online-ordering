@@ -86,7 +86,7 @@ function yatoon_staff_sidebar() {
         array('kitchen',__('Kitchen','yatoon-menu-online-ordering'),'food',yatoon_menu_can_manage_kitchen()),
         array('items',__('Menu','yatoon-menu-online-ordering'),'carrot',yatoon_menu_manager_allowed()),
         array('reservations',__('Reservations','yatoon-menu-online-ordering'),'calendar-alt',current_user_can('manage_options')||current_user_can('yatoon_manage_reservations')),
-        array('reports',__('Reports','yatoon-menu-online-ordering'),'chart-bar',YATOON_MENU_EDITION==='premium' && (current_user_can('manage_options')||current_user_can('yatoon_view_reports'))),
+        array('reports',__('Reports','yatoon-menu-online-ordering'),'chart-bar',YATOON_MENU_EDITION==='premium' && (current_user_can('manage_options')||current_user_can('yatoon_menu_view_reports'))),
         array('',__('Settings','yatoon-menu-online-ordering'),'admin-generic',current_user_can('manage_options')),
     );
     $groups = yatoon_admin_nav_groups();
@@ -224,7 +224,7 @@ function yatoon_staff_order_query($filters) {
         $values[]=$locations[$filters['location']]['name'];
     }
     $base=implode(' AND ',$where);
-    $counts_sql="SELECT status,COUNT(*) AS amount FROM {$wpdb->prefix}yatoon_orders WHERE {$base} GROUP BY status";
+    $counts_sql="SELECT status,COUNT(*) AS amount FROM {$wpdb->prefix}yatoon_menu_orders WHERE {$base} GROUP BY status";
     // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $base holds only fixed clauses with %s/%d placeholders; every value is bound by prepare().
     $groups=$wpdb->get_results($wpdb->prepare($counts_sql,$values));
     if ($groups === null || $groups === false) { return new WP_Error('orders_read',__('Orders could not be loaded. Please retry.','yatoon-menu-online-ordering')); }
@@ -236,7 +236,7 @@ function yatoon_staff_order_query($filters) {
     $total=$counts[$filters['view']]; $per_page=25; $pages=max(1,(int)ceil($total/$per_page));
     $filters['paged']=min($filters['paged'],$pages);
     $direction=in_array($filters['view'],array('active','new','preparing','ready','payment_attention'),true)?'ASC':'DESC';
-    $sql="SELECT * FROM {$wpdb->prefix}yatoon_orders WHERE ".implode(' AND ',$where)." ORDER BY created_at {$direction},id {$direction} LIMIT %d OFFSET %d";
+    $sql="SELECT * FROM {$wpdb->prefix}yatoon_menu_orders WHERE ".implode(' AND ',$where)." ORDER BY created_at {$direction},id {$direction} LIMIT %d OFFSET %d";
     $values[]=$per_page; $values[]=($filters['paged']-1)*$per_page;
     // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed clauses and a whitelisted ASC/DESC direction; every value is bound by prepare().
     $rows=$wpdb->get_results($wpdb->prepare($sql,$values));
@@ -386,7 +386,7 @@ function yatoon_staff_orders_page() {
       <div class="ys-toolbar">
           <div class="ys-layout-switch" aria-label="<?php esc_attr_e('Order layout','yatoon-menu-online-ordering'); ?>"><button type="button" class="ys-button<?php echo $filters['layout']==='list'?' is-active':''; ?>" data-ys-layout="list" aria-pressed="<?php echo $filters['layout']==='list'?'true':'false'; ?>"><?php esc_html_e('List','yatoon-menu-online-ordering'); ?></button>
           <button type="button" class="ys-button<?php echo $filters['layout']==='board'?' is-active':''; ?>" data-ys-layout="board" aria-pressed="<?php echo $filters['layout']==='board'?'true':'false'; ?>"><?php esc_html_e('Kitchen board','yatoon-menu-online-ordering'); ?></button>
-          </div><a class="ys-attention" data-ys-view="payment_attention" href="<?php echo esc_url(yatoon_staff_url($filters,array('view'=>'payment_attention','paged'=>1))); ?>"><?php esc_html_e('Payment review','yatoon-menu-online-ordering'); ?> <span data-ys-attention><?php echo (int)$parts['attention']; ?></span></a><?php if ((current_user_can('manage_options') || current_user_can('yatoon_view_reports')) && yatoon_security_feature_allowed('reports')) : ?><a class="ys-button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=yatoon_export_orders_csv&range=all'),'yatoon_export_orders_csv')); ?>"><?php esc_html_e('Export all orders','yatoon-menu-online-ordering'); ?></a><?php endif; ?><div class="ys-sync"><span class="ys-sync-text" role="status"><?php esc_html_e('Ready to sync','yatoon-menu-online-ordering'); ?></span><button type="button" class="ys-button" data-ys-refresh><?php esc_html_e('Refresh','yatoon-menu-online-ordering'); ?></button>
+          </div><a class="ys-attention" data-ys-view="payment_attention" href="<?php echo esc_url(yatoon_staff_url($filters,array('view'=>'payment_attention','paged'=>1))); ?>"><?php esc_html_e('Payment review','yatoon-menu-online-ordering'); ?> <span data-ys-attention><?php echo (int)$parts['attention']; ?></span></a><?php if ((current_user_can('manage_options') || current_user_can('yatoon_menu_view_reports')) && yatoon_security_feature_allowed('reports')) : ?><a class="ys-button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=yatoon_export_orders_csv&range=all'),'yatoon_export_orders_csv')); ?>"><?php esc_html_e('Export all orders','yatoon-menu-online-ordering'); ?></a><?php endif; ?><div class="ys-sync"><span class="ys-sync-text" role="status"><?php esc_html_e('Ready to sync','yatoon-menu-online-ordering'); ?></span><button type="button" class="ys-button" data-ys-refresh><?php esc_html_e('Refresh','yatoon-menu-online-ordering'); ?></button>
           </div>
           </div>
       <p class="ys-feedback" role="status" aria-live="polite"></p>

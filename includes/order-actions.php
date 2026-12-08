@@ -30,7 +30,7 @@ function yatoon_collect_cash_payment($id) {
         $meta = yatoon_workflow_meta($order, 'cash_collected');
         $meta['cash_collected_at'] = time();
         $meta['cash_collected_by'] = get_current_user_id();
-        $saved = $wpdb->update($wpdb->prefix.'yatoon_orders', array('payment_status'=>'paid','order_meta'=>wp_json_encode($meta)), array('id'=>$id,'payment_status'=>'pending'));
+        $saved = $wpdb->update($wpdb->prefix.'yatoon_menu_orders', array('payment_status'=>'paid','order_meta'=>wp_json_encode($meta)), array('id'=>$id,'payment_status'=>'pending'));
         if ($saved !== 1 || $wpdb->query('COMMIT') === false) {
             return new WP_Error('save', __('Could not record payment. Check the order before trying again.', 'yatoon-menu-online-ordering'));
         }
@@ -80,7 +80,7 @@ function yatoon_cancel_unpaid_order($id, $expected, $restock, $reason) {
         $meta['cancelled_by'] = get_current_user_id();
         $meta['cancellation_reason'] = $reason;
         $meta['cancellation_restocked'] = (bool)$restock;
-        if ($wpdb->update($wpdb->prefix.'yatoon_orders', array('status'=>'cancelled','order_meta'=>wp_json_encode($meta)), array('id'=>$id,'status'=>$expected)) !== 1) {
+        if ($wpdb->update($wpdb->prefix.'yatoon_menu_orders', array('status'=>'cancelled','order_meta'=>wp_json_encode($meta)), array('id'=>$id,'status'=>$expected)) !== 1) {
             return new WP_Error('save', __('Could not cancel the order.', 'yatoon-menu-online-ordering'));
         }
         // Reservation jobs may share the same numeric order_id; never touch them.
@@ -120,7 +120,7 @@ function yatoon_delete_cancelled_order($id) {
         if ($busy === null || (int)$busy > 0) { return new WP_Error('notifications', __('Finish the cancellation notifications before removing this record.', 'yatoon-menu-online-ordering')); }
         if ($wpdb->query('START TRANSACTION') === false) { return new WP_Error('save', __('Could not start deleting the record.', 'yatoon-menu-online-ordering')); }
         $started = true;
-        if ($wpdb->delete($wpdb->prefix.'yatoon_orders', array('id'=>$id,'status'=>'cancelled')) !== 1
+        if ($wpdb->delete($wpdb->prefix.'yatoon_menu_orders', array('id'=>$id,'status'=>'cancelled')) !== 1
             || $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->prefix}yatoon_notification_jobs WHERE order_id=%d AND LEFT(channel,12)<>'reservation_'",$id)) === false
             || $wpdb->query('COMMIT') === false) {
             return new WP_Error('save', __('The record could not be deleted. It has been kept.', 'yatoon-menu-online-ordering'));

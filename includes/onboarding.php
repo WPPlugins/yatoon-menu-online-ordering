@@ -209,7 +209,7 @@ function yatoon_review_prompt_due() {
 	$count = get_transient( 'yatoon_menu_completed_orders' );
 	if ( false === $count ) {
 		global $wpdb;
-		$count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_orders WHERE status='done'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached in a transient for 12 hours.
+		$count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}yatoon_menu_orders WHERE status='done'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached in a transient for 12 hours.
 		set_transient( 'yatoon_menu_completed_orders', $count, 12 * HOUR_IN_SECONDS );
 	}
 	return (int) $count >= 10;
@@ -222,9 +222,9 @@ add_action(
 		if ( ! $screen || false === strpos( (string) $screen->id, 'yatoon' ) || ! yatoon_review_prompt_due() ) {
 			return;
 		}
-		$review = wp_nonce_url( add_query_arg( array( 'action' => 'yatoon_review_prompt', 'choice' => 'review' ), admin_url( 'admin-post.php' ) ), 'yatoon_review_prompt' );
-		$later = wp_nonce_url( add_query_arg( array( 'action' => 'yatoon_review_prompt', 'choice' => 'later' ), admin_url( 'admin-post.php' ) ), 'yatoon_review_prompt' );
-		$never = wp_nonce_url( add_query_arg( array( 'action' => 'yatoon_review_prompt', 'choice' => 'done' ), admin_url( 'admin-post.php' ) ), 'yatoon_review_prompt' );
+		$review = wp_nonce_url( add_query_arg( array( 'action' => 'yatoon_menu_review_prompt', 'choice' => 'review' ), admin_url( 'admin-post.php' ) ), 'yatoon_menu_review_prompt' );
+		$later = wp_nonce_url( add_query_arg( array( 'action' => 'yatoon_menu_review_prompt', 'choice' => 'later' ), admin_url( 'admin-post.php' ) ), 'yatoon_menu_review_prompt' );
+		$never = wp_nonce_url( add_query_arg( array( 'action' => 'yatoon_menu_review_prompt', 'choice' => 'done' ), admin_url( 'admin-post.php' ) ), 'yatoon_menu_review_prompt' );
 		echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'Your restaurant has completed 10 online orders.', 'yatoon-menu-online-ordering' ) . '</strong> ' . esc_html__( 'If Yatoon Menu is helping, a short review on WordPress.org helps other restaurants find it.', 'yatoon-menu-online-ordering' ) . '</p><p>'
 			. '<a class="button button-primary" target="_blank" rel="noopener noreferrer" href="' . esc_url( $review ) . '">' . esc_html__( 'Leave a review', 'yatoon-menu-online-ordering' ) . '</a> '
 			. '<a class="button" href="' . esc_url( $later ) . '">' . esc_html__( 'Maybe later', 'yatoon-menu-online-ordering' ) . '</a> '
@@ -233,12 +233,12 @@ add_action(
 );
 
 add_action(
-	'admin_post_yatoon_review_prompt',
+	'admin_post_yatoon_menu_review_prompt',
 	function () {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You cannot change this setting.', 'yatoon-menu-online-ordering' ), '', array( 'response' => 403 ) );
 		}
-		check_admin_referer( 'yatoon_review_prompt' );
+		check_admin_referer( 'yatoon_menu_review_prompt' );
 		$choice = isset( $_GET['choice'] ) ? sanitize_key( wp_unslash( $_GET['choice'] ) ) : '';
 		update_option( 'yatoon_menu_review_prompt', 'later' === $choice ? array( 'snooze' => time() + 30 * DAY_IN_SECONDS ) : array( 'done' => 1 ), false );
 		if ( 'review' === $choice ) {

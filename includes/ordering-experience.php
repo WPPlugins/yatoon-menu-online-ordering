@@ -190,7 +190,7 @@ function yatoon_service_grid( $at ) {
 function yatoon_service_capacity_counts( $exclude_order_id = 0 ) {
 	global $wpdb;
 	$from=yatoon_service_now()->modify('-1 day')->format('Y-m-d');$to=yatoon_service_now()->modify('+33 days')->format('Y-m-d');
-    $rows=$wpdb->get_results($wpdb->prepare("SELECT id,pickup_slot,created_at FROM {$wpdb->prefix}yatoon_orders WHERE id<>%d AND status IN ('new','preparing','ready','awaiting_payment') AND ((pickup_slot>=%s AND pickup_slot<%s) OR (pickup_slot LIKE %s AND created_at>=%s))",$exclude_order_id,$from,$to,$wpdb->esc_like('ASAP').'%',gmdate('Y-m-d H:i:s',time()-2*DAY_IN_SECONDS)));
+    $rows=$wpdb->get_results($wpdb->prepare("SELECT id,pickup_slot,created_at FROM {$wpdb->prefix}yatoon_menu_orders WHERE id<>%d AND status IN ('new','preparing','ready','awaiting_payment') AND ((pickup_slot>=%s AND pickup_slot<%s) OR (pickup_slot LIKE %s AND created_at>=%s))",$exclude_order_id,$from,$to,$wpdb->esc_like('ASAP').'%',gmdate('Y-m-d H:i:s',time()-2*DAY_IN_SECONDS)));
 	$counts = array();
 	foreach ( (array) $rows as $row ) {
 		$key = (string) $row->pickup_slot;

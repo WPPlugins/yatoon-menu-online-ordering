@@ -26,12 +26,12 @@ function yatoon_privacy_table_exists( $suffix ) {
 /** Orders that belong to an email address, either by contact email or by the matching account. */
 function yatoon_privacy_orders( $email, $page ) {
 	global $wpdb;
-	if ( ! is_email( $email ) || ! yatoon_privacy_table_exists( 'yatoon_orders' ) ) {
+	if ( ! is_email( $email ) || ! yatoon_privacy_table_exists( 'yatoon_menu_orders' ) ) {
 		return array();
 	}
 	$user_id = yatoon_privacy_user_id( $email );
 	$offset  = max( 0, ( (int) $page - 1 ) * YATOON_PRIVACY_PAGE_SIZE );
-	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}yatoon_orders WHERE customer_email=%s OR (customer_id>0 AND customer_id=%d) ORDER BY id LIMIT %d OFFSET %d", $email, $user_id, YATOON_PRIVACY_PAGE_SIZE, $offset ) );
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}yatoon_menu_orders WHERE customer_email=%s OR (customer_id>0 AND customer_id=%d) ORDER BY id LIMIT %d OFFSET %d", $email, $user_id, YATOON_PRIVACY_PAGE_SIZE, $offset ) );
 }
 
 function yatoon_privacy_reservations( $email, $page ) {
@@ -163,7 +163,7 @@ function yatoon_privacy_erase_batch( $email, $kind ) {
 	global $wpdb;
 	$result = array( 'items_removed' => false, 'items_retained' => false, 'messages' => array(), 'done' => true );
 	$is_order = 'orders' === $kind;
-	if ( ! is_email( $email ) || ! yatoon_privacy_table_exists( 'yatoon_' . $kind ) ) {
+	if ( ! is_email( $email ) || ! yatoon_privacy_table_exists( 'orders' === $kind ? 'yatoon_menu_orders' : 'yatoon_' . $kind ) ) {
 		return $result;
 	}
 	$lock = yatoon_acquire_lock( $is_order ? 'checkout_inventory' : 'reservation_capacity' );
@@ -177,7 +177,7 @@ function yatoon_privacy_erase_batch( $email, $kind ) {
 			// Include payments still being reconciled, even if the order status has already changed.
 			$rows = $wpdb->get_results( $wpdb->prepare(
 				"SELECT o.*, CASE WHEN o.status IN ('awaiting_payment','new','preparing','ready','payment_attention') OR o.payment_status IN ('disputed','chargeback') OR a.state IN ('pending','attention') THEN 1 ELSE 0 END AS privacy_keep
-				FROM {$wpdb->prefix}yatoon_orders o LEFT JOIN {$wpdb->prefix}yatoon_payment_attempts a ON a.order_id=o.id
+				FROM {$wpdb->prefix}yatoon_menu_orders o LEFT JOIN {$wpdb->prefix}yatoon_payment_attempts a ON a.order_id=o.id
 				WHERE o.customer_email=%s OR (o.customer_id>0 AND o.customer_id=%d)
 				ORDER BY privacy_keep, o.id LIMIT %d",
 				$email, yatoon_privacy_user_id( $email ), YATOON_PRIVACY_PAGE_SIZE
@@ -348,7 +348,7 @@ function yatoon_privacy_scrub_order( $row ) {
 			}
 		}
 		return false !== $wpdb->update(
-			$wpdb->prefix . 'yatoon_orders',
+			$wpdb->prefix . 'yatoon_menu_orders',
 			array(
 				'customer_id'    => 0,
 				'customer_name'  => __( 'Deleted customer', 'yatoon-menu-online-ordering' ),

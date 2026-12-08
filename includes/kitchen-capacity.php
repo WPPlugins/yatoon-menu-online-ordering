@@ -141,7 +141,7 @@ function yatoon_kitchen_calendar($items, $exclude_order_id = 0) {
     ksort($slots);
     $from = $now->modify('-2 days')->format('Y-m-d');
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table derives only from $wpdb->prefix; values are bound and reservations must be read live under checkout_inventory when creating an order.
-    $rows = $wpdb->get_results($wpdb->prepare("SELECT id,status,pickup_slot,created_at,items_json,order_meta FROM {$wpdb->prefix}yatoon_orders WHERE id<>%d AND (status IN ('new','preparing') OR (status IN ('ready','awaiting_payment') AND (pickup_slot>=%s OR pickup_slot LIKE %s) AND created_at>=%s))", $exclude_order_id, $from, $wpdb->esc_like('ASAP') . '%', gmdate('Y-m-d H:i:s', time() - 35 * DAY_IN_SECONDS)));
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT id,status,pickup_slot,created_at,items_json,order_meta FROM {$wpdb->prefix}yatoon_menu_orders WHERE id<>%d AND (status IN ('new','preparing') OR (status IN ('ready','awaiting_payment') AND (pickup_slot>=%s OR pickup_slot LIKE %s) AND created_at>=%s))", $exclude_order_id, $from, $wpdb->esc_like('ASAP') . '%', gmdate('Y-m-d H:i:s', time() - 35 * DAY_IN_SECONDS)));
     if ($rows === null || $rows === false) { return new WP_Error('kitchen_read', __('Kitchen availability could not be checked. Please try again.', 'yatoon-menu-online-ordering')); }
     $counts = array(); $overdue = 0;
     foreach ((array) $rows as $row) {
